@@ -1,0 +1,316 @@
+{
+ "format": "globberator3js.recipe",
+ "version": 1,
+ "name": "Fish",
+ "notes": "Swims by a travelling body wave ending in the caudal fin; pectoral fins scull; no ground.",
+ "clay": {
+  "voxel": 0.003,
+  "smoothing": 3,
+  "weightFalloff": 0.012
+ },
+ "scale": {
+  "measure": "length",
+  "meters": 1.0
+ },
+ "spine": [
+  {
+   "id": "r0",
+   "z": -0.3,
+   "y": 0.5,
+   "w": 0.015,
+   "h": 0.04
+  },
+  {
+   "id": "r1",
+   "z": -0.22,
+   "y": 0.5,
+   "w": 0.03,
+   "h": 0.065
+  },
+  {
+   "id": "r2",
+   "z": -0.1,
+   "y": 0.5,
+   "w": 0.05,
+   "h": 0.1
+  },
+  {
+   "id": "r3",
+   "z": 0.02,
+   "y": 0.5,
+   "w": 0.06,
+   "h": 0.11
+  },
+  {
+   "id": "r4",
+   "z": 0.12,
+   "y": 0.5,
+   "w": 0.05,
+   "h": 0.085
+  },
+  {
+   "id": "r5",
+   "z": 0.2,
+   "y": 0.5,
+   "w": 0.03,
+   "h": 0.05
+  }
+ ],
+ "rig": {
+  "spine": [
+   {
+    "name": "pelvis",
+    "station": "r1"
+   },
+   {
+    "name": "spine1",
+    "station": "r2"
+   },
+   {
+    "name": "chest",
+    "station": "r3"
+   },
+   {
+    "name": "head",
+    "station": "r5"
+   }
+  ]
+ },
+ "body": {
+  "part": "spine_body",
+  "params": {
+   "samples": 64,
+   "blend": 0.06
+  }
+ },
+ "limbs": [],
+ "parts": [
+  {
+   "uid": "caudal",
+   "part": "prims",
+   "params": {
+    "blend": 0.008,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      -0.06
+     ],
+     [
+      0,
+      0,
+      -0.12
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "loft",
+      "across": [
+       0,
+       1,
+       0
+      ],
+      "rings": [
+       [
+        0,
+        0,
+        0,
+        0.035,
+        0.006
+       ],
+       [
+        0,
+        0,
+        -0.06,
+        0.08,
+        0.005
+       ],
+       [
+        0,
+        0,
+        -0.12,
+        0.13,
+        0.004
+       ]
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 2,
+     "drag": 1.5
+    }
+   },
+   "mount": {
+    "bind": [
+     "r0",
+     "r0",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "pelvis",
+   "mirror": false
+  },
+  {
+   "uid": "pec",
+   "part": "prims",
+   "params": {
+    "blend": 0.006,
+    "yaw": -40,
+    "roll": -20,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0.03,
+      0,
+      -0.02
+     ],
+     [
+      0.06,
+      0,
+      -0.04
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "loft",
+      "across": [
+       0,
+       0,
+       1
+      ],
+      "rings": [
+       [
+        0,
+        0,
+        0,
+        0.025,
+        0.005
+       ],
+       [
+        0.03,
+        0,
+        -0.02,
+        0.03,
+        0.004
+       ],
+       [
+        0.06,
+        0,
+        -0.04,
+        0.015,
+        0.004
+       ]
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 3
+    }
+   },
+   "mount": {
+    "bind": [
+     "r3",
+     "r4",
+     0.3
+    ],
+    "theta": -40,
+    "depth": 0.9
+   },
+   "bone": "chest"
+  },
+  {
+   "uid": "dorsal",
+   "part": "prims",
+   "params": {
+    "blend": 0.008,
+    "shapes": [
+     {
+      "type": "loft",
+      "across": [
+       0,
+       0,
+       1
+      ],
+      "rings": [
+       [
+        0,
+        0,
+        0,
+        0.1,
+        0.005
+       ],
+       [
+        0,
+        0.04,
+        -0.03,
+        0.06,
+        0.004
+       ],
+       [
+        0,
+        0.07,
+        -0.06,
+        0.01,
+        0.004
+       ]
+      ]
+     }
+    ]
+   },
+   "mount": {
+    "bind": [
+     "r2",
+     "r3",
+     0.5
+    ],
+    "theta": 90,
+    "depth": 0.85
+   },
+   "bone": "chest",
+   "mirror": false
+  },
+  {
+   "uid": "eye",
+   "part": "blob",
+   "mount": {
+    "bind": [
+     "r4",
+     "r5",
+     0.6
+    ],
+    "theta": 20,
+    "depth": 0.85
+   },
+   "bone": "head",
+   "params": {
+    "radii": [
+     0.01,
+     0.012,
+     0.012
+    ],
+    "blend": 0.003,
+    "tone": 0.1
+   }
+  }
+ ],
+ "motion": {
+  "fps": 30
+ },
+ "expectations": {
+  "clips": [
+   "idle",
+   "swim"
+  ]
+ }
+}

@@ -1,0 +1,400 @@
+{
+ "format": "globberator3js.recipe",
+ "version": 1,
+ "name": "Elephant",
+ "notes": "Pillar legs (almost no knee bend), heavy slow gait, prehensile trunk as a dynamic chain.",
+ "clay": {
+  "voxel": 0.016,
+  "smoothing": 3,
+  "weightFalloff": 0.012
+ },
+ "scale": {
+  "measure": "withers",
+  "meters": 1.0
+ },
+ "spine": [
+  {
+   "id": "r0",
+   "z": -0.85,
+   "y": 1.7,
+   "w": 0.35,
+   "h": 0.42
+  },
+  {
+   "id": "r1",
+   "z": -0.7,
+   "y": 1.8,
+   "w": 0.5,
+   "h": 0.55
+  },
+  {
+   "id": "r2",
+   "z": -0.35,
+   "y": 1.9,
+   "w": 0.55,
+   "h": 0.62
+  },
+  {
+   "id": "r3",
+   "z": 0.05,
+   "y": 1.95,
+   "w": 0.55,
+   "h": 0.62
+  },
+  {
+   "id": "r4",
+   "z": 0.4,
+   "y": 1.95,
+   "w": 0.48,
+   "h": 0.58
+  },
+  {
+   "id": "r5",
+   "z": 0.62,
+   "y": 2.0,
+   "w": 0.3,
+   "h": 0.35
+  },
+  {
+   "id": "r6",
+   "z": 0.78,
+   "y": 2.15,
+   "w": 0.3,
+   "h": 0.33
+  }
+ ],
+ "rig": {
+  "spine": [
+   {
+    "name": "pelvis",
+    "station": "r1"
+   },
+   {
+    "name": "spine1",
+    "station": "r2"
+   },
+   {
+    "name": "chest",
+    "station": "r3"
+   },
+   {
+    "name": "neck1",
+    "station": "r5"
+   },
+   {
+    "name": "head",
+    "station": "r6"
+   }
+  ]
+ },
+ "body": {
+  "part": "spine_body",
+  "params": {
+   "samples": 64,
+   "blend": 0.06
+  }
+ },
+ "limbs": [
+  {
+   "uid": "fore",
+   "role": "foreleg",
+   "mount": {
+    "bind": [
+     "r3",
+     "r4",
+     0.5
+    ],
+    "theta": -60,
+    "depth": 0.8
+   },
+   "joints": [
+    "upper",
+    "lower",
+    "pastern"
+   ],
+   "terminal": "paw",
+   "segments": [
+    [
+     0,
+     -0.6,
+     0.0
+    ],
+    [
+     0,
+     -0.55,
+     0.02
+    ],
+    [
+     0,
+     -0.2,
+     0.01
+    ]
+   ],
+   "radii": [
+    0.24,
+    0.2,
+    0.18,
+    0.17
+   ],
+   "rootBlend": 0.216,
+   "tip": {
+    "part": "pad",
+    "params": {
+     "size": 1.0
+    }
+   }
+  },
+  {
+   "uid": "hind",
+   "role": "hindleg",
+   "mount": {
+    "bind": [
+     "r0",
+     "r1",
+     0.7
+    ],
+    "theta": -55,
+    "depth": 0.75
+   },
+   "joints": [
+    "upper",
+    "lower",
+    "pastern"
+   ],
+   "terminal": "paw",
+   "segments": [
+    [
+     0,
+     -0.62,
+     0.04
+    ],
+    [
+     0,
+     -0.55,
+     -0.05
+    ],
+    [
+     0,
+     -0.2,
+     0.0
+    ]
+   ],
+   "radii": [
+    0.26,
+    0.2,
+    0.18,
+    0.17
+   ],
+   "rootBlend": 0.234,
+   "tip": {
+    "part": "pad",
+    "params": {
+     "size": 1.0
+    }
+   }
+  },
+  {
+   "uid": "tail",
+   "role": "tail",
+   "mirror": false,
+   "mount": {
+    "bind": [
+     "r0",
+     "r1",
+     0.5
+    ],
+    "theta": 70,
+    "depth": 0.8
+   },
+   "terminal": "tip",
+   "rootBlend": 0.03,
+   "segments": [
+    [
+     0,
+     -0.2,
+     -0.08
+    ],
+    [
+     0,
+     -0.25,
+     -0.03
+    ],
+    [
+     0,
+     -0.25,
+     0.0
+    ]
+   ],
+   "radii": [
+    0.05,
+    0.04,
+    0.03,
+    0.02
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "uid": "head",
+   "part": "blob",
+   "mount": {
+    "bind": [
+     "r5",
+     "r6",
+     1
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "head",
+   "params": {
+    "radii": [
+     0.3,
+     0.32,
+     0.32
+    ],
+    "offset": [
+     0,
+     0.05,
+     0.1
+    ],
+    "blend": 0.18
+   }
+  },
+  {
+   "uid": "eye",
+   "part": "blob",
+   "on": "head",
+   "params": {
+    "radii": [
+     0.035,
+     0.035,
+     0.028000000000000004
+    ],
+    "offset": [
+     0.22,
+     0.1,
+     0.3
+    ],
+    "blend": 0.0105,
+    "tone": 0.1
+   }
+  },
+  {
+   "uid": "ear",
+   "part": "blob",
+   "on": "head",
+   "params": {
+    "radii": [
+     0.3,
+     0.36,
+     0.05
+    ],
+    "offset": [
+     0.3,
+     0.02,
+     -0.02
+    ],
+    "yaw": 25,
+    "blend": 0.1
+   }
+  },
+  {
+   "uid": "trunk",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0,
+     -0.05,
+     0.36
+    ],
+    "blend": 0.06,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.25,
+      0.08
+     ],
+     [
+      0,
+      -0.55,
+      0.1
+     ],
+     [
+      0,
+      -0.85,
+      0.06
+     ],
+     [
+      0,
+      -1.05,
+      0.0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "loft",
+      "rings": [
+       [
+        0,
+        0,
+        0,
+        0.13,
+        0.13
+       ],
+       [
+        0,
+        -0.25,
+        0.08,
+        0.1,
+        0.1
+       ],
+       [
+        0,
+        -0.55,
+        0.1,
+        0.075,
+        0.075
+       ],
+       [
+        0,
+        -0.85,
+        0.06,
+        0.055,
+        0.055
+       ],
+       [
+        0,
+        -1.05,
+        0.0,
+        0.045,
+        0.045
+       ]
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.5,
+     "damping": 0.5,
+     "maxDeg": 18
+    }
+   },
+   "on": "head",
+   "mirror": false
+  }
+ ],
+ "motion": {
+  "fps": 30
+ },
+ "expectations": {
+  "clips": [
+   "idle",
+   "walk"
+  ]
+ }
+}

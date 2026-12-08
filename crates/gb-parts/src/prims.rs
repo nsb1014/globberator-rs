@@ -46,7 +46,59 @@ fn seg_dist(p: V3, a: V3, b: V3) -> f64 {
     len(sub(p, add(a, scale(ab, t))))
 }
 
+const PARAM_KEYS: &[&str] = &["offset", "pitch", "yaw", "roll", "blend", "tone", "tag", "chain", "shapes", "dynamics", "contacts", "size"];
+const SHAPE_KEYS: &[&str] = &["type", "center", "radii", "pitch", "yaw", "roll", "a", "b", "r", "rings", "across", "blend", "tone", "subtract", "bone"];
+
+/// Reject misspelt keys and malformed vectors instead of silently using defaults.
+fn validate(uid: &str, params: &Value) -> Result<(), anyhow::Error> {
+    let o = params.as_object().ok_or_else(|| anyhow::anyhow!("part {uid}: params must be an object"))?;
+    for k in o.keys() {
+        if !PARAM_KEYS.contains(&k.as_str()) { anyhow::bail!("part {uid}: unknown param \"{k}\" (valid: {})", PARAM_KEYS.join(", ")); }
+    }
+    let vec3 = |v: &Value, what: &str| -> Result<(), anyhow::Error> {
+        if json::nums(v).len() != 3 || v.as_array().map_or(true, |a| a.len() != 3) { anyhow::bail!("part {uid}: {what} must be a 3-vector [x, y, z], got {v}"); }
+        Ok(())
+    };
+    if let Some(v) = o.get("offset") { vec3(v, "offset")?; }
+    if let Some(c) = o.get("contacts") {
+        let c = c.as_object().ok_or_else(|| anyhow::anyhow!("part {uid}: contacts must be {{name: [x, y, z]}}"))?;
+        for (k, v) in c { vec3(v, &format!("contacts.{k}"))?; }
+    }
+    for (si, sh) in o.get("shapes").and_then(Value::as_array).into_iter().flatten().enumerate() {
+        let so = sh.as_object().ok_or_else(|| anyhow::anyhow!("part {uid} shape {si}: must be an object"))?;
+        for (k, v) in so {
+            if !SHAPE_KEYS.contains(&k.as_str()) { anyhow::bail!("part {uid} shape {si}: unknown key \"{k}\" (valid: {})", SHAPE_KEYS.join(", ")); }
+            if ["center", "radii", "a", "b", "across"].contains(&k.as_str()) { vec3(v, &format!("shape {si} {k}"))?; }
+        }
+    }
+    Ok(())
+}
+
+/// Stock tip shapes for limbs, in units of the limb's end radius `u`
+/// (part frame: y up, z forward; origin at the last joint). Each preset
+/// declares heel/toe contacts on its sole so gaits and gates can plant it.
+pub const TIP_PRESETS: &[&str] = &["cap", "hoof", "foot", "pad", "claw", "bird_foot"];
+pub fn tip_preset(id: &str, u: f64) -> Option<Value> {
+    let e = |c: [f64; 3], r: [f64; 3]| serde_json::json!({"type": "ellipsoid", "center": c.map(|x| x * u), "radii": r.map(|x| x * u)});
+    let c = |a: [f64; 3], b: [f64; 3], r: [f64; 2]| serde_json::json!({"type": "cone", "a": a.map(|x| x * u), "b": b.map(|x| x * u), "r": r.map(|x| x * u)});
+    let k = |h: [f64; 3], t: [f64; 3]| serde_json::json!({"heel": h.map(|x| x * u), "toe": t.map(|x| x * u)});
+    let (shapes, contacts) = match id {
+        "cap" => (vec![e([0.0, -0.2, 0.1], [1.05, 1.0, 1.15])], k([0.0, -1.2, -0.2], [0.0, -1.2, 0.4])),
+        "hoof" => (vec![c([0.0, 0.2, 0.0], [0.0, -0.9, 0.25], [1.0, 1.25])], k([0.0, -2.0, -0.35], [0.0, -2.0, 0.85])),
+        "foot" => (vec![e([0.0, -0.6, -0.3], [0.9, 0.6, 0.9]), e([0.0, -0.6, 1.2], [1.0, 0.6, 2.2])], k([0.0, -1.2, -0.3], [0.0, -1.2, 2.8])),
+        "pad" => (vec![e([0.0, -0.4, 0.15], [1.15, 0.55, 1.2]), e([0.55, -0.6, 1.05], [0.3, 0.25, 0.25]), e([-0.55, -0.6, 1.05], [0.3, 0.25, 0.25]), e([0.0, -0.6, 1.25], [0.3, 0.25, 0.25])],
+                  k([0.0, -0.88, -0.45], [0.0, -0.88, 0.75])),
+        "claw" => (vec![c([0.0, 0.0, 0.0], [0.0, -1.4, 0.9], [0.75, 0.12])], k([0.0, -1.45, 0.75], [0.0, -1.5, 1.0])),
+        "bird_foot" => (vec![c([0.0, 0.0, 0.0], [-1.3, -0.8, 3.0], [0.5, 0.2]), c([0.0, 0.0, 0.0], [0.0, -0.8, 3.4], [0.5, 0.2]),
+                             c([0.0, 0.0, 0.0], [1.3, -0.8, 3.0], [0.5, 0.2]), c([0.0, 0.0, 0.0], [0.0, -0.8, -1.6], [0.45, 0.2])],
+                        k([0.0, -1.0, -1.5], [0.0, -1.0, 3.4])),
+        _ => return None,
+    };
+    Some(serde_json::json!({"shapes": shapes, "contacts": contacts}))
+}
+
 pub fn prims(uid: &str, side: f64, suffix: &str, origin: V3, host_bone: &str, params: &Value) -> Result<PartOut, anyhow::Error> {
+    validate(uid, params)?;
     let o = json::v3k(params, "offset").unwrap_or([0.0; 3]);
     let rot = rot_xyz(json::f_or(params, "pitch", 0.0) * D2R, json::f_or(params, "yaw", 0.0) * D2R, json::f_or(params, "roll", 0.0) * D2R);
     // Left-side world point, then mirror x for the right side.
@@ -120,6 +172,9 @@ pub fn prims(uid: &str, side: f64, suffix: &str, origin: V3, host_bone: &str, pa
             (None, None) => prim.bone(host_bone),
         };
         out.primitives.push(prim);
+    }
+    if let Some(c) = params.get("contacts").and_then(Value::as_object) {
+        for (k, v) in c { if let Some(p) = json::v3(v) { out.contacts.push((k.clone(), world(p))); } }
     }
     Ok(out)
 }

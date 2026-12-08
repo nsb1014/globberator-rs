@@ -15,8 +15,29 @@ pub fn spine_body(spine: &Spine, weights: BoneWeights, params: &Value) -> Prim {
         let nn = norm([0.0, p2[0] - p1[0], p2[1] - p1[1]]);
         let a = [1.0, 0.0, 0.0];
         Ring { c: [0.0, v[0], v[1]], n: nn, a, ra: v[2], b: cross(nn, a), rb: v[3] }
-    }).collect();
+    }).collect::<Vec<Ring>>();
+    // Round the open ends (a flat cut shows wherever no head or tail covers them).
+    let rings = if json::b(params, "caps") == Some(false) { rings } else { cap_ends(rings) };
     Prim::loft(rings).tag("body").blend(json::f_or(params, "blend", 0.0)).weights(weights)
+}
+
+/// Add elliptical end caps to a loft: rings shrink as sqrt(1 - s^2) over
+/// a length equal to the end ring's smaller radius.
+pub fn cap_ends(rings: Vec<Ring>) -> Vec<Ring> {
+    let k = 6;
+    let cap = |r: &Ring, dir: f64| -> Vec<Ring> {
+        let l = r.ra.min(r.rb);
+        (1..=k).map(|i| {
+            let s = 0.97 * i as f64 / k as f64;
+            let f = (1.0 - s * s).sqrt();
+            Ring { c: add(r.c, scale(r.n, dir * l * s)), n: r.n, a: r.a, ra: (r.ra * f).max(1e-4), b: r.b, rb: (r.rb * f).max(1e-4) }
+        }).collect()
+    };
+    let (first, last) = (rings[0].clone(), rings[rings.len() - 1].clone());
+    let mut out: Vec<Ring> = cap(&first, -1.0).into_iter().rev().collect();
+    out.extend(rings);
+    out.extend(cap(&last, 1.0));
+    out
 }
 
 /// Rows `[dorsalY, dorsalZ, ventralY, ventralZ, halfBreadth]`, rear to front.

@@ -7,7 +7,9 @@ use std::path::PathBuf;
 
 fn fixture(name: &str) -> (Recipe, Value) {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures").join(name);
-    let recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    let mut recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    // Parity is against the JS engine: disable features it never had.
+    recipe.0["compat"] = "globberator-3js".into();
     let f = std::fs::File::open(dir.join("rest.json.gz")).unwrap();
     let rest: Value = serde_json::from_reader(flate2::read::GzDecoder::new(f)).unwrap();
     (recipe, rest)

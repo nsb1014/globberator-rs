@@ -101,7 +101,11 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let id = json::s(body, "part").unwrap_or("");
         let params = json::obj(body, "params");
         let p = match id {
-            "spine_body" => parts::body::spine_body(&spine, trunk.weights.clone(), &params),
+            "spine_body" => {
+                let mut params = params.clone();
+                if json::s(&recipe.0, "compat") == Some("globberator-3js") && params.is_object() { params["caps"] = Value::Bool(false); }
+                parts::body::spine_body(&spine, trunk.weights.clone(), &params)
+            }
             "profile_body" => parts::body::profile_body(trunk.weights.clone(), &params),
             _ => return Err(parts::missing("body", id, parts::BODY_IDS)),
         };
@@ -125,7 +129,27 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let tip = limb.get("tip").unwrap_or(&Value::Null);
             if !tip.is_null() {
                 let id = json::s(tip, "part").unwrap_or("");
-                if id != "paw_digitigrade" { return Err(parts::missing("tip", id, parts::TIP_IDS)); }
+                if id == "prims" || parts::prims::TIP_PRESETS.contains(&id) {
+                    // Stock presets are sized from the limb's end radius; "prims" takes explicit shapes.
+                    let mut params = json::obj(tip, "params");
+                    let u = json::nums(limb.get("radii").unwrap_or(&Value::Null)).last().copied().unwrap_or(0.03)
+                        * json::f(&params, "size", 1.0) * json::fo(limb, "scale").unwrap_or(1.0);
+                    if id != "prims" {
+                        let mut base = parts::prims::tip_preset(id, u).unwrap();
+                        for (k, v) in params.as_object().cloned().unwrap_or_default() { base[k] = v; }
+                        params = base;
+                    }
+                    if params.get("yaw").is_none() {
+                        if let Some(f) = json::v3k(tip, "forward") { params["yaw"] = serde_json::json!(f[0].atan2(f[2]).to_degrees()); }
+                    }
+                    let t = parts::prims::prims(&format!("{uid}_tip"), side, suffix, *lo.joints.last().unwrap(), &lo.terminal, &params)?;
+                    primitives.extend(t.primitives);
+                    for (k, p) in &t.contacts { contacts.push((format!("{uid}{suffix}.{k}"), *p)); }
+                    entry.contacts = t.contacts;
+                    limbs.push((format!("{uid}{suffix}"), entry));
+                    continue;
+                }
+                if id != "paw_digitigrade" { return Err(parts::missing("tip", id, &[parts::TIP_IDS, parts::prims::TIP_PRESETS, &["prims"]].concat())); }
                 let ctx = parts::paw::TipCtx {
                     side, suffix, origin: *lo.joints.last().unwrap(), bone: &lo.terminal,
                     forward: json::v3k(tip, "forward"), up: json::v3k(tip, "up"), scale: json::fo(limb, "scale"),

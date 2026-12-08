@@ -1,0 +1,427 @@
+{
+ "format": "globberator3js.recipe",
+ "version": 1,
+ "name": "Beetle",
+ "notes": "Hexapod: three leg pairs, alternating tripod gait, rigid shell.",
+ "clay": {
+  "voxel": 0.0015,
+  "smoothing": 3,
+  "weightFalloff": 0.012
+ },
+ "scale": {
+  "measure": "withers",
+  "meters": 1.0
+ },
+ "spine": [
+  {
+   "id": "r0",
+   "z": -0.12,
+   "y": 0.06,
+   "w": 0.05,
+   "h": 0.035
+  },
+  {
+   "id": "r1",
+   "z": -0.08,
+   "y": 0.065,
+   "w": 0.065,
+   "h": 0.045
+  },
+  {
+   "id": "r2",
+   "z": 0.0,
+   "y": 0.065,
+   "w": 0.065,
+   "h": 0.045
+  },
+  {
+   "id": "r3",
+   "z": 0.05,
+   "y": 0.062,
+   "w": 0.042,
+   "h": 0.032
+  },
+  {
+   "id": "r4",
+   "z": 0.085,
+   "y": 0.058,
+   "w": 0.03,
+   "h": 0.024
+  },
+  {
+   "id": "r5",
+   "z": 0.11,
+   "y": 0.056,
+   "w": 0.024,
+   "h": 0.02
+  }
+ ],
+ "rig": {
+  "spine": [
+   {
+    "name": "pelvis",
+    "station": "r1"
+   },
+   {
+    "name": "spine1",
+    "station": "r2"
+   },
+   {
+    "name": "chest",
+    "station": "r3"
+   },
+   {
+    "name": "neck1",
+    "station": "r4"
+   },
+   {
+    "name": "head",
+    "station": "r5"
+   }
+  ]
+ },
+ "body": {
+  "part": "spine_body",
+  "params": {
+   "samples": 64,
+   "blend": 0.06
+  }
+ },
+ "limbs": [
+  {
+   "uid": "fore",
+   "role": "foreleg",
+   "mount": {
+    "bind": [
+     "r3",
+     "r4",
+     0.3
+    ],
+    "theta": -40,
+    "depth": 0.9
+   },
+   "joints": [
+    "upper",
+    "lower",
+    "pastern"
+   ],
+   "terminal": "paw",
+   "segments": [
+    [
+     0.035,
+     0.012,
+     0.03
+    ],
+    [
+     0.02,
+     -0.05,
+     0.02
+    ],
+    [
+     0.01,
+     -0.012,
+     0.01
+    ]
+   ],
+   "radii": [
+    0.006,
+    0.005,
+    0.004,
+    0.003
+   ],
+   "rootBlend": 0.0054,
+   "tip": {
+    "part": "claw",
+    "params": {
+     "size": 1.0
+    }
+   }
+  },
+  {
+   "uid": "mid",
+   "role": "midleg",
+   "mount": {
+    "bind": [
+     "r2",
+     "r3",
+     0.4
+    ],
+    "theta": -40,
+    "depth": 0.9
+   },
+   "joints": [
+    "upper",
+    "lower",
+    "pastern"
+   ],
+   "terminal": "paw",
+   "segments": [
+    [
+     0.045,
+     0.015,
+     0.0
+    ],
+    [
+     0.025,
+     -0.06,
+     0.0
+    ],
+    [
+     0.01,
+     -0.012,
+     0.0
+    ]
+   ],
+   "radii": [
+    0.006,
+    0.005,
+    0.004,
+    0.003
+   ],
+   "rootBlend": 0.0054,
+   "tip": {
+    "part": "claw",
+    "params": {
+     "size": 1.0
+    }
+   }
+  },
+  {
+   "uid": "hind",
+   "role": "hindleg",
+   "mount": {
+    "bind": [
+     "r1",
+     "r2",
+     0.6
+    ],
+    "theta": -40,
+    "depth": 0.9
+   },
+   "joints": [
+    "upper",
+    "lower",
+    "pastern"
+   ],
+   "terminal": "paw",
+   "segments": [
+    [
+     0.04,
+     0.012,
+     -0.03
+    ],
+    [
+     0.02,
+     -0.055,
+     -0.03
+    ],
+    [
+     0.01,
+     -0.012,
+     -0.01
+    ]
+   ],
+   "radii": [
+    0.006,
+    0.005,
+    0.004,
+    0.003
+   ],
+   "rootBlend": 0.0054,
+   "tip": {
+    "part": "claw",
+    "params": {
+     "size": 1.0
+    }
+   }
+  }
+ ],
+ "parts": [
+  {
+   "uid": "head",
+   "part": "blob",
+   "mount": {
+    "bind": [
+     "r4",
+     "r5",
+     1
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "head",
+   "params": {
+    "radii": [
+     0.02,
+     0.016,
+     0.02
+    ],
+    "offset": [
+     0,
+     0.0,
+     0.008
+    ],
+    "blend": 0.0096
+   }
+  },
+  {
+   "uid": "eye",
+   "part": "blob",
+   "on": "head",
+   "params": {
+    "radii": [
+     0.004,
+     0.004,
+     0.0032
+    ],
+    "offset": [
+     0.016,
+     0.005,
+     0.016
+    ],
+    "blend": 0.0012,
+    "tone": 0.1
+   }
+  },
+  {
+   "uid": "shell",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0,
+     0.012,
+     -0.03
+    ],
+    "blend": 0.004,
+    "shapes": [
+     {
+      "type": "ellipsoid",
+      "center": [
+       0,
+       0,
+       0
+      ],
+      "radii": [
+       0.07,
+       0.045,
+       0.1
+      ]
+     },
+     {
+      "type": "loft",
+      "across": [
+       1,
+       0,
+       0
+      ],
+      "rings": [
+       [
+        0,
+        0.045,
+        -0.09,
+        0.002,
+        0.002
+       ],
+       [
+        0,
+        0.047,
+        0.0,
+        0.002,
+        0.002
+       ],
+       [
+        0,
+        0.043,
+        0.07,
+        0.002,
+        0.002
+       ]
+      ],
+      "subtract": true,
+      "blend": 0.001
+     }
+    ]
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r2",
+     0.5
+    ],
+    "theta": 90,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "antenna",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0.01,
+     0.01,
+     0.015
+    ],
+    "yaw": 25,
+    "pitch": -40,
+    "blend": 0.002,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.02,
+      0
+     ],
+     [
+      0,
+      0.04,
+      0
+     ],
+     [
+      0,
+      0.06,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       0.06,
+       0
+      ],
+      "r": [
+       0.003,
+       0.002
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 6
+    }
+   },
+   "on": "head"
+  }
+ ],
+ "motion": {
+  "fps": 30
+ },
+ "expectations": {
+  "clips": [
+   "idle",
+   "walk",
+   "trot"
+  ]
+ }
+}

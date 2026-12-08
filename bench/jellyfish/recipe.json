@@ -1,0 +1,680 @@
+{
+ "format": "globberator3js.recipe",
+ "version": 1,
+ "name": "Jellyfish",
+ "notes": "No legs, floating: body pulse drives trailing tentacle chains.",
+ "clay": {
+  "voxel": 0.006,
+  "smoothing": 3,
+  "weightFalloff": 0.012
+ },
+ "scale": {
+  "measure": "height",
+  "meters": 1.0
+ },
+ "spine": [
+  {
+   "id": "r0",
+   "z": -0.03,
+   "y": 0.9,
+   "w": 0.03,
+   "h": 0.03
+  },
+  {
+   "id": "r1",
+   "z": 0.0,
+   "y": 0.92,
+   "w": 0.04,
+   "h": 0.04
+  },
+  {
+   "id": "r2",
+   "z": 0.03,
+   "y": 0.94,
+   "w": 0.03,
+   "h": 0.03
+  }
+ ],
+ "rig": {
+  "spine": [
+   {
+    "name": "pelvis",
+    "station": "r0"
+   },
+   {
+    "name": "spine1",
+    "station": "r1"
+   },
+   {
+    "name": "head",
+    "station": "r2"
+   }
+  ]
+ },
+ "body": {
+  "part": "spine_body",
+  "params": {
+   "samples": 64,
+   "blend": 0.06
+  }
+ },
+ "limbs": [],
+ "parts": [
+  {
+   "uid": "bell",
+   "part": "prims",
+   "params": {
+    "blend": 0.02,
+    "shapes": [
+     {
+      "type": "ellipsoid",
+      "center": [
+       0,
+       0.02,
+       0
+      ],
+      "radii": [
+       0.2,
+       0.14,
+       0.2
+      ]
+     },
+     {
+      "type": "ellipsoid",
+      "center": [
+       0,
+       -0.06,
+       0
+      ],
+      "radii": [
+       0.17,
+       0.11,
+       0.17
+      ],
+      "subtract": true
+     }
+    ]
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent0",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0.15,
+     -0.04,
+     0.0
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent1",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0.10606601717798213,
+     -0.04,
+     0.10606601717798211
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent2",
+   "part": "prims",
+   "params": {
+    "offset": [
+     9.184850993605149e-18,
+     -0.04,
+     0.15
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent3",
+   "part": "prims",
+   "params": {
+    "offset": [
+     -0.10606601717798211,
+     -0.04,
+     0.10606601717798213
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent4",
+   "part": "prims",
+   "params": {
+    "offset": [
+     -0.15,
+     -0.04,
+     1.8369701987210297e-17
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent5",
+   "part": "prims",
+   "params": {
+    "offset": [
+     -0.10606601717798216,
+     -0.04,
+     -0.10606601717798211
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent6",
+   "part": "prims",
+   "params": {
+    "offset": [
+     -2.7554552980815445e-17,
+     -0.04,
+     -0.15
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  },
+  {
+   "uid": "tent7",
+   "part": "prims",
+   "params": {
+    "offset": [
+     0.1060660171779821,
+     -0.04,
+     -0.10606601717798216
+    ],
+    "blend": 0.02,
+    "chain": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      -0.15,
+      0
+     ],
+     [
+      0,
+      -0.3,
+      0
+     ],
+     [
+      0,
+      -0.45,
+      0
+     ]
+    ],
+    "shapes": [
+     {
+      "type": "cone",
+      "a": [
+       0,
+       0,
+       0
+      ],
+      "b": [
+       0,
+       -0.45,
+       0
+      ],
+      "r": [
+       0.015,
+       0.006
+      ]
+     }
+    ],
+    "dynamics": {
+     "freq": 1.2,
+     "damping": 0.3,
+     "drag": 1.5,
+     "maxDeg": 25
+    }
+   },
+   "mount": {
+    "bind": [
+     "r1",
+     "r1",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "bone": "spine1",
+   "mirror": false
+  }
+ ],
+ "motion": {
+  "fps": 30
+ },
+ "expectations": {
+  "clips": [
+   "idle",
+   "swim"
+  ]
+ }
+}

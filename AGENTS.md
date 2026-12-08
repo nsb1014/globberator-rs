@@ -83,6 +83,38 @@ call something finished because the numbers are quiet.
 - **When a number and the picture disagree, the picture wins.** Fix what looks
   wrong, then correct the check if it misled you.
 
+## Adapting parts and rigs
+
+- **`prims` builds any feature from shapes, no code needed:** ellipsoids, cones
+  and lofts in a part frame (x outward, y up, z forward; mirrored for the right
+  side), with optional `subtract`, a bone `chain` (bones `uid`, `uid_1`, ...,
+  `uid_end`, weighted smoothly along the chain), ground `contacts` and
+  secondary `dynamics`. `describe --part prims` and the doc comment in
+  `crates/gb-parts/src/prims.rs` give the format. Unknown keys and malformed
+  vectors are errors, never silently ignored.
+- **Limb tips:** `paw_digitigrade`, `prims` (your own shapes and contacts), or a
+  preset sized from the limb's end radius: `cap`, `hoof`, `foot`, `pad`, `claw`,
+  `bird_foot` (`{"part": "hoof", "params": {"size": 1.2}}`).
+- **Secondary motion:** tails follow through by default; any limb or chained
+  `prims` part with a `dynamics` object gets a spring chain
+  (`freq`, `damping`, `inertia`, `drag`, `stiffen`, `maxDeg`, `gravity`).
+  `"dynamics": false` on a tail turns it off. Clip reports list each chain's
+  peak deflection under `secondary`.
+- **Scale measure:** `withers` needs a foreleg; use `height` or `length` for
+  other body plans.
+- **Thin features:** `diagnostics.thinFeatures` lists shapes thinner than about
+  2.5 voxels (stair-stepped or broken). Thicken them or lower `clay.voxel`.
+- **`"compat": "globberator-3js"`** reproduces the JavaScript output exactly
+  (no end caps, no secondary motion). Only the parity tests use it.
+
+## Anatomy bench
+
+`bench/make.py` writes deliberately varied blockouts (elephant, lizard, beetle,
+spider, centipede, bird, humanoid, kangaroo, fish, snake, jellyfish);
+`bench/run.sh OUT` checks and renders them all. Run it after any change to
+parts, rigging or motion, and look at the renders: a change that only works for
+dog-like bodies is not done.
+
 ## Layout
 
 | Path | Contents |

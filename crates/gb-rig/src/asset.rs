@@ -112,6 +112,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let report = json!({
         "name": recipe.name(),
         "voxel": voxel,
+        "thinFeatures": thin_features(&lay.primitives, voxel),
         "grid": grid.dims,
         "vertices": positions.len() / 3,
         "triangles": indices.len() / 3,
@@ -125,4 +126,26 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         name: recipe.name().to_string(), positions, normals, colors, indices, skin_index, skin_weight,
         bones, bone_index, contacts, layout: lay, report, ground,
     })
+}
+
+/// Primitives whose thickest cross-section spans fewer than ~2.5 voxels come
+/// out stair-stepped or broken. Listed by tag with the voxel that would hold them.
+pub fn thin_features(prims: &[gb_clay::Prim], voxel: f64) -> Value {
+    use gb_clay::Shape;
+    let mut worst: std::collections::BTreeMap<String, f64> = Default::default();
+    for p in prims {
+        if p.subtract { continue; }
+        let r = match &p.shape {
+            Shape::RoundCone { r1, r2, .. } => r1.max(*r2),
+            Shape::Ellipsoid { radii, .. } => radii[0].min(radii[1]).min(radii[2]),
+            Shape::Loft { rings } => rings.iter().map(|g| g.ra.min(g.rb)).fold(0.0, f64::max),
+            _ => continue,
+        };
+        let e = worst.entry(p.tag.clone()).or_insert(f64::INFINITY);
+        *e = e.min(r);
+    }
+    Value::Array(worst.into_iter().filter(|(_, r)| 2.0 * r < 2.5 * voxel).map(|(tag, r)| json!({
+        "tag": tag, "thickness": (2.0 * r * 1e4).round() / 1e4, "voxel": voxel,
+        "fix": format!("thicken to >= {:.4} or build with voxel <= {:.4}", 2.5 * voxel, 0.8 * r)
+    })).collect())
 }
