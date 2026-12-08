@@ -1,0 +1,86 @@
+{
+  "id": "eye_compound",
+  "purpose": "Faceted compound eye bulging from the side of the head. Use it for a large, many-faceted domed eye.",
+  "spec_card": {
+    "reference_anatomy": "faceted compound eye",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front has a domed field of many individually readable facets and rim; side shows dome rise; top confirms lateral oval footprint."
+    },
+    "control_invariants": [
+      "Sink base into lateral head and ensure facet dome projects outward; model bounds 0.168 x 0.205 x 0.130, dome width/height ~1.58 (model ratio, not sourced arthropod ratio)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.35,
+        "max": 1.0,
+        "basis": "Functional design band. The dome needs a rounded two-dimensional facet field. Its shorter footprint span should cover at least a third of its longer span, even in an oval eye. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Faceted compound eye bulging from the side of the head.",
+  "search_terms": "eye compound",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.8,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "head side, x 0.30-0.40, y 0.50-0.60"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole eye.",
+      "at_min": "A small faceted disc, a fraction of the default size.",
+      "at_max": "A large domed eye, several times the default size, with clear facets."
+    },
+    "bulge": {
+      "min": 0.2,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Sets how far the facet dome rises from the eye's base.",
+      "at_min": "A low, nearly flat facet field with a thin rim.",
+      "at_max": "A more curved dome; facets on the outer edge tilt more steeply."
+    }
+  },
+  "closest": [
+    "eye_camera",
+    "split_waterline_compound_eye"
+  ],
+  "differs": "A single exposed dome presents a field of facets across its surface. The split waterline family places separate lobes on either side of a rim.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:135 (eye_compound)",
+  "limits": [
+    "The facets stay the same size at every bulge setting; only the dome changes."
+  ]
+}

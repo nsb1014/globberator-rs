@@ -1,0 +1,103 @@
+{
+  "id": "gular_palatal_seal",
+  "purpose": "Two opposed soft folds at the back of the mouth that can meet to seal the throat. Pick it over mouth_wide, jaws_toothed or dewlap when a throat valve is needed.",
+  "spec_card": {
+    "reference_anatomy": "opposed soft folds forming a posterior throat seal",
+    "measurement_basis": "The catalog identifies American alligator (Alligator mississippiensis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows two opposing crescent folds with a central gap; top confirms transverse paired-fold geometry and side shows the lower fold offset/hinge relationship."
+    },
+    "control_invariants": [
+      "Mounted at oral rear, verify fold width spans at least 70% of throat width and opening control reaches a closed contact at minimum."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 2,
+        "max": 15,
+        "basis": "Functional design target. Opposed folds bridge the posterior width of the mouth as a short transverse valve. Reserve at least two fore-aft fold depths across the valve. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Two opposed posterior oral folds across the pharyngeal opening.",
+  "search_terms": "paired transverse folds across the pharynx",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the fold pair.",
+      "at_min": "Small folds, a fraction of the default size in the same frame.",
+      "at_max": "Large folds, clearly bigger than the default in the same frame."
+    },
+    "width": {
+      "min": 0.79,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Width of the folds across the throat, side to side.",
+      "at_min": "Narrow folds, shorter across than the default.",
+      "at_max": "Wide folds that extend farther across the throat."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.64,
+      "changes": "Gap between the upper fold and the hinged lower fold.",
+      "at_min": "The two folds touch, with no visible gap between them.",
+      "at_max": "The lower fold drops away from the upper fold, leaving a wide gap."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "lower_fold": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "lower_fold",
+      "axis": [1, 0, 0],
+      "angle": 7,
+      "default_pivot": [0.0, -0.034, -0.058],
+      "range_deg": [0, 7]
+    }
+  ],
+  "closest": [
+    "mouth_wide",
+    "jaws_toothed",
+    "dewlap"
+  ],
+  "differs": "Opposing soft folds at the rear palate and tongue base form a seal across the pharynx while the front of the mouth can remain open.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1001 (gular_palatal_seal)",
+  "limits": [
+    "The part is two smooth crescent shapes; the render shows no palate or tongue around them.",
+    "At the minimum opening the folds meet, so the throat gap is closed in the renders."
+  ]
+}

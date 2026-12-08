@@ -1,0 +1,81 @@
+{
+  "id": "expandable_trunk_envelope",
+  "purpose": "A single curved skin panel that bows outward along the side of the trunk between fixed borders. Pick it for an expanding belly skin with no seams at the edges; use the closest part bulge when separate seams are wanted.",
+  "spec_card": {
+    "reference_anatomy": "Local puffer skin envelope widening continuously between fixed trunk borders.",
+    "measurement_basis": "The catalog identifies Guineafowl puffer (Arothron meleagris) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Views show a symmetric enclosed envelope/pouch, broad in cross-section and tapering at its opening; bounds 0.194 x 0.1338 x 0.284, supporting expandable volume."
+    },
+    "control_invariants": [
+      "Check host intersection at minimum and maximum expansion controls."
+    ],
+    "modeling_limits": "Inflation changes the depth and width of the bowl; the two edges stay in place. At inflation 0 the panel is a shallow, narrow trough.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.2,
+        "max": 1.0,
+        "basis": "Functional design band. A distensible puffer trunk retains an enclosed volume between the anterior and posterior attachments. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Local puffer skin envelope widening continuously between fixed trunk borders.",
+  "search_terms": "expandable trunk envelope",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.52,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the panel uniformly.",
+      "at_min": "Small bowl-shaped panel.",
+      "at_max": "Large, deep bowl-shaped panel."
+    },
+    "inflation": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.56,
+      "changes": "Deepens and widens the bowl between the fixed borders.",
+      "at_min": "Shallow trough with a narrow opening between its edges.",
+      "at_max": "Deep, wide bowl with a rounded underside; the edges stay in place."
+    }
+  },
+  "closest": [
+    "bulge",
+    "shell",
+    "bell_radial"
+  ],
+  "differs": "The phenotype is a single skin envelope that expands around the trunk while fin roots and the anterior and posterior transitions remain constrained. A surface bulge leaves separate seams at these boundaries.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1434 (expandable_trunk_envelope)",
+  "limits": [
+    "Inflation changes the depth and width of the bowl; the two edges stay in place.",
+    "At inflation 0 the panel is a shallow, narrow trough."
+  ]
+}

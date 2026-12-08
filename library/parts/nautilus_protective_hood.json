@@ -1,0 +1,79 @@
+{
+  "id": "nautilus_protective_hood",
+  "purpose": "A muscular cover for a shell aperture. Pick it over carapace when a cover must change position relative to a shell rim. Deployment sets its pose.",
+  "spec_card": {
+    "reference_anatomy": "Nautilus living-chamber aperture and muscular hood.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "The retracted hood fills the aperture inside the shell lip. Deployment tips the free edge forward and exposes the lower opening."
+    },
+    "control_invariants": [
+      "At size-matched shell and hood origins, withdrawal covers the projected chamber mouth. Deployment exposes part of the mouth while retaining a shallow midline crease."
+    ],
+    "modeling_limits": "Shell contact and aperture coverage use a static shell. Emerged head-to-hood tissue continuity and living deformation remain unverified.",
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.45,
+        "max": 1.0,
+        "basis": "Functional design band. The muscular hood must span its broad shell aperture. It requires two substantial surface dimensions as it tips during emergence. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two-lobed muscular cover above the nautilus aperture.",
+  "search_terms": "muscular aperture hood",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 1.0,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole cover uniformly.",
+      "at_min": "A small oval cover, about 60 percent of the default size.",
+      "at_max": "A large oval cover, about 1.6 times the default size."
+    },
+    "deployment": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.85,
+      "changes": "Rotates the hood out of the shell opening and flattens its central crease.",
+      "at_min": "The hood closes across the shell mouth.",
+      "at_max": "The free margin tips forward and the lower shell opening becomes visible."
+    }
+  },
+  "closest": [
+    "carapace"
+  ],
+  "differs": "A retractable head cover meets the rim of a second part and must change position relative to that shell.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:78 (nautilus_protective_hood)",
+  "limits": [
+    "Shell contact and aperture coverage use a static shell. Emerged head-to-hood tissue continuity and living deformation remain unverified."
+  ]
+}

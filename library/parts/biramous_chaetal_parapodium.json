@@ -1,0 +1,79 @@
+{
+  "id": "biramous_chaetal_parapodium",
+  "purpose": "A fleshy lateral mount that splits into two rami, each ending in a fan of bristles, as on a ragworm. Pick it over leg_arthropod, crustacean_swimmerets or paired_branchial_plumes when the side lobe is divided into two bristle-tipped branches.",
+  "spec_card": {
+    "reference_anatomy": "ragworm parapodium: one lateral fleshy mount splitting into two bristle-tipped rami",
+    "measurement_basis": "The catalog identifies King ragworm (Alitta virens) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front separates two fleshy branches that share a base and end in two distinct fans of bristles."
+    },
+    "control_invariants": [
+      "Measure the smallest gap between fans across the spread range while confirming both branches retain the same lateral seat."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.04,
+        "max": 0.8,
+        "basis": "Functional design band for King ragworm (Alitta virens). A projecting branch, stalk, funnel or sleeve must expose an axis beyond the proximal seat. Expanded ends, bristles and rims add crosswise bulk."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Divided ragworm parapodium with two rami and separate chaetal fans.",
+  "search_terms": "two fleshy rami with separate terminal bristle fans",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole parapodium uniformly.",
+      "at_min": "A small lobe about 65 percent of the default length, with short bristles.",
+      "at_max": "A large lobe about 1.5 times the default length, with longer rami and bristles."
+    },
+    "spread": {
+      "min": 0.78,
+      "max": 1.26,
+      "default": 1.0,
+      "changes": "Moves the two rami apart sideways and spreads the bristle fans.",
+      "at_min": "The two rami sit closer together, and the bristle fans are more bunched.",
+      "at_max": "The two rami sit further apart, and the bristle fans spread wider."
+    }
+  },
+  "closest": [
+    "leg_arthropod",
+    "crustacean_swimmerets",
+    "paired_branchial_plumes"
+  ],
+  "differs": "One lateral fleshy mount divides into two rami ending in separated chaetal fans, with clear spaces between both contact rows.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:746 (biramous_chaetal_parapodium)",
+  "limits": [
+    "Bristle fans are thin; at small size they are hard to see at a distance."
+  ]
+}

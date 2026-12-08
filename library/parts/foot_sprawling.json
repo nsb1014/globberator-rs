@@ -1,0 +1,93 @@
+{
+  "id": "foot_sprawling",
+  "purpose": "Splayed reptilian foot with long clawed rays. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Splayed reptilian foot on a laterally mounted limb.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "Clawed toes diverge across the support plane from a common proximal foot."
+    },
+    "control_invariants": [
+      "The digit count changes without shifting the proximal ankle seat."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for Splayed reptilian foot on a laterally mounted limb. A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Splayed reptilian foot with long clawed rays.",
+  "search_terms": "foot sprawling",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.037,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    },
+    "digits": {
+      "min": 3,
+      "max": 5,
+      "default": 5,
+      "whole_numbers": true,
+      "changes": "Changes the number of clawed rays.",
+      "at_min": "Three toes.",
+      "at_max": "Five toes."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.1149, -0.0605, 0.1231],
+      "sole": [0.0139, -0.0729, 0.2384],
+      "toe": [-0.0019, -0.0715, 0.3588]
+    }
+  },
+  "closest": [
+    "foot_grasping"
+  ],
+  "differs": "Three to five long, splayed clawed rays extend from a low reptilian palm.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:274 (reptile_foot)",
+  "limits": []
+}

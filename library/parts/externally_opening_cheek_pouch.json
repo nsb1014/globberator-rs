@@ -1,0 +1,87 @@
+{
+  "id": "externally_opening_cheek_pouch",
+  "purpose": "External cheek opening at the side of the mouth, leading into a blind pocket. Pick it over mouth_wide or pelican_expandable_buccal_pouch when the pocket needs its own side opening.",
+  "spec_card": {
+    "reference_anatomy": "side cheek aperture leading into a blind pouch",
+    "measurement_basis": "The catalog identifies Plains pocket gopher (Geomys bursarius) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front visibly exposes a circular side opening; side shows the attached bulbous blind pocket tapering away, and top confirms localized lateral placement."
+    },
+    "control_invariants": [
+      "On head host, verify opening diameter is at least 20% of pouch length and pouch extends posteriorly from the aperture without a second exit."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1,
+        "max": 4,
+        "basis": "Functional design target. A longitudinal lateral sac bulges outside the cheek and a slot-shaped entrance admits material. For the default filled wall profile allow a broad transverse volume relative to height. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "External cheek aperture leading to a blind storage pocket.",
+  "search_terms": "side opening and blind storage pocket",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.91,
+      "theta": 0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole opening and pocket.",
+      "at_min": "A small opening with a short, small pocket.",
+      "at_max": "A large opening with a long, wide pocket."
+    },
+    "fill": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.65,
+      "changes": "Sets how full the pocket is, from narrow to rounder and fuller.",
+      "at_min": "A narrow pocket that tapers toward the far end.",
+      "at_max": "A fuller, wider pocket that bulges on the side away from the opening."
+    },
+    "evert": {
+      "min": 0.0,
+      "max": 0.78,
+      "default": 0.2,
+      "changes": "Changes the far end of the pocket, which shortens and rounds.",
+      "at_min": "A longer pocket whose far end tapers to a point.",
+      "at_max": "A shorter pocket with a rounder, blunter far end."
+    }
+  },
+  "closest": [
+    "mouth_wide",
+    "pelican_expandable_buccal_pouch"
+  ],
+  "differs": "An external cheek slit leads into a blind, fur-lined pouch beside the mouth, forming a localized pocket with its own intake and independent fill volume.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1188 (externally_opening_cheek_pouch)",
+  "limits": [
+    "The evert control changes only the far end of the pocket; the opening stays the same."
+  ]
+}

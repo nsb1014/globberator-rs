@@ -1,0 +1,78 @@
+{
+  "id": "pendulous_nasal_vestibule",
+  "purpose": "A broad, hanging nasal vestibule over the upper mouth, with two rimmed nostrils. Pick it over nose_pad, nostril_slit or muzzle when the nose should be a large pendant with two separate openings.",
+  "spec_card": {
+    "reference_anatomy": "broad hanging vestibule with two separately rimmed nostrils",
+    "measurement_basis": "The catalog identifies Saiga antelope (Saiga tatarica) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows a broad pendant plate with two separate small rimmed openings at its lower edge; side shows the overhanging depth and top shows rounded housing."
+    },
+    "control_invariants": [
+      "Fit at u~0.94 theta~90; verify vestibule hangs over the upper mouth and the two openings remain separated by a visible central slope."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.55,
+        "max": 2.0,
+        "basis": "Functional design band. A saiga vestibule combines pendant vertical reach with breadth for paired passages. Avoid both a thin midline flap and a horizontal strip. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Broad pendulous vestibule with two separately rimmed nasal passages.",
+  "search_terms": "pendulous nasal vestibule",
+  "function": "breathe",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.7,
+      "max": 1.45,
+      "default": 1.0,
+      "changes": "Overall scale of the vestibule; the shape stays the same.",
+      "at_min": "Small vestibule, same shape.",
+      "at_max": "Large vestibule, same shape."
+    },
+    "hang": {
+      "min": 0.68,
+      "max": 1.18,
+      "default": 1.0,
+      "changes": "Length of the vestibule hanging below the nose.",
+      "at_min": "Shorter vestibule; the nostril openings sit higher.",
+      "at_max": "Longer vestibule; the nostril openings sit lower."
+    }
+  },
+  "closest": [
+    "nose_pad",
+    "nostril_slit",
+    "muzzle"
+  ],
+  "differs": "A deep pendulous nasal vestibule overhangs the upper mouth and supports two separately rimmed, anteroventral airway entries around a central slope.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1536 (pendulous_nasal_vestibule)",
+  "limits": []
+}

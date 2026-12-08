@@ -1,0 +1,128 @@
+use crate::layout::{layout, Layout};
+use crate::skin::{skin_clay, write_influences};
+use crate::CLAY_TONE;
+use anyhow::Result;
+use gb_clay::{mesh_field, primitive_bounds, Grid};
+use gb_core::{json, math::*, Recipe};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+/// A bone at rest. Bones carry no rest rotation: frames are world-aligned.
+#[derive(Clone, Debug)]
+pub struct Bone { pub name: String, pub parent: Option<usize>, pub rest: V3, pub leaf: bool }
+
+pub struct Asset {
+    pub name: String,
+    pub positions: Vec<f32>,
+    pub normals: Vec<f32>,
+    pub colors: Vec<f32>,
+    pub indices: Vec<u32>,
+    pub skin_index: Vec<u16>,
+    pub skin_weight: Vec<f32>,
+    pub bones: Vec<Bone>,
+    pub bone_index: HashMap<String, usize>,
+    pub contacts: Vec<(String, V3)>,
+    pub layout: Layout,
+    pub report: Value,
+    pub ground: f64,
+}
+
+impl Asset {
+    pub fn bone(&self, name: &str) -> Option<&Bone> { self.bone_index.get(name).map(|&i| &self.bones[i]) }
+    pub fn vertex_count(&self) -> usize { self.positions.len() / 3 }
+    pub fn bounds(&self) -> (V3, V3) { bounds_of(&self.positions) }
+}
+
+pub fn bounds_of(p: &[f32]) -> (V3, V3) {
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
+    for v in p.chunks_exact(3) { for k in 0..3 { lo[k] = lo[k].min(v[k] as f64); hi[k] = hi[k].max(v[k] as f64); } }
+    (lo, hi)
+}
+
+pub fn srgb_to_linear(c: f64) -> f64 { if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) } }
+
+/// Area-weighted vertex normals (three.js computeVertexNormals).
+pub fn vertex_normals(positions: &[f32], indices: &[u32]) -> Vec<f32> {
+    let mut acc = vec![0f64; positions.len()];
+    let p = |i: u32| { let i = 3 * i as usize; [positions[i] as f64, positions[i + 1] as f64, positions[i + 2] as f64] };
+    for t in indices.chunks_exact(3) {
+        let (a, b, c) = (p(t[0]), p(t[1]), p(t[2]));
+        let n = cross(sub(c, b), sub(a, b));
+        for &i in t { for k in 0..3 { acc[3 * i as usize + k] += n[k]; } }
+    }
+    acc.chunks_exact(3).flat_map(|n| { let u = norm([n[0], n[1], n[2]]); [u[0] as f32, u[1] as f32, u[2] as f32] }).collect()
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct AssembleOptions { pub voxel: Option<f64>, pub smoothing: Option<usize>, pub falloff: Option<f64> }
+
+pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
+    let t0 = std::time::Instant::now();
+    let clay = recipe.get("clay");
+    let voxel = opts.voxel.unwrap_or_else(|| json::f(clay, "voxel", 0.008));
+    let smoothing = opts.smoothing.unwrap_or_else(|| json::f(clay, "smoothing", 3.0) as usize);
+    let falloff = opts.falloff.unwrap_or_else(|| json::f(clay, "weightFalloff", 0.012));
+
+    let lay = layout(recipe)?;
+    let bone_index: HashMap<String, usize> = lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect();
+    let mut grid = Grid::new(primitive_bounds(&lay.primitives, voxel), voxel)?;
+    grid.sample(&lay.primitives);
+    let t1 = t0.elapsed();
+    let clay_mesh = mesh_field(&grid, smoothing);
+    let t2 = t0.elapsed();
+    let skin = skin_clay(&clay_mesh.positions, &lay.primitives, &bone_index, falloff, voxel * 0.2)?;
+
+    let mut positions = clay_mesh.positions;
+    let mut indices = clay_mesh.indices;
+    let mut skin_index = skin.index;
+    let mut skin_weight = skin.weight;
+    let mut tones = skin.tones;
+    for m in &lay.meshes {
+        let vo = (positions.len() / 3) as u32;
+        let n = m.positions.len() / 3;
+        positions.extend_from_slice(&m.positions);
+        for v in 0..n {
+            let mut acc: Vec<(String, f64)> = vec![];
+            for (name, w) in &m.weights[v] {
+                if let Some(e) = acc.iter_mut().find(|(k, _)| k == name) { e.1 += w } else { acc.push((name.clone(), *w)) }
+            }
+            let (mut i4, mut w4) = ([0u16; 4], [0f32; 4]);
+            write_influences(&acc, &bone_index, &mut i4, &mut w4)?;
+            skin_index.extend_from_slice(&i4);
+            skin_weight.extend_from_slice(&w4);
+            tones.push(m.tone.unwrap_or(CLAY_TONE));
+        }
+        indices.extend(m.indices.iter().map(|i| i + vo));
+    }
+    let colors: Vec<f32> = tones.iter().flat_map(|&t| { let c = srgb_to_linear(t) as f32; [c, c, c] }).collect();
+
+    let mut min_y = f32::INFINITY;
+    for v in positions.chunks_exact(3) { min_y = min_y.min(v[1]); }
+    let ground = -(min_y as f64);
+    for v in positions.chunks_exact_mut(3) { v[1] = (v[1] as f64 + ground) as f32; }
+    let lift = |p: V3| [p[0], p[1] + ground, p[2]];
+
+    let bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
+        name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]), rest: lift(b.position), leaf: b.leaf,
+    }).collect();
+    let contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
+    let normals = vertex_normals(&positions, &indices);
+    let (lo, hi) = bounds_of(&positions);
+    let report = json!({
+        "name": recipe.name(),
+        "voxel": voxel,
+        "grid": grid.dims,
+        "vertices": positions.len() / 3,
+        "triangles": indices.len() / 3,
+        "primitives": lay.primitives.len(),
+        "bones": bones.len(),
+        "groundShift": ground,
+        "bounds": {"min": lo, "max": hi},
+        "timings": {"field": t1.as_millis() as u64, "mesh": (t2 - t1).as_millis() as u64, "total": t0.elapsed().as_millis() as u64},
+    });
+    Ok(Asset {
+        name: recipe.name().to_string(), positions, normals, colors, indices, skin_index, skin_weight,
+        bones, bone_index, contacts, layout: lay, report, ground,
+    })
+}

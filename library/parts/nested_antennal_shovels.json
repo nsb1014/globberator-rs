@@ -1,0 +1,81 @@
+{
+  "id": "nested_antennal_shovels",
+  "purpose": "Two overlapping, flattened antenna segments that form one broad shovel plate. Pick it over antenna_segmented, carapace or plate when the antenna must end in a wide, flattened shovel.",
+  "spec_card": {
+    "reference_anatomy": "paired overlapping flattened antennal shovel plates",
+    "measurement_basis": "The catalog identifies European slipper lobster (Scyllarides latus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top/front show overlapping broad plates with a stepped free edge; side shows a flattened articulated stack rather than a round segmented antenna."
+    },
+    "control_invariants": [
+      "On the body, verify pair symmetry and shovel plate width is at least 2x plate thickness at the free edge."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.015,
+        "max": 0.45,
+        "basis": "Functional design band. Overlapping distal antennal articles form a broad flattened paddle with a narrow edge-on profile. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Overlapping, flattened antenna articles form one broad shovel.",
+  "search_terms": "nested antennal shovels",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole antenna shovel.",
+      "at_min": "Small flattened shovel.",
+      "at_max": "Large shovel with broad, overlapping plates."
+    },
+    "yaw": {
+      "min": -27.0,
+      "max": 27.0,
+      "default": 0.0,
+      "changes": "Turns the shovel plates about the vertical axis.",
+      "at_min": "Plates swing toward the left side of the front view.",
+      "at_max": "Plates swing toward the right side of the front view."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "carapace",
+    "plate"
+  ],
+  "differs": "Successive antenna segments are flattened into overlapping plates, with an expanded free edge and an articulated seat ahead of the eyes.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1120 (nested_antennal_shovels)",
+  "limits": [
+    "yaw is the only pose control; the plate layout itself does not change."
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "eye_camera",
+  "purpose": "A camera-type eye: a white globe in an almond lid opening, with a round or slit pupil. Pick it for an eye with a visible iris; set facing_deg to aim it forward or to the side.",
+  "spec_card": {
+    "reference_anatomy": "camera-type eye",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "The almond lid opening, rounded globe and circular pupil are visible in front and side. Top distinguishes the projecting globe from the surrounding lids."
+    },
+    "control_invariants": [
+      "Seat globe into orbital wall (avoid floating) and check paired gaze; model bounds 0.188 x 0.163 x 0.188, nearly equal height/width (model ratio, not sourced eye anatomy)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.8,
+        "max": 1.7,
+        "basis": "Functional design band. The frontal aperture and lids enclose a nearly round globe. The catalog median ocular length and twice the root radius are 0.023 and 0.024. Eyelids may elongate the full external silhouette. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Camera eye with a round or vertical slit pupil; set forward (ape, hawk, cat) or to the side (frog, shark, octopus).",
+  "search_terms": "eye eyeball iris pupil eyelids slit round pupil",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.955,
+      "theta": 28.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "Dorsal cranium around the orbit. The eye is seated into the skull so it does not float.",
+        "lateral wall of the cranium / orbital cartilage"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole eye uniformly, lids included.",
+      "at_min": "Scale 0.4: a small eye, 40 percent of the default size in every direction.",
+      "at_max": "Scale 3.0: a large eye, three times the default size in every direction."
+    },
+    "facing_deg": {
+      "min": 0,
+      "max": 90,
+      "default": 45,
+      "whole_numbers": true,
+      "changes": "Whole-number degrees turning the iris and pupil around the vertical axis. 0 faces forward; 90 faces to the side.",
+      "at_min": "0: iris and pupil centred in front, looking straight ahead.",
+      "at_max": "90: the eye faces sideways; from the front only its edge and lid show."
+    },
+    "bulge": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "changes": "Pushes the globe and iris forward. 0 is flatter; 1 is fuller.",
+      "at_min": "0.0: a flatter globe, with the iris set slightly further back in the lid opening.",
+      "at_max": "1.0: the globe and iris sit slightly further forward; the change is small."
+    },
+    "sclerotic_ring": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Whole-number switch. 0 has no ridge; 1 adds a raised arch over the upper eye.",
+      "at_min": "0: no ridge; the top of the eye is smooth lid.",
+      "at_max": "1: a raised arch over the upper part of the eye, with rounded ends."
+    },
+    "slit": {
+      "min": 0.1,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Pupil width: 1.0 is round; lower values narrow the pupil into a vertical slit.",
+      "at_min": "0.1: a narrow vertical slit in the iris.",
+      "at_max": "1.0: a round pupil, as in the default."
+    }
+  },
+  "closest": [
+    "eye_simple",
+    "eye_compound"
+  ],
+  "differs": "One image-forming eye exposes an iris and a round or slit pupil. Choose it when the direction and shape of the pupil should read.",
+  "regions": {
+    "base": "deformable",
+    "white": "rigid",
+    "eye": "rigid",
+    "black": "rigid",
+    "horn": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:57 (eye_camera)",
+  "limits": [
+    "bulge changes the globe only slightly in these renders.",
+    "slit changes the pupil width only; its height stays fixed."
+  ]
+}

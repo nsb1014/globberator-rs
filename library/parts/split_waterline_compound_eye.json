@@ -1,0 +1,74 @@
+{
+  "id": "split_waterline_compound_eye",
+  "purpose": "A pair of compound-eye lobes, one on the upper and one on the lower surface of a shared side seat, with a rim between them. Use it over eye_compound or eye_stalked when the eyes must split above and below one seat.",
+  "spec_card": {
+    "reference_anatomy": "two compound-eye lobes above and below one shared waterline seat",
+    "measurement_basis": "The catalog identifies Whirligig beetle (Gyrinus substriatus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "The front and side have visibly raised upper and lower lobes with a continuous common seat."
+    },
+    "control_invariants": [
+      "Place the seat against a horizontal water plane and verify that the lobe boundary follows it. Compare lobes with the two apertures on the single globe of waterline_split_eye."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.35,
+        "max": 1.0,
+        "basis": "Functional design band. The upper and lower corneal lobes share one compound-eye seat; the combined housing needs breadth on both sides of the waterline. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "sensory",
+  "summary": "A shared head seat separates exposed dorsal and ventral corneae.",
+  "search_terms": "split waterline compound eye",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the seat and both lobes together.",
+      "at_min": "A small pair of lobes on a small seat, about half the default size.",
+      "at_max": "A large pair of lobes on a broad seat, about 1.8 times the default size."
+    }
+  },
+  "closest": [
+    "eye_compound",
+    "eye_stalked"
+  ],
+  "differs": "Two externally separate compound-eye lobes occupy upper and lower surfaces of one lateral head seat, with a continuous intervening rim at the waterline.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:889 (split_waterline_compound_eye)",
+  "limits": [
+    "Size is the only control; the split between the two lobes is the same at every size.",
+    "The lobes are smooth at this render scale, so no lens facets are visible."
+  ]
+}

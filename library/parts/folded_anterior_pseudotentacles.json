@@ -1,0 +1,80 @@
+{
+  "id": "folded_anterior_pseudotentacles",
+  "purpose": "A thin flat sheet with two raised triangular folds on its front margin. Pick it over antenna_segmented or crest_dorsal when the sensory points should be folds of one continuous sheet.",
+  "spec_card": {
+    "reference_anatomy": "paired folds on continuous sheet margin",
+    "measurement_basis": "The catalog identifies Bifurcated flatworm (Pseudoceros bifurcus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows two triangular raised folds joined by one thin sheet; side confirms folds rise from sheet, top shows continuous anterior margin and central valley."
+    },
+    "control_invariants": [
+      "Align sheet to anterior body margin and check both folds stay attached; model bounds 0.052 x 0.017 x 0.053, fold height/planform width ~1.02 (model ratio, not sourced flatworm ratio)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.2,
+        "max": 6.0,
+        "basis": "Functional design band. Two raised corners from a single flatworm head margin must span the front more widely than the height of the fold. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Two sensory points raised from one continuous flatworm margin.",
+  "search_terms": "two triangular raised folds on a continuous sheet margin",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole sheet and both folds uniformly.",
+      "at_min": "A small sheet with low folds.",
+      "at_max": "A large sheet with taller folds."
+    },
+    "rise": {
+      "min": 0.53,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Sets how high the two folds stand above the sheet.",
+      "at_min": "Two low, rounded bumps that barely rise above the sheet.",
+      "at_max": "Two taller, narrower folds that stand higher above the sheet than the default."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "crest_dorsal",
+    "frill"
+  ],
+  "differs": "The two visible points are folds of one continuous anterior sheet margin, with the same margin forming their connecting valley.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1365 (folded_anterior_pseudotentacles)",
+  "limits": [
+    "The rise control changes only the fold height; the sheet and fold spacing stay the same."
+  ]
+}

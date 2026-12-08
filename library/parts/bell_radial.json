@@ -1,0 +1,112 @@
+{
+  "id": "bell_radial",
+  "purpose": "A radially symmetric bell with a scalloped rim, used as the core body of a jellyfish-style swimmer.",
+  "spec_card": {
+    "reference_anatomy": "A medusa body core with a shallow radial umbrella and a scalloped bell margin.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://invasions.si.edu/nemesis/species_summary/-265"
+      }
+    ],
+    "measurement_basis": "Count lobes at default and check rim continuity and bell depth at both ends of the lobe control.",
+    "rest_pose": {
+      "default_shape": "A medusa body core with a shallow radial umbrella and a scalloped bell margin."
+    },
+    "control_invariants": [
+      "Retain the continuous body surface and its defining radial or bilateral layout across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.1,
+        "max": 0.8,
+        "basis": "Functional design band for A medusa body core with a shallow radial umbrella and a scalloped bell margin. A shallow medusa canopy must rise above the rim while remaining less deep than its diameter."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Radially symmetric swimming bell (shallow dome, scalloped rim) that pulses to swim.",
+  "search_terms": "bell radial",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "core",
+    "host": "body_plan",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": -90.0
+    },
+    "surface_mount": {
+      "rim": "radial"
+    },
+    "symmetry": "radial",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.04,
+      "overlap": [
+        "Bell margin rim, a circumferential band in the outer mesoglea; the coronal muscle is a thin ring in the subumbrella"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole bell.",
+      "at_min": "A small bell at 0.4 of the default size.",
+      "at_max": "A large bell at 3 times the default size."
+    },
+    "dome": {
+      "min": 0.2,
+      "max": 1.5,
+      "default": 0.45,
+      "changes": "Sets bell height, from a flat disc to a tall dome.",
+      "at_min": "A low, flat disc with a wavy rim.",
+      "at_max": "A tall, rounded dome with the scalloped rim at its base."
+    },
+    "lobes": {
+      "min": 4,
+      "max": 16,
+      "default": 8,
+      "whole_numbers": true,
+      "changes": "Sets the number of scallops around the rim. Whole numbers only, each one a count of scallops.",
+      "at_min": "4 broad scallops around the rim.",
+      "at_max": "16 narrow, closely spaced scallops around the rim."
+    },
+    "translucent": {
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "whole_numbers": true,
+      "changes": "A 0 or 1 switch for the wall thickness in the code: 0 is thicker, 1 is thinner.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 4.5% of the part's size from the default.",
+      "at_max": "No visible change from the default."
+    }
+  },
+  "closest": [
+    "sea_star_rayed_core",
+    "stalked_jet_nectophore"
+  ],
+  "differs": "A radial canopy forms the central swimming body. Its continuous bell margin surrounds the opening and contracts for propulsion.",
+  "fit": {
+    "op": "add_part with part=ID; a core part shapes the body itself",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:746 (bell_radial)",
+  "limits": [
+    "translucent barely shows in renders (moves the surface at most 4.5% of the part's size).",
+    "At lobes 4 the scallops are broad and the bell looks lopsided in the three-quarter view."
+  ]
+}

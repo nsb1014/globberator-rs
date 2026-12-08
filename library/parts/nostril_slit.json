@@ -1,0 +1,86 @@
+{
+  "id": "nostril_slit",
+  "purpose": "A flush slit nostril with a skin lip under the front of the snout. Use for a slit that sits in the skin, not a raised nostril; flap sets the lip.",
+  "spec_card": {
+    "reference_anatomy": "flush slit nostril with adjacent skin lip/flap",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front and side show one long dark flush groove with a raised bordering lip; top shows it remains embedded rather than a tube."
+    },
+    "control_invariants": [
+      "For the paired host placement, check each slit is tangent to the ventral snout at theta~-68 and inset depth does not expose a raised rim."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/23.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.5,
+        "max": 6.0,
+        "basis": "Functional design band. The long horizontal shark nasal slit and its flap have a transverse long axis. The whole skin surround should preserve that direction. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Flush slit nostril with a skin flap under the snout (sharks).",
+  "search_terms": "nostril slit",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.973,
+      "theta": -68.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.4,
+      "overlap": [
+        "ventral snout core, nasal capsule"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the slit uniformly.",
+      "at_min": "A small slit, about 40 percent of the default size.",
+      "at_max": "A long slit, about three times the default size."
+    },
+    "flap": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Sets the size of the skin lip beside the slit.",
+      "at_min": "A thin lip, with the slit a narrow dark groove.",
+      "at_max": "A thicker lip, with a wider and darker slit opening."
+    }
+  },
+  "closest": [
+    "nose_pad",
+    "valved_dorsal_spiracle"
+  ],
+  "differs": "A narrow slit and a small skin flap sit nearly flush under the snout. Each opening can be placed separately.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:436 (nostril_slit)",
+  "limits": [
+    "The slit stays flush with the skin; no raised nostril is shown.",
+    "flap changes the lip and the slit opening only slightly between the default and maximum."
+  ]
+}

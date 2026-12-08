@@ -1,0 +1,92 @@
+{
+  "id": "basal_pedal_attachment_disc",
+  "purpose": "A broad, uneven flange that runs continuously under the base of a short, thick column, as on a sea anemone. Pick it when the whole base is one flange, not separate suckers or discs.",
+  "spec_card": {
+    "reference_anatomy": "Sea-anemone-like broad uneven pedal flange continuous under a short thick column; whole base conforms to substrate.",
+    "measurement_basis": "The catalog names Frilled anemone (Metridium senile) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Short column widens into a low flange with clearly broader footprint.",
+      "side": "Low continuous flange; slight asymmetric edge lift/unevenness visible.",
+      "top": "Irregular rounded flange surrounds centered column."
+    },
+    "control_invariants": [
+      "Place on a mildly uneven plane with offset=0 and peel default/max; verify flange perimeter contacts while column remains centered."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/02.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.65,
+        "basis": "Functional design band for Frilled anemone (Metridium senile). A horizontal seat or radial contact field has substantially less vertical relief than fore-aft diameter. Allow the raised central mass and the thickness of the surrounding rim."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A sea anemone's uneven broad pedal flange continuous with the base of its column.",
+  "search_terms": "wide low soft flange continuous with a column base",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole base, column and flange together.",
+      "at_min": "A small base, about two thirds the default width, with a short column.",
+      "at_max": "A large base, about 1.5 times the default width, with a taller column."
+    },
+    "spread": {
+      "min": 0.72,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Widens the outer flange without changing the column.",
+      "at_min": "A narrower flange hugging the column, with the edge close under the column base.",
+      "at_max": "A wider flange that reaches further out from the column on every side."
+    },
+    "peel": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.08,
+      "changes": "Lifts one side of the flange edge away from the surface.",
+      "at_min": "The flange lies flat and even all round.",
+      "at_max": "One side of the flange edge curls up sharply, leaving a gap beneath it."
+    }
+  },
+  "closest": [
+    "suckers",
+    "annelid_terminal_holdfast_discs",
+    "goby_pelvic_disc",
+    "chiton_pedal_sole"
+  ],
+  "differs": "A broad continuous flange spreads from the whole base of a flexible column and conforms locally to an uneven substrate.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1734 (basal_pedal_attachment_disc)",
+  "limits": [
+    "Peel has little visible effect between its minimum and the default; the edge only lifts clearly near the maximum.",
+    "The flange is wider than the column at every setting, so the base never reads as a narrow foot."
+  ]
+}

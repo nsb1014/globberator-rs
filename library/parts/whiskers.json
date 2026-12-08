@@ -1,0 +1,106 @@
+{
+  "id": "whiskers",
+  "purpose": "A fan of long, slender whiskers rooted on a small pad beside the nose. Use it for a set of whiskers on a muzzle, with the number, spread and droop set by its controls.",
+  "spec_card": {
+    "reference_anatomy": "fan of six long vibrissae from a muzzle follicle pad",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows a compact root pad and six distinct slender bristles in a fan; side shows forward projection/droop and top confirms separated strands."
+    },
+    "control_invariants": [
+      "At default count=6, count visible roots and require outer whisker angle span near 35 degrees; roots must sink into muzzle pad, not float."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/41.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.025,
+        "max": 0.65,
+        "basis": "Functional design band. Long curved vibrissae spread mainly in a fan. Even allowing for their shared follicle pad, one principal span should stay distinctly smaller than the lateral reach. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Fan of long stiff vibrissae from a whisker pad beside the nose.",
+  "search_terms": "whiskers",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.948,
+      "theta": 8.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.25,
+      "overlap": [
+        "Muzzle skin and follicle pad over the maxilla, beside the nose",
+        "Follicle seated in the muzzle pad at the front of the head"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the pad and all whiskers together.",
+      "at_min": "A small pad with tiny whiskers.",
+      "at_max": "A large pad with long whiskers."
+    },
+    "count": {
+      "min": 3,
+      "max": 12,
+      "default": 6,
+      "whole_numbers": true,
+      "changes": "Sets how many whiskers grow from the pad. Each whole number is one whisker.",
+      "at_min": "Three whiskers, widely spaced.",
+      "at_max": "Twelve whiskers packed close together in a dense fan."
+    },
+    "spread_deg": {
+      "min": 10,
+      "max": 60,
+      "default": 35,
+      "whole_numbers": true,
+      "changes": "Sets the angle of the fan; the outer whiskers spread further apart.",
+      "at_min": "A narrow fan, with the whiskers running nearly parallel.",
+      "at_max": "A wide fan, with the outer whiskers angling sharply up and down."
+    },
+    "droop": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.2,
+      "changes": "Bends the whiskers downward toward their tips.",
+      "at_min": "The whiskers stay nearly straight and reach outward.",
+      "at_max": "The whiskers curve down more strongly toward their tips."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "stalked_camouflage_blades"
+  ],
+  "differs": "Several long stiff vibrissae fan from a compact facial pad, with separate fine tips around the snout.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:464 (whiskers)",
+  "limits": [
+    "The root pad is a small oval that does not change with count or spread.",
+    "At the default droop the whiskers are visibly curved, not straight."
+  ]
+}

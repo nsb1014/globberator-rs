@@ -1,0 +1,112 @@
+{
+  "id": "anuran_terminal_adhesive_pads",
+  "purpose": "One expanded adhesive disc on a single digit tip, for a frog toe. Pick it for a separate disc on each toe end; paw_padded has a shared central pad field instead.",
+  "spec_card": {
+    "reference_anatomy": "One expanded tree-frog pad at the end of one digit.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7751017/"
+      }
+    ],
+    "measurement_basis": "Measure pad breadth against digit breadth and check that the disc faces the support plane at the end of the toe.",
+    "rest_pose": {
+      "default_shape": "One expanded tree-frog pad at the end of one digit."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Functional design band for One expanded tree-frog pad at the end of one digit. A projecting plate, contact pad or fringe needs a broad working face. Its short dimension includes the arch, return or proximal seat and should remain narrower than the working span."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Expanded adhesive disc at the end of one treefrog digit.",
+  "search_terms": "expanded individual treefrog toe adhesive disc",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.01,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole disc uniformly.",
+      "at_min": "A very small disc, about a third of the default length.",
+      "at_max": "A large disc, about twice the default length and width."
+    },
+    "width": {
+      "min": 0.77,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Widens or narrows the disc across its face.",
+      "at_min": "A narrower, more oval disc with a slimmer top.",
+      "at_max": "A wider, flatter disc with a broad rounded top."
+    },
+    "thickness": {
+      "min": 0.7,
+      "max": 1.3,
+      "default": 1.0,
+      "changes": "Changes the depth of the disc from the top face to the pad face.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 3.4% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 3.4% of the part's size from the default."
+    },
+    "flex": {
+      "min": -18.0,
+      "max": 26.0,
+      "default": 0.0,
+      "changes": "Bends the disc tip about its width axis, tilting the pad face.",
+      "at_min": "Less bend than the default; the top sits more upright and rounded.",
+      "at_max": "Strong bend; the disc tilts sideways and the pad turns away from the viewer."
+    }
+  },
+  "closest": [
+    "paw_padded"
+  ],
+  "differs": "One expanded mucus adhesive disc forms at each digit end without a shared central pad field.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/motion.py:220 (anuran_terminal_adhesive_pads)",
+  "limits": [
+    "thickness barely shows in renders (moves the surface at most 3.4% of the part's size).",
+    "At high flex the disc folds over sharply, so it reads as a bent lobe rather than a flat pad."
+  ]
+}

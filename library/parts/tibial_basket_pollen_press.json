@@ -1,0 +1,77 @@
+{
+  "id": "tibial_basket_pollen_press",
+  "purpose": "Pick for a hinged basitarsal press set against a smooth tibial basin with a fringe of fine hairs. Compare leg_arthropod and mouth_palps.",
+  "spec_card": {
+    "reference_anatomy": "smooth tibial pollen basket with hair fringe and hinged basitarsal press",
+    "measurement_basis": "The catalog identifies Western honey bee (Apis mellifera) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Top shows a broad fringe-edged narrow-ended basket and side shows a separate loading lever at its end."
+    },
+    "control_invariants": [
+      "Across the press range, measure lever-to-basin clearance and confirm pivot alignment on a neutral hindleg."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/38.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.025,
+        "max": 0.7,
+        "basis": "Class-level design band. A worker bee pollen basket meets a hinged basitarsal press. The press and its basket must retain an extended working axis along the hind leg. Their narrow dimension includes the stiff marginal hairs."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "A worker bee pollen basket meets a hinged basitarsal press.",
+  "search_terms": "tibial basket pollen press",
+  "function": "carry",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole basin and press uniformly.",
+      "at_min": "Small, about half the default size.",
+      "at_max": "Large, about 1.8 times the default size."
+    },
+    "press": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.28,
+      "changes": "Lifts the hinged basitarsal press on its pivot.",
+      "at_min": "Press lies low and flat against the basin.",
+      "at_max": "Press stands nearly upright above the basin."
+    }
+  },
+  "closest": [
+    "leg_arthropod",
+    "mouth_palps"
+  ],
+  "differs": "A smooth exterior tibial basin sits inside a raised fringe and meets the expanded basitarsus at a visible loading joint.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1384 (tibial_basket_pollen_press)",
+  "limits": []
+}

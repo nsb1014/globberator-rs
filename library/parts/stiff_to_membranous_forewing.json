@@ -1,0 +1,80 @@
+{
+  "id": "stiff_to_membranous_forewing",
+  "purpose": "A forewing with a thick basal plate that thins into a rounded membrane. Use it over elytron when the wing is a thin membrane beyond a stiff base, not a hard cover.",
+  "spec_card": {
+    "reference_anatomy": "beetle/hemipteran-style forewing with thick basal plate transitioning to thin distal membrane",
+    "measurement_basis": "The catalog names Brown marmorated stink bug (Halyomorpha halys) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "oblique": "The continuous plate mounts by its narrow base on a thoracic hinge. A transverse crease separates the thicker basal region from the thin rounded tip. Raising turns both regions about the same root."
+    },
+    "control_invariants": [
+      "Measure basal and distal thickness at the same chord fraction in a transverse section, then inspect transition readability on the neutral thorax at default and raised poses."
+    ],
+    "modeling_limits": "At the center of the transverse section, the basal plate is 0.0200 thick and the apical membrane 0.0038 at unit size. The ratio measures the built mesh. Flex and specimen thickness remain unverified.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Brown marmorated stink bug (Halyomorpha halys). The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A thick bug forewing plate transitions into a thin rounded membrane.",
+  "search_terms": "stiff to membranous forewing",
+  "function": "fly",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole wing uniformly.",
+      "at_min": "A small wing, about half the default size.",
+      "at_max": "A large wing, about 1.8 times the default size."
+    },
+    "raise": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Lifts the wing about its base, tilting the membrane tip upward and outward.",
+      "at_min": "Same as the default: the wing lies low, tip extended outward.",
+      "at_max": "The wing is raised steeply, its tip pointing up and outward, nearly upright in the front view."
+    }
+  },
+  "closest": [
+    "elytron",
+    "wing_membrane_insect"
+  ],
+  "differs": "A thickened basal forewing plate continues into a thin distal membrane with a visible transition and overlapping distal tips.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:791 (stiff_to_membranous_forewing)",
+  "limits": [
+    "From the front at default, the wing is a thin sliver and reads as a line.",
+    "The plate-to-membrane transition is a faint crease and is hard to see at default."
+  ]
+}

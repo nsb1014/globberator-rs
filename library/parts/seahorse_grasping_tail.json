@@ -1,0 +1,227 @@
+{
+  "id": "seahorse_grasping_tail",
+  "purpose": "A tapering armored tail that coils at its distal end into a grip. Pick it over tail_flexible when the tail must wrap around and hold a host.",
+  "spec_card": {
+    "reference_anatomy": "A seahorse tail with tapering square armored rings and a distinct ventral grasping coil.",
+    "reference_sources": [
+      {
+        "title": "Why the seahorse tail is square",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26138983/"
+      },
+      {
+        "title": "Project Seahorse identification guide, tail-ring counts",
+        "url": "https://cites.unia.es/file.php/1/files/guide-seahorses.pdf#page=20"
+      }
+    ],
+    "measurement_basis": "Hippocampus capensis has 32–37 caudal rings. The smooth underlying rig groups four external rings per link. An approximately square cross-section leaves four corners visible. Seat the descending chain below the caudal trunk.",
+    "rest_pose": {
+      "front": "The armor retains paired corners around the central axis.",
+      "side": "The tail coils ventrally and tapers continuously into the inner turn.",
+      "top": "Ring edges remain distinct along the outside of the coil."
+    },
+    "control_invariants": [
+      "Curl preserves the armor faces and smooth taper. At the open and coiled ends, rings retain overlap and the exposed tail tip remains free."
+    ],
+    "proportions": [
+      {
+        "measure": "Tail ring count",
+        "landmarks": "Count the raised circumferential plates between the caudal mount and tip.",
+        "target": 34.5,
+        "tolerance": 2.5
+      },
+      {
+        "measure": "Cross-section depth over breadth",
+        "landmarks": "Measure across opposite armor faces normal to the shaft at midtail. Use a design tolerance for the rounded corners.",
+        "target": 1,
+        "tolerance": 0.16
+      }
+    ],
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "midtail depth/breadth",
+        "min": 0.84,
+        "max": 1.16,
+        "basis": "Why the seahorse tail is square. Measure the breadth and depth between opposite midtail armor faces normal to the local shaft, with the card’s design tolerance for rounded corners."
+      },
+      {
+        "metric": "armor crest count",
+        "min": 32,
+        "max": 37,
+        "basis": "Project Seahorse identification guide, tail-ring counts. Count the width crests in sequential circumferential armor sections from caudal root to terminal tip; the species range is for H. capensis."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Tapered four-faced armored tail with ventral coiling.",
+  "search_terms": "prehensile plated ringed coiling tail",
+  "function": "grasp",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.08,
+      "theta": -90.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "claws",
+      "crustacean_tail_fan",
+      "hand_basic",
+      "hand_pincer",
+      "horseshoe_crab_telson_spike",
+      "lamellar_climbing_digit",
+      "opposed_toe_bundles",
+      "pincer_crescent",
+      "stinger",
+      "suspensory_hook_manus",
+      "tail_fin_heterocercal",
+      "toad_stellate_digit_organs",
+      "wyvern_tail_spade"
+    ],
+    "symmetry": "center",
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole tail and its coil.",
+      "at_min": "Short, slender tail with a small coil.",
+      "at_max": "Long, thick tail with a large coil."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.08,
+      "default": 0.91,
+      "changes": "Bends the distal part of the tail into a coil.",
+      "at_min": "Straight tapering cone with rings along its length.",
+      "at_max": "Coil tightened slightly beyond the default; the tip wraps back on itself."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.0, -0.1146, 0.0192],
+      [0.0, -0.1086, 0.0403],
+      [0.0, -0.0819, 0.0806],
+      [0.0, -0.0129, 0.1125],
+      [0.0, 0.0825, 0.0741],
+      [0.0, 0.0941, -0.0523],
+      [0.0, -0.0473, -0.0923],
+      [0.0, -0.0726, 0.0671]
+    ],
+    "radii": [0.075, 0.0625, 0.0529, 0.0441, 0.0359, 0.0281, 0.0205, 0.0132, 0.003],
+    "motion": "tail"
+  },
+  "motion": {
+    "role": "tail",
+    "root": {
+      "name": "tail base",
+      "type": "hinge"
+    },
+    "joints": [
+      {
+        "name": "segment 1",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 10.8,
+        "bend_axis": [-1.0, 0.0, 0.0],
+        "bend_deg": [0, 18]
+      },
+      {
+        "name": "segment 2",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 24.2,
+        "bend_axis": [-1.0, 0.0, 0.0],
+        "bend_deg": [11, 32]
+      },
+      {
+        "name": "segment 3",
+        "type": "hinge",
+        "at": 3,
+        "rest_bend_deg": 38.9,
+        "bend_axis": [-1.0, 0.0, 0.0],
+        "bend_deg": [22, 46]
+      },
+      {
+        "name": "segment 4",
+        "type": "hinge",
+        "at": 4,
+        "rest_bend_deg": 54.6,
+        "bend_axis": [-1.0, 0.0, 0.0],
+        "bend_deg": [36, 63]
+      },
+      {
+        "name": "segment 5",
+        "type": "hinge",
+        "at": 5,
+        "rest_bend_deg": 71.0,
+        "bend_axis": [-1.0, 0.0, 0.0],
+        "bend_deg": [52, 79]
+      },
+      {
+        "name": "segment 6",
+        "type": "hinge",
+        "at": 6,
+        "rest_bend_deg": 88.1,
+        "bend_axis": [-1.0, 0.0, -0.0],
+        "bend_deg": [70, 96]
+      },
+      {
+        "name": "segment 7",
+        "type": "hinge",
+        "at": 7,
+        "rest_bend_deg": 105.6,
+        "bend_axis": [-1.0, -0.0, 0.0],
+        "bend_deg": [87, 112]
+      }
+    ],
+    "socket": {
+      "mounted_profile": true,
+      "follow_segment": true,
+      "kind": "hand",
+      "joint": "terminal",
+      "forward": [0, 0, -1],
+      "normal": [0, -1, 0],
+      "default_tip": ""
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": "rest",
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "tail_flexible"
+  ],
+  "differs": "Grip requires multi-turn distal wrapping and contact around a host rather than a single balancing bend.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/regional/motion.py:53 (seahorse_grasping_tail)",
+  "limits": [
+    "At curl 0 the tail is a straight tapering cone and cannot grip.",
+    "Curl above the default changes the coil only slightly.",
+    "The default coil is about one loop."
+  ]
+}

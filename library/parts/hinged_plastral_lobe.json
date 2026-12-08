@@ -1,0 +1,77 @@
+{
+  "id": "hinged_plastral_lobe",
+  "purpose": "A broad, thin underside plate that pivots on a transverse hinge and meets the edge of a fixed dorsal shell. Pick it for a door-like belly plate on a shelled body. Use shell or nautilus_protective_hood only for a different form.",
+  "spec_card": {
+    "reference_anatomy": "plastron/ventral shell margin",
+    "measurement_basis": "The catalog identifies Eastern box turtle (Terrapene carolina) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Views show a broad rounded lobe with a straight hinge-side edge and thin plate profile; bounds 0.1329 x 0.0214 x 0.0821."
+    },
+    "control_invariants": [
+      "Test hinge rotation and shell closure clearance."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.025,
+        "max": 0.5,
+        "basis": "Functional design band. A box turtle's moveable plastron is a low plate with a transverse hinge and a broad contact face. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Anterior plastron door with transverse pivot edge and broad thin plate.",
+  "search_terms": "hinged plastral lobe",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.68,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole plate uniformly.",
+      "at_min": "A small plate, about two-thirds of the default length, lying flat.",
+      "at_max": "A large plate, about 1.5 times the default length, lying flat with the same proportions."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 40.0,
+      "default": 12.0,
+      "changes": "Rotates the plate about its transverse hinge, lifting its free edge away from the underside.",
+      "at_min": "The plate lies flat and thin, nearly closed against the underside.",
+      "at_max": "The plate swings down and toward the viewer, standing as a deep, rounded plate."
+    }
+  },
+  "closest": [
+    "shell",
+    "nautilus_protective_hood"
+  ],
+  "differs": "An underside lobe rotates across a transverse plastral hinge and meets the edge of a fixed dorsal shell.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:116 (hinged_plastral_lobe)",
+  "limits": []
+}

@@ -1,0 +1,81 @@
+{
+  "id": "bipectinate_sensory_antenna",
+  "purpose": "A long curved stem with paired, tapering side branches along its length, so the antenna is a two-sided comb. Pick it for a feathery two-sided antenna; use antenna_segmented for an antenna without side branches.",
+  "spec_card": {
+    "reference_anatomy": "bipectinate comb antenna",
+    "measurement_basis": "The catalog identifies Silkworm moth (Bombyx mori) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "All views show continuous stem with dense paired tapering rami (two-sided comb); top exposes bilateral branch array and side confirms curvature."
+    },
+    "control_invariants": [
+      "Verify paired roots and clearance from body; model bounds 0.115 x 0.198 x 0.368, envelope length/width ~3.20 (model ratio, not sourced silkmoth ratio)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.01,
+        "max": 0.35,
+        "basis": "Functional design band. Two opposed rows of rami form a relatively shallow feather-like array in the deployed antennal plane. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "A silkmoth antennal stem carries tapering lateral rami on both sides.",
+  "search_terms": "bipectinate sensory antenna",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole antenna, stem and branches together.",
+      "at_min": "A small antenna, under half the default length.",
+      "at_max": "A long antenna, about 1.8 times the default length."
+    },
+    "yaw": {
+      "min": -28.0,
+      "max": 28.0,
+      "default": 0.0,
+      "changes": "Turns the whole antenna about its base, swinging the comb to one side or the other.",
+      "at_min": "The comb hangs toward the left of the stem tip in the front view.",
+      "at_max": "The comb hangs toward the right of the stem tip in the front view, and looks narrower from the side."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "pectines"
+  ],
+  "differs": "Paired lateral rami arise along successive flagellar segments and taper toward both ends, forming a two-sided comb on a continuous shaft.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:612 (bipectinate_sensory_antenna)",
+  "limits": [
+    "The branch count is fixed at 34 pairs and does not change with any control.",
+    "The side branches are thin and sparse toward the tips."
+  ]
+}

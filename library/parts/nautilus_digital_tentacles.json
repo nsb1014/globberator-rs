@@ -1,0 +1,79 @@
+{
+  "id": "nautilus_digital_tentacles",
+  "purpose": "Two curved, ribbed sheaths beside the mouth, each with many thin cirri that extend when deployed. Pick it over arm_hydrostatic when many thin sheathed cirri should come from two side sheaths rather than a few hydrostatic arms.",
+  "spec_card": {
+    "reference_anatomy": "Bilateral ribbed sheaths carrying many thin retractile cirri",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Two symmetric curved basal sheath arcs are clearly separated, with numerous slender cirri fanning inward/outward from each sheath; the dense repeated cirri match the metadata target."
+    },
+    "control_invariants": [
+      "Measure left/right sheath centroid spacing and cirrus fan height in front view at deployment 0.85."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.04,
+        "max": 0.8,
+        "basis": "Functional design band for Bilateral ribbed sheaths carrying many thin retractile cirri. A projecting branch, stalk, funnel or sleeve must expose an axis beyond the proximal seat. Expanded ends, bristles and rims add crosswise bulk."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Bilateral outer buccal sheaths with thin retractile cirri.",
+  "search_terms": "many slender sheathed cirri",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 1.0,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the sheaths and cirri uniformly.",
+      "at_min": "Small sheaths and cirri, about 0.6 times the default size.",
+      "at_max": "Large sheaths and cirri, about 1.6 times the default size."
+    },
+    "deployment": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.85,
+      "changes": "Extends the cirri forward and outward from the sheaths.",
+      "at_min": "No cirri visible; two curved, ribbed sheath arcs only.",
+      "at_max": "Cirri extend furthest and fan outward; only a small change from the default."
+    }
+  },
+  "closest": [
+    "arm_hydrostatic"
+  ],
+  "differs": "Multiple slender, suckerless appendages emerge near the mouth with distinct basal organization.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:115 (nautilus_digital_tentacles)",
+  "limits": [
+    "At deployment minimum no cirri show; only the two sheath arcs remain.",
+    "Between the default and the maximum the cirri lengthen only slightly."
+  ]
+}

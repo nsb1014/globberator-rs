@@ -1,0 +1,81 @@
+{
+  "id": "interlocking_caudal_rattle",
+  "purpose": "A tapering chain of hollow terminal tail segments, fixed in place. Pick it over tail_segmented or tail_club when the tail tip should be a set of hollow, open-ended rings.",
+  "spec_card": {
+    "reference_anatomy": "tail tip",
+    "measurement_basis": "The catalog identifies Western diamondback rattlesnake (Crotalus atrox) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side and top show a sequence of tapering repeating segments. Front resolves a proximal opening, and the builder carries inner wall loops through each segment and caps the visible terminal tip."
+    },
+    "control_invariants": [
+      "Seat the proximal end on a neutral tail. Measure overlap and interior clearance between neighboring segments across the count range. The current control changes count."
+    ],
+    "modeling_limits": "Segments are fixed in the built shape; no joint movement is modelled. The tip is a single closed oval, so the last segment looks different from the others.",
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.08,
+        "max": 0.75,
+        "basis": "Functional design band. A series of interlocking terminal keratin shells extends along the tail axis. The maximum segment width remains shorter than the assembled rattle. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Tapered series of hollow terminal keratin segment walls.",
+  "search_terms": "interlocking caudal rattle",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.02,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole segment chain uniformly.",
+      "at_min": "Small chain, about 0.65 times the default size.",
+      "at_max": "Large chain, about 1.5 times the default size."
+    },
+    "count": {
+      "min": 3,
+      "max": 10,
+      "default": 7,
+      "whole_numbers": true,
+      "changes": "Sets the number of segments in the chain; each whole number adds one hollow segment, tapering toward the tip.",
+      "at_min": "3 segments: a short, stubby chain with a visible open end.",
+      "at_max": "10 segments: a long chain, clearly longer than the default."
+    }
+  },
+  "closest": [
+    "tail_segmented",
+    "tail_club"
+  ],
+  "differs": "Loose interlocking hollow segments hang from the tail tip with exposed gaps for limited independent movement.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:78 (interlocking_caudal_rattle)",
+  "limits": [
+    "Segments are fixed in the built shape; no joint movement is modelled.",
+    "The tip is a single closed oval, so the last segment looks different from the others."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "leading_edge_alula_hinge",
+  "purpose": "A small digit with a cluster of four leading-edge feathers that can lift ahead of a wing to open a narrow gap. Pick it over wing_feathered or bat_flight_wing when this cluster must lift independently of the main feather fan.",
+  "spec_card": {
+    "reference_anatomy": "bird alula: small digit-rooted leading-edge feather cluster that lifts independently ahead of the wing",
+    "measurement_basis": "The catalog identifies Rock pigeon (Columba livia) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Observed/default: four-lobed feather cluster attached to a small rounded base. Metadata claims independent hinge lift; no deployed lift is observed here."
+    },
+    "control_invariants": [
+      "Render lift=0 and lift=45 in side view and verify a measurable leading-edge gap opens ahead of the digit without detaching the feather cluster."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for Rock pigeon (Columba livia). The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Independently protracting digit and leading-edge feather cluster.",
+  "search_terms": "leading edge alula hinge",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the digit and feather cluster uniformly.",
+      "at_min": "Very small cluster, about 0.45 times the default size.",
+      "at_max": "Large cluster, about twice the default size."
+    },
+    "lift": {
+      "min": 0.0,
+      "max": 45.0,
+      "default": 23.0,
+      "changes": "Rotates the digit hinge, lifting the feather cluster ahead of the leading edge.",
+      "at_min": "Cluster lies nearly flat, close to the digit.",
+      "at_max": "Cluster lifts steeply, about 45 degrees, clearly away from the digit."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "bat_flight_wing"
+  ],
+  "differs": "A digit-rooted feather cluster can lift ahead of the main leading edge and create a narrow gap independently of the primary feather fan. Its local pivot precedes the wrist-tip feather hinge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:196 (leading_edge_alula_hinge)",
+  "limits": [
+    "At lift minimum the cluster lies almost flat along the digit, so no gap is visible.",
+    "At lift maximum the cluster points steeply away from the wing and the feathers separate from each other."
+  ]
+}

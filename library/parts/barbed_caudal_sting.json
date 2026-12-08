@@ -1,0 +1,72 @@
+{
+  "id": "barbed_caudal_sting",
+  "purpose": "A flat, serrated spine that lies along the top of a tail, with a smooth root set into the body. Pick it over stinger when the blade runs along the tail surface rather than tapering to a point. tail_flexible is the tail itself.",
+  "spec_card": {
+    "reference_anatomy": "flat serrated dorsal tail spine with smooth root",
+    "measurement_basis": "The catalog identifies Southern stingray (Hypanus americanus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side view shows a thin longitudinal blade and rounded seat; top shows the blade aligned on the tail. Bounds x ±0.0102, y -0.0089..0.0078, z -0.1090..0.0229."
+    },
+    "control_invariants": [
+      "Verify root remains seated when u is moved along a tapered tail."
+    ],
+    "modeling_limits": "Seen from the front it is only a small round seat, so check the side view for the blade. Only one control, so its shape cannot be changed beyond overall size.",
+    "reference_views": "research/phase_e/views/02.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.04,
+        "max": 0.35,
+        "basis": "Functional design band. A stingray's caudal spine is a long narrow blade. Basal seat and marginal barbs can widen it without making its transverse span comparable to its length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Dorsal stingray tail seat and flat spine with rounded recurved edge relief.",
+  "search_terms": "barbed caudal sting",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.24,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole spine, blade and root together.",
+      "at_min": "A short, thin blade about 60 percent of the default length.",
+      "at_max": "A long blade about 1.6 times the default length, with the same serrated edge."
+    }
+  },
+  "closest": [
+    "stinger",
+    "tail_flexible"
+  ],
+  "differs": "A flattened, serrated blade has an extended root running along the dorsal tail surface. The exposed edges and tail seat require a different construction from a terminal tapering sting.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1769 (barbed_caudal_sting)",
+  "limits": [
+    "Seen from the front it is only a small round seat, so check the side view for the blade.",
+    "Only one control, so its shape cannot be changed beyond overall size."
+  ]
+}

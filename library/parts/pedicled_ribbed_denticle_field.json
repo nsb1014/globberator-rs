@@ -1,0 +1,79 @@
+{
+  "id": "pedicled_ribbed_denticle_field",
+  "purpose": "A field of small raised denticles, each on a short stalk with a ribbed crown, in a regular grid. Use it for a textured skin field with individually raised points. Use plate for a continuous armour plate, and imbricated_scale_armor for overlapping scales.",
+  "spec_card": {
+    "reference_anatomy": "Magnified shark skin denticles with distinct stalks and three-ribbed swept crowns.",
+    "measurement_basis": "The catalog identifies Shortfin mako (Isurus oxyrinchus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Regular field of individually stalked, ribbed crowns with host gaps; top/side reveal repeated raised denticles. Measured mesh extents (x,y,z)=[0.0902, 0.0115, 0.0753]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "Between the minimum and the default tilt, the change is slight.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.45,
+        "basis": "Functional design band. A shark denticle field remains a low covering relative to the extent of skin it shields. Include the pedicles below the crown. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Magnified shark skin denticles with distinct stalks and three-ribbed swept crowns.",
+  "search_terms": "pedicled ribbed denticle field",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.57,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole denticle field.",
+      "at_min": "A small patch of tiny denticles.",
+      "at_max": "A large field of bigger denticles."
+    },
+    "tilt": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.2,
+      "changes": "Tilts the ribbed crowns upward and in one direction.",
+      "at_min": "Crowns lie nearly flat, only slightly flatter than the default.",
+      "at_max": "Crowns stand up and lean together, overlapping one another."
+    }
+  },
+  "closest": [
+    "plate",
+    "imbricated_scale_armor"
+  ],
+  "differs": "Each denticle rises on a buried pedicle to an exposed ribbed crown with a directed free margin. The continuous host skin remains visible between crowns at appropriate magnification.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1366 (pedicled_ribbed_denticle_field)",
+  "limits": [
+    "Between the minimum and the default tilt, the change is slight."
+  ]
+}

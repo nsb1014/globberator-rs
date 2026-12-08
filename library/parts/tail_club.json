@@ -1,0 +1,79 @@
+{
+  "id": "tail_club",
+  "purpose": "Rounded knob with spikes on each side, for a tail tip. Place it at the rear tip (u near 0).",
+  "spec_card": {
+    "reference_anatomy": "Rounded bony club with side spikes for the tail tip (ankylosaurus); place at the rear tip (u near 0).",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Tail terminus forms a broad rounded club with a clear taper into the stalk; bounds 0.5604 x 0.2798 x 0.2373."
+    },
+    "control_invariants": [
+      "Check club attachment and collision at tail rotation extremes."
+    ],
+    "modeling_limits": "The summary says knobbed, but the renders show a smooth ball with two spikes and no separate knobs. At spikes 0 the spikes are reduced to small points on each side.",
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.1,
+        "max": 4.0,
+        "basis": "Functional design band. Side knobs broaden the distal club in its horizontal striking plane. It needs a stout dorsoventral section as well."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Rounded bony club with side spikes for the tail tip (ankylosaurus); place at the rear tip (u near 0).",
+  "search_terms": "tail club",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "face",
+    "default_position": {
+      "u": 0.0,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole club.",
+      "at_min": "Small ball with short bumps.",
+      "at_max": "Large ball with long spikes."
+    },
+    "spikes": {
+      "min": 0.0,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Sets spike length and thickness on both sides of the ball.",
+      "at_min": "Only tiny points at the sides.",
+      "at_max": "Longer, thicker spikes pointing out to each side."
+    }
+  },
+  "closest": [
+    "wyvern_tail_spade",
+    "stinger"
+  ],
+  "differs": "A rounded terminal mass with lateral spikes gives a tail a blunt striking head.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:225 (tail_club)",
+  "limits": [
+    "The summary says knobbed, but the renders show a smooth ball with two spikes and no separate knobs.",
+    "At spikes 0 the spikes are reduced to small points on each side."
+  ]
+}

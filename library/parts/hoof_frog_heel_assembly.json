@@ -1,0 +1,102 @@
+{
+  "id": "hoof_frog_heel_assembly",
+  "purpose": "A rounded hoof with a recessed sole, a central frog and paired heel buttresses on the underside. Pick it over foot_hoof when heel-to-sole support matters; paw_padded is a padded paw.",
+  "spec_card": {
+    "reference_anatomy": "An equine single hoof with an outer wall, recessed sole, central frog, and heel structures.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/agguides/ansci/g02740.pdf#page=1"
+      }
+    ],
+    "measurement_basis": "Check wall, frog, and heel seating on an equine floor fixture. Preserve the single-hoof underside when comparing it with foot_hoof.",
+    "rest_pose": {
+      "default_shape": "An equine single hoof with an outer wall, recessed sole, central frog, and heel structures."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.45,
+        "max": 1.6,
+        "basis": "Functional design band for Domestic horse (Equus ferus caballus). A hoof capsule or shared load-bearing sole needs substantial transverse breadth while allowing a longer toe or a broad heel. A narrow rod fails this class-level support requirement."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "locomotion",
+  "summary": "Hoof with one concave sole, heel buttresses and central frog.",
+  "search_terms": "hoof frog heel assembly",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.04,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole hoof and its frog uniformly.",
+      "at_min": "A small hoof, about 45 percent of the default size.",
+      "at_max": "A large hoof, about twice the default size, with the same proportions."
+    },
+    "cup": {
+      "min": 0.25,
+      "max": 1.0,
+      "default": 0.67,
+      "changes": "Deepens the recess of the sole on the underside; very slight even from below.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 2.6% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 2.0% of the part's size from the default."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "unguligrade",
+    "contacts": {
+      "heel": [-0.0, -0.101, -0.08],
+      "sole": [-0.0, -0.1161, -0.0204],
+      "toe": [0.0, -0.103, 0.089]
+    }
+  },
+  "closest": [
+    "foot_hoof",
+    "splayed_two_toe_sole"
+  ],
+  "differs": "An inset V-shaped frog divides paired grooves and joins the rear heel buttresses inside the hollow sole. A rounded hoof or split count cannot encode an internal heel-to-sole support interface.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:489 (hoof_frog_heel_assembly)",
+  "limits": [
+    "The frog, heel buttresses and sole cup are on the underside; view them from below."
+  ]
+}

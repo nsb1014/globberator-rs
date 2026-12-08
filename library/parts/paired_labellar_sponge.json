@@ -1,0 +1,80 @@
+{
+  "id": "paired_labellar_sponge",
+  "purpose": "Two soft, grooved terminal lobes that spread side by side from a hinged proboscis. Pick it over mouth_trunk or mouth_palps when the mouth ends in two broad grooved pads for contact with a surface.",
+  "spec_card": {
+    "reference_anatomy": "two broad grooved terminal lobes on hinged proboscis",
+    "measurement_basis": "At full spread the middle cross-section of each finished pad has 14 resolved grooves at median pitch 0.00747. The middle groove measures 0.08172 across the inner 84% of the pad length.",
+    "rest_pose": {
+      "underside": "Both pads present a field of shallow, mouthward-curving grooves when spread on the feeding stalk."
+    },
+    "control_invariants": [
+      "The two pads fold toward each other at minimum spread and retain separate contact faces."
+    ],
+    "modeling_limits": "These are macroscopic surface grooves. Fine pseudotracheal branches and fluid transport are outside the model.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1,
+        "max": 4,
+        "basis": "Functional design target. When deployed, both labellar contact surfaces span more laterally than the short terminal stalk and pads hang vertically. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "feeding",
+  "summary": "Two soft labellar lobes unfold to expose grooved ventral faces.",
+  "search_terms": "paired labellar sponge",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole sponge.",
+      "at_min": "Small pair of lobes on a short stalk.",
+      "at_max": "Large lobes on a thicker stalk."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.9,
+      "changes": "Tilts the lobes from folded together to lying side by side.",
+      "at_min": "The two pads hang close together on either side of the stalk.",
+      "at_max": "Almost the same as the default; the lobes lie side by side."
+    }
+  },
+  "closest": [
+    "mouth_trunk",
+    "mouth_palps"
+  ],
+  "differs": "Two broad terminal lobes spread side by side from a hinged proboscis and present a channelled contact face to the substrate.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1176 (paired_labellar_sponge)",
+  "limits": [
+    "These are macroscopic surface grooves. Fine pseudotracheal branches and fluid transport are outside the model."
+  ]
+}

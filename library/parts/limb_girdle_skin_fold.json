@@ -1,0 +1,81 @@
+{
+  "id": "limb_girdle_skin_fold",
+  "purpose": "A shoulder skin patch with a sculpted overhang and a crease along it. Pick it for a flap of skin at the limb girdle; plate and carapace are closest but are hard armor, not skin folds.",
+  "spec_card": {
+    "reference_anatomy": "Shoulder skin patch with a sculpted overhang and flex crease.",
+    "measurement_basis": "The catalog identifies Greater one-horned rhinoceros (Rhinoceros unicornis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Long sculpted fold with adjacent crease is visible in side; front/top show patch thickness and paired placement. Measured mesh extents (x,y,z)=[0.1226, 0.718, 0.3411]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "stride has only a small visible effect in these views; the outline and crease shift slightly and the overall shape stays the same.",
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.03,
+        "max": 0.6,
+        "basis": "Functional design band. A transverse fold overlaps the skin of the limb girdle. Its outward bulk should be appreciably less than the footprint. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Shoulder skin patch with a sculpted overhang and flex crease.",
+  "search_terms": "limb girdle skin fold",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.7,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole skin patch uniformly.",
+      "at_min": "A small, thin patch, about 45 percent of the default size.",
+      "at_max": "A large patch, about twice the default size, with the same proportions."
+    },
+    "stride": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Shifts the curve of the overhang and its crease slightly.",
+      "at_min": "A narrow, slightly upright lens with the crease along its near edge.",
+      "at_max": "A narrow lens that bows slightly more, with the crease along its near edge."
+    }
+  },
+  "closest": [
+    "plate",
+    "carapace",
+    "leg_plantigrade"
+  ],
+  "differs": "An external ridge has an adjacent deep crease running from a torso-fixed end onto the moving upper limb. In motion one lip can ride over the other while the continuous crease changes depth.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:842 (limb_girdle_skin_fold)",
+  "limits": [
+    "stride has only a small visible effect in these views; the outline and crease shift slightly and the overall shape stays the same."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "plate",
+  "purpose": "A single upright armour plate standing from the body surface. Pick it for one raised plate, usually placed in a row along the back.",
+  "spec_card": {
+    "reference_anatomy": "A single generic upright armor plate with a broad seat.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "side": "Side gives a broad tapered profile with a rounded edge. Front and top give a narrow cross section."
+    },
+    "control_invariants": [
+      "Place on a neutral dorsum and measure thickness-to-height and root penetration at both lean extremes."
+    ],
+    "modeling_limits": "At height 3 the plate is a very tall, thin spike. At width 2.5 the plate becomes a broad, slanted face that reads as flat rather than upright.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.035,
+        "max": 0.6,
+        "basis": "Functional design band. An upright stegosaur plate requires broad lateral surfaces separated by a much narrower cross section."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Upright armor plate (stegosaurus back plates).",
+  "search_terms": "plate",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "height": {
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Raises or lowers the plate, changing its length from base to tip.",
+      "at_min": "A short, stubby oval that sits close to the surface.",
+      "at_max": "A very tall, narrow blade standing well off the surface."
+    },
+    "width": {
+      "min": 0.3,
+      "max": 2.5,
+      "default": 1.0,
+      "changes": "Changes the breadth of the plate across its face.",
+      "at_min": "A narrow, thin plate with a sharp edge.",
+      "at_max": "A broad plate whose face tilts across the view in the three-quarter render."
+    },
+    "lean": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": -0.2,
+      "changes": "Shifts the tip sideways, tilting the top of the plate off its base.",
+      "at_min": "The tip is pulled to one side, so the plate looks sharply tilted.",
+      "at_max": "The tip is pulled to the other side, so the plate looks tilted the opposite way."
+    }
+  },
+  "closest": [
+    "carapace",
+    "crest_dorsal"
+  ],
+  "differs": "An individual upright armor plate rises from a narrow dorsal seat. Separate placements can vary the size and spacing of successive plates.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:15 (plate)",
+  "limits": [
+    "At height 3 the plate is a very tall, thin spike.",
+    "At width 2.5 the plate becomes a broad, slanted face that reads as flat rather than upright."
+  ]
+}

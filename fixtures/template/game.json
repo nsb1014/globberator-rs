@@ -1,0 +1,432 @@
+{
+  "sidecar": {
+    "format": "globberator3js.asset",
+    "version": 1,
+    "name": "Template",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "metersPerUnit": 0.50166,
+    "scaleSource": "withers = 0.5 m",
+    "lods": [
+      {
+        "name": "Template_LOD0",
+        "triangles": 20000,
+        "vertices": 11944
+      },
+      {
+        "name": "Template_LOD1",
+        "triangles": 7998,
+        "vertices": 5583
+      },
+      {
+        "name": "Template_LOD2",
+        "triangles": 3000,
+        "vertices": 2399
+      }
+    ],
+    "material": {
+      "baseColor": "Template_basecolor.png",
+      "normal": "Template_normal.png",
+      "orm": "Template_orm.png",
+      "normalConvention": "glTF / OpenGL (+Y green)",
+      "ormChannels": "R occlusion, G roughness, B metalness"
+    },
+    "skeleton": {
+      "root": "root",
+      "bones": 36,
+      "sockets": [
+        "socket_head",
+        "socket_mouth",
+        "socket_fore_L",
+        "socket_fore_R",
+        "socket_hind_L",
+        "socket_hind_R",
+        "socket_tail_tip"
+      ]
+    },
+    "sockets": [
+      {
+        "name": "socket_head",
+        "bone": "head",
+        "position": [
+          0,
+          0.55535,
+          0.24581
+        ]
+      },
+      {
+        "name": "socket_mouth",
+        "bone": "head",
+        "position": [
+          0,
+          0.53529,
+          0.38628
+        ]
+      },
+      {
+        "name": "socket_fore_L",
+        "bone": "fore_paw_L",
+        "position": [
+          0.06512,
+          0,
+          0.10505
+        ]
+      },
+      {
+        "name": "socket_fore_R",
+        "bone": "fore_paw_R",
+        "position": [
+          -0.06512,
+          0,
+          0.10505
+        ]
+      },
+      {
+        "name": "socket_hind_L",
+        "bone": "hind_paw_L",
+        "position": [
+          0.05713,
+          0,
+          -0.42906
+        ]
+      },
+      {
+        "name": "socket_hind_R",
+        "bone": "hind_paw_R",
+        "position": [
+          -0.05713,
+          0,
+          -0.42906
+        ]
+      },
+      {
+        "name": "socket_tail_tip",
+        "bone": "tail_tip",
+        "position": [
+          0,
+          0.6859,
+          -0.43749
+        ]
+      }
+    ],
+    "collision": {
+      "body": {
+        "type": "capsule",
+        "axis": "z",
+        "center": [
+          0.0001,
+          0.4478,
+          -0.0053
+        ],
+        "radius": 0.1827,
+        "height": 0.8275,
+        "halfSegment": 0.231
+      },
+      "controller": {
+        "type": "capsule",
+        "axis": "y",
+        "center": [
+          0,
+          0.3477,
+          -0.0391
+        ],
+        "radius": 0.1097,
+        "height": 0.6953
+      },
+      "bounds": {
+        "min": [
+          -0.1097,
+          0,
+          -0.4867
+        ],
+        "max": [
+          0.1097,
+          0.6953,
+          0.4085
+        ]
+      }
+    },
+    "clips": {
+      "idle": {
+        "type": "idle",
+        "loop": true,
+        "duration": 4,
+        "speed": 0,
+        "rootMotion": false,
+        "events": []
+      },
+      "walk": {
+        "type": "locomotion",
+        "loop": true,
+        "duration": 0.6,
+        "speed": 0.6743,
+        "rootMotion": false,
+        "events": [
+          {
+            "time": 0,
+            "phase": 0,
+            "type": "footdown",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.072,
+            "phase": 0.12,
+            "type": "footup",
+            "foot": "hind_R"
+          },
+          {
+            "time": 0.15,
+            "phase": 0.25,
+            "type": "footdown",
+            "foot": "fore_R"
+          },
+          {
+            "time": 0.222,
+            "phase": 0.37,
+            "type": "footup",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.3,
+            "phase": 0.5,
+            "type": "footdown",
+            "foot": "hind_R"
+          },
+          {
+            "time": 0.372,
+            "phase": 0.62,
+            "type": "footup",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.45,
+            "phase": 0.75,
+            "type": "footdown",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.522,
+            "phase": 0.87,
+            "type": "footup",
+            "foot": "fore_R"
+          }
+        ],
+        "gait": {
+          "period": 0.6,
+          "duty": 0.62,
+          "offsets": {
+            "hind_L": 0,
+            "fore_L": 0.25,
+            "hind_R": 0.5,
+            "fore_R": 0.75
+          },
+          "stride": 0.2508
+        }
+      },
+      "trot": {
+        "type": "locomotion",
+        "loop": true,
+        "duration": 0.4,
+        "speed": 1.6722,
+        "rootMotion": false,
+        "events": [
+          {
+            "time": 0,
+            "phase": 0,
+            "type": "footdown",
+            "foot": "fore_R"
+          },
+          {
+            "time": 0,
+            "phase": 0,
+            "type": "footdown",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.18,
+            "phase": 0.45,
+            "type": "footup",
+            "foot": "fore_R"
+          },
+          {
+            "time": 0.18,
+            "phase": 0.45,
+            "type": "footup",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.2,
+            "phase": 0.5,
+            "type": "footdown",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.2,
+            "phase": 0.5,
+            "type": "footdown",
+            "foot": "hind_R"
+          },
+          {
+            "time": 0.38,
+            "phase": 0.95,
+            "type": "footup",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.38,
+            "phase": 0.95,
+            "type": "footup",
+            "foot": "hind_R"
+          }
+        ],
+        "gait": {
+          "period": 0.4,
+          "duty": 0.45,
+          "offsets": {
+            "hind_L": 0,
+            "fore_R": 0,
+            "hind_R": 0.5,
+            "fore_L": 0.5
+          },
+          "stride": 0.301
+        }
+      },
+      "run": {
+        "type": "locomotion",
+        "loop": true,
+        "duration": 0.3,
+        "speed": 2.7472,
+        "rootMotion": false,
+        "events": [
+          {
+            "time": 0,
+            "phase": 0,
+            "type": "footdown",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.054,
+            "phase": 0.18,
+            "type": "footup",
+            "foot": "hind_R"
+          },
+          {
+            "time": 0.084,
+            "phase": 0.28,
+            "type": "footup",
+            "foot": "hind_L"
+          },
+          {
+            "time": 0.12,
+            "phase": 0.4,
+            "type": "footdown",
+            "foot": "fore_R"
+          },
+          {
+            "time": 0.15,
+            "phase": 0.5,
+            "type": "footdown",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.204,
+            "phase": 0.68,
+            "type": "footup",
+            "foot": "fore_R"
+          },
+          {
+            "time": 0.234,
+            "phase": 0.78,
+            "type": "footup",
+            "foot": "fore_L"
+          },
+          {
+            "time": 0.27,
+            "phase": 0.9,
+            "type": "footdown",
+            "foot": "hind_R"
+          }
+        ],
+        "gait": {
+          "period": 0.3,
+          "duty": 0.28,
+          "offsets": {
+            "hind_L": 0,
+            "hind_R": 0.1,
+            "fore_L": 0.5,
+            "fore_R": 0.6
+          },
+          "stride": 0.2308
+        }
+      },
+      "sniff": {
+        "type": "action",
+        "loop": true,
+        "duration": 3.6,
+        "speed": 0,
+        "rootMotion": false,
+        "events": [
+          {
+            "time": 0.936,
+            "phase": 0.26,
+            "type": "sniff"
+          },
+          {
+            "time": 2.664,
+            "phase": 0.74,
+            "type": "sniff"
+          }
+        ]
+      }
+    }
+  },
+  "game": {
+    "lods": [
+      {
+        "name": "Template_LOD0",
+        "triangles": 20000,
+        "vertices": 11944
+      },
+      {
+        "name": "Template_LOD1",
+        "triangles": 7998,
+        "vertices": 5583
+      },
+      {
+        "name": "Template_LOD2",
+        "triangles": 3000,
+        "vertices": 2399
+      }
+    ],
+    "atlas": {
+      "width": 660,
+      "height": 631,
+      "charts": 82,
+      "atlases": 1,
+      "resolution": 512,
+      "padding": 2
+    },
+    "texture": {
+      "size": 512,
+      "texels": 121371,
+      "coverage": 0.4629936218261719,
+      "missRate": 0,
+      "cage": 0.0346350785446141
+    },
+    "timings": {
+      "lod": 3601,
+      "bake": 5518
+    }
+  },
+  "validation": {
+    "validator": "2.0.0-dev.3.10",
+    "errors": 2,
+    "warnings": 0,
+    "infos": 0,
+    "messages": [
+      "error ACCESSOR_VECTOR3_NON_UNIT /meshes/1/primitives/0/attributes/TANGENT: Vector3 at accessor indices 3228..3230 is not of unit length: 0.",
+      "error ACCESSOR_VECTOR3_NON_UNIT /meshes/2/primitives/0/attributes/TANGENT: Vector3 at accessor indices 1572..1574 is not of unit length: 0."
+    ]
+  }
+}

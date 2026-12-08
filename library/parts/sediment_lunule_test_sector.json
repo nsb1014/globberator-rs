@@ -1,0 +1,80 @@
+{
+  "id": "sediment_lunule_test_sector",
+  "purpose": "A flat, rigid ring-shaped plate with one elongated central window and radial ridges on its top. Pick it over the listed parts when a flat rigid plate with a single open window is needed.",
+  "spec_card": {
+    "reference_anatomy": "flat rigid test sector with one elongated open lunule",
+    "measurement_basis": "The catalog identifies Five-slotted sand dollar (Mellita quinquiesperforata) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top unambiguously shows one full-depth elongated window with radial surface ridges; front/side show thin rigid plate. Bounds 0.0800 x 0.0126 x 0.0960."
+    },
+    "control_invariants": [
+      "Surface-fit at u=0.5 theta=90; verify window remains through-hole as width changes 0.72..1.28."
+    ],
+    "modeling_limits": "The plate is thin compared with its outline, so it reads as a flat sheet from the front.",
+    "reference_views": "research/phase_e/views/32.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.015,
+        "max": 0.4,
+        "basis": "Functional design band. The dorsoventrally flattened sand-dollar skeleton contains a full-depth lunule. Preserve a thin plate around it. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "A flattened rigid sand dollar test sector around one fully open lunule.",
+  "search_terms": "elongate aperture with unequal face contours through a rigid test plate",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the plate and its window uniformly.",
+      "at_min": "A small, flat plate with a small window.",
+      "at_max": "A large, flat plate with a large window."
+    },
+    "width": {
+      "min": 0.72,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Widens or narrows the slot through the plate; clearest from above.",
+      "at_min": "0.72: a narrow slot.",
+      "at_max": "1.28: a wider slot."
+    }
+  },
+  "closest": [
+    "urchin_test",
+    "plate",
+    "gill_slits"
+  ],
+  "differs": "An elongated full-depth window interrupts a flattened rigid test and carries a rounded load-bearing rim through the wall.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1857 (sediment_lunule_test_sector)",
+  "limits": [
+    "The plate is thin compared with its outline, so it reads as a flat sheet from the front."
+  ]
+}

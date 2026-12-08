@@ -1,0 +1,113 @@
+{
+  "id": "oral_arms",
+  "purpose": "Frilled feeding arms descend from the lobed mouth of a short manubrium. Place them at the center of a jellyfish bell underside.",
+  "spec_card": {
+    "reference_anatomy": "frilled feeding arms hanging from a central disc",
+    "measurement_basis": "On the 0.410-radius neutral bell the fitted mouth center lies 0.00858 from its axis. The count control builds two through five lips and arms together.",
+    "rest_pose": {
+      "ventral": "Four frilled arms descend from four mouth lobes at the center of the bell underside at the default count."
+    },
+    "control_invariants": [
+      "The manubrium meets the bell at arm scales 0.8 and 1.15. Each of the four default arms intersects the mouth collar."
+    ],
+    "modeling_limits": "The oral opening is a blind recess. The part supplies external feeding anatomy and omits the gastrovascular cavity.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.8,
+        "max": 1.25,
+        "basis": "Functional design target. Four frilled arms should surround the bell axis rather evenly at rest. Allow edge frills and unequal droop to perturb the two horizontal spans by up to about one-quarter. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      },
+      {
+        "metric": "radial_element_count",
+        "min": 4,
+        "max": 4,
+        "basis": "The original medusa catalog records four arms about a central manubrium. Count distinct finished element axes."
+      },
+      {
+        "metric": "smallest_pitch/turn",
+        "min": 0.2,
+        "max": 0.3,
+        "basis": "The original medusa catalog records four arms about a central manubrium. One sector of a regular 4-element array occupies 1/4 turn. Allow ±20% of one sector for curvature and a noncircular mouth when measuring the mean axis of each element."
+      },
+      {
+        "metric": "largest_pitch/turn",
+        "min": 0.2,
+        "max": 0.3,
+        "basis": "The original medusa catalog records four arms about a central manubrium. One sector of a regular 4-element array occupies 1/4 turn. Allow ±20% of one sector for curvature and a noncircular mouth when measuring the mean axis of each element."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Frilled arms hanging from a central disc, placed under a bell.",
+  "search_terms": "oral arms",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": -90.0
+    },
+    "symmetry": "radial",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.67,
+      "overlap": [
+        "Manubrium base and the central subumbrellar floor, where the arms join the manubrium",
+        "Central subumbrellar cavity, the apex of the core bell"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the arms and disc uniformly.",
+      "at_min": "A small set of short arms.",
+      "at_max": "A large set of arms, about three times the default size."
+    },
+    "frill": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Sets the wavy frill along each arm.",
+      "at_min": "Smooth, straight arms with a narrow, ribbon-like shape.",
+      "at_max": "Arms with deep, rounded lobes along their length."
+    },
+    "count": {
+      "min": 2,
+      "max": 5,
+      "default": 4,
+      "whole_numbers": true,
+      "changes": "Sets the number of arms: 2, 3, 4 or 5. Each whole number adds one arm.",
+      "at_min": "Two arms hanging down from the disc.",
+      "at_max": "Five arms spread around the disc."
+    }
+  },
+  "closest": [
+    "tentacle_fringe",
+    "dendritic_oral_collecting_tentacle"
+  ],
+  "differs": "Broad frilled arms descend from a common central disc beneath a bell. Their central attachment leaves the bell margin free.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:369 (oral_arms)",
+  "limits": [
+    "The oral opening is a blind recess. The part supplies external feeding anatomy and omits the gastrovascular cavity."
+  ]
+}

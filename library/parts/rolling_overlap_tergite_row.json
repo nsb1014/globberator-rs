@@ -1,0 +1,80 @@
+{
+  "id": "rolling_overlap_tergite_row",
+  "purpose": "Three overlapping arched plates in a row that curl with the trunk joints. Pick it for a segmented, rolling armour row; use carapace for a single continuous shell.",
+  "spec_card": {
+    "reference_anatomy": "three overlapping arched tergites for rolling trunk armor",
+    "measurement_basis": "The catalog identifies Common pill woodlouse (Armadillidium vulgare) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Three separate overlapping arches are visible from above. Front exposes their common open vault without the terminal shields visible on rolling_trunk_band_armor."
+    },
+    "control_invariants": [
+      "Mount on a neutral jointed trunk. Measure overlap across the curl range and verify the three arches remain seated."
+    ],
+    "modeling_limits": "At curl 1 the arches wrap almost into a closed ring, so the separate plates are hard to read.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.05,
+        "max": 0.85,
+        "basis": "Functional design band. Successive woodlouse arches form a longitudinal body section. Allow enough vault to wrap the dorsum without a taller-than-long assembly. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Three overlapping arch plates curl with the trunk joints of a pill woodlouse.",
+  "search_terms": "rolling overlap tergite row",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole row of plates together.",
+      "at_min": "A small row of arches, about half the default width.",
+      "at_max": "A large row of arches, about 1.8 times the default width."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.36,
+      "changes": "Bends the row of arched plates along the trunk, so the plates wrap around each other.",
+      "at_min": "The arches form a shallow open curve, with the three plates separated and each visible.",
+      "at_max": "The arches curl back over the body, forming a deep, nearly enclosed dome with the plates overlapping."
+    }
+  },
+  "closest": [
+    "carapace",
+    "chiton_valved_dorsum",
+    "imbricated_scale_armor"
+  ],
+  "differs": "Adjacent arched tergites and their lateral flanges maintain overlap as the ventral joints flex and the dorsal series wraps around a tight curve.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1756 (rolling_overlap_tergite_row)",
+  "limits": [
+    "At curl 1 the arches wrap almost into a closed ring, so the separate plates are hard to read."
+  ]
+}

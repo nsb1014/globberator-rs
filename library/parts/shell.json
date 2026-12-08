@@ -1,0 +1,88 @@
+{
+  "id": "shell",
+  "purpose": "A domed shell with a rolled rim and shallow plate grooves, seated on the back. Use it to cover the top of the body with one rigid dome.",
+  "spec_card": {
+    "reference_anatomy": "A generic dorsal dome with rolled rim and shallow plate relief.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "top": "Top resolves the broad rim and shallow central division. Side and front show a low dome and continuous flared rim."
+    },
+    "control_invariants": [
+      "Measure dome height relative to rim width and inspect rim seating on a neutral body across shell size controls."
+    ],
+    "modeling_limits": "The part is a closed oval with the rim at its middle; the lower half is meant to sink into the body, so set offset or scale so only the dome shows. Plate grooves are shallow and few; they read best on low domes. Very slow to build at large sizes.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.08,
+        "max": 0.8,
+        "basis": "Functional design band. A dorsal shell is a vaulted cover with a broad rolled rim. Curvature should leave a lower side than plan profile."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Domed shell or carapace with plate grooves (turtles, beetles, armadillos).",
+  "search_terms": "shell",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "width": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Stretches the shell from side to side.",
+      "at_min": "A narrow oval shell, less than half the default width.",
+      "at_max": "A wide, flat-looking disc three times the default width."
+    },
+    "length": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Stretches the shell from front to back.",
+      "at_min": "A short, nearly round shell.",
+      "at_max": "A long, narrow oval three times the default length."
+    },
+    "height": {
+      "min": 0.3,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Raises or lowers the dome above and below the rim.",
+      "at_min": "A low, flat disc with the grooves showing across its top.",
+      "at_max": "A tall egg shape; the dome rises well above the rim and bulges as far below it."
+    }
+  },
+  "closest": [
+    "carapace",
+    "rolling_trunk_band_armor"
+  ],
+  "differs": "A domed covering encloses a substantial body volume and carries grooves across the outer surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:43 (shell)",
+  "limits": [
+    "The part is a closed oval with the rim at its middle; the lower half is meant to sink into the body, so set offset or scale so only the dome shows.",
+    "Plate grooves are shallow and few; they read best on low domes.",
+    "Very slow to build at large sizes."
+  ]
+}

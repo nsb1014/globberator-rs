@@ -1,0 +1,102 @@
+{
+  "id": "inward_claw_bearing_forefoot",
+  "purpose": "A forefoot with three rounded digits and a fatty pad on the outer side, for a foot that bears weight on its knuckles. Pick it over paw_padded when the foot should be a knuckle-bearing forefoot rather than a padded paw.",
+  "spec_card": {
+    "reference_anatomy": "A giant anteater forefoot with flexed claws, a distinct lateral pad, and a support surface away from the tips.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15861420/"
+      }
+    ],
+    "measurement_basis": "Mount in a load-bearing pose on a marked plane, locating the lateral pad and confirming that the claw tips clear the support surface.",
+    "rest_pose": {
+      "default_shape": "A giant anteater forefoot with flexed claws, a distinct lateral pad, and a support surface away from the tips."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.4,
+        "max": 1.75,
+        "basis": "Functional design band for Giant anteater (Myrmecophaga tridactyla). The broad front contact surface occupies a substantial fraction of the digit reach; the digging claw or flexed support digits can alter length."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Knuckle-bearing forefoot with claws folded inward.",
+  "search_terms": "inward claw bearing forefoot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.029,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole forefoot uniformly.",
+      "at_min": "A very small foot, about 45 percent of the default size.",
+      "at_max": "A large foot, about twice the default size, with the same proportions."
+    },
+    "flex": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.65,
+      "changes": "Folds the claws inward under the toes; seen from below.",
+      "at_min": "0: the claws lie along the underside of the toes.",
+      "at_max": "1: the claws fold further in toward the sole."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "knuckle",
+    "contacts": {
+      "heel": [0.0373, -0.0734, 0.0111],
+      "sole": [0.005, -0.0961, 0.0522],
+      "toe": [0.004, -0.0885, 0.0851]
+    }
+  },
+  "closest": [
+    "paw_padded",
+    "leg_plantigrade",
+    "claws"
+  ],
+  "differs": "The long digit claws turn in beneath the forefoot while a dorsal knuckle contact bears weight. The contact plane and resting claw recess are on different sides of the flexed digit chain.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:919 (inward_claw_bearing_forefoot)",
+  "limits": [
+    "The claws are not visible in these renders, so their inward folding cannot be judged from them."
+  ]
+}

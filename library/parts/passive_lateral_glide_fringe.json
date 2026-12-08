@@ -1,0 +1,79 @@
+{
+  "id": "passive_lateral_glide_fringe",
+  "purpose": "A shallow, flexible skin sheet along the flank and limb edge, with no rib spars. Use it for a passive gliding membrane on a lizard-like body. Use frill for a raised neck or head frill, and reptile_rib_patagium for a membrane held out by extended ribs.",
+  "spec_card": {
+    "reference_anatomy": "lizard-like flank/limb-edge passive gliding fringe; shallow compliant skin without ribs",
+    "measurement_basis": "The catalog names Kuhl's flying gecko (Gekko kuhli) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The top view resolves a narrow continuous sheet and the side view confirms its shallow profile. The span relative to an installed flank still needs measurement."
+    },
+    "control_invariants": [
+      "Static fixture: render size 1.0 at spread 0.88 and 1.0, then measure exposed sheet width from flank to free edge in side/three-quarter view. Keep it passive; no linkage should be inferred."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Kuhl's flying gecko (Gekko kuhli). A narrow projecting edge, row or ribbon follows a substantially longer attachment or support line. Allow relief, overlap and slight curvature through the load-bearing thickness."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Shallow compliant skin fringe without projecting rib spars.",
+  "search_terms": "passive lateral glide fringe",
+  "function": "fly",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.48,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole skin sheet.",
+      "at_min": "A small, short sheet along the flank.",
+      "at_max": "A large sheet that extends much further along the body."
+    },
+    "spread": {
+      "min": 0.28,
+      "max": 1.0,
+      "default": 0.88,
+      "changes": "Widens the skin sheet away from the body.",
+      "at_min": "A narrow, thin sliver lying close to the body.",
+      "at_max": "A wide, flat sheet, only slightly wider than at the default."
+    }
+  },
+  "closest": [
+    "frill",
+    "reptile_rib_patagium"
+  ],
+  "differs": "A shallow passive skin sheet follows the flank and limb margins without an extended rib fan.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:352 (passive_lateral_glide_fringe)",
+  "limits": [
+    "Between the default spread and the maximum, the sheet widens only slightly."
+  ]
+}

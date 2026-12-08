@@ -1,0 +1,80 @@
+{
+  "id": "distal_tentacle_club",
+  "purpose": "A thin strike stalk that broadens into a flattened grip club with sucker zones on one face, for grasping prey. Pick it over arm_hydrostatic or suckers when a single narrow stalk with a grip club at its tip is needed.",
+  "spec_card": {
+    "reference_anatomy": "thin strike stalk ending in flattened sucker club",
+    "measurement_basis": "The catalog identifies European squid (Loligo vulgaris) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side shows a very thin stalk expanding into a long club; top exposes the expanded face and repeated sucker texture, distinguishing it from a uniform arm."
+    },
+    "control_invariants": [
+      "On body host, verify club width is at least 2x stalk width and sucker zones remain on one face in side/top views."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/08.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. The carrier stalk and sucker-bearing club form one elongated strike assembly. Require at least three club widths over its forward reach. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Squid strike stalk with a broadened distal sucker club.",
+  "search_terms": "narrow strike stalk broadening into a flattened distal club",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the stalk and club uniformly.",
+      "at_min": "Short thin stalk with a small club.",
+      "at_max": "Long stalk with a broader club and visible suckers."
+    },
+    "breadth": {
+      "min": 0.84,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Intended to widen or narrow the club across its face.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 0.8% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 1.1% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "arm_hydrostatic",
+    "suckers",
+    "nautilus_digital_tentacles"
+  ],
+  "differs": "A narrow strike stalk carries a flattened, expanded distal grip club with discrete sucker zones on one face.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:582 (distal_tentacle_club)",
+  "limits": [
+    "breadth has no clearly visible effect in these renders.",
+    "The club is too small in the front view to judge; use the three-quarter view."
+  ]
+}

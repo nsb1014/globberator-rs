@@ -1,0 +1,102 @@
+{
+  "id": "elytron",
+  "purpose": "Hard, domed wing case over the back of the abdomen that hinges up for flight. Use it for a shell-like cover that lifts open, not a flexible wing.",
+  "spec_card": {
+    "reference_anatomy": "paired beetle elytra: hard domed wing cases meeting at dorsal midline",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "Closed default bounds are about 0.262 x 0.112 x 0.644, with explicit dorsal-midline sink/overlap. Dome 0.8 gives a shell and open_deg 0 is closed; open_deg up to 60 provides the intended hinge pose. It is a rigid protective cover, not a flexible flight wing."
+    },
+    "control_invariants": [
+      "Static fixture: measure midline gap/overlap at open_deg 0 and projected case angle at 60, checking that the pair meets without a gap when closed and clears the insect wing beneath. Hinge angle is a static pose control, not a linkage claim."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Functional design band for paired beetle elytra: hard domed wing cases meeting at dorsal midline. A projecting plate, contact pad or fringe needs a broad working face. Its short dimension includes the arch, return or proximal seat and should remain narrower than the working span."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Hard domed wing case over the abdomen, meeting its twin on the midline; hinges up and out for flight.",
+  "search_terms": "elytron",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.42,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.12,
+      "overlap": [
+        "dorsal midline, scutellum, z -0.02 to 0.02, x 0 to 0.04"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole wing case.",
+      "at_min": "A small cap, a fraction of the default size.",
+      "at_max": "A large cover over the back, about three times the default size."
+    },
+    "dome": {
+      "min": 0.2,
+      "max": 1.5,
+      "default": 0.8,
+      "changes": "Raises the crown of the case from a flat plate to a tall dome.",
+      "at_min": "A very low, flat plate.",
+      "at_max": "A tall, rounded dome, taller than the default."
+    },
+    "open_deg": {
+      "min": 0,
+      "max": 60,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Lifts the case on its hinge along the back, in degrees.",
+      "at_min": "The case lies flat over the back, closed.",
+      "at_max": "The case is raised steeply on its hinge, standing tilted up and narrow from the front."
+    },
+    "vault": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Turns the case from a rounded shell into a flatter, tilted cover whose outer edge drops lower.",
+      "at_min": "The default rounded shell.",
+      "at_max": "A low, flat cover tilted sideways, with its outer edge lower than the crown."
+    }
+  },
+  "closest": [
+    "carapace",
+    "stiff_to_membranous_forewing"
+  ],
+  "differs": "Each domed cover meets its mate at a straight midline seam and hinges outward to uncover the flight wings.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:505 (elytron)",
+  "limits": [
+    "At dome 0.2 the case is a flat plate and reads as a thin cover."
+  ]
+}

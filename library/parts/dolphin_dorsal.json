@@ -1,0 +1,70 @@
+{
+  "id": "dolphin_dorsal",
+  "purpose": "Tall, hooked dorsal fin for the back of a dolphin-like swimmer. Use it for one fin with a wide base and a curved, pointed tip.",
+  "spec_card": {
+    "reference_anatomy": "Dolphin/cetacean falcate dorsal fin: one tall hooked fin with a wide body-root base.",
+    "measurement_basis": "Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "side": "The default dorsal fin has a broad chord and a deeply seated base beneath a pointed, rearward-curved tip."
+    },
+    "control_invariants": [
+      "Size changes chord, root depth, thickness and exposed height proportionally. The central root remains embedded at both size limits on the comparison body."
+    ],
+    "modeling_limits": "The falcate outline is fixed. Its broad, deeply seated base needs a host with enough depth.",
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.015,
+        "max": 0.6,
+        "basis": "Functional design band for Dolphin/cetacean falcate dorsal fin: one tall hooked fin with a wide body-root base. A median blade or bank of blades works in the sagittal plane. Its root and any included axial core can thicken that plane but must leave the transverse envelope substantially narrower than the vertical one."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Falcate bottlenose dorsal fin with a wide base.",
+  "search_terms": "dolphin cetacean swept falcate dorsal fin",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.49,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole fin: height, length and base width together.",
+      "at_min": "A small fin, much smaller than the default, with the same hooked shape.",
+      "at_max": "A large fin, well above the default size, with a long hooked tip."
+    }
+  },
+  "closest": [
+    "fin_median"
+  ],
+  "differs": "A broad, deeply seated base leads to a falcate tip above a concave trailing edge. Its long root chord remains broad relative to fin height.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/pilots.py:45 (dolphin_dorsal)",
+  "limits": [
+    "The falcate outline is fixed. Its broad, deeply seated base needs a host with enough depth."
+  ]
+}

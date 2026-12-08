@@ -1,0 +1,95 @@
+{
+  "id": "fin_median",
+  "purpose": "Tall, upright fin on the midline of the back, with a curved trailing edge. Use it for a single sail-like fin; set ventral to 1 to put it on the underside.",
+  "spec_card": {
+    "reference_anatomy": "Generic median dorsal (or flipped anal) fin: upright swept triangular sail on the body midline.",
+    "measurement_basis": "Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "side": "The default median sail rises from a shallow root. Sweep moves its tip fore or aft and ventral flips the sail to the underside."
+    },
+    "control_invariants": [
+      "Changing sweep keeps the mount chord and thickness nearly constant. The tip crosses from forward to aft over the sweep range."
+    ],
+    "modeling_limits": "The shallow root needs extra inset when a long fin spans a convex body. Size 3 needed a 0.09 inset to cover the full root on the comparison body.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.015,
+        "max": 0.6,
+        "basis": "Functional design band for Generic median dorsal (or flipped anal) fin: upright swept triangular sail on the body midline. A median blade or bank of blades works in the sagittal plane. Its root and any included axial core can thicken that plane but must leave the transverse envelope substantially narrower than the vertical one."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Upright swept triangular fin on the midline; ventral flips it under the body as an anal fin.",
+  "search_terms": "dorsal fin top midline back sail",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.407,
+      "theta": -90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "dorsal midline of the trunk core, above the pectoral region",
+        "dorsal caudal-trunk core, posterior to the first dorsal"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole fin.",
+      "at_min": "A small fin, a short sliver with a curved edge.",
+      "at_max": "A tall fin, about three times the default size, with a long tip."
+    },
+    "sweep": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Moves the fin's tip forward or back, changing how much the trailing edge curves.",
+      "at_min": "A more even triangle; the tip sits over the middle of the base with a fairly straight rear edge.",
+      "at_max": "A hooked fin with the tip swept back and a deep concave trailing edge; close to the default."
+    },
+    "ventral": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Flips the fin from the top of the back (0) to the underside (1).",
+      "at_min": "The fin stands up from the back, as in the default.",
+      "at_max": "The fin points down from the belly and hangs below the body."
+    }
+  },
+  "closest": [
+    "dolphin_dorsal",
+    "segmented_spinelet_dorsal"
+  ],
+  "differs": "A single triangular midline foil has an adjustable rearward sweep and can project ventrally as an anal fin. Its root chord is shorter relative to height than the dolphin dorsal.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:601 (fin_median)",
+  "limits": [
+    "The shallow root needs extra inset when a long fin spans a convex body. Size 3 needed a 0.09 inset to cover the full root on the comparison body."
+  ]
+}

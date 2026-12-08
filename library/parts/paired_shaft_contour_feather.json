@@ -1,0 +1,80 @@
+{
+  "id": "paired_shaft_contour_feather",
+  "purpose": "Use for a feather with two shafts that leave one base and carry loose barbs in separate branches. Pick it over wing_feathered, tail_feather_fan or mane when the feather has a paired shaft silhouette. Separation changes how far the two branches split apart.",
+  "spec_card": {
+    "reference_anatomy": "Double-shaft feather with loose individual vane barbs.",
+    "measurement_basis": "The catalog identifies Emu (Dromaius novaehollandiae) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "One calamus splits into two shaft/vane branches with loose barbs; side/top show separation and shared root. Measured mesh extents (x,y,z)=[0.0594, 0.0153, 0.1266]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "Separation changes mainly how far the lower vane pulls away from the upper vane; the overall shape changes little.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.015,
+        "max": 0.45,
+        "basis": "Functional design band. Two emu vane shafts and their soft barbs extend well beyond the section's thickness. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Double-shaft feather with loose individual vane barbs.",
+  "search_terms": "paired shaft contour feather",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall size of the feather, with the same proportions.",
+      "at_min": "A small feather, well under half the default length.",
+      "at_max": "A large feather, about twice the default length."
+    },
+    "separation": {
+      "min": 0.3,
+      "max": 1.0,
+      "default": 0.8,
+      "changes": "Spacing between the two shaft branches, which sets how much they overlap.",
+      "at_min": "The two branches overlap closely and the feather looks narrower.",
+      "at_max": "The lower branch sits clearly apart from the upper one, with a visible gap between them."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "tail_feather_fan",
+    "mane"
+  ],
+  "differs": "Two effective feather shafts leave one calamus and carry loose barbs in separate branches. Overlap depends on their shared root and paired distal silhouettes, distinct from neighboring single-shaft feathers.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:873 (paired_shaft_contour_feather)",
+  "limits": [
+    "Separation changes mainly how far the lower vane pulls away from the upper vane; the overall shape changes little."
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "leg_bird",
+  "purpose": "An avian chain with a raised hock and a distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "An anisodactyl bird hindlimb with the upper limb near the body, a raised intertarsal joint, a distal tarsometatarsal shaft, and a separate four-toed foot.",
+    "reference_sources": [
+      {
+        "title": "Evolution of avian foot morphology through anatomical network analysis",
+        "url": "https://www.nature.com/articles/s41467-024-54297-9"
+      },
+      {
+        "title": "Johnston, Variation in size and shape in pigeons, Table 2",
+        "url": "https://sora.unm.edu/sites/default/files/journals/wilson/v102n02/p0213-p0225.pdf"
+      }
+    ],
+    "measurement_basis": "Adult rock pigeon. Ratios use mean bone lengths in Table 2. Joint-center spans approximate greatest bone lengths. The feather envelope follows the forward knee before narrowing to the exposed shaft.",
+    "rest_pose": {
+      "front": "The distal shafts are thin and the feet remain clear on the mirrored pair.",
+      "side": "The upper mass blends into the host; the raised intertarsal joint sits above the distal shaft and foot.",
+      "top": "Digits II–IV project forward and the hallux points rearward."
+    },
+    "control_invariants": [
+      "Feather coverage and scutes preserve the outline of the upper leg and joint location. The terminal foot keeps the anisodactyl layout after conversion to a separate socket-mounted part."
+    ],
+    "proportions": [
+      {
+        "measure": "Tibiotarsus over femur",
+        "landmarks": "Knee to intertarsal joint divided by hip to knee.",
+        "target": 1.5,
+        "tolerance": 0.1
+      },
+      {
+        "measure": "Tarsometatarsus over tibiotarsus",
+        "landmarks": "Intertarsal joint to toe bases divided by knee to intertarsal joint.",
+        "target": 0.54,
+        "tolerance": 0.05
+      }
+    ],
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 1.4,
+        "max": 1.6,
+        "basis": "Johnston, Variation in size and shape in pigeons, Table 2. Knee to intertarsal joint divided by hip to knee. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "span 3/span 2",
+        "min": 0.49,
+        "max": 0.59,
+        "basis": "Johnston, Variation in size and shape in pigeons, Table 2. Intertarsal joint to toe bases divided by knee to intertarsal joint. Default rig joint centers approximate reference bone lengths."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Bird leg: feathered thigh hidden in the body, bare scaled tarsus, reversed ankle.",
+  "search_terms": "avian leg bird knee hock tarsus",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.47,
+      "theta": -35.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "bat_hindfoot",
+      "burrowing_forefoot",
+      "claws",
+      "elongate_lagomorph_hindfoot",
+      "foot_anuran",
+      "foot_avian",
+      "foot_grasping",
+      "foot_hoof",
+      "foot_plantigrade",
+      "foot_sprawling",
+      "foot_webbed_long",
+      "hoof_frog_heel_assembly",
+      "individually_lobate_swim_toes",
+      "inward_claw_bearing_forefoot",
+      "lamellar_climbing_digit",
+      "nail_rim_cushion_foot",
+      "offset_two_toe_running_foot",
+      "opposed_toe_bundles",
+      "partially_fused_perching_foot",
+      "paw_digitigrade",
+      "paw_padded",
+      "sand_fringe_digit",
+      "splayed_two_toe_sole",
+      "split_axis_bark_grip_foot",
+      "suspensory_hook_manus",
+      "syndactyl_grooming_toes",
+      "talons",
+      "tarsal_hook",
+      "toad_stellate_digit_organs",
+      "totipalmate_hallux_swim_web"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.86,
+      "overlap": [
+        "pelvis (ilium/ischium) and the rear underside of the abdomen core"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the leg.",
+      "at_min": "A small leg, about 0.4 times the default size.",
+      "at_max": "A large leg, about three times the default size."
+    },
+    "feathered": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Amount of feather layers on the thigh. Zero gives a smooth, rounded thigh; higher values add stacked feather rows.",
+      "at_min": "A smooth, rounded thigh with no feather rows.",
+      "at_max": "Stacked zigzag feather rows on the thigh, slightly more defined than the default."
+    },
+    "scutes": {
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "whole_numbers": true,
+      "changes": "Whole number switch for the bare lower leg. 0 leaves the lower leg bare; 1 adds overlapping scale bands.",
+      "at_min": "The lower leg is smooth and bare, with no scale bands.",
+      "at_max": "No visible change from the default; overlapping scale bands run down the lower leg."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.01, -0.15, 0.155],
+      [0.012, -0.263, -0.19],
+      [-0.01, -0.163, 0.067]
+    ],
+    "radii": [0.099, 0.082, 0.043, 0.021],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "hip (acetabular)",
+        "type": "ball",
+        "range_deg": [-30, 60]
+      },
+      {
+        "name": "ankle (tarsometatarsal)",
+        "type": "hinge",
+        "range_deg": [0, 70]
+      },
+      {
+        "name": "toe base",
+        "type": "hinge",
+        "range_deg": [0, 90]
+      }
+    ]
+  },
+  "motion": {
+    "role": "leg",
+    "stance": "digitigrade",
+    "root": {
+      "name": "hip",
+      "type": "ball",
+      "range_deg": [-30, 60]
+    },
+    "joints": [
+      {
+        "name": "knee",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 81.7,
+        "bend_axis": [0.9985, 0.0542, -0.012],
+        "bend_deg": [20, 112]
+      },
+      {
+        "name": "ankle",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 58.4,
+        "bend_axis": [-0.9953, 0.0225, -0.0939],
+        "bend_deg": [10, 106]
+      }
+    ],
+    "socket": {
+      "kind": "foot",
+      "joint": "ankle",
+      "forward": [0, 0, 1],
+      "normal": [0, -1, 0],
+      "default_tip": "foot_avian"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [102, 92]
+      },
+      "air": "stowed",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "leg_digitigrade",
+    "leg_jumping"
+  ],
+  "differs": "A proximal feathered thigh gives way to a bare elongated tarsus and a raised ankle. The distal socket accepts a separate avian foot.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_legs.py:388 (_bird)",
+  "limits": [
+    "feathered between 0.7 and 1.0 changes the thigh only slightly.",
+    "scutes is a switch: 0 leaves the lower leg bare, 1 adds scales."
+  ]
+}

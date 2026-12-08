@@ -1,0 +1,109 @@
+{
+  "id": "burrowing_forefoot",
+  "purpose": "A broad, outward-facing digging hand with five free claws along a widened inner edge, as on a mole. Pick it over hand_basic, paw_padded or claws when the hand must be a wide digging spade rather than a grasping or walking hand.",
+  "spec_card": {
+    "reference_anatomy": "An eastern mole digging manus with a broadened palm and five free claws.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://dnr.illinois.gov/education/wildaboutpages/wildaboutwildmammals/wildaboutmammalsinsectivores/wawmeasternmole.html"
+      }
+    ],
+    "measurement_basis": "Mount on a mole-like forearm and compare the outward-facing palm, expanded inner edge, and thumb-side clearance.",
+    "rest_pose": {
+      "default_shape": "An eastern mole digging manus with a broadened palm and five free claws."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.4,
+        "max": 1.75,
+        "basis": "Functional design band for Eastern mole (Scalopus aquaticus). The broad front contact surface occupies a substantial fraction of the digit reach; the digging claw or flexed support digits can alter length."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 5,
+        "max": 5,
+        "basis": "The eastern mole digging manus has one free ungual on each of five rays. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Outward-facing digging manus with a widened medial edge.",
+  "search_terms": "burrowing forefoot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.017,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the palm and all five claws uniformly.",
+      "at_min": "A small hand about 40 percent of the default size.",
+      "at_max": "A large hand about twice the default size, with longer claws."
+    },
+    "roll": {
+      "min": -50.0,
+      "max": -25.0,
+      "default": -38.0,
+      "changes": "Turns the palm and claw row around the limb axis.",
+      "at_min": "The claw row lies more diagonal across the palm, with the claws spread outward.",
+      "at_max": "The claw row sits closer to upright, and the claws bunch together."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [0.0033, -0.0074, -0.0005],
+      "sole": [0.0091, -0.0104, 0.0171],
+      "toe": [0.0088, -0.01, 0.0263]
+    }
+  },
+  "closest": [
+    "hand_basic",
+    "paw_padded",
+    "claws"
+  ],
+  "differs": "A broad, outward-facing digging hand with a widened medial edge. Longer claws on an existing hand do not provide the same soil-contact silhouette.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:32 (burrowing_forefoot)",
+  "limits": [
+    "Roll changes the claw angle only moderately; the palm outline looks much the same across its range.",
+    "The claws are short relative to the palm, so the foot reads as a spade rather than a long-clawed hand."
+  ]
+}

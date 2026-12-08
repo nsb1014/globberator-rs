@@ -1,0 +1,81 @@
+{
+  "id": "contractile_defense_skirt",
+  "purpose": "A spined dome whose lower perimeter can tuck inward under the body. Pick it for a body that closes its edge around a soft underside; use urchin_radial_spines for spines without a closing rim, or shell or imbricated_scale_armor for hard plates.",
+  "spec_card": {
+    "reference_anatomy": "spined dome with contracting lower perimeter",
+    "measurement_basis": "The catalog identifies European hedgehog (Erinaceus europaeus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top shows four fixed rows of spines; side/front show a continuous lower rim tucked under the dome. Bounds x -0.1313..0.1319, y -0.0608..0.0650, z -0.1685..0.1610."
+    },
+    "control_invariants": [
+      "Compare close 0 versus 1 for monotonic inward lower-rim motion."
+    ],
+    "modeling_limits": "The spines stay in four fixed rows and do not change length with close. close changes only the lower perimeter; the spiny top stays the same.",
+    "reference_views": "research/phase_e/views/06.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.15,
+        "max": 0.85,
+        "basis": "Functional design band. A hedgehog's mantle forms a domed cover around its body; include the downturned margins in measuring vertical relief. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Spiny dorsal skirt with a contracting ventral lip.",
+  "search_terms": "contractile defense skirt",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole body, width, height and spines together.",
+      "at_min": "A small body, under half the default width.",
+      "at_max": "A large body, about twice the default width."
+    },
+    "close": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.74,
+      "changes": "Pulls the lower perimeter inward under the body, narrowing and flattening the underside.",
+      "at_min": "A rounder, fuller underside that spreads wider at the bottom.",
+      "at_max": "A tighter, flatter body whose lower edge is drawn in toward the middle."
+    }
+  },
+  "closest": [
+    "shell",
+    "imbricated_scale_armor",
+    "urchin_radial_spines"
+  ],
+  "differs": "A flexible perimeter around the spiny dorsal field contracts inward around the tucked underside. Closing the perimeter requires a deforming rim with inward roll, distinct from tilting individual spines.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:1104 (contractile_defense_skirt)",
+  "limits": [
+    "The spines stay in four fixed rows and do not change length with close.",
+    "close changes only the lower perimeter; the spiny top stays the same."
+  ]
+}

@@ -1,0 +1,1560 @@
+[
+  {
+    "archetype": "bird",
+    "action": "walk",
+    "title": "Ground walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.88,
+    "loop": true,
+    "notes": "Place each foot beneath the hip, then bring the head forward as weight transfers.",
+    "native_clip": "walk",
+    "style": {
+      "stride": 0.72,
+      "reach": 0.72
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "run",
+    "title": "Ground run",
+    "category": "locomotion",
+    "pattern": "run",
+    "seconds": 0.62,
+    "loop": true,
+    "notes": "Lean the chest forward and drive from the hip through alternating underbody footfalls.",
+    "native_clip": "run",
+    "style": {
+      "stride": 1.08,
+      "lift": 0.78
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "perch_hop",
+    "title": "Perch hop",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.6,
+    "loop": true,
+    "notes": "Push off the perch with both feet and straighten the toes just before regripping.",
+    "style": {
+      "lift": 0.82,
+      "reach": 0.53
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "fly",
+    "title": "Cruise flight",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.52,
+    "loop": true,
+    "notes": "Lead with the wing shoulder on the downstroke and fold the distal wing slightly on the return.",
+    "native_clip": "fly",
+    "style": {
+      "lift": 1.02
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "hover",
+    "title": "Hover in place",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.24,
+    "loop": true,
+    "notes": "Keep the torso nearly fixed as the wings sweep back and then reverse rapidly.",
+    "style": {
+      "lift": 0.82,
+      "stride": 0.12
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "glide",
+    "title": "Glide",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 1.4,
+    "loop": true,
+    "notes": "Extend both wings and make small changes at the tips while the tail holds an even spread.",
+    "native_clip": "glide",
+    "style": {
+      "tilt": 0.65,
+      "lift": 0.54
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "bank_turn",
+    "title": "Banked turn",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.79,
+    "loop": false,
+    "notes": "Roll into the curved track with the outside wing high and return both wings to level at the end.",
+    "style": {
+      "tilt": 1.38,
+      "reach": 0.86
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "takeoff",
+    "title": "Ground takeoff",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.77,
+    "loop": false,
+    "notes": "Lower over the feet, push vertically and spread the wings before the first loaded downstroke.",
+    "style": {
+      "lift": 1.23,
+      "pitch": 1.16
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "perch_land",
+    "title": "Perch landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.92,
+    "loop": false,
+    "notes": "Fan the tail to brake, extend the toes and fold the wings after the perch grips.",
+    "style": {
+      "lift": 0.84,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "fly_to_glide",
+    "title": "Flap into glide",
+    "category": "transition",
+    "pattern": "glide",
+    "seconds": 0.77,
+    "loop": false,
+    "notes": "Finish a downstroke before extending both wings into a steady glide attitude.",
+    "native_clip": "fly_to_glide",
+    "style": {
+      "lift": 0.62,
+      "tilt": 0.6
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "perch_idle",
+    "title": "Perch idle",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.4,
+    "loop": true,
+    "notes": "Keep the feet planted and let breathing shift the feathered chest gently.",
+    "native_clip": "idle",
+    "style": {
+      "lift": 0.23,
+      "stride": 0.1
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "scan",
+    "title": "Perch scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.65,
+    "loop": true,
+    "notes": "Tilt the head to bring one eye to bear, hold briefly and return to the start angle.",
+    "style": {
+      "reach": 0.45,
+      "tilt": 0.72
+    },
+    "native_clip": "scan"
+  },
+  {
+    "archetype": "bird",
+    "action": "preen",
+    "title": "Wing preen",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.36,
+    "loop": true,
+    "notes": "Turn the head over one shoulder to draw the beak along a slightly opened wing.",
+    "style": {
+      "reach": 0.82,
+      "tilt": 0.9
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "sleep",
+    "title": "Perched nap",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.4,
+    "loop": true,
+    "notes": "Settle low on the perch and nestle the turned beak under the shoulder feathers.",
+    "style": {
+      "pitch": 0.43,
+      "reach": 0.34
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "peck_food",
+    "title": "Ground peck",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.66,
+    "loop": true,
+    "notes": "Hold steady on both feet, dart the beak toward the ground and rise with a short swallow.",
+    "style": {
+      "reach": 0.87,
+      "pitch": 1.11
+    },
+    "native_clip": "peck"
+  },
+  {
+    "archetype": "bird",
+    "action": "hover_feed",
+    "title": "Hover and sip",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.78,
+    "loop": true,
+    "notes": "Keep the beak aligned with the feeder as the supported body and wing rhythm continue.",
+    "style": {
+      "lift": 0.51,
+      "reach": 0.46
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "drink",
+    "title": "Scoop and swallow",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.12,
+    "loop": true,
+    "notes": "Dip the beak tip below the water line and raise the head to swallow between sips.",
+    "style": {
+      "reach": 0.8,
+      "pitch": 1.06
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "wing_display",
+    "title": "Open-wing display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.29,
+    "loop": false,
+    "notes": "Raise the breast, fan the tail and open both wings into a broad stationary silhouette.",
+    "style": {
+      "lift": 1.19,
+      "reach": 1.3
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "beak_jab",
+    "title": "Beak jab",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.52,
+    "loop": false,
+    "notes": "Load the neck against the shoulders, jab forward with the beak and recoil over the feet.",
+    "style": {
+      "reach": 1.3,
+      "pitch": 1.1
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "aerial_dodge",
+    "title": "Airborne sidestep",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.49,
+    "loop": false,
+    "notes": "Flick one wing higher to move the body sideways and then level both wings to recover.",
+    "style": {
+      "tilt": 1.44,
+      "reach": 0.7
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "hit_flinch",
+    "title": "Perched flinch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.51,
+    "loop": false,
+    "notes": "Pull the head into the shoulders, open the wings a little for balance and resettle over the feet.",
+    "style": {
+      "tilt": 0.69,
+      "lift": 0.54
+    }
+  },
+  {
+    "archetype": "bird",
+    "action": "recover",
+    "title": "Perch recovery",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.82,
+    "loop": false,
+    "notes": "Pull the chest back over the perch and close the wings once both feet grip.",
+    "style": {
+      "reach": 0.83,
+      "lift": 0.62
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "fly",
+    "title": "Cruise flight",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.55,
+    "loop": true,
+    "notes": "Open the long finger joints on the downstroke and draw the outer wing in slightly on the upstroke.",
+    "native_clip": "fly",
+    "style": {
+      "lift": 1.08
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "power_climb",
+    "title": "Roost approach climb",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.48,
+    "loop": true,
+    "notes": "Angle the torso upward while the wings alternate between wide downstrokes and narrower upstrokes.",
+    "style": {
+      "lift": 1.38,
+      "pitch": 1.35
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "bank_turn",
+    "title": "Tight bank",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.71,
+    "loop": false,
+    "notes": "Tuck the inside wing slightly, sweep the wider outside wing and roll the shoulders back to level.",
+    "style": {
+      "tilt": 1.55,
+      "reach": 0.94
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "glide",
+    "title": "Between-stroke glide",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 0.92,
+    "loop": true,
+    "notes": "Hold the membranes spread with the trailing edge slightly relaxed near the feet.",
+    "native_clip": "glide",
+    "style": {
+      "lift": 0.43,
+      "tilt": 0.56
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "glide_to_fly",
+    "title": "Resume flapping",
+    "category": "transition",
+    "pattern": "fly",
+    "seconds": 0.62,
+    "loop": false,
+    "notes": "Bend the wing elbows upward to preload before reopening the membranes on a stroke.",
+    "native_clip": "glide_to_fly",
+    "style": {
+      "lift": 1.08
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "roost_drop",
+    "title": "Roost drop",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.7,
+    "loop": false,
+    "notes": "Release both feet, fall into a forward pitch and spread the wings clear of the body.",
+    "style": {
+      "lift": 1.18,
+      "pitch": 1.35
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "ceiling_land",
+    "title": "Inverted roost catch",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.85,
+    "loop": false,
+    "notes": "Pitch into the ceiling approach, reach overhead with the feet and finish in a folded hang.",
+    "style": {
+      "reach": 1.24,
+      "pitch": 1.42
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "missed_catch_recovery",
+    "title": "Missed-roost recovery",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.9,
+    "loop": false,
+    "notes": "Reach up with the feet and use unequal wing extension to roll back into flight following the miss.",
+    "style": {
+      "tilt": 1.4,
+      "pitch": 1.3
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "scramble",
+    "title": "Ground scramble",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 0.66,
+    "loop": true,
+    "notes": "Advance on alternating wing thumbs and feet with the folded membranes lifted clear of the floor.",
+    "style": {
+      "stride": 0.75,
+      "reach": 0.8
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "branch_crawl",
+    "title": "Branch crawl",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.94,
+    "loop": true,
+    "notes": "Keep three contacts while each wing thumb or hind foot searches for the next hold.",
+    "style": {
+      "stride": 0.54,
+      "reach": 0.92
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "hang_idle",
+    "title": "Hanging idle",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.45,
+    "loop": true,
+    "notes": "Hang from both feet with folded wings and let the torso sway by a few degrees.",
+    "style": {
+      "lift": 0.2,
+      "tilt": 0.35
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "hang_scan",
+    "title": "Roost scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.68,
+    "loop": true,
+    "notes": "Keep the feet anchored as the neck turns and one ear angles toward the sound.",
+    "style": {
+      "reach": 0.4,
+      "tilt": 0.62
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "groom_membrane",
+    "title": "Membrane groom",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.2,
+    "loop": true,
+    "notes": "Open one folded wing partway and use the muzzle to groom close to its elbow.",
+    "style": {
+      "reach": 0.96,
+      "tilt": 0.8
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "sleep",
+    "title": "Wrapped sleep",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.62,
+    "loop": true,
+    "notes": "Wrap both wings close around the belly and ease the muzzle toward the chest.",
+    "style": {
+      "reach": 0.32,
+      "lift": 0.19
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "fruit_nibble",
+    "title": "Fruit nibble",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.22,
+    "loop": true,
+    "notes": "Draw the head toward the held fruit and chew with small, repeated jaw and neck pulses.",
+    "style": {
+      "reach": 0.51,
+      "pitch": 0.77
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "insect_scoop",
+    "title": "Insect scoop",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.74,
+    "loop": false,
+    "notes": "Curl the tail membrane toward the chest as the muzzle reaches toward the gathered prey.",
+    "style": {
+      "reach": 1.01,
+      "pitch": 1.2
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "drink_pass",
+    "title": "Skimming sip",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 0.85,
+    "loop": false,
+    "notes": "Glide close to the water line, let the muzzle touch briefly and raise the chest again.",
+    "style": {
+      "reach": 0.82,
+      "pitch": 1.12
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "defensive_bite",
+    "title": "Hanging bite",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.53,
+    "loop": false,
+    "notes": "Keep both feet anchored, open the jaw and drive the muzzle forward before tucking back.",
+    "style": {
+      "reach": 1.24,
+      "pitch": 1.13
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "wing_threat",
+    "title": "Hanging wing flare",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.1,
+    "loop": false,
+    "notes": "Keep the feet fixed while the elbows spread and the fingers open to reveal both membranes.",
+    "style": {
+      "lift": 1.28,
+      "reach": 1.22
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "aerial_dodge",
+    "title": "Wing-tuck dodge",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.55,
+    "loop": false,
+    "notes": "Pull the inside wing close to drop sideways and reopen it smoothly to regain height.",
+    "style": {
+      "tilt": 1.49,
+      "lift": 0.89
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "hit_flinch",
+    "title": "Wingtip recoil",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.58,
+    "loop": false,
+    "notes": "Fold the affected wing at its elbow and restore symmetry through the next stroke.",
+    "style": {
+      "tilt": 1.16,
+      "lift": 0.66
+    }
+  },
+  {
+    "archetype": "bat",
+    "action": "ground_recover",
+    "title": "Ground recovery",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.95,
+    "loop": false,
+    "notes": "Shift weight onto both thumbs and feet and lift the chest while folding the wing tips inward.",
+    "style": {
+      "lift": 0.73,
+      "pitch": 1.17
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "walk",
+    "title": "Six-leg walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.72,
+    "loop": true,
+    "notes": "Alternate the lifting tripod while the planted tripod holds the abdomen nearly level.",
+    "native_clip": "walk",
+    "style": {
+      "stride": 0.8,
+      "lift": 0.45
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "rush",
+    "title": "Six-leg rush",
+    "category": "locomotion",
+    "pattern": "run",
+    "seconds": 0.45,
+    "loop": true,
+    "notes": "Cycle contact quickly beneath the thorax with shallow foot clearance and folded wings.",
+    "native_clip": "run",
+    "style": {
+      "stride": 1.03,
+      "lift": 0.52
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "fly",
+    "title": "Cruise flight",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.2,
+    "loop": true,
+    "notes": "Keep the abdomen nearly aligned with travel while the wings sweep from the thorax.",
+    "native_clip": "fly",
+    "style": {
+      "lift": 0.92,
+      "pitch": 0.84
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "hover",
+    "title": "Flower hover",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.17,
+    "loop": true,
+    "notes": "Hold the body nearly fixed in front of the target while the wing arcs keep repeating.",
+    "style": {
+      "lift": 0.82,
+      "stride": 0.1
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "hover_retreat",
+    "title": "Hover retreat",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.51,
+    "loop": false,
+    "notes": "Pitch the abdomen slightly down as the thorax backs away and settle into a centered hover.",
+    "style": {
+      "stride": 0.33,
+      "lift": 0.73,
+      "pitch": 1.3
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "flight_climb",
+    "title": "Sudden climb",
+    "category": "locomotion",
+    "pattern": "fly",
+    "seconds": 0.42,
+    "loop": false,
+    "notes": "Rotate the thorax nose-up and increase the wing sweep while the legs retract.",
+    "style": {
+      "lift": 1.41,
+      "pitch": 1.37
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "bank_turn",
+    "title": "Airborne corner",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.42,
+    "loop": false,
+    "notes": "Tilt the thorax into a curved track and use the abdomen to settle the exit attitude.",
+    "style": {
+      "tilt": 1.38,
+      "stride": 0.59
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "takeoff",
+    "title": "Spring into flight",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.42,
+    "loop": false,
+    "notes": "Push with the hind feet just as the wings spread and tuck the legs under the thorax.",
+    "style": {
+      "lift": 1.27,
+      "reach": 0.85
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "stem_land",
+    "title": "Stem landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.62,
+    "loop": false,
+    "notes": "Reach with the front legs to grasp the stem, then transfer weight and close the wings.",
+    "style": {
+      "reach": 1.19,
+      "lift": 0.67
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "ground_brake",
+    "title": "Ground brake",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.42,
+    "loop": false,
+    "notes": "Plant the forward tripod wider than a normal stride and lower the thorax until it settles.",
+    "style": {
+      "stride": 0.86,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "perch_idle",
+    "title": "Perch idle",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.46,
+    "loop": true,
+    "notes": "Keep all tarsi anchored and pulse the abdomen slightly with the wings folded.",
+    "native_clip": "idle",
+    "style": {
+      "lift": 0.17,
+      "tilt": 0.21
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "antenna_scan",
+    "title": "Antenna sweep",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.46,
+    "loop": true,
+    "notes": "Angle the head and sweep the two antennae across separate arcs.",
+    "style": {
+      "reach": 0.67,
+      "tilt": 0.58
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "foreleg_groom",
+    "title": "Foreleg grooming",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 1.32,
+    "loop": true,
+    "notes": "Brace on the rear legs and draw one antenna between the forelegs before releasing it.",
+    "style": {
+      "reach": 0.92,
+      "pitch": 0.56
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "night_rest",
+    "title": "Low rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.16,
+    "loop": true,
+    "notes": "Fold the legs close under the thorax and lower the wing cover silhouette toward the abdomen.",
+    "style": {
+      "lift": 0.14,
+      "reach": 0.38
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "nectar_probe",
+    "title": "Nectar probe",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.73,
+    "loop": true,
+    "notes": "Extend the proboscis from a hovering position and track the flower while the body stays clear.",
+    "style": {
+      "reach": 1.27,
+      "lift": 0.56
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "ground_feed",
+    "title": "Surface graze",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.83,
+    "loop": true,
+    "notes": "Lower the head toward the surface with the legs flexed and draw it back after a short graze.",
+    "style": {
+      "reach": 0.7,
+      "pitch": 0.96
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "drink",
+    "title": "Drink droplet",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.05,
+    "loop": true,
+    "notes": "Lean toward the droplet to place the mouthparts, hold the front feet fixed and lift the head afterward.",
+    "style": {
+      "reach": 0.64,
+      "pitch": 0.89
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "wing_display",
+    "title": "Wing raise display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.05,
+    "loop": false,
+    "notes": "Raise the front body and spread both wings wide while all feet stay planted.",
+    "style": {
+      "reach": 1.22,
+      "lift": 0.98
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "air_intercept",
+    "title": "Aerial intercept",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.49,
+    "loop": false,
+    "notes": "Pitch forward to close on the target and extend the grasping forelegs at the end of the lunge.",
+    "style": {
+      "stride": 1.3,
+      "reach": 1.45
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "sidestep_dodge",
+    "title": "Six-leg sidestep",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.43,
+    "loop": false,
+    "notes": "Push from the far-side legs, slide the thorax sideways and settle on a new wide stance.",
+    "style": {
+      "tilt": 1.12,
+      "stride": 0.91
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "hit_tumble",
+    "title": "Airborne tumble",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.68,
+    "loop": false,
+    "notes": "Lose flight attitude on one side, fold the wings in briefly and fall with the legs extended.",
+    "style": {
+      "tilt": 1.46,
+      "lift": 0.65
+    }
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "upright_recover",
+    "title": "Upright recovery",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.72,
+    "loop": false,
+    "notes": "Brace with the outer legs, roll over the folded wing edge and reset all feet under the body.",
+    "style": {
+      "tilt": 1.07,
+      "reach": 0.91
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "branch_walk",
+    "title": "Branch walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.9,
+    "loop": true,
+    "notes": "Follow the length of the branch with close foot placements and the tail extended for balance.",
+    "native_clip": "walk",
+    "style": {
+      "stride": 0.62,
+      "reach": 0.69
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "trunk_climb",
+    "title": "Trunk climb",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.77,
+    "loop": true,
+    "notes": "Reach higher with a forefoot and then spring the hind feet up below it.",
+    "style": {
+      "stride": 0.83,
+      "reach": 1.14
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "branch_bound",
+    "title": "Branch bound",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.66,
+    "loop": true,
+    "notes": "Launch from the hind feet and fold the membrane enough to catch the branch with both forefeet.",
+    "style": {
+      "stride": 1.12,
+      "lift": 0.73
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "glide",
+    "title": "Membrane glide",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 1.28,
+    "loop": true,
+    "notes": "Spread all four limbs to hold a broad membrane and steer with the tail trailing behind.",
+    "style": {
+      "reach": 1.25,
+      "tilt": 0.52
+    },
+    "native_clip": "glide"
+  },
+  {
+    "archetype": "glider",
+    "action": "steep_descent",
+    "title": "Steep descent",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 1.12,
+    "loop": true,
+    "notes": "Lower the nose slightly and ease the front limbs inward while keeping the rear corners spread.",
+    "style": {
+      "reach": 0.86,
+      "pitch": 1.37
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "bank_turn",
+    "title": "Membrane bank",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.84,
+    "loop": false,
+    "notes": "Lower and draw in the inside edge slightly before reopening it to arrest the roll.",
+    "style": {
+      "reach": 1.09,
+      "tilt": 1.35
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "launch",
+    "title": "Branch launch",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.79,
+    "loop": false,
+    "notes": "Push from the branch and extend the limbs diagonally outward as the membrane catches air.",
+    "style": {
+      "reach": 1.24,
+      "lift": 0.85
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "trunk_land",
+    "title": "Trunk landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.81,
+    "loop": false,
+    "notes": "Pitch toward upright, reach front feet onto the trunk and tuck the rear legs in to grip.",
+    "style": {
+      "reach": 1.33,
+      "pitch": 1.22
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "landing_release",
+    "title": "Fold after landing",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.64,
+    "loop": false,
+    "notes": "Set body weight onto all four grips and slacken the membrane by drawing the elbows toward the ribs.",
+    "style": {
+      "reach": 0.81,
+      "lift": 0.59
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "cling_idle",
+    "title": "Tree cling idle",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.6,
+    "loop": true,
+    "notes": "Hold the bark with four fixed grips while breathing moves the torso by a small amount.",
+    "style": {
+      "lift": 0.17,
+      "tilt": 0.27
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "look_over_edge",
+    "title": "Look off branch",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.57,
+    "loop": true,
+    "notes": "Keep the rear feet fixed, extend the neck over the edge and return to the branch centerline.",
+    "style": {
+      "reach": 0.85,
+      "tilt": 0.51
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "membrane_groom",
+    "title": "Membrane groom",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.34,
+    "loop": true,
+    "notes": "Draw one elbow outward slightly and sweep the muzzle along the front edge of the membrane.",
+    "style": {
+      "reach": 0.83,
+      "pitch": 0.81
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "curl_sleep",
+    "title": "Curled sleep",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.48,
+    "loop": true,
+    "notes": "Fold the limbs inward and curl the tail close before settling into a slow breath rhythm.",
+    "style": {
+      "reach": 0.34,
+      "lift": 0.18
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "hold_and_nibble",
+    "title": "Two-paw nibble",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.19,
+    "loop": true,
+    "notes": "Hold food near the chest with both forefeet and advance the muzzle in short bites.",
+    "style": {
+      "reach": 0.62,
+      "pitch": 0.69
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "surface_lick",
+    "title": "Bark lick",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.81,
+    "loop": true,
+    "notes": "Anchor to the trunk and extend the muzzle to a small patch before drawing the head back.",
+    "style": {
+      "reach": 0.76,
+      "pitch": 0.91
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "drink",
+    "title": "Branch-edge drink",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.16,
+    "loop": true,
+    "notes": "Brace the rear grips while lowering the head to lick water and lift it between sips.",
+    "style": {
+      "reach": 0.8,
+      "pitch": 1.04
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "wide_display",
+    "title": "Membrane display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.14,
+    "loop": false,
+    "notes": "Raise both elbows to pull the membrane open while the hind feet keep their hold.",
+    "style": {
+      "reach": 1.39,
+      "lift": 0.96
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "forepaw_swat",
+    "title": "Forepaw swat",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.56,
+    "loop": false,
+    "notes": "Transfer weight to three feet and swipe across the body with the free forepaw before regripping.",
+    "style": {
+      "reach": 1.19,
+      "tilt": 0.93
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "branch_dodge",
+    "title": "Branch dodge",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.58,
+    "loop": false,
+    "notes": "Push sideways around the branch then wrap the forefeet around its far edge.",
+    "style": {
+      "tilt": 1.29,
+      "reach": 0.96
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "hit_recoil",
+    "title": "Branch recoil",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.57,
+    "loop": false,
+    "notes": "Pull the chest back behind the front grips and counter-swing the tail before recentering.",
+    "style": {
+      "tilt": 1.08,
+      "reach": 0.64
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "slip_catch",
+    "title": "Slip and catch",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.76,
+    "loop": false,
+    "notes": "Drop as one forefoot loses hold and swing the free foot back to the bark.",
+    "style": {
+      "tilt": 1.21,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "glider",
+    "action": "recover",
+    "title": "Recover the grip",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.93,
+    "loop": false,
+    "notes": "Pull the torso back against the trunk through the forefeet and bring the hind feet upward.",
+    "style": {
+      "reach": 1.07,
+      "lift": 0.82
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_climb",
+    "title": "Vertical wall climb",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.7,
+    "loop": true,
+    "notes": "Reach upward with opposite corners while the remaining feet keep the torso close to the wall.",
+    "style": {
+      "stride": 0.89,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_descend",
+    "title": "Wall descent",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.86,
+    "loop": true,
+    "notes": "Reach downward with the front feet while the hind grips help hold the belly near the surface.",
+    "style": {
+      "stride": 0.72,
+      "reach": 0.87,
+      "pitch": 0.8
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_traverse",
+    "title": "Wall traverse",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.91,
+    "loop": true,
+    "notes": "Reach sideways with the leading pair in sequence while the higher feet retain their purchase.",
+    "style": {
+      "stride": 0.74,
+      "reach": 0.97,
+      "tilt": 0.82
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_turn",
+    "title": "Wall turn",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.74,
+    "loop": false,
+    "notes": "Walk the forefeet around a tight arc and bring the rear pair around one at a time.",
+    "style": {
+      "stride": 0.75,
+      "reach": 0.89,
+      "tilt": 0.94
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "ceiling_crawl",
+    "title": "Ceiling crawl",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 0.96,
+    "loop": true,
+    "notes": "Move opposite feet diagonally while drawing the torso close to the overhead surface.",
+    "style": {
+      "stride": 0.55,
+      "reach": 0.87
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "ramp_inversion",
+    "title": "Overhang inversion",
+    "category": "transition",
+    "pattern": "turn",
+    "seconds": 0.74,
+    "loop": false,
+    "notes": "Let the body swing below the edge around the hind grips before bringing the front feet up.",
+    "style": {
+      "tilt": 1.57,
+      "reach": 1.09
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "gap_hop",
+    "title": "Gap hop",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.61,
+    "loop": false,
+    "notes": "Load the hips, push from the back feet and send the front feet forward to the next support.",
+    "style": {
+      "lift": 1.07,
+      "reach": 1.17
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_land",
+    "title": "Wall catch",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.67,
+    "loop": false,
+    "notes": "Set the forefeet first, bend the elbows and place the rear feet beneath the pelvis.",
+    "style": {
+      "reach": 1.21,
+      "lift": 0.76
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_stop",
+    "title": "Wall stop",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.54,
+    "loop": false,
+    "notes": "Spread the next foot placement slightly and settle the belly between all four contacts.",
+    "style": {
+      "stride": 0.69,
+      "reach": 0.85
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "cling_idle",
+    "title": "Clinging idle",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.65,
+    "loop": true,
+    "notes": "Hold four fixed foot contacts while the belly rises and falls slightly.",
+    "style": {
+      "lift": 0.16,
+      "tilt": 0.2
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_scan",
+    "title": "Wall scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.49,
+    "loop": true,
+    "notes": "Raise the muzzle away from the wall and turn the neck while keeping both shoulder grips fixed.",
+    "style": {
+      "reach": 0.58,
+      "tilt": 0.82
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "toe_groom",
+    "title": "Toe grooming",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 1.79,
+    "loop": true,
+    "notes": "Maintain three firm grips while lifting a front foot toward the mouth.",
+    "style": {
+      "reach": 0.86,
+      "pitch": 0.67
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "shelter_rest",
+    "title": "Shelter rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.27,
+    "loop": true,
+    "notes": "Bring the feet slightly in and rest low with the tail following the edge of the shelter.",
+    "style": {
+      "reach": 0.42,
+      "lift": 0.15
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_feed",
+    "title": "Wall feeding lunge",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.72,
+    "loop": false,
+    "notes": "Keep the rear grips set and dart the head outward before returning to the wall.",
+    "style": {
+      "reach": 1.18,
+      "pitch": 1.12
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "food_chew",
+    "title": "Chew in place",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.03,
+    "loop": true,
+    "notes": "Brace the forefeet and move the jaw with small follow-through at the throat.",
+    "style": {
+      "reach": 0.39,
+      "pitch": 0.55
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "drink",
+    "title": "Lap a droplet",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.02,
+    "loop": true,
+    "notes": "Keep the forefeet spread while lowering and lifting the muzzle over the droplet.",
+    "style": {
+      "reach": 0.62,
+      "pitch": 0.8
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "tail_display",
+    "title": "Tail raise display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.21,
+    "loop": false,
+    "notes": "Raise the body slightly on the forefeet and curl the tail up from its base.",
+    "style": {
+      "lift": 0.97,
+      "reach": 0.84
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "defensive_lunge",
+    "title": "Wall lunge",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.6,
+    "loop": false,
+    "notes": "Load the rear grips, thrust the jaw out from the wall and draw the head back between the shoulders.",
+    "style": {
+      "reach": 1.27,
+      "pitch": 1.24
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_dodge",
+    "title": "Wall sidestep",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.49,
+    "loop": false,
+    "notes": "Push from the inside foot pair and catch the wall in a new position with the outside pair.",
+    "style": {
+      "tilt": 1.15,
+      "stride": 0.98
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "hit_flinch",
+    "title": "Clinging flinch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.5,
+    "loop": false,
+    "notes": "Retract the head and shift the shoulders back while keeping the feet in contact.",
+    "style": {
+      "tilt": 0.62,
+      "reach": 0.46
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "tail_brace",
+    "title": "Tail brace after slip",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.73,
+    "loop": false,
+    "notes": "Swing the tail against the support while the forefeet reach back to a hold.",
+    "style": {
+      "tilt": 1.08,
+      "reach": 1.04
+    }
+  },
+  {
+    "archetype": "climber",
+    "action": "wall_reacquire",
+    "title": "Wall reacquisition",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 0.87,
+    "loop": false,
+    "notes": "Pull the chest in after the forefoot catch, then reset the hind feet closer to the body.",
+    "style": {
+      "lift": 0.59,
+      "reach": 1.12
+    }
+  }
+]

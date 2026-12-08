@@ -1,0 +1,83 @@
+{
+  "id": "crustacean_tail_fan",
+  "purpose": "A rigid keeled tail fan for a limb tip, used for swimming. Pick it over tail_feather_fan when the fan should be rigid, without discrete feather shafts.",
+  "spec_card": {
+    "reference_anatomy": "A decapod tail fan based on a central telson and paired lateral uropod plates.",
+    "measurement_basis": "Mark the telson and each uropod panel on the underside, then fit the fan behind the final abdominal segment.",
+    "rest_pose": {
+      "default_shape": "A decapod tail fan based on a central telson and paired lateral uropod plates."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.52,
+        "basis": "Functional design band for A decapod tail fan based on a central telson and paired lateral uropod plates. The paddling or steering surface spreads along its planform. Include the proximal seat and raised rays when limiting depth to roughly half of fore-aft reach."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Keeled telson and paired biramous uropods.",
+  "search_terms": "crustacean tail fan",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.09,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the fan uniformly.",
+      "at_min": "Small fan.",
+      "at_max": "Large fan with more pronounced ridges."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.36,
+      "changes": "Sets how far the paired lobes open sideways.",
+      "at_min": "Lobes are held close together and lie flatter.",
+      "at_max": "Lobes spread wider; the outer lobe tips angle out and lift a little."
+    }
+  },
+  "closest": [
+    "tail_feather_fan"
+  ],
+  "differs": "A central terminal plate is flanked by coordinated rigid lobes, without discrete feather shafts.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:80 (crustacean_tail_fan)",
+  "limits": [
+    "The spread change is modest; the fan reads as a flat plate at every setting."
+  ]
+}

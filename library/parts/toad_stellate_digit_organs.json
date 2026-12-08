@@ -1,0 +1,96 @@
+{
+  "id": "toad_stellate_digit_organs",
+  "purpose": "A branched sensory tip for a fore-digit: four lobes, each splitting into lobules. Pick it over hand_basic when the digit tip itself should be a tactile structure.",
+  "spec_card": {
+    "reference_anatomy": "A Surinam toad fore-digit end with four main tactile lobes, each split into four lobules.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13642415/"
+      }
+    ],
+    "measurement_basis": "Count the sixteen lobules on a high-resolution end-on capture and check readability on a mounted digit.",
+    "rest_pose": {
+      "default_shape": "A Surinam toad fore-digit end with four main tactile lobes, each split into four lobules."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/38.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.55,
+        "max": 1.0,
+        "basis": "Functional design band. Four principal tactile lobes radiate from one fore-digit. The second principal span should exceed half the largest for a stellate contact array. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Pipa fore-digit tip with four tactile lobes bearing sixteen lobules.",
+  "search_terms": "branched stellate tactile forefinger tip",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.012,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole tip uniformly.",
+      "at_min": "Small tip with lobes barely separated.",
+      "at_max": "Large tip with long lobes."
+    },
+    "spread": {
+      "min": 0.85,
+      "max": 1.2,
+      "default": 1.0,
+      "changes": "Widens the splay of the four lobes.",
+      "at_min": "Lobes closer together and more upright.",
+      "at_max": "Lobes spread wider apart."
+    }
+  },
+  "closest": [
+    "hand_basic"
+  ],
+  "differs": "Each unwebbed fore-digit terminates in a radiating structure requiring more than a tapered finger tip.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/motion.py:162 (toad_stellate_digit_organs)",
+  "limits": [
+    "The lobules are small and blur together at the smallest size."
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "byssal_tether_fan",
+  "purpose": "Many separate thin tethers fan out from one root and each ends in a flat plaque, for anchoring to a surface. Pick it over claws or annelid_terminal_holdfast_discs when anchoring needs many separate threads.",
+  "spec_card": {
+    "reference_anatomy": "Bivalve-like byssal anchoring: many separate thin tethers from one root, each ending in a flat substrate plaque.",
+    "measurement_basis": "The catalog names Blue mussel (Mytilus edulis) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Numerous slender threads radiate from a common root to distal plaques.",
+      "side": "Threads slope/sag from elevated root toward substrate.",
+      "top": "Radial spread and individual plaque endpoints are unmistakable."
+    },
+    "control_invariants": [
+      "Fit over a plane with spread/slack sweep; ensure every plaque reaches the plane while root remains attached."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.008,
+        "max": 0.48,
+        "basis": "Functional design band for Blue mussel (Mytilus edulis). The grasping, anchoring or levering elements project appreciably beyond their basal seat. The smaller crosswise dimension must fit several times within that reach, including folded or fanned members."
+      },
+      {
+        "metric": "plaques per tether",
+        "min": 1,
+        "max": 1,
+        "basis": "One terminal substrate plaque per byssal thread. Compare disconnected finished plaque and thread components."
+      },
+      {
+        "metric": "largest plaque breadth/longest tether",
+        "min": 0.015,
+        "max": 0.45,
+        "basis": "Attachment design: each plaque is a compact distal footprint; its transverse breadth occupies a fraction of the longest free byssal thread."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Separate soft byssal tethers leave one root and end in substrate plaques.",
+  "search_terms": "splayed anchoring threads with individual flat contact plaques",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the root and all tethers uniformly.",
+      "at_min": "Small root with short tethers.",
+      "at_max": "Large root with long tethers."
+    },
+    "spread": {
+      "min": 0.74,
+      "max": 1.3,
+      "default": 1.0,
+      "changes": "Sets how wide the tethers fan out across the surface.",
+      "at_min": "Tethers are bunched together and the fan is narrow.",
+      "at_max": "Tethers fan out wider, with the outer plaques spread further from the root."
+    },
+    "slack": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.32,
+      "changes": "Sets how much each tether sags between the root and its plaque.",
+      "at_min": "Tethers run fairly straight from the root to plaques lying below it.",
+      "at_max": "Tethers sag low and lie nearly flat, so the plaques spread sideways."
+    }
+  },
+  "closest": [
+    "claws",
+    "annelid_terminal_holdfast_discs",
+    "tentacle_fringe"
+  ],
+  "differs": "Several slender external tethers leave a common ventral notch and terminate separately in flat substrate plaques.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1508 (byssal_tether_fan)",
+  "limits": []
+}

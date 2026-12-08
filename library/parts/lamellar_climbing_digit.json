@@ -1,0 +1,98 @@
+{
+  "id": "lamellar_climbing_digit",
+  "purpose": "A single broad adhesive digit with transverse ridges under the pad and a small tip claw. Pick it over foot_grasping or anuran_terminal_adhesive_pads when the pad should show repeated ridges that can peel from the surface.",
+  "spec_card": {
+    "reference_anatomy": "A Tokay-gecko-like digit with transverse underside lamellae and a free distal claw.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13617260/"
+      }
+    ],
+    "measurement_basis": "Measure the lamellar field against digit length on a named specimen and check pad-plane alignment on the toe socket.",
+    "rest_pose": {
+      "default_shape": "A Tokay-gecko-like digit with transverse underside lamellae and a free distal claw."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band for Tokay gecko (Gekko gecko). A long central metatarsus, toe or paired digit should project farther forward than its overall lateral span, allowing an offset accessory toe or enlarged lateral fringe."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "manipulation",
+  "summary": "Single broad adhesive digit with transverse lamellae and tip claw.",
+  "search_terms": "lamellar climbing digit",
+  "function": "grasp",
+  "construction": "deformable",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.0025,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the digit and its claw uniformly.",
+      "at_min": "Small digit, about 0.65 times the default size.",
+      "at_max": "Large digit, about 1.5 times the default size."
+    },
+    "release": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.15,
+      "changes": "Lifts the tip of the pad away from the surface, peeling it upward from its base.",
+      "at_min": "Pad lies flat along its length, with a small claw at the tip.",
+      "at_max": "Tip curls up and away, forming a strong bend; the ridges face the viewer in the front view."
+    }
+  },
+  "closest": [
+    "foot_grasping",
+    "anuran_terminal_adhesive_pads"
+  ],
+  "differs": "Repeated lamellae under the digit provide a longitudinal contact surface that can peel. The anuran draft provides a single enlarged terminal contact instead.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:22 (lamellar_climbing_digit)",
+  "limits": [
+    "At release maximum the tip bends sharply upward, so the pad no longer lies flat.",
+    "The ridges are small at the default size and are mainly visible in the three-quarter view."
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "offset_two_toe_running_foot",
+  "purpose": "Use for a two-toed running foot with one long central toe and a shorter side toe, each with its own sole pad. Pick it over foot_hoof when the toes are not a hard paired hoof. Leg_bird and talons are the other close matches.",
+  "spec_card": {
+    "reference_anatomy": "An ostrich-like running foot based on the long toe III and shorter lateral toe IV, with an elevated toe joint.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5237368/"
+      }
+    ],
+    "measurement_basis": "Check each toe on a marked plane and compare the main toe-to-lateral toe length ratio against matched anatomical landmarks.",
+    "rest_pose": {
+      "default_shape": "An ostrich-like running foot based on the long toe III and shorter lateral toe IV, with an elevated toe joint."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/23.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band for Common ostrich (Struthio camelus). A long central metatarsus, toe or paired digit should project farther forward than its overall lateral span, allowing an offset accessory toe or enlarged lateral fringe."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Elevated-joint running foot with asymmetric toe support.",
+  "search_terms": "offset two toe running foot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.018,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall size of the foot, scaling the central toe and the side toe together.",
+      "at_min": "A small foot, well under half the default length.",
+      "at_max": "A large foot, about twice the default length, with the same proportions."
+    },
+    "splay": {
+      "min": 0.15,
+      "max": 1.0,
+      "default": 0.55,
+      "changes": "Sideways offset of the short lateral toe from the central toe.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 3.3% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 3.2% of the part's size from the default."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [-0.0057, -0.1147, 0.088],
+      "sole": [0.0053, -0.139, 0.1951],
+      "toe": [-0.026, -0.128, 0.281]
+    }
+  },
+  "closest": [
+    "leg_bird",
+    "foot_hoof",
+    "talons"
+  ],
+  "differs": "A large central support toe has a full longitudinal contact strip, with a shorter lateral toe making a separate off-axis contact. The toes have separate sole cushions and do not form a hard paired hoof.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:172 (offset_two_toe_running_foot)",
+  "limits": [
+    "splay barely shows in renders (moves the surface at most 3.3% of the part's size).15 and 1.0 renders look the same."
+  ]
+}

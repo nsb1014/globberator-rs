@@ -1,0 +1,89 @@
+{
+  "id": "horseshoe_crab_telson_spike",
+  "purpose": "A single rigid, tapered spike that pivots from a rounded root at a limb tip, for a stiff spike used for balance. Pick it over tail_segmented when the end should be one rigid rod rather than a jointed chain.",
+  "spec_card": {
+    "reference_anatomy": "A horseshoe-crab telson with a single tapering rigid shaft and a distinct proximal joint.",
+    "measurement_basis": "Mount at the posterior body and vary the joint angle while preserving root overlap and visible taper.",
+    "rest_pose": {
+      "default_shape": "A horseshoe-crab telson with a single tapering rigid shaft and a distinct proximal joint."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle/greatest span",
+        "min": 0.015,
+        "max": 0.5,
+        "basis": "Functional design band for A horseshoe-crab telson with a single tapering rigid shaft and a distinct proximal joint. An elongated axial lever, appendage or blade extends several shaft widths from its insertion. This whole-part reach check includes the gentle resting curve."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Single tapered rigid telson spike.",
+  "search_terms": "horseshoe crab telson spike",
+  "function": "balance",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center",
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.022,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole spike uniformly.",
+      "at_min": "A short, thin spike, about half the default length.",
+      "at_max": "A long, thick spike, about 1.8 times the default length, with the same proportions."
+    },
+    "pitch": {
+      "min": -60.0,
+      "max": 20.0,
+      "default": 0.0,
+      "changes": "Tilts the spike up or down about its root.",
+      "at_min": "The spike points steeply down, almost vertical with the tip at the bottom.",
+      "at_max": "The spike points steeply up, almost vertical with the tip at the top."
+    },
+    "yaw": {
+      "min": -28.0,
+      "max": 28.0,
+      "default": 0.0,
+      "changes": "Swings the spike sideways about its root.",
+      "at_min": "The spike lies nearly flat, its tip swept to one side.",
+      "at_max": "The spike lies nearly flat, its tip swept to the other side and foreshortened toward the viewer."
+    }
+  },
+  "closest": [
+    "tail_segmented"
+  ],
+  "differs": "One rigid rod rotates about a posterior root while the nearest family has distributed bending along a segmented chain.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:291 (horseshoe_crab_telson_spike)",
+  "limits": []
+}

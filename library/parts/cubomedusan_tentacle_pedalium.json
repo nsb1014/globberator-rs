@@ -1,0 +1,79 @@
+{
+  "id": "cubomedusan_tentacle_pedalium",
+  "purpose": "A flat palm with seven distal fingers, each a tentacle seat, at a corner of a box jellyfish bell. Pick it over the listed parts when one flat palm must carry several distal seats.",
+  "spec_card": {
+    "reference_anatomy": "flattened corner palm carrying seven distal tentacle seats",
+    "measurement_basis": "The catalog identifies Four-handed box jellyfish (Chiropsalmus quadrumanus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top clearly shows a flattened palm branching into seven distal finger/seat projections; front shows the palm as a blade; side confirms low flattened profile. Palm-plus-finger span is about 0.029 with thickness under 0.010 (thickness/span <0.35), matching a flat corner appendage."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.5, theta=90, seat palm root flush to the bell corner and count seven distal seats after spread changes; ensure fingers remain outside bell margin."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The pedaliar blade carries several tentacles on its margin. Its dorsoventral envelope must be less than half its projected blade length. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Box jellyfish corner appendage, with a flattened palm supporting several distal seats.",
+  "search_terms": "flattened branching corner fitting for seven distal tentacle seats",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole palm and fingers uniformly.",
+      "at_min": "A small, low palm with short fingers.",
+      "at_max": "A large palm with long fingers, scaled up overall."
+    },
+    "spread": {
+      "min": 0.74,
+      "max": 1.33,
+      "default": 1.0,
+      "changes": "Sets how far the seven fingers reach sideways from the palm.",
+      "at_min": "Fingers are gathered closer, with a short sideways reach.",
+      "at_max": "Fingers splay wider to each side, reaching further out from the palm."
+    }
+  },
+  "closest": [
+    "tentacle_fringe",
+    "bell_radial",
+    "arm_hydrostatic"
+  ],
+  "differs": "A flattened, branched blade runs from a bell corner and carries several tentacle seats away from the bell margin.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1559 (cubomedusan_tentacle_pedalium)",
+  "limits": [
+    "The spread control changes only the sideways reach of the fingers; the palm does not change."
+  ]
+}

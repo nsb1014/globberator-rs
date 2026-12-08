@@ -1,0 +1,71 @@
+{
+  "id": "dorsal_brood_cell_patch",
+  "purpose": "A flat oval skin patch covered in rounded brood cells. Pick it over plate or imbricated_scale_armor when the surface should be a soft dotted patch rather than hard plates or scales.",
+  "spec_card": {
+    "reference_anatomy": "body dorsal surface",
+    "measurement_basis": "The catalog identifies Surinam toad (Pipa pipa) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top view is an oval low patch with a regular field of recessed/raised-rim cells; bounds 0.0772 x 0.0198 x 0.0974, confirming a thin surface part."
+    },
+    "control_invariants": [
+      "Verify patch remains centered at theta=90 and does not float at scale 1.35."
+    ],
+    "modeling_limits": "The patch is a low, thin disc, so it adds little height to the body.",
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.05,
+        "max": 0.5,
+        "basis": "Functional design band. The brood-cell roof is a skin patch; rim and pocket depth must remain subordinate to its dorsum coverage. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Dorsal integument patch with distinct recessed brood-cell rims.",
+  "search_terms": "dorsal brood cell patch",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.75,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Scales the patch uniformly; the number of cells stays the same.",
+      "at_min": "A small, low oval patch of rounded cells.",
+      "at_max": "A large oval patch, with the same cell grid spread over a wider area."
+    }
+  },
+  "closest": [
+    "plate",
+    "imbricated_scale_armor"
+  ],
+  "differs": "Individual recessed dorsal brood cells have soft raised rims lying in a continuous skin patch.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:267 (dorsal_brood_cell_patch)",
+  "limits": [
+    "The patch is a low, thin disc, so it adds little height to the body."
+  ]
+}

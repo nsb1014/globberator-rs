@@ -1,0 +1,99 @@
+{
+  "id": "crest_dorsal",
+  "purpose": "A row of tall, rear-swept spines running from the nape along the back. Use it for a continuous dorsal crest of spines.",
+  "spec_card": {
+    "reference_anatomy": "continuous row of rear-swept spines from nape down back",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Side view shows a tapered row from tall nape spines toward the tail; top confirms a single dorsal centerline. Bounds x ±0.0128, y -0.0294..0.1457, z -0.5210..0.0065."
+    },
+    "control_invariants": [
+      "Check 60-spine setting for readable separation and no ridge collapse."
+    ],
+    "modeling_limits": "At 60 spines the blades pack so close they read as one fine ridge.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.008,
+        "max": 0.2,
+        "basis": "Functional design band. One narrow row of spines follows the dorsal midline. The lizard catalog gives single-root diameter / row length 0.008/0.464; allow the full connected seat to be wider. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Row of tall pointed scales from the nape along the back, largest over the neck.",
+  "search_terms": "dorsal crest back ridge",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.79,
+      "theta": 90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "dorsal skin of neck and back to the base of the tail, surface only"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole crest.",
+      "at_min": "A short crest, about 0.4 of the default length.",
+      "at_max": "A long crest, about three times the default length."
+    },
+    "spines": {
+      "min": 4,
+      "max": 60,
+      "default": 30,
+      "whole_numbers": true,
+      "changes": "Sets how many spines form the row.",
+      "at_min": "Four separate spines, each large and widely spaced.",
+      "at_max": "Sixty close spines forming a dense, comb-like row."
+    },
+    "falloff": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Sets how quickly the spines shrink toward the tail end.",
+      "at_min": "Tail-end spines stay tall, so the crest ends in a full-height edge.",
+      "at_max": "Tail-end spines shrink fast, so the crest tapers to a point."
+    }
+  },
+  "closest": [
+    "segmented_spinelet_dorsal",
+    "serial_caudal_finlets",
+    "paired_to_single_caudal_scute_crest"
+  ],
+  "differs": "A single raised rail carries a count-adjustable row of pointed scales. Falloff controls the change in blade height along the rail.",
+  "regions": {
+    "base": "deformable",
+    "detail": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_aesthetics.py:64 (crest_dorsal)",
+  "limits": [
+    "At 60 spines the blades pack so close they read as one fine ridge."
+  ]
+}

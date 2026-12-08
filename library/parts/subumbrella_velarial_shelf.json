@@ -1,0 +1,95 @@
+{
+  "id": "subumbrella_velarial_shelf",
+  "purpose": "A flat, four-cornered inward shelf that narrows a central outlet inside a box-shaped bell rim. Pick it when the outlet should be a smaller opening set inside a square rim that can dip and narrow.",
+  "spec_card": {
+    "reference_anatomy": "Box-jellyfish velarium: four-cornered inward shelf under a square bell rim with a central aperture.",
+    "measurement_basis": "The catalog names Mangrove box jellyfish (Tripedalia cystophora) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Top clearly shows the rounded-square/four-corner rim and central opening; side shows the shelf as a shallow inward layer beneath the rim. Front is nearly edge-on, so contraction depth is subtle but present."
+    },
+    "control_invariants": [
+      "Measure aperture-to-rim width and shelf depth at contraction 0 and 1 in top/side; verify aperture remains open at maximum contraction."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.65,
+        "basis": "Functional design band for Mangrove box jellyfish (Tripedalia cystophora). A horizontal seat or radial contact field has substantially less vertical relief than fore-aft diameter. Allow the raised central mass and the thickness of the surrounding rim."
+      },
+      {
+        "metric": "clear aperture/bell width",
+        "min": 0.25,
+        "max": 0.85,
+        "basis": "Functional velarium design band: the shelf reduces the opening but leaves a substantial central flow path. Compare the minimum clear diameter about the central axis with the external bell width."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Box jellyfish velarium with a four-cornered seat and deformable central aperture.",
+  "search_terms": "inward bell shelf with a steerable aperture",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Overall scale of the shelf, rim and aperture together.",
+      "at_min": "A small, low four-cornered disk with a small central opening.",
+      "at_max": "A large, wide four-cornered disk with a large central opening."
+    },
+    "contraction": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.46,
+      "changes": "Depth of the shelf and width of the central aperture.",
+      "at_min": "The shelf lies nearly flat with the rim, and the aperture is large and wide.",
+      "at_max": "The shelf dips below the rim into a funnel, and the aperture is small."
+    },
+    "bias": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.3,
+      "changes": "Sideways shift of the aperture and the shelf sectors, scaled by contraction.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 6.9% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 3.7% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "bell_radial",
+    "siphon"
+  ],
+  "differs": "An inward-facing flexible shelf creates a smaller outlet inside a box-shaped bell rim and deforms as the bell pulses.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1342 (subumbrella_velarial_shelf)",
+  "limits": [
+    "bias barely shows in the default pose.",
+    "bias only has an effect when contraction is above 0.",
+    "At contraction 1 the aperture becomes small but stays open."
+  ]
+}

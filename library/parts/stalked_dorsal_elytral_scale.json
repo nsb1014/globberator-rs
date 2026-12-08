@@ -1,0 +1,79 @@
+{
+  "id": "stalked_dorsal_elytral_scale",
+  "purpose": "A broad, flattened scale raised on a short stalk from the back. Pick it over elytron, imbricated_scale_armor or plate when the cover is one wide scale on a stalk.",
+  "spec_card": {
+    "reference_anatomy": "One broad dorsal scale with an off-surface underside stalk.",
+    "measurement_basis": "The catalog identifies Imbricated scale worm (Harmothoe imbricata) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side and front resolve a low domed cover carried on a short stalk. The top shows its broad footprint."
+    },
+    "control_invariants": [
+      "Mount three copies on successive neutral dorsal segments and measure stalk clearance and overlap length across the vault range."
+    ],
+    "modeling_limits": "It is a single scale; repeat it to build an overlapping cover.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Functional design band. A scale-worm elytron broadly covers the dorsum. Its basal stalk raises the plate but should remain short relative to the plate length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Wide flattened scale mounted eccentrically on a short dorsal stalk.",
+  "search_terms": "eccentrically rooted overlapping scale cover",
+  "function": "protect",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole scale and its stalk uniformly.",
+      "at_min": "Small, low scale with a short stalk.",
+      "at_max": "Much larger scale with the same overall shape."
+    },
+    "vault": {
+      "min": 0.6,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Raises or flattens the dome of the scale's upper surface.",
+      "at_min": "Flatter, low dome that looks nearly level from the front.",
+      "at_max": "Higher, more rounded dome with a raised crown."
+    }
+  },
+  "closest": [
+    "elytron",
+    "imbricated_scale_armor",
+    "plate"
+  ],
+  "differs": "A broad flexible scale sits on a discrete underside stalk and overlaps scales on neighboring trunk segments.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1530 (stalked_dorsal_elytral_scale)",
+  "limits": [
+    "It is a single scale; repeat it to build an overlapping cover."
+  ]
+}

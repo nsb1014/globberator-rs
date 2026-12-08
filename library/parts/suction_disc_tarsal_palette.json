@@ -1,0 +1,81 @@
+{
+  "id": "suction_disc_tarsal_palette",
+  "purpose": "Pick for a flattened basal palette whose underside carries stalked suction discs. Compare suckers, leg_arthropod and anuran_terminal_adhesive_pads.",
+  "spec_card": {
+    "reference_anatomy": "Flattened tarsal palette with large and small stalked suction discs underneath",
+    "measurement_basis": "The catalog names Great diving beetle (Dytiscus marginalis) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "The underside confirms two large discs and a staggered set of smaller contact discs on a broad palette."
+    },
+    "control_invariants": [
+      "Measure palette width and large-disc diameter ratio, then compare underside visibility across tilt -25, 0, and 25 in three-quarter view."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Functional design band for Great diving beetle (Dytiscus marginalis). A projecting plate, contact pad or fringe needs a broad working face. Its short dimension includes the arch, return or proximal seat and should remain narrower than the working span."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "manipulation",
+  "summary": "A beetle protarsal palette carries two large discs and staggered smaller cups.",
+  "search_terms": "suction disc tarsal palette",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole palette and its discs uniformly.",
+      "at_min": "Small, about half the default size.",
+      "at_max": "Large, about 1.8 times the default size."
+    },
+    "tilt": {
+      "min": -25.0,
+      "max": 25.0,
+      "default": 0.0,
+      "changes": "Rotates the palette about its side-to-side axis, turning the disc-bearing underside toward or away from the viewer.",
+      "at_min": "Underside with the discs turns toward the front view, showing the cups.",
+      "at_max": "Underside turns away; the cups are hidden and the palette stacks upward."
+    }
+  },
+  "closest": [
+    "suckers",
+    "leg_arthropod",
+    "anuran_terminal_adhesive_pads"
+  ],
+  "differs": "A broad flattened basal tarsal palette carries numerous stalked discs of visibly different sizes on its underside.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1525 (suction_disc_tarsal_palette)",
+  "limits": [
+    "Tilt changes which side of the palette faces the front view; compare tilt values in the three-quarter view."
+  ]
+}

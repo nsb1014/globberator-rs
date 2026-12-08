@@ -1,0 +1,86 @@
+{
+  "id": "pelican_expandable_buccal_pouch",
+  "purpose": "An open, hanging skin scoop under a long lower bill that spans both jaw branches. Pick it over vocal_sac when the throat should form an open scoop under the bill.",
+  "spec_card": {
+    "reference_anatomy": "open dependent scoop under lower bill",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows an open hanging bowl (116x68 px), side a shallow-to-deep suspended profile (280x68 px), and top a closed oval scoop outline (116x280 px)."
+    },
+    "control_invariants": [
+      "Check pouch remains attached across spread/depth extremes."
+    ],
+    "modeling_limits": "spread has a small visible effect in the three-quarter view.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. The pouch spans the lower mandibles and follows their long axis to the bill tip. Default fore-aft extent must exceed the transverse spread. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Open dependent scoop spanning the bowing lower mandible.",
+  "search_terms": "open scoop suspended from bowing jaw",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Overall scale of the scoop; the shape stays the same.",
+      "at_min": "Small scoop, same shape.",
+      "at_max": "Large scoop, same shape."
+    },
+    "spread": {
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "changes": "Width of the pouch across the jaw.",
+      "at_min": "Narrower pouch.",
+      "at_max": "Wider pouch, noticeably broader in the front view."
+    },
+    "depth": {
+      "min": 0.24,
+      "max": 1,
+      "default": 0.66,
+      "changes": "Depth of the pouch below the lower bill.",
+      "at_min": "Shallow, lens-shaped scoop.",
+      "at_max": "Deep bowl that hangs well below the jaw line."
+    }
+  },
+  "closest": [
+    "vocal_sac"
+  ],
+  "differs": "The expandable skin is hosted along the elongated lower bill and opens as a scoop spanning the jaw branches.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:261 (pelican_expandable_buccal_pouch)",
+  "limits": [
+    "spread has a small visible effect in the three-quarter view."
+  ]
+}

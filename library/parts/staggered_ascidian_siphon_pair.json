@@ -1,0 +1,86 @@
+{
+  "id": "staggered_ascidian_siphon_pair",
+  "purpose": "Two short, four-lobed siphons at different heights on one flat oval tunic patch. Pick it for a pair of separate siphon-like openings on one patch. Use siphon, gill_slits or mouth_wide for other openings.",
+  "spec_card": {
+    "reference_anatomy": "Two staggered four-lobed ascidian siphons on a common tunic patch.",
+    "measurement_basis": "The catalog identifies Clubbed tunicate (Styela clava) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Two offset circular siphon openings are distinct and symmetric enough for a paired ascidian feature; bounds 0.0420 x 0.0256 x 0.0520."
+    },
+    "control_invariants": [
+      "Confirm stagger offset remains visible when mounted on a curved body."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. The incurrent and excurrent openings are low rimmed protrusions on an elongated tunic patch. The patch length should exceed the whole standing profile of the two siphons. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Two staggered four-lobed ascidian siphons on a common tunic patch.",
+  "search_terms": "two separate short four-lobed mouths on a single tunic patch",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the tunic patch and both siphons together.",
+      "at_min": "A small flat patch with two small siphons.",
+      "at_max": "A wide flat patch with two larger siphons."
+    },
+    "oral_open": {
+      "min": 0.3,
+      "max": 1.15,
+      "default": 1.0,
+      "changes": "Opens or closes the mouth of the larger siphon; clearest from above.",
+      "at_min": "0.3: the siphon mouth is puckered almost shut.",
+      "at_max": "1.15: the siphon mouth is open wide inside its square rim."
+    },
+    "atrial_open": {
+      "min": 0.3,
+      "max": 1.15,
+      "default": 0.83,
+      "changes": "Opens or closes the mouth of the smaller siphon; clearest from above.",
+      "at_min": "0.3: the siphon mouth is puckered almost shut.",
+      "at_max": "1.15: the siphon mouth is open wide inside its square rim."
+    }
+  },
+  "closest": [
+    "siphon",
+    "gill_slits",
+    "mouth_wide"
+  ],
+  "differs": "Two separately contractile apertures join one tunic patch at different heights and axes, with individually closing lobed lips.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1773 (staggered_ascidian_siphon_pair)",
+  "limits": []
+}

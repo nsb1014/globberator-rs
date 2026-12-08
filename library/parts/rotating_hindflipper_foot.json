@@ -1,0 +1,103 @@
+{
+  "id": "rotating_hindflipper_foot",
+  "purpose": "A rear paddle-like foot on a single ankle joint, with a broad webbed fan of rays. Pick it for a hindfoot that rotates between a supporting stance and a trailing swim paddle; use foot_webbed_long for a web without an ankle rotation.",
+  "spec_card": {
+    "reference_anatomy": "Otariid/seal-like hindflipper: ankle ball transitioning to a broad five-digit webbed paddle that can support or trail for swimming.",
+    "measurement_basis": "The catalog names California sea lion (Zalophus californianus) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The web is broad and paddle-like with an explicit ankle hinge, distinguishing it from a fixed long webbed foot; default stance remains support-capable rather than trailing steeply behind."
+    },
+    "control_invariants": [
+      "Compare stance 0 and 1 on a ground plane: ensure stance 0 gives a supporting contact while stance 1 visibly trails rearward and is not mislabeled as a planted foot."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for California sea lion (Zalophus californianus). The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Otariid hindfoot with an ankle transition and spread web for paddling and stance.",
+  "search_terms": "rotating hindflipper foot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.16,
+      "theta": -42.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the ankle ball and the web together.",
+      "at_min": "A small ankle ball with a short web, about 0.6 times the default width.",
+      "at_max": "A large ankle ball with a wide web, about 1.6 times the default width."
+    },
+    "stance": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.15,
+      "changes": "Rotates the web about the ankle, swinging it from a flat, outward-reaching paddle to a rearward-trailing fan.",
+      "at_min": "The web lies nearly flat and reaches out sideways from the ankle in the front view.",
+      "at_max": "The web swings down and back from the ankle, with its rays fanned out behind the ankle ball."
+    },
+    "splay": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.66,
+      "changes": "Spreads the outer rays of the web slightly around the ankle.",
+      "at_min": "The web looks more compact, with its outer rays closer to the centre.",
+      "at_max": "The outer rays spread a little farther than at the default, with only a small visible change."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "web": "fin"
+    }
+  },
+  "hinges": [
+    {
+      "name": "web",
+      "axis": [0, 1, 0],
+      "angle": 148,
+      "default_pivot": [0.0, 0.0, 0.015],
+      "range_deg": [0, 148]
+    }
+  ],
+  "closest": [
+    "foot_webbed_long",
+    "fin_paired",
+    "leg_plantigrade"
+  ],
+  "differs": "An ankle rotates a broad five-digit webbed paddle under the body for support and rearward for swimming. The outer rays frame the paddle as it changes both orientation and spread.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1093 (rotating_hindflipper_foot)",
+  "limits": [
+    "The splay control changes the web only slightly; the front views look nearly the same at 0, the default and 1.",
+    "At stance 1 the web trails steeply back and down, so it no longer reads as a supporting foot."
+  ]
+}

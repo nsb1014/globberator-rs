@@ -1,0 +1,95 @@
+{
+  "id": "mouth_palps",
+  "purpose": "Short jointed feelers on the underside of the mouth, for handling food. Use for a pair of small jointed mouth palps; segments sets the joint count.",
+  "spec_card": {
+    "reference_anatomy": "paired short jointed feelers beneath the mouth",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "top": "Top and side show linked rounded segments and contrasting thicknesses along one articulated probe. The bilateral set is a mounting choice."
+    },
+    "control_invariants": [
+      "Attach paired palps to a neutral mouth and measure joint spacing and minimum inter-palp clearance."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/21.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. A mouth palp is a sensory or handling appendage whose reach extends beyond its own lateral bulk. The catalog pools beetle palps and crab maxillipeds. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Short jointed mouth feelers or plates that handle food (beetle palps, crab maxillipeds).",
+  "search_terms": "mouth palps",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.93,
+      "theta": -73.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.935,
+      "overlap": [
+        "mouthparts base, z 0.40-0.44",
+        "Ventral sternum and buccal frame at the front of the thorax. Mouthparts sit on the underside and are hidden from above."
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the palp uniformly.",
+      "at_min": "A tiny, short palp.",
+      "at_max": "A large palp, about three times the default size."
+    },
+    "segments": {
+      "min": 2,
+      "max": 4,
+      "default": 3,
+      "whole_numbers": true,
+      "changes": "Sets the number of joints: 2, 3 or 4. Each joint adds one bead-like ring along the palp.",
+      "at_min": "Two segments, with one ring in the middle of the palp.",
+      "at_max": "Four segments, with three rings along the palp."
+    },
+    "plate": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Flattens the palp into a wide, thin blade.",
+      "at_min": "Round, jointed palp, the same as the default.",
+      "at_max": "A wide, flat blade with the joint rings still visible at its edges."
+    }
+  },
+  "closest": [
+    "sea_spider_ovigers",
+    "antenna_segmented"
+  ],
+  "differs": "Short jointed feelers or plates sit beside the feeding opening and handle material close to the mouth.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:321 (mouth_palps)",
+  "limits": [
+    "At maximum plate the palp becomes a flat, wide blade and loses its jointed look."
+  ]
+}

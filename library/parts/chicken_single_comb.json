@@ -1,0 +1,87 @@
+{
+  "id": "chicken_single_comb",
+  "purpose": "A fleshy midline comb of five uneven points on a thin blade, set on top of the head. Pick it for a single head comb; use crest_dorsal for a crest along the back.",
+  "spec_card": {
+    "reference_anatomy": "five-point fleshy midline head comb",
+    "measurement_basis": "The catalog identifies Gallus gallus domesticus as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front/top views show a single five-lobed blade on the cranial midline; side shows free posterior end and raised points. Bounds x -0.0062..0.0067, y -0.0182..0.0620, z -0.0748..0.0599."
+    },
+    "control_invariants": [
+      "Check cant extrema for head-centering and no skull penetration."
+    ],
+    "modeling_limits": "The point count is fixed at five; no control adds or removes points. The rear end of the blade is free and broad, not joined to the head along its length.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.015,
+        "max": 0.3,
+        "basis": "Functional design band. The midline comb is a thin longitudinal blade over the skull. Its fleshy base adds thickness while retaining a narrow frontal profile. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Five-point single comb on a fleshy midline blade with a free posterior end.",
+  "search_terms": "chicken single comb",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole comb, height and length together.",
+      "at_min": "A small comb, about 0.6 of the default size.",
+      "at_max": "A large comb, about 1.65 times the default size."
+    },
+    "height": {
+      "min": 0.65,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Scales the height of the points above the blade.",
+      "at_min": "Shorter points that stay low on the blade.",
+      "at_max": "Taller points that rise clearly above the blade."
+    },
+    "cant": {
+      "min": -0.8,
+      "max": 0.8,
+      "default": 0.12,
+      "changes": "Tilts the top edge of the comb sideways, leaning the points to one side.",
+      "at_min": "The top of the comb leans toward the viewer's left in the front view.",
+      "at_max": "The top of the comb leans toward the viewer's right in the front view."
+    }
+  },
+  "closest": [
+    "crest_dorsal"
+  ],
+  "differs": "A midline cranial seat with a fleshy continuous web, uneven points and a free blade is distinct from a dorsal body crest.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:244 (chicken_single_comb)",
+  "limits": [
+    "The point count is fixed at five; no control adds or removes points.",
+    "The rear end of the blade is free and broad, not joined to the head along its length."
+  ]
+}

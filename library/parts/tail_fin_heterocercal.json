@@ -1,0 +1,98 @@
+{
+  "id": "tail_fin_heterocercal",
+  "purpose": "Crescent tail fin whose longer upper lobe carries the spine. Use it for a tail where the upper lobe is clearly longer than the lower one.",
+  "spec_card": {
+    "reference_anatomy": "A shark-style heterocercal tail with an elongated upper lobe aligned to the vertebral continuation.",
+    "measurement_basis": "Fit a caudal peduncle and confirm axial alignment into the longer lobe before specifying a target lobe ratio.",
+    "rest_pose": {
+      "default_shape": "A shark-style heterocercal tail with an elongated upper lobe aligned to the vertebral continuation."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.015,
+        "max": 0.6,
+        "basis": "Functional design band for A shark-style heterocercal tail with an elongated upper lobe aligned to the vertebral continuation. A median blade or bank of blades works in the sagittal plane. Its root and any included axial core can thicken that plane but must leave the transverse envelope substantially narrower than the vertical one."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Crescent tail fin with a longer upper lobe that carries the spine.",
+  "search_terms": "tail fin heterocercal",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.19,
+      "theta": -90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.75,
+      "overlap": [
+        "caudal peduncle end of the core"
+      ]
+    },
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.04,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole fin.",
+      "at_min": "Small arrow-like fin.",
+      "at_max": "Large fin."
+    },
+    "upper_lobe": {
+      "min": 1.0,
+      "max": 2.5,
+      "default": 1.6,
+      "changes": "Sets the length of the upper lobe; the lower lobe stays short.",
+      "at_min": "Upper lobe short, close to the lower lobe in length.",
+      "at_max": "Upper lobe long and tapered, much longer than the lower lobe."
+    },
+    "fork": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Changes the inner edge of the lower lobe near the base.",
+      "at_min": "Lower lobe joins the base as a smooth wedge.",
+      "at_max": "A notch appears where the lower lobe meets the base."
+    }
+  },
+  "closest": [
+    "flukes_cetacean",
+    "terminal_clavus"
+  ],
+  "differs": "Two lobes span vertically from the tail stock. The upper lobe carries the axial extension and can project past the lower one.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:616 (tail_fin_heterocercal)",
+  "limits": [
+    "The fork control changes the lower lobe's base only slightly, and the front view looks the same at every setting."
+  ]
+}

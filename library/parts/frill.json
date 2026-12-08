@@ -1,0 +1,79 @@
+{
+  "id": "frill",
+  "purpose": "A flat, fan-shaped frill that stands out behind the head or neck for display. Use it for a broad shield-like plate on the body.",
+  "spec_card": {
+    "reference_anatomy": "A generic flat broad display fan with a shallow scalloped outer edge.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "front": "Front exposes the broad fan and scalloped outline. Side and top show the thin plate profile."
+    },
+    "control_invariants": [
+      "Place behind a neutral head and measure fan breadth-to-thickness and root clearance across the tilt range."
+    ],
+    "modeling_limits": "The frill is one solid sheet with a scalloped top edge; separate ribs or bony ridges are not visible. The frill has no thickness at its rim beyond a thin edge, so it reads as a plate, not a volume.",
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 1.5,
+        "max": 20.0,
+        "basis": "Functional design band. Display membrane and radial supports spread across a near-frontal sheet. Vertical extent should exceed fore–aft thickness even with a swept rim."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Fan-shaped neck frill or bony shield behind the head (triceratops, frilled lizard).",
+  "search_terms": "frill",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.82,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the frill.",
+      "at_min": "A small disc-like plate, a fraction of the default width.",
+      "at_max": "A large plate, several times the default width in the same frame."
+    },
+    "tilt": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Tilt of the frill plate about its base, turning the face toward or away from the viewer.",
+      "at_min": "The plate tips so far that it appears nearly edge-on in the three-quarter view.",
+      "at_max": "The plate lies more open and flatter, and is shorter in the front view."
+    }
+  },
+  "closest": [
+    "cervical_rib_hood",
+    "dragon_cheek_frill"
+  ],
+  "differs": "A broad fan or shield seats behind the head and frames the neck across its width. It can serve as a bony occipital outline.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:75 (frill)",
+  "limits": [
+    "The frill is one solid sheet with a scalloped top edge; separate ribs or bony ridges are not visible.",
+    "The frill has no thickness at its rim beyond a thin edge, so it reads as a plate, not a volume."
+  ]
+}

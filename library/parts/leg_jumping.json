@@ -1,0 +1,225 @@
+{
+  "id": "leg_jumping",
+  "purpose": "A folded jumping leg ending at the base of the webbed foot.",
+  "spec_card": {
+    "reference_anatomy": "A web-footed frog hindlimb folded in a crouch, with a strong thigh, long tibiofibula, and elongated ankle elements.",
+    "reference_sources": [
+      {
+        "title": "Locomotor, ecological and phylogenetic drivers of skeletal proportions in frogs",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10439368/"
+      },
+      {
+        "title": "Kargo, Nelson and Rome, Jumping in frogs, Table 1",
+        "url": "https://doi.org/10.1242/jeb.205.12.1683"
+      }
+    ],
+    "measurement_basis": "Four Rana pipiens. Segment means of 26.8, 30.7 and 15.4 mm describe the thigh, shank and proximal tarsals. The webbed foot begins at the distal tarsal station.",
+    "rest_pose": {
+      "front": "The two folded limbs clear each other and identifiable toes spread from each foot.",
+      "side": "The thigh, shank, and ankle form the folded Z with a broad proximal mass.",
+      "top": "The webbing joins the digit bases and remains thin enough to read as a membrane."
+    },
+    "control_invariants": [
+      "The fold control changes bend angles while keeping the three main spans and their anatomical order. Scaling keeps the leg and webbed tip in proportion."
+    ],
+    "proportions": [
+      {
+        "measure": "Tibiofibula over femur",
+        "landmarks": "Knee to ankle divided by hip to knee.",
+        "target": 1.15,
+        "tolerance": 0.06
+      },
+      {
+        "measure": "Proximal tarsus over femur",
+        "landmarks": "Ankle to instep divided by hip to knee.",
+        "target": 0.575,
+        "tolerance": 0.04
+      }
+    ],
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 1.09,
+        "max": 1.21,
+        "basis": "Kargo, Nelson and Rome, Jumping in frogs, Table 1. Knee to ankle divided by hip to knee. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "span 3/span 1",
+        "min": 0.535,
+        "max": 0.615,
+        "basis": "Kargo, Nelson and Rome, Jumping in frogs, Table 1. Ankle to instep divided by hip to knee. Default rig joint centers approximate reference bone lengths."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Long hind leg folded in a Z at rest (thigh, shank, elongated ankle) that extends to jump.",
+  "search_terms": "leg jumping",
+  "function": "jump",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.35,
+      "theta": 30.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "bat_hindfoot",
+      "burrowing_forefoot",
+      "claws",
+      "elongate_lagomorph_hindfoot",
+      "foot_anuran",
+      "foot_avian",
+      "foot_grasping",
+      "foot_hoof",
+      "foot_plantigrade",
+      "foot_sprawling",
+      "foot_webbed_long",
+      "hoof_frog_heel_assembly",
+      "individually_lobate_swim_toes",
+      "inward_claw_bearing_forefoot",
+      "lamellar_climbing_digit",
+      "nail_rim_cushion_foot",
+      "offset_two_toe_running_foot",
+      "opposed_toe_bundles",
+      "partially_fused_perching_foot",
+      "paw_digitigrade",
+      "paw_padded",
+      "sand_fringe_digit",
+      "splayed_two_toe_sole",
+      "split_axis_bark_grip_foot",
+      "suspensory_hook_manus",
+      "syndactyl_grooming_toes",
+      "talons",
+      "tarsal_hook",
+      "toad_stellate_digit_organs",
+      "totipalmate_hallux_swim_web"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.67,
+      "overlap": [
+        "Pelvic/ilium girdle at the posterior-lateral trunk, around the hip socket. Deep enough to seat the femoral head inside the core."
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the leg.",
+      "at_min": "A small leg, about 0.4 times the default size.",
+      "at_max": "A large leg, about three times the default size."
+    },
+    "fold": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "changes": "How far the leg is folded. Low values straighten the leg; high values fold the thigh and shank into a tight Z.",
+      "at_min": "A nearly straight leg with the foot hanging below the body.",
+      "at_max": "A tightly folded leg with the thigh angled forward and the foot tucked back under the shank."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.2792, -0.1533, 0.119],
+      [0.0679, -0.1561, -0.3509],
+      [-0.0319, -0.1305, 0.1414]
+    ],
+    "radii": [0.107, 0.09, 0.046, 0.026],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "hip (acetabulum, ball)",
+        "type": "ball",
+        "range_deg": [-40, 90]
+      },
+      {
+        "name": "knee",
+        "type": "hinge",
+        "range_deg": [0, 135]
+      },
+      {
+        "name": "ankle (tarsal)",
+        "type": "hinge",
+        "range_deg": [0, 90]
+      }
+    ]
+  },
+  "motion": {
+    "role": "leg",
+    "stance": "plantigrade",
+    "root": {
+      "name": "hip",
+      "type": "ball",
+      "range_deg": [-40, 90]
+    },
+    "joints": [
+      {
+        "name": "knee",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 89.5,
+        "bend_axis": [0.5457, 0.7997, -0.2502],
+        "bend_deg": [10, 111]
+      },
+      {
+        "name": "ankle",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 114.4,
+        "bend_axis": [-0.9796, 0.0229, -0.1997],
+        "bend_deg": [30, 132]
+      }
+    ],
+    "socket": {
+      "kind": "foot",
+      "joint": "instep",
+      "forward": [0, 0, 1],
+      "normal": [0, -1, 0],
+      "default_tip": "foot_anuran"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [102, 125]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "leg_sprawling",
+    "leg_bird"
+  ],
+  "differs": "A long folded thigh, shank and ankle form a compact Z that opens to extend the hindlimb for a jump.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_legs.py:289 (_jumping)",
+  "limits": [
+    "At fold 0 the leg is nearly straight and reads as a long stilt-like leg, not a folded one.",
+    "The foot has five webbed toes at every fold setting."
+  ]
+}

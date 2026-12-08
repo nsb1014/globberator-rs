@@ -1,0 +1,88 @@
+{
+  "id": "paired_dorsal_nasal_tubes",
+  "purpose": "A raised dorsal housing with two side-by-side forward-facing nasal tubes. Use it for a tubenose-style nasal pair on top of a bill or snout. Use nostril_slit for a single slit-like nostril, and beak_hooked or siphon for other dorsal or front structures.",
+  "spec_card": {
+    "reference_anatomy": "raised common housing with two forward-facing dorsal nasal tubes",
+    "measurement_basis": "The catalog identifies Northern fulmar (Fulmarus glacialis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front clearly shows two deep bores with a central partition and common housing; side/top show the elongated dorsal saddle and paired channels."
+    },
+    "control_invariants": [
+      "Fit at u~0.97, theta~90; verify housing seam lies on bill midline and tube mouths remain side-by-side with equal diameter."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.35,
+        "max": 1.5,
+        "basis": "Functional design band. A common longitudinal nasal housing contains two adjacent ducts. The paired width must be appreciable relative to the projecting length without forming a broad crossbar. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Raised nasal housing with paired forward-facing duct entrances.",
+  "search_terms": "paired tubes across dorsal bill saddle",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.97,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole housing and both tubes.",
+      "at_min": "A small housing with small tubes.",
+      "at_max": "A large housing with wide tubes that fill much of the frame."
+    },
+    "length": {
+      "min": 0.76,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Makes the two tubes and their housing longer or shorter front to back.",
+      "at_min": "Short, stubby tubes on a shorter housing.",
+      "at_max": "Longer tubes that extend further along the housing."
+    },
+    "openness": {
+      "min": 0.66,
+      "max": 1.18,
+      "default": 1.0,
+      "changes": "Widens or narrows the open mouths of the two tubes.",
+      "at_min": "Small, narrow tube mouths with a shallow opening.",
+      "at_max": "Wide tube mouths with deeper, darker bores."
+    }
+  },
+  "closest": [
+    "nostril_slit",
+    "beak_hooked",
+    "siphon"
+  ],
+  "differs": "Two forward-facing nasal passages sit side by side in a common raised dorsal bill housing, with a visible central partition and continuous base seam.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:701 (paired_dorsal_nasal_tubes)",
+  "limits": [
+    "The length control changes the tubes mainly in the side view; the front view looks almost the same."
+  ]
+}

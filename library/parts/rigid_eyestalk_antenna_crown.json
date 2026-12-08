@@ -1,0 +1,72 @@
+{
+  "id": "rigid_eyestalk_antenna_crown",
+  "purpose": "A stiff, curved lateral head projection that ends in a rounded knob. Pick it over eye_stalked when the stalk must stay rigid and carry a terminal knob.",
+  "spec_card": {
+    "reference_anatomy": "rigid curved lateral eyestalk with terminal knob and adjacent antenna socket",
+    "measurement_basis": "The catalog identifies Stalk-eyed fly (Teleopsis dalmanni) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "The mirrored stalks rise from opposite sides of the capsule. Each rounded terminal eye sits lateral to a smaller forward antenna collar."
+    },
+    "control_invariants": [
+      "Both roots must overlap the capsule. Each collar should accept a short antenna without hiding the terminal eye."
+    ],
+    "modeling_limits": "The terminal knob represents the eye surface. The antenna itself must be mounted separately. Eye facets and optical axes are unmodeled.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.8,
+        "max": 8.0,
+        "basis": "Functional design band. A lateral stalk displaces each lens beyond its head capsule. Measure the horizontal reach of one side against its vertical rise; paired eyespan and body size are separate measurements. https://pmc.ncbi.nlm.nih.gov/articles/PMC2660984/ A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "A rigid side stalk on the head, ending in a knob for an eye with a small socket beside it for an antenna.",
+  "search_terms": "rigid eyestalk antenna crown",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole projection and its terminal knob.",
+      "at_min": "Short, slender projection with a small knob at the tip.",
+      "at_max": "Long, thick projection with a large knob; the curve keeps its shape."
+    }
+  },
+  "closest": [
+    "eye_stalked",
+    "eye_compound",
+    "antenna_segmented"
+  ],
+  "differs": "A continuous rigid head projection carries both the terminal compound eye and an adjacent antennal socket on its distal expansion.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:766 (rigid_eyestalk_antenna_crown)",
+  "limits": [
+    "The terminal knob represents the eye surface. The antenna itself must be mounted separately. Eye facets and optical axes are unmodeled."
+  ]
+}

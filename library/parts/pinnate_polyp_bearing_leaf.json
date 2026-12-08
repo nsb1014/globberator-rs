@@ -1,0 +1,77 @@
+{
+  "id": "pinnate_polyp_bearing_leaf",
+  "purpose": "A soft, triangular leaf along one side of a rod, with a row of separate upright polyp seats along its margin. Use it for a feeding fan of soft, polyp-bearing lobes along a rachis. Use fin_paired or plate for solid fins or plates.",
+  "spec_card": {
+    "reference_anatomy": "lateral leaf with separate upright polyp seats",
+    "measurement_basis": "The catalog identifies Phosphorescent sea pen (Pennatula phosphorea) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front/side show a continuous low leaf carrying 7 distinct upright seats; top shows the leaf edge and seat row (248x168 px)."
+    },
+    "control_invariants": [
+      "Check seat count and separation after scaling; no function claim from static form."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 2,
+        "max": 16,
+        "basis": "Functional design target. A sea-pen leaf projects sideways from the axial stalk. The lateral projection of the leaf must exceed twice its total standing height including the polyps. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "One long, low sea pen leaf with a row of polyp cups along its edge.",
+  "search_terms": "soft lateral leaf with a row of independent scalloped polyp seats",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole leaf and its polyp seats.",
+      "at_min": "A short, small leaf with small seats.",
+      "at_max": "A long, large leaf with larger seats."
+    },
+    "expansion": {
+      "min": 0.36,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Raises the polyp seats above the leaf.",
+      "at_min": "Polyp seats are short bumps that barely rise above the leaf edge.",
+      "at_max": "Polyp seats stand tall, with scalloped crowns clearly above the leaf."
+    }
+  },
+  "closest": [
+    "fin_paired",
+    "zooid_lophophore_crown",
+    "plate"
+  ],
+  "differs": "A soft lateral leaf carries several independent polyp seats along a common plate rooted on a colony rachis.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1946 (pinnate_polyp_bearing_leaf)",
+  "limits": []
+}

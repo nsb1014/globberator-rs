@@ -1,0 +1,101 @@
+{
+  "id": "monotreme_bill",
+  "purpose": "A broad, flat, blunt bill with a bill shield and two nostrils on its top. Pick it over beak_hooked when the bill should be soft, blunt and wide rather than a cutting hook.",
+  "spec_card": {
+    "reference_anatomy": "broad blunt sensory bill with dorsal paired nares",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front/top show a wide flattened plate with two small dorsal nostril marks; side is blunt and non-hooked."
+    },
+    "control_invariants": [
+      "On a body host, confirm bill width is >=1.8x its side thickness and both nares remain on the top surface."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/21.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.08,
+        "max": 0.65,
+        "basis": "Functional design band. A platypus-type bill needs a broad, flattened dorsal sensory surface; the full bill and shield should be appreciably shallower than their fore–aft length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Flattened sensory bill with a bill shield and paired dorsal nostrils.",
+  "search_terms": "broad oval bill with dorsal nares",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole bill.",
+      "at_min": "Small, thin bill.",
+      "at_max": "Large bill that spans much of the frame."
+    },
+    "width": {
+      "min": 0.85,
+      "max": 1.2,
+      "default": 1,
+      "changes": "Widens or narrows the flat bill plate from side to side.",
+      "at_min": "Narrower bill plate; the front view is noticeably narrower.",
+      "at_max": "Wider bill plate; the front view spans more width."
+    },
+    "crown": {
+      "min": 0.75,
+      "max": 1.25,
+      "default": 1,
+      "changes": "Changes the thickness of the upper bill shield, the top plate.",
+      "at_min": "Top shield is slightly thinner.",
+      "at_max": "Top shield is slightly thicker."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 16,
+      "default_pivot": [0.0, -0.02, -0.03],
+      "range_deg": [0, 16]
+    }
+  ],
+  "closest": [
+    "beak_hooked"
+  ],
+  "differs": "A broad bill ends in a blunt soft profile with nostrils set into its top rather than a cutting hook.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:86 (monotreme_bill)",
+  "limits": [
+    "crown has little visible effect; the top shield changes only slightly at render size.",
+    "width changes the bill's outline from side to side; its height stays about the same."
+  ]
+}

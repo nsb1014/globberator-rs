@@ -1,0 +1,79 @@
+{
+  "id": "radial_crushing_tooth_plates",
+  "purpose": "A pair of broad, flat, opposing dental plates with radiating ridges, meeting across a crushing face. Use it for grinding or crushing plates in a mouth. Use jaws_toothed or echinoid_oral_teeth for pointed teeth.",
+  "spec_card": {
+    "reference_anatomy": "opposing ridged mineralized tooth plates",
+    "measurement_basis": "Across a radius of 0.020 the finished crests are 0.00647 apart along the arc. Vertical clearance at minimum opening is 0.000612 in the neutral jaw mount.",
+    "rest_pose": {
+      "contact faces": "Six ridges diverge from a medial base on each facing plate, with valleys open toward the margins."
+    },
+    "control_invariants": [
+      "At minimum opening all ridges meet their own plate and the opposing surfaces approach without collision."
+    ],
+    "modeling_limits": "The opening control separates the paired plates. Adult interlocking under load and wear require specimen evidence.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.5,
+        "max": 2,
+        "basis": "Functional design target. The grinding plates must offer a two-dimensional occlusal field for fan-shaped ridges. Neither side of the plate footprint should exceed the other by more than a factor of two. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Two dense dental plates with radiating ridges and free grooves.",
+  "search_terms": "radial crushing tooth plates",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.87,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.7,
+      "max": 1.45,
+      "default": 1.0,
+      "changes": "Scales the two plates together.",
+      "at_min": "Small plates, with a small overall pair.",
+      "at_max": "Large, broad plates that fill much of the frame."
+    },
+    "opening": {
+      "min": 0.02,
+      "max": 1.0,
+      "default": 0.38,
+      "changes": "Moves the upper plate away from the lower plate, widening the gap between them.",
+      "at_min": "The two plates nearly touch, with only a thin gap between them.",
+      "at_max": "The upper plate sits well above the lower, leaving a wide gap."
+    }
+  },
+  "closest": [
+    "jaws_toothed",
+    "echinoid_oral_teeth"
+  ],
+  "differs": "Broad opposing mineralized tooth plates radiate from medial roots as connected ridges with valleys between them and meet across a crushing face.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1586 (radial_crushing_tooth_plates)",
+  "limits": [
+    "The opening control separates the paired plates. Adult interlocking under load and wear require specimen evidence."
+  ]
+}

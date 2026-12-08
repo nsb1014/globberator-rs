@@ -1,0 +1,92 @@
+[
+  {
+    "archetype": "fish",
+    "action": "burst_from_glide",
+    "title": "Glide into burst",
+    "category": "transition",
+    "pattern": "swim",
+    "seconds": 0.82,
+    "loop": false,
+    "notes": "Start straight, bend at the rear of the body and drive through the opposite sweep before narrowing into fast travel.",
+    "phases": [
+      "Steady glide", "Load tail", "First bend", "Cross center",
+      "Counterstroke", "Accelerate", "Narrow stroke", "Fast travel"
+    ],
+    "style": {"stride": 1.5, "lift": 0.45, "pitch": 0.5, "tilt": 0.65, "reach": 1}
+  },
+  {
+    "archetype": "fish",
+    "action": "burst_to_coast",
+    "title": "Burst into coast",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.08,
+    "loop": false,
+    "notes": "End the tail beats in a gradual taper and preserve forward drift as the spine straightens.",
+    "phases": [
+      "Power stroke", "Counterstroke", "Last push", "Unload tail",
+      "Straighten", "Trim", "Coast", "Long glide"
+    ],
+    "style": {"stride": 1.24, "lift": 0.28, "pitch": 0.4, "tilt": 0.55, "reach": 0.9}
+  },
+  {
+    "archetype": "fish",
+    "action": "brake_to_hold",
+    "title": "Fin brake into station hold",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.12,
+    "loop": false,
+    "notes": "Deploy the pectoral fins before the tail loses power, then lower them into small position-holding corrections.",
+    "phases": [
+      "Approach", "Ready fins", "Fan outward", "Wide brake",
+      "Tail fades", "Head steadies", "Small scull", "Hold position"
+    ],
+    "style": {"stride": 0.85, "lift": 0.34, "pitch": 0.56, "tilt": 0.62, "reach": 1.7}
+  },
+  {
+    "archetype": "fish",
+    "action": "tight_turn_left",
+    "title": "Tight left reversal",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.95,
+    "loop": false,
+    "notes": "Lead the reversal with the snout, gather the body into an arc and let the tail follow through before straightening.",
+    "phases": [
+      "Approach", "Fin sets", "Head yaws", "C bend builds",
+      "Turn apex", "Tail sweeps through", "Body straightens", "New heading"
+    ],
+    "style": {"stride": 1.25, "lift": 0.36, "pitch": 0.68, "tilt": 1.55, "reach": 1.16}
+  },
+  {
+    "archetype": "fish",
+    "action": "tight_turn_right",
+    "title": "Tight right reversal",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.95,
+    "loop": false,
+    "notes": "Reflect the left reversal's sequence across the body axis, keeping the tail behind the head through the apex.",
+    "phases": [
+      "Approach", "Fin sets", "Head yaws", "C bend builds",
+      "Turn apex", "Tail sweeps through", "Body straightens", "New heading"
+    ],
+    "style": {"stride": 1.25, "lift": 0.36, "pitch": 0.68, "tilt": 1.55, "reach": 1.16}
+  },
+  {
+    "archetype": "fish",
+    "action": "escape_fast_start",
+    "title": "Fast escape from stillness",
+    "category": "reaction",
+    "pattern": "dodge",
+    "seconds": 0.58,
+    "loop": false,
+    "notes": "Bend rapidly into a deep C from stillness, reverse the curve and carry the escape into smaller traveling beats.",
+    "phases": [
+      "Still", "First bend", "Deep C", "Reverse begins",
+      "Cross center", "Counterbend", "Tail beats", "Depart"
+    ],
+    "style": {"stride": 1.85, "lift": 0.48, "pitch": 0.73, "tilt": 1.65, "reach": 1.2}
+  }
+]

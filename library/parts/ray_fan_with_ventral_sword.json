@@ -1,0 +1,80 @@
+{
+  "id": "ray_fan_with_ventral_sword",
+  "purpose": "A rounded tail ray fan with a narrow sword-like extension of four lower rays. Pick it over tail_fin_heterocercal or tail_feather_fan when the tail needs a long lower spike beside a fan.",
+  "spec_card": {
+    "reference_anatomy": "rounded ray fan with one narrow ventral sword bundle",
+    "measurement_basis": "The catalog identifies Green swordtail (Xiphophorus hellerii) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side/top show rounded fan rays merging into a single long lower sword; front confirms thin sword profile. Bounds 0.0040 x 0.0864 x 0.1440, sword extends below fan."
+    },
+    "control_invariants": [
+      "Fit at u=0.02 theta=0; check sword remains a single bundle while spread changes fan width."
+    ],
+    "modeling_limits": "The part is a thin flat sheet; seen from the front it is a narrow sliver. No control sets the sword length separately from the fan.",
+    "reference_views": "research/phase_e/views/29.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.005,
+        "max": 0.25,
+        "basis": "Functional design band. The caudal fin extends in a sagittal ray fan. Width across the rays remains much smaller than their fore–aft reach. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Rounded caudal ray fan with four continuous elongating ventral rays.",
+  "search_terms": "ray fan with ventral sword",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.02,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole fan and sword together.",
+      "at_min": "Small fan with a short sword.",
+      "at_max": "Large fan with a long sword; the largest size in the set."
+    },
+    "spread": {
+      "min": 0.5,
+      "max": 1.12,
+      "default": 1.0,
+      "changes": "Sets how far the fan rays open and how the fan is angled.",
+      "at_min": "Fan is smaller and flatter; the sword length looks about the same.",
+      "at_max": "Fan is taller and wider, with rays spread further apart; the sword looks about the same."
+    }
+  },
+  "closest": [
+    "tail_fin_heterocercal",
+    "tail_feather_fan"
+  ],
+  "differs": "A rounded ray fan has a ventral bundle that extends as a narrow sword. The bundle emerges from rays shared with the ventral fan rather than forming a second foil lobe.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:742 (ray_fan_with_ventral_sword)",
+  "limits": [
+    "The part is a thin flat sheet; seen from the front it is a narrow sliver.",
+    "No control sets the sword length separately from the fan."
+  ]
+}

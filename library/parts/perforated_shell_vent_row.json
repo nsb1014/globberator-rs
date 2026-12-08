@@ -1,0 +1,80 @@
+{
+  "id": "perforated_shell_vent_row",
+  "purpose": "Use for a thin curved shell band with a single row of vent openings. Pick it over shell when the piece is a narrow band carrying a line of holes. Gill_slits and plate are the other close matches.",
+  "spec_card": {
+    "reference_anatomy": "curved thin shell band with a single row of vent openings",
+    "measurement_basis": "The catalog identifies Red abalone (Haliotis rufescens) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side shows a shallow curved band with repeated raised collars; top shows four open through-holes in one straight row. Bounds 0.0360 x 0.0203 x 0.1340."
+    },
+    "control_invariants": [
+      "Surface-fit on body at u=0.5 theta=90; confirm hole interiors remain open at curvature 0.65 and 1.45."
+    ],
+    "modeling_limits": "The raised collars around the openings are not clear at this render size; the holes read as shallow dark ovals. The builder defines six pore loops, but the renders show about four open holes.",
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.1,
+        "max": 0.75,
+        "basis": "Functional design band. The abalone vent holes follow one longitudinal series within a narrow curved shell band. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Curved abalone shell band with a row of vent holes.",
+  "search_terms": "curved shell band with capped and open raised pores",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Overall size of the band, with the same proportions.",
+      "at_min": "A small band, about two-thirds of the default size.",
+      "at_max": "A large band, about 1.5 times the default size."
+    },
+    "curvature": {
+      "min": 0.65,
+      "max": 1.45,
+      "default": 1.0,
+      "changes": "How strongly the band arcs across its width.",
+      "at_min": "A flatter band with a shallow arc.",
+      "at_max": "A band that curls more strongly, with a deeper arc."
+    }
+  },
+  "closest": [
+    "shell",
+    "gill_slits",
+    "plate"
+  ],
+  "differs": "A single curvature-matched shell band carries a row of through-holes with raised collars and a sequence of closed former openings.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:843 (perforated_shell_vent_row)",
+  "limits": [
+    "The raised collars around the openings are not clear at this render size; the holes read as shallow dark ovals.",
+    "The builder defines six pore loops, but the renders show about four open holes."
+  ]
+}

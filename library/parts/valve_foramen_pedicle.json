@@ -1,0 +1,85 @@
+{
+  "id": "valve_foramen_pedicle",
+  "purpose": "A single soft stalk that passes through a small rigid notched seat, for a tether or anchor that leaves a narrow opening. Pick it when one stalk should pass through a rigid seat; compare the parts in closest for other anchor types.",
+  "spec_card": {
+    "reference_anatomy": "Single deformable pedicle passing through an incomplete rigid, notched valve seat and widening toward its anchor.",
+    "measurement_basis": "The catalog identifies European lamp shell (Terebratulina retusa) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "The side view clearly shows a tapered stalk crossing a small open C-shaped ring/notched seat, with a broadened body-side base; it is visibly an open seat rather than a closed collar."
+    },
+    "control_invariants": [
+      "Sweep bend from -1 to +1 and measure stalk centerline intersection with the C-seat opening; flag any setting where the stalk misses the opening or penetrates the rigid ring."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.04,
+        "max": 0.8,
+        "basis": "Functional design band for European lamp shell (Terebratulina retusa). A projecting branch, stalk, funnel or sleeve must expose an axis beyond the proximal seat. Expanded ends, bristles and rims add crosswise bulk."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Brachiopod pedicle passing through a notched valve seat.",
+  "search_terms": "narrow flexible anchor through an incomplete rigid foramen",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Overall scale of the notched ring and stalk together.",
+      "at_min": "A small notched ring with a short stalk.",
+      "at_max": "A large notched ring with a long, thick stalk."
+    },
+    "bend": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.35,
+      "changes": "Sideways lean of the stalk through the ring.",
+      "at_min": "The stalk leans far to the left in the front view and extends past the ring's outer edge.",
+      "at_max": "The stalk leans to the right in the front view, with its tip near the ring's right edge."
+    }
+  },
+  "closest": [
+    "shell",
+    "annelid_terminal_holdfast_discs",
+    "tail_flexible"
+  ],
+  "differs": "A soft single stalk passes through a small rigid valve opening and broadens at the substrate attachment.",
+  "regions": {
+    "incomplete_foramen": "rigid",
+    "pedicle": "deformable"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1578 (valve_foramen_pedicle)",
+  "limits": [
+    "At bend -1 the stalk lies across the ring and past its edge, so it no longer passes through the seat.",
+    "The rigid seat is an open C-shaped ring, not a closed collar."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "hinged_book_gill_stack",
+  "purpose": "A broad hinged appendage plate with a stack of thin, overlapping gill pages. Pick it over the closest parts when stacked leaf-like gill pages on a hinged plate are wanted: gill_slits, paired_branchial_plumes, crustacean_swimmerets or racked_baleen_plates.",
+  "spec_card": {
+    "reference_anatomy": "broad hinged plate carrying a stack of thin overlapping book-gill pages",
+    "measurement_basis": "The catalog identifies Atlantic horseshoe crab (Limulus polyphemus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front render clearly shows a broad dark plate and dense, evenly spaced lamellar page stack along its upper edge; hinge/plate and pages are visually distinct."
+    },
+    "control_invariants": [
+      "At stroke=0.18, verify every page remains inside plate footprint with no page self-intersection; bounds should remain x span 0.20797 and y span 0.26413."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Functional design band for Atlantic horseshoe crab (Limulus polyphemus). A projecting plate, contact pad or fringe needs a broad working face. Its short dimension includes the arch, return or proximal seat and should remain narrower than the working span."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A broad horseshoe-crab branchial appendage hinges with a dorsal stack of thin pages.",
+  "search_terms": "hinged book gill stack",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole appendage uniformly.",
+      "at_min": "Small plate with a small page stack.",
+      "at_max": "Large plate with a large page stack."
+    },
+    "stroke": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.18,
+      "changes": "Hinges the plate, lifting the page stack to a steeper angle.",
+      "at_min": "Pages lie lower and flush with the plate.",
+      "at_max": "Plate swings so the page stack rises steeply and the plate tilts."
+    }
+  },
+  "closest": [
+    "gill_slits",
+    "paired_branchial_plumes",
+    "crustacean_swimmerets",
+    "racked_baleen_plates"
+  ],
+  "differs": "Broad ventral appendage plates carry recessed stacks of overlapping leaf-like lamellae that move together as the plates hinge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1265 (hinged_book_gill_stack)",
+  "limits": [
+    "Stroke from 0 to the default changes the page angle only slightly."
+  ]
+}

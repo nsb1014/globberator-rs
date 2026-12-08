@@ -1,0 +1,79 @@
+{
+  "id": "imbricated_scale_armor",
+  "purpose": "A curved patch of overlapping, staggered oval scales over the body. Pick it for a scaly covering that overlaps like roof tiles. Use plate for sparse, separate upright plates.",
+  "spec_card": {
+    "reference_anatomy": "Curved patch of staggered, overlapping pangolin scales.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Views clearly show overlapping rows of individual teardrop scales covering a broad panel; bounds 0.4875 x 0.2280 x 0.9590 establish dense surface coverage."
+    },
+    "control_invariants": [
+      "Verify scale normals/overlap direction after body wrap."
+    ],
+    "modeling_limits": "At wrap 0.95 the patch is nearly flat and reads as a sheet of scales. At size 0.5 the individual scales are very small.",
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.04,
+        "max": 0.65,
+        "basis": "Functional design band. A sheet of staggered scales follows a convex trunk. Allow curvature but keep the fore–aft extent greater than the patch depth. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Curved patch of staggered, overlapping pangolin scales.",
+  "search_terms": "imbricated scale armor",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "repeated"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Overall size of the scale patch. Scale shape and count stay the same.",
+      "at_min": "A small patch, about half the default size, with the same scale layout.",
+      "at_max": "A large patch, about 1.8 times the default size, with the same scale layout."
+    },
+    "wrap": {
+      "min": 0.95,
+      "max": 2.1,
+      "default": 1.62,
+      "changes": "How far the patch curls around the body. Low values lie flat; high values wrap into a deeper arch.",
+      "at_min": "A nearly flat, slightly curved sheet of scales.",
+      "at_max": "A deep arch that wraps around the surface, with its edges turning down."
+    }
+  },
+  "closest": [
+    "plate"
+  ],
+  "differs": "Repeating plate scales overlap across both surfaces and rim transitions, unlike sparse independent upright plates.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:321 (imbricated_scale_armor)",
+  "limits": [
+    "At wrap 0.95 the patch is nearly flat and reads as a sheet of scales.",
+    "At size 0.5 the individual scales are very small."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "sawfish_toothed_rostrum",
+  "purpose": "A long, flat blade-like rostrum with a row of small teeth along each edge, carried in front of the mouth. Pick it for a toothed snout blade that sits ahead of the mouth. Use jaws_toothed for teeth set inside the jaws.",
+  "spec_card": {
+    "reference_anatomy": "flat blade-like rostrum with bilateral edge teeth",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Side shows a long flat blade with continuous small teeth on both edges (302x34 px); top shows the tapered toothed planform (58x302 px), while front is the thin blade edge (58x34 px)."
+    },
+    "control_invariants": [
+      "Verify left/right tooth counts at close range; full-body view cannot count reliably."
+    ],
+    "modeling_limits": "Tooth-count changes (left_teeth, right_teeth) show only at close range; each tooth is small at full-body scale. The taper change is mild; the blade tip narrows only slightly from min to max.",
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "basal_blade_width/exposed_rostrum_length",
+        "min": 0.12,
+        "max": 0.17,
+        "basis": "Smalltooth sawfish. Measure the tooth-free blade at the beginning of the toothed region, excluding the embedded preorbital continuation and lateral teeth. The FAO key gives basal width over length of 1/8 to 1/6. A 24-rostrum series reports mean proximal width/total rostrum length of 0.1434 with SD 0.0127. Rounded model bounds allow differing definitions of the base. https://www.fao.org/4/x2401e/x2401e03.pdf ; https://academic.oup.com/view-large/555498785"
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Flat anterior rostrum with independently counted lateral tooth rows.",
+  "search_terms": "flat rostral blade with lateral teeth",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.996,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole rostrum, including the base and teeth.",
+      "at_min": "Short, slim rostrum with a small rounded base.",
+      "at_max": "Long, wide rostrum with a large rounded base and visible teeth."
+    },
+    "taper": {
+      "min": 0.05,
+      "max": 0.34,
+      "default": 0.15,
+      "changes": "Narrows the blade toward the tip.",
+      "at_min": "Blade stays wider up to the tip, ending in a blunt point.",
+      "at_max": "Blade narrows more toward the tip."
+    },
+    "left_teeth": {
+      "min": 22,
+      "max": 29,
+      "default": 26,
+      "whole_numbers": true,
+      "changes": "Number of teeth along the left edge of the rostrum.",
+      "at_min": "22 teeth on the left edge: larger teeth, more widely spaced.",
+      "at_max": "29 teeth on the left edge: smaller teeth, more closely spaced."
+    },
+    "right_teeth": {
+      "min": 22,
+      "max": 29,
+      "default": 25,
+      "whole_numbers": true,
+      "changes": "Number of teeth along the right edge of the rostrum.",
+      "at_min": "22 teeth on the right edge: larger teeth, more widely spaced.",
+      "at_max": "29 teeth on the right edge: smaller teeth, more closely spaced."
+    }
+  },
+  "closest": [
+    "jaws_toothed"
+  ],
+  "differs": "Rows of hard points grow out of a single flat rostrum, outside and ahead of the actual mouth.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:148 (sawfish_toothed_rostrum)",
+  "limits": [
+    "Tooth-count changes (left_teeth, right_teeth) show only at close range; each tooth is small at full-body scale.",
+    "The taper change is mild; the blade tip narrows only slightly from min to max."
+  ]
+}

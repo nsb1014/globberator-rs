@@ -1,0 +1,90 @@
+{
+  "id": "overlapping_acoustic_tegmina",
+  "purpose": "Two overlapping forewing plates, raised over the back with a file and scraper on their edges. Pick it over elytron, wing_membrane_insect or tympanum when the wings overlap over the back and are raised or swept.",
+  "spec_card": {
+    "reference_anatomy": "two raised overlapping cricket forewing plates with file/scraper edges and acoustic panels",
+    "measurement_basis": "The catalog identifies Field cricket (Gryllus campestris) as an anatomical exemplar.",
+    "rest_pose": {
+      "underside": "At minimum sweep the raised scraper reaches the underside file while the two covers clear one another. The default sweep leaves a small gap. Both edges separate visibly at maximum sweep."
+    },
+    "control_invariants": [
+      "Use a close oblique underside view at default and sweep limits. Locate the file and scraper, then measure their relative edge clearance."
+    ],
+    "modeling_limits": "File teeth and scraper form a coarse static contact model. Tooth pitch, wing flex and acoustic output are uncalibrated.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.02,
+        "max": 0.5,
+        "basis": "Functional design band. Cricket forewings carry a thin file and scraper over shallow radiating panels. Inclination of the tegmina adds to the edge-on envelope. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two raised cricket forewings seat a file and an opposing scraper beside acoustic panels.",
+  "search_terms": "overlapping acoustic tegmina",
+  "function": "sound",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales both wings together.",
+      "at_min": "Small pair of wings, mostly overlapping.",
+      "at_max": "Large wings with raised, overlapping plates."
+    },
+    "sweep": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.25,
+      "changes": "Turns the two wings about the vertical axis, reducing their overlap.",
+      "at_min": "The covers overlap and the scraper contacts the opposing file.",
+      "at_max": "The wings fan apart and the scraper clears the file."
+    },
+    "raise": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.35,
+      "changes": "Tilts both wings upward.",
+      "at_min": "Wings lie nearly flat on the back.",
+      "at_max": "Wings stand more steeply up than at the default."
+    }
+  },
+  "closest": [
+    "elytron",
+    "wing_membrane_insect",
+    "tympanum"
+  ],
+  "differs": "Overlapping dorsal wings put a raised scraper opposite an underside file alongside an expanded resonating wing panel.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1707 (overlapping_acoustic_tegmina)",
+  "limits": [
+    "raise and sweep change the wings' angles only; the wing outlines stay the same.",
+    "The surface markings are fine lines and are hard to read at the smallest size."
+  ]
+}

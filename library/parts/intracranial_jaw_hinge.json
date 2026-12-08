@@ -1,0 +1,102 @@
+{
+  "id": "intracranial_jaw_hinge",
+  "purpose": "A two-part skull where the front skull segment can lift on its own hinge above the rear braincase. Pick it when the front of the head should move independently of the back.",
+  "spec_card": {
+    "reference_anatomy": "anterior skull segment lifts independently above posterior braincase",
+    "measurement_basis": "The catalog identifies West Indian Ocean coelacanth (Latimeria chalumnae) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side view shows a clear seam/step and separate anterior and posterior skull masses; top shows two longitudinal sectors and front shows the joined skull silhouette. Longitudinal bounds span z=0.316 with a visible articulated break."
+    },
+    "control_invariants": [
+      "At elevate_deg=16 measure roof step in side view and require it to increase over default while posterior mass stays fixed."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. The cranial section extends along the midline across a transverse joint. The front-to-back span of its roof must exceed its transverse breadth. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Anterior cranial sector articulates independently of the posterior braincase.",
+  "search_terms": "anterior and posterior cranial sectors with a hinge",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the skull.",
+      "at_min": "A small skull, about two-thirds the default size.",
+      "at_max": "A large skull, about 1.65 times the default size."
+    },
+    "breadth": {
+      "min": 0.79,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Width of the skull across its sides.",
+      "at_min": "A slightly narrower skull with a more rounded side profile.",
+      "at_max": "A slightly wider skull, with a flatter top."
+    },
+    "elevate_deg": {
+      "min": 0.0,
+      "max": 16.0,
+      "default": 7.0,
+      "changes": "Lift of the front skull segment on its hinge.",
+      "at_min": "The front segment sits level with the rear braincase.",
+      "at_max": "The front segment sits slightly higher, leaving a small step on the roof."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "ethmosphenoid": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "ethmosphenoid",
+      "axis": [1, 0, 0],
+      "angle": -7,
+      "default_pivot": [0.0, 0.012, -0.006],
+      "range_deg": [-7, 0]
+    }
+  ],
+  "closest": [
+    "jaws_toothed",
+    "seahorse_suction_snout"
+  ],
+  "differs": "The anterior upper skull segment rocks relative to the posterior braincase around a second joint above the mandibular hinge, exposing a split across the roof.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1397 (intracranial_jaw_hinge)",
+  "limits": [
+    "breadth changes the skull width only slightly, mostly in the front view.",
+    "elevate_deg changes the front segment only slightly; the step is small at every setting."
+  ]
+}

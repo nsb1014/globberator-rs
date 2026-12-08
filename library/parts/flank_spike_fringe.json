@@ -1,0 +1,81 @@
+{
+  "id": "flank_spike_fringe",
+  "purpose": "A narrow fringe of short, side-facing spikes along the flank, mirrored on both sides. Pick it over the listed alternatives for a thin spiked edge that leaves the dorsal armour and limb bases clear.",
+  "spec_card": {
+    "reference_anatomy": "body flank margin",
+    "measurement_basis": "The catalog identifies Texas horned lizard (Phrynosoma cornutum) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side/top silhouettes show a continuous narrow strip carrying repeated triangular spikes; long axis 0.1619 with only 0.0231 and 0.0157 transverse thickness."
+    },
+    "control_invariants": [
+      "Verify spikes face outward and fringe follows flank without sinking into body."
+    ],
+    "modeling_limits": "Reach has a small visible effect; the spikes look nearly the same across the range. At small sizes the spikes are too small to read in the render.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.025,
+        "max": 0.5,
+        "basis": "Functional design band. The flank fringe follows the long trunk axis; its individual side spikes cannot widen the whole strip into a broad plate. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Offset paired rows of lateral flank fringe scales.",
+  "search_terms": "flank spike fringe",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.5,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole fringe uniformly.",
+      "at_min": "Small fringe, about 0.65 times default size.",
+      "at_max": "Large fringe, about 1.5 times default size."
+    },
+    "reach": {
+      "min": 0.54,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Adjusts spike length along the fringe.",
+      "at_min": "Spikes look slightly shorter and stubbier.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 1.5% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "frill",
+    "horn_sweep",
+    "imbricated_scale_armor"
+  ],
+  "differs": "A narrow contour of short side-facing spikes follows the flank margin while leaving the dorsal armor and limb bases free.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:335 (flank_spike_fringe)",
+  "limits": [
+    "Reach has a small visible effect; the spikes look nearly the same across the range.",
+    "At small sizes the spikes are too small to read in the render."
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "antenna_segmented",
+  "purpose": "A jointed sensory feeler with visible ring segments and an optional club at the tip. Use it for a segmented antenna that bends near its base.",
+  "spec_card": {
+    "reference_anatomy": "jointed segmented feeler",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front/side show 10 discrete tapered ring segments and a smooth distal tip; top confirms single curved shaft and no club (club=0)."
+    },
+    "control_invariants": [
+      "On host, verify root seats at head side and paired copies do not float; model bounds span 0.303 x 0.268 x 0.109 (x/y/z), so check reach is <= head-plus-thorax length. This is a model fit ratio, not a sourced biological ratio."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.01,
+        "max": 0.35,
+        "basis": "Functional design band. A segmented feeler must project well beyond its own section even after the flagellum curves. The catalog median root diameter/reach for beetle and crab is 0.016/0.120. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Jointed feeler: elbowed with a lamellate club (beetle) or a long whip (crab).",
+  "search_terms": "antenna segmented",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.877,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 2.5,
+      "overlap": [
+        "head side, x 0.08-0.14, y 0.56-0.62, z 0.34-0.40",
+        "Frontal margin of the carapace, the antennule socket beneath the eye stalks."
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole feeler.",
+      "at_min": "A tiny, short, curved feeler at 0.4 of the default size.",
+      "at_max": "A large feeler at 3 times the default size."
+    },
+    "segments": {
+      "min": 3,
+      "max": 12,
+      "default": 10,
+      "whole_numbers": true,
+      "changes": "Sets the number of segment rings along the feeler. Whole numbers only, each one a count of segments.",
+      "at_min": "3 segments: a few large rings, so the feeler looks smooth-tapered.",
+      "at_max": "12 segments: many small rings along the length of the feeler."
+    },
+    "elbow_deg": {
+      "min": 0,
+      "max": 120,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Sets the bend angle near the base third of the feeler. Whole numbers only, each one a number of degrees.",
+      "at_min": "0 degrees: a single smooth curve with no extra bend.",
+      "at_max": "120 degrees: a sharp bend near the base, with the outer part hanging nearly straight down."
+    },
+    "club": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Adds a small fan of four lamellae at the tip, like a beetle antenna club.",
+      "at_min": "No club: the tip tapers to a fine point.",
+      "at_max": "A small fan of four lamellae at the tip."
+    }
+  },
+  "closest": [
+    "bipectinate_sensory_antenna",
+    "paired_antennal_breathing_tube"
+  ],
+  "differs": "The segmented feeler can end in a lamellate club or extend as a whip. Use the bipectinate antenna for lateral combs along the shaft.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:232 (antenna_segmented)",
+  "limits": [
+    "At elbow_deg 120 the outer part hangs nearly straight down from the bend.",
+    "At segments 3 the feeler looks like a smooth horn with only two or three joints."
+  ]
+}

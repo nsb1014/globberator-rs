@@ -1,0 +1,86 @@
+{
+  "id": "pendulous_folded_pinna",
+  "purpose": "Use for a low ear that rolls outward at its root and hangs close to the head as a thin, rounded flap. Pick it over ear_pinna when the ear should hang down rather than stand up as an upright cup.",
+  "spec_card": {
+    "reference_anatomy": "low rolled ear root with close-hanging thin rounded flap",
+    "measurement_basis": "The catalog identifies Canis lupus familiaris as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side shows a continuous basal rollover into a long hanging flap; front shows thin rounded silhouette and top shows the asymmetric rolled root."
+    },
+    "control_invariants": [
+      "At u~0.87 theta~0, confirm flap hangs alongside the head with tip-to-root length about 3x flap thickness and no upright cup."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.1,
+        "max": 0.7,
+        "basis": "Functional design band. The low-rooted canine pinna hangs close to the cheek. Its lateral displacement including the rolled root should be smaller than its vertical drop. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "A low ear root rolls outward into a close-hanging, rounded cartilage flap.",
+  "search_terms": "rolled ear root and thin rounded hanging pinna",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.87,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the ear, with the same proportions.",
+      "at_min": "A small ear, about two-thirds of the default size.",
+      "at_max": "A large ear, about 1.65 times the default size, with a wider flap."
+    },
+    "fall": {
+      "min": 0.8,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Length of the hanging flap, from the rolled root down to its tip.",
+      "at_min": "A shorter flap, about a fifth shorter than the default.",
+      "at_max": "A longer flap, about a quarter longer than the default, hanging further down."
+    },
+    "inturn": {
+      "min": 0.6,
+      "max": 1.4,
+      "default": 1.0,
+      "changes": "Position of the flap's lower edge relative to the head.",
+      "at_min": "Almost the same as the default, with the lower flap a little further from the head.",
+      "at_max": "Almost the same as the default, with the lower flap a little closer to the head."
+    }
+  },
+  "closest": [
+    "ear_pinna"
+  ],
+  "differs": "The upright outward-facing cup in ear_pinna cannot make a close-hanging ear with a continuous basal rollover, thin distal flap and asymmetric turned leading edge by changing cup or flatness.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:370 (pendulous_folded_pinna)",
+  "limits": [
+    "inturn has only a subtle visible effect in the default pose."
+  ]
+}

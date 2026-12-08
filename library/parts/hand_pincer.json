@@ -1,0 +1,105 @@
+{
+  "id": "hand_pincer",
+  "purpose": "A crab or scorpion style claw: a rounded base with two prongs that close into a pincer. Use it for a claw on a limb tip.",
+  "spec_card": {
+    "reference_anatomy": "A narrow chela with a fixed finger, opposing movable finger, and base at the carpus.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://research.nhm.org/glossary/define.html?termID=159"
+      }
+    ],
+    "measurement_basis": "Compare both pincer tips at the same scale in closed and partly open static poses, checking pivot and proximal overlap.",
+    "rest_pose": {
+      "default_shape": "A narrow chela with a fixed finger, opposing movable finger, and base at the carpus."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Crab / scorpion pincer with a hinged finger. The opposing fingers project beyond the palm of the hand-mounted chela. Reserve more of the envelope for reach than thickness."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Crab / scorpion pincer with a hinged finger.",
+  "search_terms": "hand pincer",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.05,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "capability": "grasp",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the claw.",
+      "at_min": "A very small claw, far smaller than the default in the same frame.",
+      "at_max": "A large claw, several times the default width in the same frame."
+    },
+    "bulk": {
+      "min": 0.5,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Thickness of the claw base and prongs.",
+      "at_min": "A slim base with narrow prongs.",
+      "at_max": "A round, bulbous base with thicker prongs that sit high on the base."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "grip"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [0.0, -1.0, 0.0],
+      "angle": -30.0,
+      "default_pivot": [0.03, 0.0, 0.15],
+      "range_deg": [-30.0, 0]
+    }
+  ],
+  "closest": [
+    "pincer_crescent",
+    "pincer_limb"
+  ],
+  "differs": "Two tapered prongs close from a compact palm on a hand socket. Their smooth inner margins and pointed ends give a narrow pinch.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/tips.py:209 (hand_pincer)",
+  "limits": [
+    "The prongs are thin and taper to points; they are small against a large base.",
+    "The renders show two prongs only; no teeth or serrations are visible on them."
+  ]
+}

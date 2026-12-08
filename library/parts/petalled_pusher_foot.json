@@ -1,0 +1,88 @@
+{
+  "id": "petalled_pusher_foot",
+  "purpose": "A pushing foot with four paddle-like flaps around its tip. Pick it for a leg foot that spreads flaps for contact area; use leg_arthropod for a plain jointed leg, or claws for a grasping tip.",
+  "spec_card": {
+    "reference_anatomy": "Paired horseshoe-crab pushing foot with four distal paddle-like flaps that increase contact area.",
+    "measurement_basis": "The catalog identifies Atlantic horseshoe crab (Limulus polyphemus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front resolves four broad petal-like end flaps. Side shows them attached around the end of a narrow segment."
+    },
+    "control_invariants": [
+      "Compare span and continuity of all four terminal flaps across the splay range, with the foot mounted on a neutral posterior leg."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "least pusher petal breadth/thickness",
+        "min": 1.45,
+        "max": 10,
+        "basis": "Class-level design band for the four Limulus terminal processes. Each of the four broadest projecting plates must have a flattened working face; it can splay around a three-dimensional pretarsus."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Four deployable processes frame the tip of a horseshoe crab pushing leg.",
+  "search_terms": "petalled pusher foot",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole foot, leg segment and flaps together.",
+      "at_min": "A small foot, about half the default width.",
+      "at_max": "A large foot, about 1.8 times the default width."
+    },
+    "splay": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Swings the four flaps outward from the pushing segment, fanning them around it.",
+      "at_min": "The flaps fold back close alongside the segment, leaving a narrow profile.",
+      "at_max": "The flaps spread wide and stand out from the segment, forming a broad four-blade fan."
+    },
+    "tip": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Code tilts the claw at the end of the pushing segment; the renders show no change.",
+      "at_min": "No visible change from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 4.1% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "leg_arthropod",
+    "foot_webbed_long",
+    "claws"
+  ],
+  "differs": "Paddle-like terminal flaps spread around a distal pusher-leg segment, increasing its contact area, and fold back alongside the segment.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1579 (petalled_pusher_foot)",
+  "limits": [
+    "tip barely shows in renders (moves the surface at most 4.1% of the part's size)."
+  ]
+}

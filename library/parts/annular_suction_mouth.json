@@ -1,0 +1,89 @@
+{
+  "id": "annular_suction_mouth",
+  "purpose": "A round oral disc with a recessed center and concentric rows of teeth, used to attach and feed. The closest parts are suckers, mouth_wide and jaws_toothed.",
+  "spec_card": {
+    "reference_anatomy": "annular oral suction cup with recessed bowl and circumoral teeth",
+    "measurement_basis": "The catalog identifies Sea lamprey (Petromyzon marinus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows a complete circular rim and repeated teeth across the recessed face. Side gives the cup profile and thickness."
+    },
+    "control_invariants": [
+      "Mount at a neutral anterior seat and measure mouth diameter, ring continuity and cup depth against the target exemplar."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.75,
+        "max": 1.33,
+        "basis": "Functional design target. A nearly circular en-face suction seal allows moderate ovality in either transverse axis. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Rimmed suction disc with a deep oral bowl and circlet teeth.",
+  "search_terms": "annular oral cup with circumoral teeth",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.91,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole disc, rim and teeth together.",
+      "at_min": "A small disc with fine rim spikes.",
+      "at_max": "A large disc with the rim and inner teeth scaled up."
+    },
+    "flare": {
+      "min": 0.78,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Widens or narrows the disc radius, so the rim spreads outward or closes in.",
+      "at_min": "The disc is narrower, with the rim drawn in toward the center.",
+      "at_max": "The disc is wider, with the rim spread farther outward."
+    },
+    "depth": {
+      "min": 0.72,
+      "max": 1.2,
+      "default": 1.0,
+      "changes": "Changes how deep the oral bowl is below the rim.",
+      "at_min": "The bowl is shallower and the rim looks flatter in the side view.",
+      "at_max": "The bowl is deeper, and a thicker side wall shows in the side view."
+    }
+  },
+  "closest": [
+    "suckers",
+    "mouth_wide",
+    "jaws_toothed"
+  ],
+  "differs": "A complete annular lip carries concentric keratin tooth fields around a central oral opening, with separate marginal fimbriae along the attachment rim.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:448 (annular_suction_mouth)",
+  "limits": [
+    "Depth changes only a little in the front view; it is clearer from the side.",
+    "The inner teeth are small and hard to see at size 0.65."
+  ]
+}

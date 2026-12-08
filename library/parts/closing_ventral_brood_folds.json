@@ -1,0 +1,89 @@
+{
+  "id": "closing_ventral_brood_folds",
+  "purpose": "Paired ventral folds that meet along a longitudinal seam, forming a recessed belly pouch. Pick it over bulge or vocal_sac when a closed ventral seam is needed.",
+  "spec_card": {
+    "reference_anatomy": "paired ventral folds meeting at a longitudinal seam",
+    "measurement_basis": "The catalog identifies Broadnosed pipefish (Syngnathus typhle) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top shows two long opposed lips separated by a nearly closed seam. Side shows a shallow profile."
+    },
+    "control_invariants": [
+      "Open across the available control range and measure seam continuity, opening width and pocket depth on a neutral abdomen."
+    ],
+    "modeling_limits": "fill barely shows in renders (moves the surface at most 2.6% of the part's size). The folds read as one flattened lens unless opening is raised.",
+    "reference_views": "research/phase_e/views/06.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.1,
+        "max": 0.8,
+        "basis": "Functional design band. The two ventral folds meet along an extended longitudinal seam. Their combined transverse reach should be less than the pouch length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired ventral pipefish tissue folds forming an inward-lipped longitudinal closure.",
+  "search_terms": "closing ventral brood folds",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.36,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the folds uniformly.",
+      "at_min": "Small, short pair of folds.",
+      "at_max": "Large, long pair of folds."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.15,
+      "changes": "Sets how far the two fold lips part along the midline seam.",
+      "at_min": "The lips meet and no gap is visible along the seam.",
+      "at_max": "The lips separate, showing a visible groove along the seam."
+    },
+    "fill": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.65,
+      "changes": "Sets how deep the interior of the folds is.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 2.6% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 1.4% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "bulge",
+    "web_interbrachial",
+    "vocal_sac"
+  ],
+  "differs": "Two elongated belly folds flank the incubation surface and meet along a longitudinal closure. That seam and its recessed interior require two separately seated edges.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1227 (closing_ventral_brood_folds)",
+  "limits": [
+    "fill barely shows in renders (moves the surface at most 2.6% of the part's size).",
+    "The folds read as one flattened lens unless opening is raised."
+  ]
+}

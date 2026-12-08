@@ -1,0 +1,80 @@
+{
+  "id": "folding_rostral_sheath",
+  "purpose": "Four jointed external labial segments that run along a grooved face. Pick it over the closest parts mouth_trunk, mouth_palps or odonate_prehensile_labium when a short folding feeding sheath is wanted.",
+  "spec_card": {
+    "reference_anatomy": "four jointed external labial segments in a folding sheath",
+    "measurement_basis": "The catalog identifies Brown marmorated stink bug (Halyomorpha halys) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side clearly shows four serial articulated segments with visible joints and a narrow taper; top confirms segmented column rather than a smooth trunk."
+    },
+    "control_invariants": [
+      "Mounted under head, count 4 articles and verify each joint has a visible bend or seam, with total sheath length at least 3x width."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.25,
+        "basis": "Functional design target. The longitudinal labial sheath contains narrow piercing stylets. At default extension reserve at least four sheath widths along its forward envelope. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "A groove follows four folding external labial articles.",
+  "search_terms": "folding rostral sheath",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole sheath uniformly.",
+      "at_min": "Small sheath with short segments.",
+      "at_max": "Large sheath with long segments."
+    },
+    "bend": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Folds the four segments at their joints, from a straight line to a downward curl.",
+      "at_min": "Four segments lie straight in a line, angled forward.",
+      "at_max": "Segments fold into a near-vertical, curved column hanging down from the head."
+    }
+  },
+  "closest": [
+    "mouth_trunk",
+    "mouth_palps",
+    "odonate_prehensile_labium"
+  ],
+  "differs": "A narrow multi-jointed labium folds back under the head and bends at its distal joints against the feeding surface, with a visible longitudinal groove.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1472 (folding_rostral_sheath)",
+  "limits": [
+    "Default bend is 0, so the sheath starts with its segments straight."
+  ]
+}

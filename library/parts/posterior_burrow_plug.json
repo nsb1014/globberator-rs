@@ -1,0 +1,80 @@
+{
+  "id": "posterior_burrow_plug",
+  "purpose": "Use for a rounded, broad shield over the rump with a tucked underside that sits against the hindquarters. Pick it over plate when the shield must cover the rear end rather than lie flat on the back. Carapace and leg_plantigrade are the other close matches.",
+  "spec_card": {
+    "reference_anatomy": "rounded broad rump shield with tucked underside",
+    "measurement_basis": "The catalog identifies Common wombat (Vombatus ursinus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "All views show a continuous rounded shield; side/bottom silhouette has a tucked rear underside rather than a flat plate. Bounds 0.3361 x 0.2934 x 0.2314."
+    },
+    "control_invariants": [
+      "Fit at u=0.08 theta=90 on hindquarters; check lower edge does not intersect flexed hindlimbs at tuck 0 and 1."
+    ],
+    "modeling_limits": "Tuck changes the underside only subtly; the outline from the front barely changes.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.65,
+        "max": 1.8,
+        "basis": "Functional design band. A wombat rump shield plugs a burrow and covers a transverse area of comparable height and width. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Rounded wombat rump shield with a tucked underside.",
+  "search_terms": "posterior burrow plug",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.08,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall size of the shield, with the same proportions.",
+      "at_min": "A small shield, about 0.45 of the default size.",
+      "at_max": "A large shield, about twice the default size."
+    },
+    "tuck": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.48,
+      "changes": "How far the underside of the shield is drawn in and under.",
+      "at_min": "A full, round underside with a smooth lower edge.",
+      "at_max": "A crease along the underside, with the lower edge drawn in."
+    }
+  },
+  "closest": [
+    "carapace",
+    "plate",
+    "leg_plantigrade"
+  ],
+  "differs": "A broad caudal shield follows the terminal pelvic contour and provides a continuous backward contact face above the flexed hindlimbs. A dorsal plate omits the vertical rump-to-tunnel fit.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:1144 (posterior_burrow_plug)",
+  "limits": [
+    "Tuck changes the underside only subtly; the outline from the front barely changes."
+  ]
+}

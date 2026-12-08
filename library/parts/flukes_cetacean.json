@@ -1,0 +1,80 @@
+{
+  "id": "flukes_cetacean",
+  "purpose": "A horizontal tail fluke made as a mirrored pair from a shared root, with swept tips. Pick it for a horizontal swimming tail.",
+  "spec_card": {
+    "reference_anatomy": "Cetacean horizontal tail flukes: mirrored paired blades from a shared root with a medial notch.",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The top render clearly shows a bilateral horizontal pair with swept outer tips, a central raised root, and a distinct medial notch."
+    },
+    "control_invariants": [
+      "Measure total span, half-fluke chord, and notch depth in top view; confirm paired tips remain symmetric at default settings."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Cetacean horizontal tail flukes: mirrored paired blades from a shared root with a medial notch. The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Paired horizontal swept flukes with a medial notch.",
+  "search_terms": "whale dolphin porpoise horizontal tail fin fluke axial foil",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.015,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "span": {
+      "min": 0.3,
+      "max": 2.4,
+      "default": 1.05,
+      "changes": "Sets the width of the fluke from tip to tip.",
+      "at_min": "Small compact fluke with both tips close to the root.",
+      "at_max": "Very wide, long, low fluke with tips far from the centre."
+    },
+    "chord": {
+      "min": 0.09,
+      "max": 0.55,
+      "default": 0.29,
+      "changes": "Sets the fore-aft depth of each half of the fluke.",
+      "at_min": "Very thin, nearly flat blade with a faint raised centre line.",
+      "at_max": "Deep blade with a thick, rounded leading lobe and a raised centre."
+    }
+  },
+  "closest": [
+    "tail_fin_heterocercal",
+    "terminal_clavus"
+  ],
+  "differs": "Two swept lobes extend horizontally from the tail stock and meet at a central notch. Their span runs across the body.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/pilots.py:18 (flukes_cetacean)",
+  "limits": [
+    "Chord above the default thickens the root into a blunt, rounded bulge.",
+    "Span at maximum makes a very long, low blade that reads as a thin sheet."
+  ]
+}

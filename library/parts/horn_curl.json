@@ -1,0 +1,95 @@
+{
+  "id": "horn_curl",
+  "purpose": "A single curled horn that spirals back and down, for a ram-like horn beside the head. Use it for a coiled horn; turns, drift and thickness shape the coil.",
+  "spec_card": {
+    "reference_anatomy": "Ram horn spiraling back, down and forward around the ear.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Continuous tapered horn curls into a near-loop with visibly decreasing tip thickness; bounds 0.1646 x 0.2340 x 0.2950."
+    },
+    "control_invariants": [
+      "Check curl orientation and root penetration on skull socket."
+    ],
+    "modeling_limits": "At high thickness the inner opening of the coil closes up and the tip knob is hidden. At high turns the tip passes over the horn body, so the coil overlaps itself.",
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.4,
+        "max": 1.8,
+        "basis": "Functional design band. A ram's horn wraps around the ear: its vertical and fore–aft loop diameters are comparable in profile. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Ram horn spiraling back, down and forward around the ear.",
+  "search_terms": "horn curl",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.88,
+      "theta": 60.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the horn.",
+      "at_min": "A very small horn, far smaller than the default in the same frame.",
+      "at_max": "A large horn, several times the default size in the same frame."
+    },
+    "turns": {
+      "min": 0.4,
+      "max": 1.3,
+      "default": 0.85,
+      "changes": "How far the horn coils around, from a partial arc to more than one full turn.",
+      "at_min": "A partial arc of about half a coil, ending in a small knob.",
+      "at_max": "More than one full coil; the tip wraps past the base and overlaps the horn."
+    },
+    "thickness": {
+      "min": 0.5,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Radius of the horn along its length.",
+      "at_min": "A slim horn with a wide open coil.",
+      "at_max": "A very thick horn; the coil's opening is largely filled."
+    },
+    "drift": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Sideways sweep of the horn tip away from the base.",
+      "at_min": "The tip hangs almost straight down under the base.",
+      "at_max": "The tip sweeps out to the side, well away from the base."
+    }
+  },
+  "closest": [
+    "horn_sweep",
+    "horn_antler"
+  ],
+  "differs": "A continuous ram horn coils around the side of the head and returns forward towards the ear. The large loop defines its silhouette.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/head.py:23 (horn_curl)",
+  "limits": [
+    "At high thickness the inner opening of the coil closes up and the tip knob is hidden.",
+    "At high turns the tip passes over the horn body, so the coil overlaps itself."
+  ]
+}

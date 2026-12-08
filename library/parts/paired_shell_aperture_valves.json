@@ -1,0 +1,80 @@
+{
+  "id": "paired_shell_aperture_valves",
+  "purpose": "Two mirrored sets of plates close a shell aperture along a central seam. Pick it for a closable shell opening; use carapace for a continuous shell and plate for a single upright plate.",
+  "spec_card": {
+    "reference_anatomy": "Two scuta and two terga close along a shared opercular seam.",
+    "measurement_basis": "The catalog identifies Acorn barnacle (Semibalanus balanoides) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top distinguishes two mirrored sets of thin plates meeting at a central seam. Front resolves separate plate edges."
+    },
+    "control_invariants": [
+      "Mount around a neutral aperture. Measure uncovered opening area at open limits and the closest approach between mirrored plate edges."
+    ],
+    "modeling_limits": "The open control changes little between 0 and the default 0.06.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.08,
+        "max": 0.95,
+        "basis": "Functional design band. Barnacle opercular plates form a low hinged cover over the aperture, including their inward tips. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two scuta and two terga close along a shared opercular seam.",
+  "search_terms": "paired shell aperture valves",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "centre"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole valve assembly on the body.",
+      "at_min": "A small cluster of plates, about half the default width.",
+      "at_max": "A large assembly, about 1.8 times the default width."
+    },
+    "open": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.06,
+      "changes": "Lifts the aperture plates about their hinge at the outer edge.",
+      "at_min": "Plates lie flat and meet along the centre seam.",
+      "at_max": "Plates stand steeply upright and separate from each other, with clear gaps at the seam."
+    }
+  },
+  "closest": [
+    "carapace",
+    "plate",
+    "chiton_valved_dorsum"
+  ],
+  "differs": "Two mirrored sets of scutal and tergal plates occupy a shell aperture and move together to close it along a central seam.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1060 (paired_shell_aperture_valves)",
+  "limits": [
+    "The open control changes little between 0 and the default 0.06."
+  ]
+}

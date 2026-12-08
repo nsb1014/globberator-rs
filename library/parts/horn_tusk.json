@@ -1,0 +1,88 @@
+{
+  "id": "horn_tusk",
+  "purpose": "A single long tusk that projects from the mouth area of the head. Pick it for one curved, pointed tusk. Its bend and length are adjustable.",
+  "spec_card": {
+    "reference_anatomy": "Ivory tusk curving out and up from the mouth (boar, elephant; walrus when curve is negative).",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "side": "Side shows a curved pointed tusk with a broad root. The profile can overlap horn_sweep in isolation, while the oral insertion spaces differ."
+    },
+    "control_invariants": [
+      "Seat in a neutral jaw and measure root overlap and clearance to the lip and opposing jaw at the curve endpoints."
+    ],
+    "modeling_limits": "Curve shows mainly in the three-quarter view; the front view changes little. At thickness 2.0 the base becomes a broad, faceted cone.",
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.04,
+        "max": 0.7,
+        "basis": "Functional design band. A tooth projecting from the jaw must retain an elongated distal shaft beyond its stout root. Include the curvature of its tip. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Ivory tusk curving out and up from the mouth (boar, elephant; walrus when curve is negative).",
+  "search_terms": "horn tusk",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "face",
+    "default_position": {
+      "u": 0.96,
+      "theta": -40.0
+    }
+  },
+  "controls": {
+    "length": {
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall length of the tusk, from a short stub to a long spike.",
+      "at_min": "A short, stubby tusk with a small pointed tip.",
+      "at_max": "A very long, slender spike, about three times the default length."
+    },
+    "thickness": {
+      "min": 0.5,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Width of the tusk at its base.",
+      "at_min": "A slender, thin tusk that tapers evenly to a point.",
+      "at_max": "A wide, faceted base that tapers to a fine tip."
+    },
+    "curve": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Bend of the tusk. Negative values make it run nearly straight out and up; positive values bend it into a tighter arc.",
+      "at_min": "A nearly straight tusk angled outward and up from the base.",
+      "at_max": "A tighter arc, with the tip curving back toward the base."
+    }
+  },
+  "closest": [
+    "horn_sweep",
+    "gape_interlocking_mandibular_tusks"
+  ],
+  "differs": "An individual curved tooth projects from the mouth. Its curvature fits an upturned tusk or a downward walrus-like projection.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/head.py:72 (horn_tusk)",
+  "limits": [
+    "Curve shows mainly in the three-quarter view; the front view changes little.",
+    "At thickness 2.0 the base becomes a broad, faceted cone."
+  ]
+}

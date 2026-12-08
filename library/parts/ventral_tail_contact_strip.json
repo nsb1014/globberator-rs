@@ -1,0 +1,80 @@
+{
+  "id": "ventral_tail_contact_strip",
+  "purpose": "Locomotion tail: a tapered tail with a flattened contact strip on its underside, able to curl into a hook. Pick it over tail_flexible, seahorse_grasping_tail or paw_padded when a coiling tail with a flat grip surface is wanted.",
+  "spec_card": {
+    "reference_anatomy": "A prehensile coiling tail whose inner/ventral surface carries a continuous flattened gripping band, analogous to a seahorse or climbing mammal contact surface.",
+    "measurement_basis": "The catalog names Common ringtail possum (Pseudocheirus peregrinus) as a reference exemplar. Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "side": "The tail tapers into a hook. A shallow, broad inner face follows the distal bend and narrows toward the tip."
+    },
+    "control_invariants": [
+      "Fifteen successive cross sections from 60% through 95% of the length retain a shallower inner arc than the opposing outer arc at both coil limits."
+    ],
+    "modeling_limits": "The gripping band is part of the continuous tail skin. The gradual change in curvature is easiest to read in cross section.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.025,
+        "max": 0.7,
+        "basis": "Class-level design band. Tapered prehensile tail with a continuous ventral contact band. The gripping strip follows the inside of the coil; its transverse thickness should stay below the overall extent of the wrapped tail."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Tapered prehensile tail with a continuous ventral contact band.",
+  "search_terms": "ventral tail contact strip",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.08,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall scale of the tail.",
+      "at_min": "Short, thin tail with a small curl.",
+      "at_max": "Long, thick tail with a large curl."
+    },
+    "coil": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.84,
+      "changes": "Amount of curl at the distal end of the tail.",
+      "at_min": "Tail is nearly straight, with only a slight bend.",
+      "at_max": "Tail curls tightly; the tip hooks back toward the body."
+    }
+  },
+  "closest": [
+    "tail_flexible",
+    "seahorse_grasping_tail",
+    "paw_padded"
+  ],
+  "differs": "A continuous distal ventral strip follows the inside of the coil and presents a compressed contact band to the branch. A uniformly skinned tail can coil without preserving a differentiated gripping surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:810 (ventral_tail_contact_strip)",
+  "limits": [
+    "The gripping band is part of the continuous tail skin. The gradual change in curvature is easiest to read in cross section."
+  ]
+}

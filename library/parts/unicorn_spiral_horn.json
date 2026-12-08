@@ -1,0 +1,87 @@
+{
+  "id": "unicorn_spiral_horn",
+  "purpose": "Display part: one tapered, nearly straight horn with a single raised spiral ridge. Pick it over horn_sweep when the horn should be a tapered spike with a twisted surface rather than a sweeping horn.",
+  "spec_card": {
+    "reference_anatomy": "A single fictional forehead horn with a tapered axis and raised helical relief.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "front": "Front and side show steady taper and an unbroken spiral ridge. Top shows the turns shrinking toward the tip."
+    },
+    "control_invariants": [
+      "Count complete turns and measure relief height relative to root diameter at both relief limits."
+    ],
+    "modeling_limits": "relief at its minimum leaves the shaft almost smooth.",
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.025,
+        "max": 0.5,
+        "basis": "Functional design band. The fantasy horn is a tapered shaft with a continuous external helix. The relief should remain a small fraction of the main axis.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Single tapered forehead horn with one raised spiral.",
+  "search_terms": "unicorn spiral horn",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.91,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall scale of the horn.",
+      "at_min": "Small horn with a few visible ridges.",
+      "at_max": "Large, tall horn with the same spiral pattern."
+    },
+    "length": {
+      "min": 0.68,
+      "max": 1.4,
+      "default": 1.0,
+      "changes": "Height of the horn along its axis.",
+      "at_min": "Short horn with a wide base relative to its height.",
+      "at_max": "Tall, slender horn; the tip is far from the base."
+    },
+    "relief": {
+      "min": 0.25,
+      "max": 1.2,
+      "default": 1.0,
+      "changes": "Depth of the raised spiral ridge around the shaft.",
+      "at_min": "Almost smooth shaft with a very faint spiral.",
+      "at_max": "Deep spiral ridges, clearly raised from the shaft."
+    }
+  },
+  "closest": [
+    "horn_sweep"
+  ],
+  "differs": "A forehead horn with surface spiral relief around its axis. The twisted surface differs from a sweep or coiled ram horn.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:25 (unicorn_spiral_horn)",
+  "limits": [
+    "relief at its minimum leaves the shaft almost smooth."
+  ]
+}

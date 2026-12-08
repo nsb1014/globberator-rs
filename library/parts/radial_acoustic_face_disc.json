@@ -1,0 +1,87 @@
+{
+  "id": "radial_acoustic_face_disc",
+  "purpose": "A heart-shaped, shallow facial ruff around the eyes that funnels sound. Pick it for a broad, smooth face disc with a notch above the eyes. Use ear_pinna or mane for other sound-collecting or mane-like shapes.",
+  "spec_card": {
+    "reference_anatomy": "heart-shaped radial acoustic face disc/ruff around eyes",
+    "measurement_basis": "The catalog identifies Barn owl (Tyto alba) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "A continuous heart-shaped rim rises around two clear orbital seats. The lateral depressions and low radial relief are easiest to see in oblique close-up."
+    },
+    "control_invariants": [
+      "The perimeter should clear both eyes and rise above both lateral recesses on a fitted face."
+    ],
+    "modeling_limits": "The depressions mark external ear regions. The model omits ear canals, separate feathers and acoustic simulation.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 2.0,
+        "max": 8.0,
+        "basis": "Functional design band. A facial ruff surrounding both orbits forms a shallow collecting bowl. Require at least twice as much facial height as total fore–aft depth including the supporting back wall. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Continuous heart-shaped facial ruff with a radial feather wall.",
+  "search_terms": "heart-shaped radial ruff and lateral recesses",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole face disc.",
+      "at_min": "Small heart-shaped disc, about two-thirds of the default width.",
+      "at_max": "Large disc, much wider and deeper than the default."
+    },
+    "spread": {
+      "min": 0.87,
+      "max": 1.19,
+      "default": 1.0,
+      "changes": "Widens the heart outline sideways, without changing the depth.",
+      "at_min": "Narrower heart outline, with a smaller top width.",
+      "at_max": "Wider heart outline with broader lobes at the top."
+    },
+    "cup": {
+      "min": 0.75,
+      "max": 1.26,
+      "default": 1.0,
+      "changes": "Deepens the bowl by raising the rim relative to the centre.",
+      "at_min": "Shallow disc with a low rim.",
+      "at_max": "Deeper bowl with a raised rim that stands out in the three-quarter view."
+    }
+  },
+  "closest": [
+    "ear_pinna",
+    "mane"
+  ],
+  "differs": "Shallow radial facial feather walls shape a broad acoustic funnel around the eyes and lead into recessed lateral ear entrances behind the ruff.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:763 (radial_acoustic_face_disc)",
+  "limits": [
+    "The depressions mark external ear regions. The model omits ear canals, separate feathers and acoustic simulation."
+  ]
+}

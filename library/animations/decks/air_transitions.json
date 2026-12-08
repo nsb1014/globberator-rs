@@ -1,0 +1,75 @@
+[
+  {
+    "archetype": "bird",
+    "action": "perch_push_takeoff",
+    "native_clip": "takeoff",
+    "title": "Foot-assisted perch takeoff",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.74,
+    "loop": false,
+    "notes": "Load the hips over the perch, drive through both feet, then start the downstroke once the toes are clear.",
+    "phases": ["Perched", "Hip load", "Leg drive", "Toes release", "First downstroke", "Lift clear", "Wing recovery", "Climb"],
+    "style": {"lift": 1.24, "pitch": 1.14, "reach": 1.15}
+  },
+  {
+    "archetype": "bird",
+    "action": "perch_flare_land",
+    "title": "Braking flare into perch grip",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.95,
+    "loop": false,
+    "notes": "Brake with an upright chest and low tail, reach for the perch, then let the legs absorb contact before the wings fold.",
+    "phases": ["Approach", "Body pitches up", "Wing flare", "Feet reach", "First grip", "Leg compression", "Wings fold", "Perched"],
+    "style": {"lift": 0.94, "pitch": 1.45, "reach": 1.34}
+  },
+  {
+    "archetype": "bird",
+    "action": "flight_u_turn",
+    "title": "Head-led aerial U-turn",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.15,
+    "loop": false,
+    "notes": "Redirect the head before the torso, use asymmetric wing poses through the arc and recover to a steady return heading.",
+    "phases": ["Straight approach", "Head redirects", "Wing asymmetry", "Body turns in", "Tightest arc", "Body reorients", "Wings level", "Return flight"],
+    "style": {"tilt": 1.18, "stride": 0.71, "reach": 0.95}
+  },
+  {
+    "archetype": "bird",
+    "action": "running_takeoff",
+    "title": "Running takeoff",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 2.1,
+    "loop": false,
+    "notes": "Keep the chest low and wings wide across alternating ground strides, then bring the feet clear as the powered strokes take over.",
+    "phases": ["Wings open", "First stride", "Alternate stride", "Long reach", "Final support", "Feet clear", "Recovery stroke", "Climb"],
+    "style": {"stride": 1.52, "lift": 1.12, "pitch": 0.83}
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "leaf_release_takeoff",
+    "title": "Butterfly leaf departure",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.51,
+    "loop": false,
+    "notes": "Keep the tarsi on the leaf while the wings rise, sweep as the grip releases and climb with broad open-to-closed wing changes.",
+    "phases": ["On leaf", "Wings upright", "Wings sweep", "Toes release", "Clear leaf", "Wings close", "Next sweep", "Rising flight"],
+    "style": {"lift": 1.22, "pitch": 1.21, "reach": 0.81}
+  },
+  {
+    "archetype": "flying_insect",
+    "action": "escape_bank_turn",
+    "title": "Escape bank and counter-roll",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.32,
+    "loop": false,
+    "notes": "Roll quickly into the sideways escape, establish the new travel heading and counter-roll to arrest the bank.",
+    "phases": ["Forward flight", "Bank begins", "Body rolls", "Tightest bank", "Exit heading", "Counter-roll", "Level wings", "Depart"],
+    "style": {"tilt": 1.53, "stride": 1.18, "lift": 0.88}
+  }
+]

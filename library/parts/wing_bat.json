@@ -1,0 +1,108 @@
+{
+  "id": "wing_bat",
+  "purpose": "Use this surface-mounted bat-style wing for a fixed silhouette or whole-wing flap. Its spar-supported membrane has adjustable span, chord, fold and scallop. Use bat_flight_wing for a skinned forelimb and articulated fingers.",
+  "spec_card": {
+    "reference_anatomy": "bat-style arm-and-finger-strut membrane wing",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "oblique": "The single surface-mounted wing exits the flank as a spar-supported membrane. On the same lateral thorax seat the articulated bat_flight_wing has an elbow, wrist and free thumb."
+    },
+    "control_invariants": [
+      "Compare fit on the same neutral thorax and document whether the surface part has a distinct static role alongside bat_flight_wing."
+    ],
+    "modeling_limits": "The surface family uses its own span, chord, fold and scallop controls. Select bat_flight_wing when jointed shoulder, elbow, wrist or finger posing is required.",
+    "reference_views": "research/phase_e/views/41.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Class-level design band. Membrane wing with finger struts and an optional raised, scalloped profile. The proximal struts and distal membrane must present a recognizable thin face even with the default surface-wing fold."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Membrane wing with finger struts and an optional raised, scalloped profile.",
+  "search_terms": "wing bat",
+  "function": "fly",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.62,
+      "theta": 55.0
+    }
+  },
+  "capability": "flap",
+  "controls": {
+    "span": {
+      "min": 0.4,
+      "max": 4.0,
+      "default": 1.0,
+      "changes": "Sets the length of the wing from the arm base to the tip.",
+      "at_min": "A very short wing, a small pointed flap.",
+      "at_max": "A very long, narrow wing that reaches far from the base."
+    },
+    "chord": {
+      "min": 0.4,
+      "max": 2.5,
+      "default": 1.0,
+      "changes": "Sets the width of the membrane from leading edge to trailing edge.",
+      "at_min": "A narrow strip of membrane along the arm.",
+      "at_max": "A broad membrane with deeper points along its trailing edge."
+    },
+    "fold": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.2,
+      "changes": "Folds the outer wing, so the tip swings out and the membrane collapses.",
+      "at_min": "The wing is open, with its tip above the base and the membrane spread.",
+      "at_max": "The outer wing is folded over; the tip points out to the side and the membrane sits close to the arm."
+    },
+    "scallop": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Switches to a raised profile with scalloped edges between the finger spars.",
+      "at_min": "A flat membrane with straight edges and angled spars.",
+      "at_max": "A raised, scalloped membrane with rounded lobes between the spars, and a thicker arm."
+    }
+  },
+  "motion": {
+    "role": "wing",
+    "states": {
+      "stand": "stowed",
+      "move": "stowed",
+      "stowed": {
+        "fold": "back"
+      },
+      "air": "rest",
+      "water": "stowed"
+    }
+  },
+  "closest": [
+    "bat_flight_wing",
+    "wing_membrane_insect"
+  ],
+  "differs": "A surface-mounted membrane and struts provide a wing outline at a chosen skin site. Span, chord, fold and scalloping can be set without a shoulder-to-wrist limb chain.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:100 (wing_bat)",
+  "limits": [
+    "From the front the wing is almost edge-on, so judge its shape from the three-quarter view.",
+    "At fold 1 most of the membrane is hidden from the front view."
+  ]
+}

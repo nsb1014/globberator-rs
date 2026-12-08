@@ -1,0 +1,9 @@
+[package]
+name = "gb-gltf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+anyhow.workspace = true

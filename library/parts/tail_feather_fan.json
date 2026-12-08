@@ -1,0 +1,95 @@
+{
+  "id": "tail_feather_fan",
+  "purpose": "Fan of broad tail feathers that spreads for steering and braking. Use it for a wide, open tail fan.",
+  "spec_card": {
+    "reference_anatomy": "Broad fan of rigid tail feathers attached at the rear abdomen/pygostyle for steering and braking.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "top": "Top shows overlapping narrow feathers spreading around a shared root. Side confirms a thin fan."
+    },
+    "control_invariants": [
+      "Measure fan angle and count independent feathers at the default and the spread limits while checking the root overlap."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.52,
+        "basis": "Functional design band for Broad fan of rigid tail feathers attached at the rear abdomen/pygostyle for steering and braking. The paddling or steering surface spreads along its planform. Include the proximal seat and raised rays when limiting depth to roughly half of fore-aft reach."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Fan of tail feathers that spreads for steering and braking.",
+  "search_terms": "bird tail fan tail feathers",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.26,
+      "theta": -90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.67,
+      "overlap": [
+        "rear end of the abdomen core and the pygostyle"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole fan.",
+      "at_min": "Small cone-shaped fan.",
+      "at_max": "Large fan."
+    },
+    "feathers": {
+      "min": 8,
+      "max": 14,
+      "default": 12,
+      "whole_numbers": true,
+      "changes": "Sets the number of feathers in the fan.",
+      "at_min": "Fewer feathers, more widely spaced.",
+      "at_max": "More feathers, narrower and packed closer together."
+    },
+    "spread_deg": {
+      "min": 10,
+      "max": 120,
+      "default": 40,
+      "whole_numbers": true,
+      "changes": "Sets the angle the fan opens through, in degrees.",
+      "at_min": "Narrow, nearly closed teardrop.",
+      "at_max": "Wide open fan, nearly flat when seen from the front."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "bark_bracing_rectrix_pair"
+  ],
+  "differs": "A tail-rooted fan spreads multiple rectrices for steering and braking. Its feathers radiate from the rear of the body.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:634 (tail_feather_fan)",
+  "limits": [
+    "The front view is nearly flat at every setting; the spread shows mainly in the three-quarter view."
+  ]
+}

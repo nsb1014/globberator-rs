@@ -1,0 +1,87 @@
+{
+  "id": "fused_double_siphon",
+  "purpose": "A ribbed, extensible feeding sheath with two separate openings side by side at its tip. Pick it over siphon when one sheath with two ports is wanted.",
+  "spec_card": {
+    "reference_anatomy": "shared ribbed sheath with two separate terminal ports",
+    "measurement_basis": "The catalog identifies Pacific geoduck (Panopea generosa) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows two distinct recessed circular openings separated by a bridge; side/top show a single shared ribbed tubular sheath."
+    },
+    "control_invariants": [
+      "Verify exactly 2 non-overlapping terminal apertures and sheath length at least 4x the combined port diameter when extended."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The shared siphonal sheath projects beyond the mantle with space for two adjacent lumens. The forward reach should exceed twice the external width. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Fused bivalve siphon ending in two separate ports and a shared bridge.",
+  "search_terms": "shared muscular sheath with two recessed openings",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole sheath uniformly.",
+      "at_min": "Small sheath with two small openings.",
+      "at_max": "Large sheath with two wide openings."
+    },
+    "extension": {
+      "min": 0.56,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Sets how far the sheath extends from the body.",
+      "at_min": "Short, stubby sheath with the two openings close to the body.",
+      "at_max": "Long, slender sheath with ridges spaced along its length."
+    },
+    "bend": {
+      "min": -0.65,
+      "max": 0.85,
+      "default": 0.26,
+      "changes": "Bends the sheath sideways, turning its tip away from the straight line.",
+      "at_min": "Sheath runs out nearly straight, with both openings clearly visible.",
+      "at_max": "Sheath bends more strongly, and the openings are partly hidden behind the bend."
+    }
+  },
+  "closest": [
+    "siphon",
+    "mouth_trunk"
+  ],
+  "differs": "A common extensible sheath encloses two externally visible apertures with distinct rim contours separated by a bridge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:665 (fused_double_siphon)",
+  "limits": [
+    "Default bend is nearly straight; bend changes the tip angle only moderately."
+  ]
+}

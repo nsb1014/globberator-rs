@@ -1,0 +1,112 @@
+{
+  "id": "partially_fused_perching_foot",
+  "purpose": "A perching foot with four digits, two forward digits joined at the base, and curved claws. Use it for a bird foot that grips a perch with a joined forward toe pair. Use leg_bird for a plain bird leg, and foot_grasping or talons for toes that are not joined.",
+  "spec_card": {
+    "reference_anatomy": "A belted-kingfisher-like perch grip with joined bases on two forward toes and separate distal ends.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://www.nature.com/articles/s41467-024-54297-9"
+      }
+    ],
+    "measurement_basis": "Mount on a narrow perch and measure the shared length before the forward pair separates.",
+    "rest_pose": {
+      "default_shape": "A belted-kingfisher-like perch grip with joined bases on two forward toes and separate distal ends."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for Belted kingfisher (Megaceryle alcyon). A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 4,
+        "max": 4,
+        "basis": "The kingfisher foot has four distinct distal toe tips despite fusion of adjacent forward toes. Count disconnected terminal keratin surfaces in their dedicated region."
+      },
+      {
+        "metric": "terminal fore-aft spread/foot length",
+        "min": 0.45,
+        "max": 1.0,
+        "basis": "Functional opposition band: distal claws must reach across both anterior and posterior portions of the default foot, even where some toes share a base."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Perching foot with a partially joined forward toe pair.",
+  "search_terms": "partially fused perching foot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.014,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole foot.",
+      "at_min": "A very small foot with short, thin toes.",
+      "at_max": "A large foot with long, heavy toes and claws."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.43,
+      "changes": "Bends the free toe tips and claws downward and inward.",
+      "at_min": "Toes spread flat and the claws point outward and slightly down.",
+      "at_max": "Toes bend strongly, and the claws curl down and inward."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [-0.01, -0.0175, -0.0355],
+      "sole": [-0.0031, -0.0199, 0.0336],
+      "toe": [0.0006, -0.0161, 0.0623]
+    }
+  },
+  "closest": [
+    "leg_bird",
+    "foot_grasping",
+    "talons"
+  ],
+  "differs": "Two forward digits share a proximal sleeve while separate terminal segments bend around the perch. Toe strings with only a basal pivot cannot represent the joined length and distal break point.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:644 (partially_fused_perching_foot)",
+  "limits": []
+}

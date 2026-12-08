@@ -1,0 +1,101 @@
+{
+  "id": "gill_slits",
+  "purpose": "A row of vertical gill slits on an oval pad behind the head. Use it for a slit row where water leaves the mouth.",
+  "spec_card": {
+    "reference_anatomy": "row of vertical gill slits on an oval branchial pad",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "side": "Side shows one oval pad with five evenly spaced vertical grooves; front/top confirm grooves are shallow and embedded in one pad, not free filaments."
+    },
+    "control_invariants": [
+      "On lateral head/trunk host, count default 5 slits and verify pad major axis is at least 2x minor axis with slits spanning at least 60% of its length."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The serial outlets lie along the side of the branchial region. The entire patch must run at least two local thicknesses along the body. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      },
+      {
+        "metric": "midheight_slit_count",
+        "min": 5,
+        "max": 5,
+        "basis": "The original shark entry records five external gill slits. Count distinct local depressions along the mid-height sagittal profile of the exposed branchial face."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Row of vertical slits behind the head where water leaves the mouth.",
+  "search_terms": "gill slits",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.79,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "lateral branchial region of the head and trunk core"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the slit pad.",
+      "at_min": "A very small oval pad with tiny grooves, far smaller than the default in the same frame.",
+      "at_max": "A large oval pad with wide, clearly spaced grooves, several times the default width."
+    },
+    "spacing": {
+      "min": 0.5,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Distance between neighbouring slits across the pad.",
+      "at_min": "Slits bunch close together in the middle of the pad.",
+      "at_max": "Slits spread out across most of the pad length, with the outer slits near its ends."
+    },
+    "count": {
+      "min": 3,
+      "max": 6,
+      "default": 5,
+      "whole_numbers": true,
+      "changes": "Number of slits. 3 gives three slits, 5 gives five, 6 gives six.",
+      "at_min": "Three slits, with wide gaps between them.",
+      "at_max": "Six slits in a tighter row."
+    }
+  },
+  "closest": [
+    "hinged_gill_cover",
+    "valved_dorsal_spiracle"
+  ],
+  "differs": "Several narrow upright outlets repeat along the side of the head. Each cut reads separately along the flank.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:455 (gill_slits)",
+  "limits": [
+    "The slits appear as shallow dark grooves on an oval pad, not as deep openings.",
+    "The pad is a single oval block; the renders show no separate gill filaments."
+  ]
+}

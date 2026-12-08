@@ -1,0 +1,83 @@
+{
+  "id": "eversible_ventral_tube_pair",
+  "purpose": "A short ventral base with two soft recurved vesicles that reach out to a contact surface. Pick it for a belly-mounted pair of reaching soft tips, instead of the closest parts suckers, ambulacral_tube_feet or siphon.",
+  "spec_card": {
+    "reference_anatomy": "Belly-mounted short tube bearing two soft recurved eversible vesicles reaching a contact surface.",
+    "measurement_basis": "The catalog names Globular springtail (Sminthurus viridis) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Central base splits into two symmetric outward-curving hooked vesicles.",
+      "side": "Base and one recurved reaching vesicle visible.",
+      "top": "Symmetric paired arms/vesicles with rounded tips and central tube."
+    },
+    "control_invariants": [
+      "Fit on a belly plane; sweep reach min/default/max and offset, ensuring vesicles touch without base embedding."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Two recurved soft vesicles deploy from one ventral tube. The paired vesicles reach from their shared tube towards the substrate. The short crosswise envelope should fit within that reach."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Two recurved soft vesicles deploy from one ventral tube.",
+  "search_terms": "eversible ventral tube pair",
+  "function": "adhere",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the base and both vesicles uniformly.",
+      "at_min": "Small short base with two small hooked tips.",
+      "at_max": "Large base with long recurved vesicles."
+    },
+    "reach": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.85,
+      "changes": "Sets how far the two vesicles extend from the base.",
+      "at_min": "No vesicles visible; only the short cylindrical base remains.",
+      "at_max": "Vesicles fully extended and curving outward, slightly longer than at the default."
+    }
+  },
+  "closest": [
+    "suckers",
+    "ambulacral_tube_feet",
+    "siphon"
+  ],
+  "differs": "A short cylindrical abdominal base bears two soft vesicles that evert through its distal rim to reach a contact surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1649 (eversible_ventral_tube_pair)",
+  "limits": [
+    "Reach 0 hides both vesicles inside the base, leaving only the short cylinder.",
+    "Reach above the default extends the vesicles only slightly."
+  ]
+}

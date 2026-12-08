@@ -1,0 +1,87 @@
+{
+  "id": "vocal_sac",
+  "purpose": "A throat pouch under the chin that can inflate for display. Use it for a throat sac that changes shape, from pleated at rest to smooth and full when inflated.",
+  "spec_card": {
+    "reference_anatomy": "A pleated dependent throat pouch that rounds as it inflates.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows radiating folds in a tapered pouch attached at its narrow end. Side shows it lies thin at rest."
+    },
+    "control_invariants": [
+      "Mount under a neutral jaw and measure projected area and pleat depth across the inflate range while checking the throat seat."
+    ],
+    "modeling_limits": "The renders show the sac alone, so its fit against a throat is not visible. The narrow neck at the top stays the same width at every setting.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.25,
+        "max": 1.0,
+        "basis": "Functional design band. The calling sac swells into a three-dimensional pouch even though the narrow attachment and hanging folds elongate the resting silhouette. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Throat sac that inflates when calling.",
+  "search_terms": "vocal sac",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.91,
+      "theta": -90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.4,
+      "overlap": [
+        "Ventral throat wall of the head-trunk core."
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole sac.",
+      "at_min": "A small pleated teardrop.",
+      "at_max": "A large pleated teardrop with a longer narrow neck."
+    },
+    "inflate": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Smooths the pleats and swells the sac wider and rounder.",
+      "at_min": "Vertical pleats run down the sac, as at the default.",
+      "at_max": "A smooth, wider, rounder sac with the pleats gone and a fuller lower belly."
+    }
+  },
+  "closest": [
+    "dewlap",
+    "ventral_pouch_opening"
+  ],
+  "differs": "An inflatable throat sac expands into a rounded volume beneath the jaw during a call.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_aesthetics.py:126 (vocal_sac)",
+  "limits": [
+    "The renders show the sac alone, so its fit against a throat is not visible.",
+    "The narrow neck at the top stays the same width at every setting."
+  ]
+}

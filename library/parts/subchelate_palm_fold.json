@@ -1,0 +1,78 @@
+{
+  "id": "subchelate_palm_fold",
+  "purpose": "Pick when the grasping end is a broad rounded palm closed by one hinged finger. Compare pincer_limb, leg_arthropod and mandibles.",
+  "spec_card": {
+    "reference_anatomy": "Broad rounded palm closed by one hinged finger",
+    "measurement_basis": "The catalog names Beachflea (Orchestia gammarellus) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "A broad rounded palm dominates the silhouette and one distinct narrow finger projects/folds across its front, matching a subchelate palm rather than a two-finger pincer."
+    },
+    "control_invariants": [
+      "Measure finger-to-palm contact overlap and finger tip offset at open 0.0 versus 1.0."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Functional design band for Beachflea (Orchestia gammarellus). The distal working margin must project beyond its basal structure. Include both the basal mount and the curved or doubled return in this envelope."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "An amphipod dactyl folds along the short convex rim of a large palm.",
+  "search_terms": "subchelate palm fold",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole palm and finger uniformly.",
+      "at_min": "Small, about half the default width.",
+      "at_max": "Large, about 1.8 times the default width."
+    },
+    "open": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.24,
+      "changes": "Hinges the single finger away from the palm at its base.",
+      "at_min": "Finger lies closed against the front of the palm.",
+      "at_max": "Finger swings out from the palm and curves down in a long hook."
+    }
+  },
+  "closest": [
+    "pincer_limb",
+    "leg_arthropod",
+    "mandibles"
+  ],
+  "differs": "A single hinged dactyl presses across a broad propodal palm with a stepped contact margin and no projecting fixed finger.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1834 (subchelate_palm_fold)",
+  "limits": []
+}

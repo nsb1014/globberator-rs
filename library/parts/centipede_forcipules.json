@@ -1,0 +1,78 @@
+{
+  "id": "centipede_forcipules",
+  "purpose": "A pair of long, hooked, jointed prey claws on a midline plate at the front of the body. Pick it over mandibles when the pair should be long, jointed and hooked.",
+  "spec_card": {
+    "reference_anatomy": "paired long hooked jointed forcipules on midline plate",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Top shows two symmetric multi-segment curved claws closing around a central plate; front shows paired hooks and near-contact tips; side shows jointed stepped segments. Pair width 0.375 is about 2x the 0.191 axial depth, visibly a broad anterior claw pair."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.5, theta=90, ensure the midline plate seats at the body front and both claw roots are symmetric; open=0 should leave only a narrow tip gap."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 2,
+        "max": 20,
+        "basis": "Functional design target. The venom-claw pair sweeps across the head on a ventral plate. Allow thickness at the articulations while keeping the enclosing span at least twice the dorsoventral depth. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Paired hooked forcipules joined by a midline coxosternite.",
+  "search_terms": "centipede forcipules",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole forcipule pair.",
+      "at_min": "A small pair, about half the default width.",
+      "at_max": "A large pair, about 1.8 times the default width."
+    },
+    "open": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Splays the two claw tips apart, widening the gap between them.",
+      "at_min": "Claw tips meet with a narrow gap, as in the default.",
+      "at_max": "Claw tips swing outward, leaving a wide gap between them."
+    }
+  },
+  "closest": [
+    "mandibles"
+  ],
+  "differs": "The anterior prey-catching pair have a modified leg root behind the head and hook-like terminal segments.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:178 (centipede_forcipules)",
+  "limits": [
+    "The midline plates show as small beads and are hard to read at small size."
+  ]
+}

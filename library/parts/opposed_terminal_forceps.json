@@ -1,0 +1,80 @@
+{
+  "id": "opposed_terminal_forceps",
+  "purpose": "Two curved, separately rooted cerci that meet across the midline to grip. Pick it over pincer_crescent, pincer_limb or mandibles when the grip is two curved tips rooted apart on the abdomen.",
+  "spec_card": {
+    "reference_anatomy": "Two separately rooted curved cerci forming a bilateral terminal grip",
+    "measurement_basis": "The catalog names European earwig (Forficula auricularia) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Two matching thick curved tubes terminate from separate left/right roots with a clear central gap and opposed inward-facing ends; bilateral forceps organization is evident."
+    },
+    "control_invariants": [
+      "Measure root-to-root spacing and tip gap in front view at open 0.28 and open 1.0."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/23.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.008,
+        "max": 0.48,
+        "basis": "Functional design band for European earwig (Forficula auricularia). The grasping, anchoring or levering elements project appreciably beyond their basal seat. The smaller crosswise dimension must fit several times within that reach, including folded or fanned members."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Two separately rooted male earwig cerci curve into a bilateral grip.",
+  "search_terms": "opposed terminal forceps",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales both cerci together.",
+      "at_min": "Small pair of curved tubes.",
+      "at_max": "Large pair of curved tubes."
+    },
+    "open": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.28,
+      "changes": "Swings each cercus about its root toward or away from the midline.",
+      "at_min": "The two tubes sit slightly further apart.",
+      "at_max": "The tubes sit closer together and lie flatter."
+    }
+  },
+  "closest": [
+    "pincer_crescent",
+    "pincer_limb",
+    "mandibles"
+  ],
+  "differs": "Two curved cerci articulate from separate abdominal sockets and oppose each other across the midline with two movable arms.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:710 (opposed_terminal_forceps)",
+  "limits": [
+    "open changes the spacing only slightly; the two cerci keep the same shape."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "stridulating_wing_feather_pair",
+  "purpose": "A pair of modified secondary feathers: one has a ridged shaft, the other a bent pick that rubs across it. Pick it over wing_feathered or tail_feather_fan when the two feathers must touch as a sound-making contact pair.",
+  "spec_card": {
+    "reference_anatomy": "Two secondary feathers with adjacent file and swept scraper surfaces.",
+    "measurement_basis": "The catalog identifies Club-winged manakin (Machaeropterus deliciosus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Two adjacent secondary feathers share a small root plate on the fixture. At default phase the hooked pick reaches the ridged shaft.",
+      "section": "With the vanes hidden, the eight transverse ridges meet the terminal pick at intermediate phase values and separate at each end."
+    },
+    "control_invariants": [
+      "Section the pose at several phase values and measure file-to-scraper separation along the intended sweep."
+    ],
+    "modeling_limits": "Static contact geometry. Ridge pitch, wear, vibration and acoustic output are uncalibrated.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.015,
+        "max": 0.55,
+        "basis": "Functional design band. A pair of adjacent file and pick secondaries lies in a shallow feather plane, even allowing the bend at the striking tip. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Bent pick and ridged shaft on two neighboring secondaries.",
+  "search_terms": "stridulating wing feather pair",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the feather pair together.",
+      "at_min": "Two very small feathers.",
+      "at_max": "Two long feathers, with the bent pick reaching further."
+    },
+    "phase": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.2,
+      "changes": "Sweeps the hooked pick along the ridged shaft and lifts the terminal point at each end.",
+      "at_min": "The pick clears the first end of the ridge run.",
+      "at_max": "The pick clears the opposite end of the ridge run."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "tail_feather_fan"
+  ],
+  "differs": "Two modified wing feathers include a ridged shaft region and an adjacent bent shaft that sweeps it. An aerodynamic feather array lacks a matching sliding contact pair.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:983 (stridulating_wing_feather_pair)",
+  "limits": [
+    "The working contact is small. Isolate the pick and ridges for close inspection.",
+    "A complete opposed wing stroke and acoustic response require additional anatomy and dynamics."
+  ]
+}

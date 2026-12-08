@@ -1,0 +1,121 @@
+{
+  "id": "beak_hooked",
+  "purpose": "A hooked, tearing beak with a pointed upper tip above a lower jaw. Use it for a raptor-style hooked bill.",
+  "spec_card": {
+    "reference_anatomy": "hooked upper tearing beak over lower jaw",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Side clearly shows pointed down-curved upper hook over a separated lower jaw and base cere; front shows bilateral bill mass; top shows tapered upper profile. Overall axial span 0.260 is about 1.8x the 0.144 width, consistent with a projecting beak."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.97, theta=90, verify cere/root overlaps skull while hooked tip remains outside the face and jaw gap stays open."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. A tearing rostrum projects farther forward than the upper and lower bill spread laterally. The catalog pools a hawk and an octopus, so its root radii cannot represent full bill width. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Hooked tearing beak with a cere (hawk) or a parrot-like beak hidden among the arms (octopus).",
+  "search_terms": "hooked bill raptor beak",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.97,
+      "theta": 90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.915,
+      "overlap": [
+        "front of the skull and upper head core, at the cere",
+        "buccal mass at the centre of the arm crown, ventral"
+      ]
+    }
+  },
+  "capability": "mouth",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole beak, upper bill and lower jaw together.",
+      "at_min": "A small beak at 0.4 of the default size.",
+      "at_max": "A large beak at 3 times the default size, with a long hooked tip."
+    },
+    "hook": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "changes": "Sets how far the upper tip extends and how far it curves down.",
+      "at_min": "The upper tip is blunt and rounded, with no hook.",
+      "at_max": "The upper tip is long and curves sharply down to a point."
+    },
+    "cere": {
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "whole_numbers": true,
+      "changes": "A 0 or 1 switch for the fleshy ridge (cere) at the base of the upper bill. 0 gives a smaller ridge, 1 a broader one.",
+      "at_min": "The base ridge is smaller and the upper bill edge looks smooth.",
+      "at_max": "A broader ridge runs along the upper bill edge at its base."
+    },
+    "tomial_tooth": {
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "whole_numbers": true,
+      "changes": "A 0 or 1 switch for the small side teeth on the lower bill edge. 0 gives a shorter tooth, 1 a longer one.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 3.9% of the part's size from the default.",
+      "at_max": "No visible change from the default."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 23.0,
+      "default_pivot": [0.0, -0.028, -0.03],
+      "range_deg": [0, 23.0]
+    }
+  ],
+  "closest": [
+    "jaws_toothed",
+    "distal_bill_flexure"
+  ],
+  "differs": "A sharp downturned upper bill overlaps the lower bill and tears with its keratin edge. The cere sits at the base.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:260 (beak_hooked)",
+  "limits": [
+    "At hook 0 the upper tip is blunt, with no hook.",
+    "The cere control makes only a small change in the renders.",
+    "tomial_tooth barely shows in renders (moves the surface at most 3.9% of the part's size)."
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "ear_pinna",
+  "purpose": "Outer ear flap on the side of the head, with a cupped inner bowl. Use it for a visible external ear; shape it with point, cup and flat.",
+  "spec_card": {
+    "reference_anatomy": "external ear pinna",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front clearly reads a tall pointed flap with deep inner bowl and lower ridge; side shows ear thickness, top shows cupped rim."
+    },
+    "control_invariants": [
+      "Attach to rear-top cranium with base partly sunk; model bounds 0.167 x 0.244 x 0.112, height/width ~1.46 (model ratio, not sourced mammal ratio)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.35,
+        "max": 0.95,
+        "basis": "Functional design band. The pinna has a vertical long axis. Catalog canine/feline/primate median root diameter to ear length is 0.032/0.059; whole-flap breadth additionally includes its outer rim. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "External ear flap: tall pointed cone (fox, cat) or flat rounded ear close to the head (ape).",
+  "search_terms": "outer ear mammal ear flap",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.9,
+      "theta": 63.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.67,
+      "overlap": [
+        "Temporal and parietal region of the cranium, rear top of the skull",
+        "Top corner of the head mass, cartilaginous base"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole ear.",
+      "at_min": "A very small ear, a fraction of the default height.",
+      "at_max": "A large ear, about three times the default height, with the same shape."
+    },
+    "point": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Sharpens the top of the ear from a rounded flap into a tapered point.",
+      "at_min": "A rounded, oval flap with a broad top.",
+      "at_max": "A tall, narrow flap that tapers to a point at the top."
+    },
+    "cup": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Deepens the inner bowl of the ear and its lower ridge.",
+      "at_min": "A shallow shell with a nearly flat inner surface and a small ridge at the bottom.",
+      "at_max": "A deep bowl with a dark inner hollow and a curved ridge across its lower part."
+    },
+    "flat": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Lowers the ear's height and depth so it lies closer to the head.",
+      "at_min": "The same as the default: full height and depth.",
+      "at_max": "A smaller, shallower ear, about three-quarters of the default height, lying flatter against the side."
+    }
+  },
+  "closest": [
+    "tympanum",
+    "folded_anterior_pseudotentacles"
+  ],
+  "differs": "A projecting cupped ear flap has a free outer rim. Its outline ranges from a tall point to a flattened rounded mammalian ear.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:275 (ear_pinna)",
+  "limits": [
+    "At the minimum size the inner ridge and bowl are too small to read."
+  ]
+}

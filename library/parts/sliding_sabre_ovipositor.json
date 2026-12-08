@@ -1,0 +1,81 @@
+{
+  "id": "sliding_sabre_ovipositor",
+  "purpose": "A narrow, curved, laterally flat blade built from longitudinal valves on a rounded base. Use it for a sabre-like tool; use stinger or mandibles for a point or a pair of jaws.",
+  "spec_card": {
+    "reference_anatomy": "laterally flattened curved sabre blade made of longitudinal sliding valves on rounded base",
+    "measurement_basis": "The catalog identifies Great green bush-cricket (Tettigonia viridissima) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "The side view resolves a long curved blade and a longitudinal seam running from the base. The top shows the long narrow blade. The rounded front silhouette comes from looking along its axis."
+    },
+    "control_invariants": [
+      "Compare exposed valve length at the ends of the slide range and confirm the guides retain overlap and keep the blade seated."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle/greatest span",
+        "min": 0.015,
+        "max": 0.5,
+        "basis": "Functional design band for Great green bush-cricket (Tettigonia viridissima). An elongated axial lever, appendage or blade extends several shaft widths from its insertion. This whole-part reach check includes the gentle resting curve."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Longitudinal valvulae pack into a narrow curved blade.",
+  "search_terms": "sliding sabre ovipositor",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "centre"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole blade and base uniformly.",
+      "at_min": "A small blade on a small base, about half the default size.",
+      "at_max": "A long blade on a larger base, about 1.8 times the default size."
+    },
+    "slide": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Shifts the valves against each other along their length, which is barely visible from outside.",
+      "at_min": "Same as the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 3.5% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "tail_segmented",
+    "stinger",
+    "mandibles"
+  ],
+  "differs": "Several longitudinal valves form a laterally flattened blade and slide relative to one another along shared interfaces.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:977 (sliding_sabre_ovipositor)",
+  "limits": [
+    "The slide control has little visible effect on the blade in the default pose.",
+    "At slide maximum the only change seen is three small marks on the front of the rounded base."
+  ]
+}

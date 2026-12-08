@@ -1,0 +1,80 @@
+{
+  "id": "bifid_proboscis_gutter",
+  "purpose": "A flat ribbon-like proboscis that forks into two broad distal lobes, with a collecting gutter along its length. Pick it over tongue, mouth_trunk or oral_arms when a forked, grooved feeding ribbon is needed.",
+  "spec_card": {
+    "reference_anatomy": "flat forked feeding ribbon with continuous gutter",
+    "measurement_basis": "In finished transverse sections, ventral recess depth relative to neighboring shoulders is 0.00086 along the stem, 0.00116 at the fork and 0.00095 in each distal lobe.",
+    "rest_pose": {
+      "ventral": "Two marginal tracks on a common stem continue onto the separate distal lobes."
+    },
+    "control_invariants": [
+      "The collecting-side transverse depression remains continuous through the fork at both splay limits."
+    ],
+    "modeling_limits": "The tracks narrow near the terminal tips. Surface depth describes the mesh and does not measure particle flow.",
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.25,
+        "basis": "Functional design target. A dorsoventrally flattened collecting ribbon must have at least four times its total thickness in forward reach, including the raised margins. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Spoon-worm proboscis with a forked distal ribbon and surface particle grooves.",
+  "search_terms": "forked ribbon with marginal feeding grooves",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole proboscis uniformly.",
+      "at_min": "Small forked ribbon.",
+      "at_max": "Large forked ribbon with longer lobes."
+    },
+    "splay": {
+      "min": 0.7,
+      "max": 1.32,
+      "default": 1.0,
+      "changes": "Sets how far the two distal lobes spread apart.",
+      "at_min": "The two lobes sit closer together, near the midline.",
+      "at_max": "The two lobes spread wider apart, giving a broader fork."
+    }
+  },
+  "closest": [
+    "tongue",
+    "mouth_trunk",
+    "oral_arms"
+  ],
+  "differs": "A flat ribbon splits into two broad distal lobes while a continuous exposed collecting gutter leads back toward the mouth.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:909 (bifid_proboscis_gutter)",
+  "limits": [
+    "The tracks narrow near the terminal tips. Surface depth describes the mesh and does not measure particle flow."
+  ]
+}

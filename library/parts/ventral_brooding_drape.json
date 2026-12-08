@@ -1,0 +1,80 @@
+{
+  "id": "ventral_brooding_drape",
+  "purpose": "A dependent abdominal fold that can cover an object resting on separate feet. Its free edge lowers around the object and rises to allow transfer.",
+  "spec_card": {
+    "reference_anatomy": "A broad dependent abdominal fold draped over a separate foot-supported brood floor.",
+    "measurement_basis": "The catalog identifies Emperor penguin (Aptenodytes forsteri) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "The abdominal fold projects over the foot-supported egg. At full cover the free edge reaches the side platforms and blocks anterior transfer."
+    },
+    "control_invariants": [
+      "Keep an egg under the projected fold in both settings. The low-cover edge must clear the transfer path and the high-cover edge must reach the two foot margins."
+    ],
+    "modeling_limits": "The fit depends on foot height and egg size. Dynamic tissue contact, warmth and biological transfer are unverified.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.95,
+        "max": 3.5,
+        "basis": "Functional design band. A broad abdominal skin fold must span both foot platforms while draping forward over an egg. Retain more transverse coverage than a single narrow tongue. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Ventral abdominal fold forming a cover over the feet.",
+  "search_terms": "ventral brooding drape",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.37,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall scale of the fold.",
+      "at_min": "Small, flat, disc-like fold.",
+      "at_max": "Large fold, wide and deep."
+    },
+    "cover": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.75,
+      "changes": "Depth and downward reach of the fold's lower edge.",
+      "at_min": "Shallow, flat fold; the lower edge is nearly straight.",
+      "at_max": "Deeper fold; the lower edge bows down into a rounded outline."
+    }
+  },
+  "closest": [
+    "dewlap",
+    "nautilus_protective_hood",
+    "leg_bird"
+  ],
+  "differs": "A dependent abdominal fold drapes over an object on top of the feet to form a three-sided enclosure. Its opening and contact path depend on a separate floor formed by the pes.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:731 (ventral_brooding_drape)",
+  "limits": [
+    "The fit depends on foot height and egg size. Dynamic tissue contact, warmth and biological transfer are unverified."
+  ]
+}

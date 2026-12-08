@@ -1,0 +1,96 @@
+{
+  "id": "muzzle",
+  "purpose": "A rounded mammal head front with an anterior seat for a separate nose pad. Use with jaws_toothed for a complete mouth.",
+  "spec_card": {
+    "reference_anatomy": "rounded short mammal muzzle carrying nose pad and jaws",
+    "measurement_basis": "Default mount-to-tip length over root half-width is 2.42. The canine catalog length over root radius is 5.43. The catalog gives one observation and no equivalent sectional definition.",
+    "rest_pose": {
+      "side": "A rounded muzzle extends in front of the upper jaw, with a nose pad seated at its tip and a separate lower jaw beneath."
+    },
+    "control_invariants": [
+      "Taper narrows the anterior section as it increases. At both assembly scales the pad intersects and projects past the muzzle, and the upper jaw intersects its underside."
+    ],
+    "modeling_limits": "The generic muzzle is broader relative to its projection than the catalog canine observation. Taper changes the front width and leaves the projection fixed.",
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.65,
+        "max": 1.5,
+        "basis": "Functional design target. The blunt mammal muzzle carries a nose pad over paired jaws. Keep root breadth and height comparable. The catalog single canine length/root-radius comparison uses different landmarks, documented in the Phase D fixture. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Rounded mammal muzzle that carries the nose pad and jaws; taper narrows its front.",
+  "search_terms": "snout muzzle face projection",
+  "function": "bulk",
+  "construction": "metaball",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.96,
+      "theta": 90.0
+    },
+    "surface_mount": {
+      "seat": "nose",
+      "anchor": [0, -0.008, 0.232],
+      "snap_radius": 0.095,
+      "scale": 0.47,
+      "scale_control": "taper",
+      "scale_slope": -0.13
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.86,
+      "overlap": [
+        "Anterior thorax and cervical junction at the front of the torso"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole muzzle uniformly.",
+      "at_min": "A small, rounded knob.",
+      "at_max": "A large rounded head front, about three times the default size."
+    },
+    "taper": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Sets how sharply the front narrows toward the nose.",
+      "at_min": "The anterior muzzle is broad, measuring 0.139 across the section at z = 0.18.",
+      "at_max": "The same section narrows to 0.094 while the tip remains at the same forward position."
+    }
+  },
+  "closest": [
+    "square_stop_canine_muzzle",
+    "nose_pad"
+  ],
+  "differs": "A rounded cheek-to-snout mass tapers gradually forward and provides a seat for separate jaws and a nose pad.",
+  "regions": {
+    "skin": "metaball"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:63 (muzzle)",
+  "limits": [
+    "The generic muzzle is broader relative to its projection than the catalog canine observation. Taper changes the front width and leaves the projection fixed."
+  ]
+}

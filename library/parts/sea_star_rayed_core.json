@@ -1,0 +1,87 @@
+{
+  "id": "sea_star_rayed_core",
+  "purpose": "A flat body of five continuous rays around a central disc, with no separate arm joints. Use it for a starfish-like core; use bell_radial for a pulsing bell margin.",
+  "spec_card": {
+    "reference_anatomy": "A typical sea star with five continuous rays around a low central disc.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://repository.library.noaa.gov/view/noaa/40565/noaa_40565_DS1.pdf#page=13"
+      }
+    ],
+    "measurement_basis": "Compare oral groove depth and ray length-to-disc radius against a representative five-armed specimen.",
+    "rest_pose": {
+      "default_shape": "A typical sea star with five continuous rays around a low central disc."
+    },
+    "control_invariants": [
+      "Retain the continuous body surface and its defining radial or bilateral layout across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.65,
+        "basis": "Functional design band for A typical sea star with five continuous rays around a low central disc. A horizontal seat or radial contact field has substantially less vertical relief than fore-aft diameter. Allow the raised central mass and the thickness of the surrounding rim."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Continuous five-rayed sea star core with oral grooves.",
+  "search_terms": "five continuous tapered rays around a flattened disc",
+  "function": "locomotion",
+  "construction": "deformable",
+  "attach": {
+    "kind": "core",
+    "host": "body_plan",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "radial"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole star uniformly.",
+      "at_min": "A small star, about 0.6 of the default size.",
+      "at_max": "A wide star, about 1.6 times the default size, with the disc raised above the rays."
+    },
+    "reach": {
+      "min": 0.85,
+      "max": 1.15,
+      "default": 1.0,
+      "changes": "Lengthens or shortens the five rays from the central disc.",
+      "at_min": "The rays are shorter and the star spans less width than at the default.",
+      "at_max": "The rays are longer and the star spans more width than at the default."
+    }
+  },
+  "closest": [
+    "bell_radial"
+  ],
+  "differs": "One continuous five-rayed body with an oral groove under each ray; the rays have no joints and do not bend separately, unlike a pulsing bell margin.",
+  "regions": {
+    "skin": "deformable"
+  },
+  "fit": {
+    "op": "add_part with part=ID; a core part shapes the body itself",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:107 (sea_star_rayed_core)",
+  "limits": [
+    "The rays are one continuous surface; they do not flex as separate arms.",
+    "Reach changes only the length of the rays; the central disc keeps its size."
+  ]
+}

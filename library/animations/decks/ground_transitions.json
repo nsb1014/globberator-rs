@@ -1,0 +1,129 @@
+[
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "trot_to_canter_left",
+    "title": "Trot to canter, left lead",
+    "category": "transition",
+    "pattern": "gallop",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Mirror the right-lead study so the right hind carries the departure and the left fore is the last hoof down before suspension.",
+    "phases": [
+      "Trot diagonal 1",
+      "Trot suspension",
+      "Trot diagonal 2",
+      "Right hind under",
+      "Right hind support",
+      "Left hind + right fore",
+      "Left fore contact",
+      "Canter suspension"
+    ],
+    "style": {"stride": 1.04, "lift": 0.89, "pitch": 0.65}
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "trot_to_canter_right",
+    "title": "Trot to canter, right lead",
+    "category": "transition",
+    "pattern": "gallop",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Leave the left hind supporting briefly as the trot diagonal breaks, then place the new diagonal and finally the right fore.",
+    "phases": [
+      "Trot diagonal 1",
+      "Trot suspension",
+      "Trot diagonal 2",
+      "Left hind under",
+      "Left hind support",
+      "Right hind + left fore",
+      "Right fore contact",
+      "Canter suspension"
+    ],
+    "style": {"stride": 1.04, "lift": 0.89, "pitch": 0.65}
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "canter_to_trot",
+    "title": "Canter to diagonal trot",
+    "category": "transition",
+    "pattern": "trot",
+    "seconds": 1.26,
+    "loop": false,
+    "notes": "Let the opposing hind briefly join the lead fore before suspension, then settle into alternating trot diagonals.",
+    "phases": [
+      "Trailing hind",
+      "Canter diagonal",
+      "Lead fore support",
+      "Non-lead hind joins",
+      "Short suspension",
+      "First trot diagonal",
+      "Opposite diagonal",
+      "Trot established"
+    ],
+    "style": {"stride": 0.91, "lift": 0.74, "pitch": 0.53}
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "walk_start",
+    "title": "Stand to walk",
+    "category": "transition",
+    "pattern": "walk",
+    "seconds": 1.43,
+    "loop": false,
+    "notes": "From a square halt, shift forward before lifting the first fore hoof and build a four-beat rhythm from the following contacts.",
+    "phases": [
+      "Square stand",
+      "Shift forward",
+      "Lead fore lifts",
+      "Lead fore plants",
+      "First hind lifts",
+      "First hind plants",
+      "Next fore plants",
+      "Four-beat walk"
+    ],
+    "style": {"stride": 0.81, "lift": 0.62, "pitch": 0.49}
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "walk_halt",
+    "native_clip": "walk_halt",
+    "title": "Walk to square halt",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.38,
+    "loop": false,
+    "notes": "Shorten the approach and wait for the last small hoof adjustments before holding a quiet square stance.",
+    "phases": [
+      "Four-beat walk",
+      "Shorter step",
+      "Fore hoof braces",
+      "Hind hoof gathers",
+      "Final fore contact",
+      "Hind hooves square",
+      "Neck settles",
+      "Square halt"
+    ],
+    "style": {"stride": 0.74, "lift": 0.53, "pitch": 0.57}
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "planted_turn",
+    "title": "Planted quarter turn",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.49,
+    "loop": false,
+    "notes": "Look into the turn, load the inside fore briefly, then step the hindquarters around in short contacts before squaring up.",
+    "phases": [
+      "Square stand",
+      "Look into turn",
+      "Load inside fore",
+      "Hind steps across",
+      "Outside fore repositions",
+      "Hindquarters follow",
+      "Square up",
+      "New heading"
+    ],
+    "style": {"stride": 0.58, "lift": 0.58, "pitch": 0.34, "tilt": 0.84}
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "id": "swallowing_orbit_plunger",
+  "purpose": "Feeding part: a globe set in an orbital collar, with a palatal contact pad that moves with the globe. Pick it over eye_camera, mouth_wide or tympanum when the eye should sink back into a collar.",
+  "spec_card": {
+    "reference_anatomy": "An orbital globe retracts toward a soft palate contact pad.",
+    "measurement_basis": "The catalog identifies Northern leopard frog (Lithobates pipiens) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Compact bilateral plunger/orbit disk with central relief reads as a swallowing pump element; bounds 0.1020 x 0.0884 x 0.0799."
+    },
+    "control_invariants": [
+      "Check placement concentricity at throat/orbit socket."
+    ],
+    "modeling_limits": "At high retract the palatal pad is hidden behind the globe in the front view.",
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.67,
+        "max": 1.5,
+        "basis": "Functional design target. The eye globe descends against the palate. Keep the envelope around that globe comparable in width and height, allowing the soft palate support to add width. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "An orbital globe retracts toward a soft palate contact pad.",
+  "search_terms": "orbital collar with a retractile globe and oral pad",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.94,
+      "theta": 20
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall scale of the collar and globe.",
+      "at_min": "Small collar and globe.",
+      "at_max": "Large collar and globe."
+    },
+    "retract": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.35,
+      "changes": "How far the globe sinks back into the collar opening, and where the palatal pad sits.",
+      "at_min": "Globe sits nearly flush with the front of the collar and fills the opening.",
+      "at_max": "Globe sinks back into a deep recess; a second lobe protrudes to one side in the 3/4 view."
+    },
+    "oval": {
+      "min": 0.83,
+      "max": 1.18,
+      "default": 1.0,
+      "changes": "Width of the collar and globe, side to side, relative to their height.",
+      "at_min": "Narrower, rounder collar and globe.",
+      "at_max": "Wider collar and globe, flatter from top to bottom."
+    }
+  },
+  "closest": [
+    "eye_camera",
+    "mouth_wide",
+    "tympanum"
+  ],
+  "differs": "The eye descends into an orbital opening and deforms the roof of the mouth as a broad contact surface during swallowing.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1422 (swallowing_orbit_plunger)",
+  "limits": [
+    "At high retract the palatal pad is hidden behind the globe in the front view."
+  ]
+}

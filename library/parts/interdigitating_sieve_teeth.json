@@ -1,0 +1,79 @@
+{
+  "id": "interdigitating_sieve_teeth",
+  "purpose": "Two opposing rows of four lobed teeth that interlock when the mouth is nearly closed. Pick it over jaws_toothed or racked_baleen_plates when the feeding surface is a pair of interlocking tooth rows.",
+  "spec_card": {
+    "reference_anatomy": "opposing lobed rows interlock as a sieve when nearly closed",
+    "measurement_basis": "At zero gape the finished cusps overlap vertically by 0.00773 to 0.01018. The minimum sampled sagittal outlet height is 0.00200, with no cross-row triangle intersections.",
+    "rest_pose": {
+      "side": "Four paired lobed postcanines fan apart from a rear pivot. Near closure the upper and lower cusps interleave along the jaw."
+    },
+    "control_invariants": [
+      "At zero gape all four opposing cusp pairs overlap vertically, with continuous clearance for drainage between interleaved crowns."
+    ],
+    "modeling_limits": "The drainage check is geometric. Loaded prey retention and the biological sieve aperture require specimen data.",
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. A unilateral postcanine row occupies a narrow buccolingual band. Reserve at least three row widths along the postcanine series. Near-closure aperture is checked separately in the Phase D fixture. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Opposing postcanine rows with tall center cusps and smaller lobes.",
+  "search_terms": "interdigitating sieve teeth",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.7,
+      "max": 1.45,
+      "default": 1.0,
+      "changes": "Scales all teeth uniformly.",
+      "at_min": "Small teeth, about 0.7 times the default size.",
+      "at_max": "Large teeth, about 1.45 times the default size."
+    },
+    "gape": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "changes": "Rotates the two tooth rows about the rear hinge.",
+      "at_min": "The opposing cusps interleave, leaving small draining outlets.",
+      "at_max": "The jaw opens into a wedge, widest at the forward teeth."
+    }
+  },
+  "closest": [
+    "jaws_toothed",
+    "racked_baleen_plates"
+  ],
+  "differs": "Deep lobes and narrow gaps in the opposing postcanine rows interdigitate to leave a repeatable draining passage when the mouth is almost closed.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1565 (interdigitating_sieve_teeth)",
+  "limits": [
+    "The drainage check is geometric. Loaded prey retention and the biological sieve aperture require specimen data."
+  ]
+}

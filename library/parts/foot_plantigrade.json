@@ -1,0 +1,84 @@
+{
+  "id": "foot_plantigrade",
+  "purpose": "Arched bare foot with a heel pad and five separate toes. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Human plantigrade foot with a medial arch and five toes.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "Heel and metatarsal pads meet the support plane, with a longer medial hallux and a raised arch."
+    },
+    "control_invariants": [
+      "Preserve heel and forefoot support while keeping the medial midfoot elevated."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "forefoot breadth/foot length",
+        "min": 0.35,
+        "max": 0.41,
+        "basis": "ANSUR II, NATICK/TR-15/007, measurements 35 and 36. The Phase B human pilot measures transverse metatarsal breadth against heel-to-longest-toe length."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Arched bare foot with a heel pad and five separate toes.",
+  "search_terms": "foot plantigrade",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.049,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0099, -0.0786, -0.0927],
+      "sole": [0.0136, -0.103, 0.1705],
+      "toe": [-0.0556, -0.0899, 0.2619]
+    }
+  },
+  "closest": [
+    "foot_grasping"
+  ],
+  "differs": "An arched heel-bearing sole carries a forward great toe beside four progressively shorter toes.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:461 (human_foot)",
+  "limits": []
+}

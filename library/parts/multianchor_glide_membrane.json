@@ -1,0 +1,81 @@
+{
+  "id": "multianchor_glide_membrane",
+  "purpose": "One continuous gliding membrane that joins all four limbs and runs along the tail, with neck, flank and tail panels. Pick it when a single unbroken membrane should span the body. bat_flight_wing and bat_tail_membrane have breaks between wing and tail; reptile_rib_patagium is held by rib ridges.",
+  "spec_card": {
+    "reference_anatomy": "single continuous gliding membrane joining four limb anchors and continuing along the tail",
+    "measurement_basis": "The catalog identifies Sunda colugo (Galeopterus variegatus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "The sheet meets the two front seats, two hind seats and tail tip on a neutral host. Minimum spread gathers the free margins between the same stationary seats.",
+      "oblique": "The gathered neck and flank panels bow down between the wrist and ankle seats. The tail point remains on the rear seat."
+    },
+    "control_invariants": [
+      "Mount to a neutral host with four static limb anchors and a tail seat. Inspect top and oblique views at default and minimum spread for gaps and penetrations along all five seats."
+    ],
+    "modeling_limits": "The five seats describe a static fixture. Moving or independently repositioned host limbs require separate fitting and skinning.",
+    "reference_views": "research/phase_e/views/21.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Sunda colugo (Galeopterus variegatus). The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Continuous neck, flank and tail gliding panels.",
+  "search_terms": "multianchor glide membrane",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole membrane uniformly.",
+      "at_min": "A small membrane, about 45 percent of the default size.",
+      "at_max": "A large membrane, about twice the default size, with the same proportions."
+    },
+    "spread": {
+      "min": 0.45,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Tensions or gathers the unsupported sheet between fixed wrist, ankle and tail seats.",
+      "at_min": "The flank margins draw inward and downward between the four extended limb seats.",
+      "at_max": "The taut sheet spans the same seats with broad, shallowly cambered flanks."
+    }
+  },
+  "closest": [
+    "bat_flight_wing",
+    "bat_tail_membrane",
+    "reptile_rib_patagium"
+  ],
+  "differs": "A continuous membrane terminates at all four limbs and extends along the tail, with anterior and lateral panels meeting at shared limb anchors. A wing and separate tail web leave discontinuities along those common boundaries.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:352 (multianchor_glide_membrane)",
+  "limits": [
+    "Seat all four limbs and the tail before adjusting spread. The control gathers the membrane between those anchors."
+  ]
+}

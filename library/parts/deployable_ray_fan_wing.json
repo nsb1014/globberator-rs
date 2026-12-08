@@ -1,0 +1,81 @@
+{
+  "id": "deployable_ray_fan_wing",
+  "purpose": "A long, thin pectoral fan with a compact root and a membrane between its rays. Pick it over fin_paired, bat_flight_wing or avian_swim_flipper when the fan must spread and close.",
+  "spec_card": {
+    "reference_anatomy": "elongated flyingfish-like pectoral fan: compact root, segmented rays and membrane that can spread/close",
+    "measurement_basis": "The catalog identifies Atlantic flyingfish (Cheilopogon melanurus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top resolves a tapered membrane with many fine rays converging on the root. Side confirms a thin blade."
+    },
+    "control_invariants": [
+      "Measure projected spread area and root displacement at spread 0 and 1 on a neutral flank, and count rays that remain individually legible."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/08.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Atlantic flyingfish (Cheilopogon melanurus). The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Elongated flyingfish pectoral fan with a compact root and adjustable spread.",
+  "search_terms": "deployable ray fan wing",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.66,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the fan.",
+      "at_min": "A small fan, about 0.6 of the default length.",
+      "at_max": "A long fan, about 1.6 times the default length."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.88,
+      "changes": "Opens the rays away from the root and widens the membrane.",
+      "at_min": "A narrow sliver angled sharply away from the root.",
+      "at_max": "Nearly the same as the default, with a slightly fuller top edge."
+    }
+  },
+  "closest": [
+    "fin_paired",
+    "bat_flight_wing",
+    "avian_swim_flipper"
+  ],
+  "differs": "Long segmented fin rays spread a collapsible membrane fan and close into a narrow flank-aligned bundle. The motion requires a ray fan at a compact fish fin root.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:993 (deployable_ray_fan_wing)",
+  "limits": [
+    "The fan is very thin and reads as a sliver from the front view.",
+    "Spread near its maximum has little visible effect."
+  ]
+}

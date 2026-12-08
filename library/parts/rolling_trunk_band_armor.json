@@ -1,0 +1,81 @@
+{
+  "id": "rolling_trunk_band_armor",
+  "purpose": "A dome of two fixed shields joined by overlapping bands that can roll the trunk shut. Pick it over carapace when the middle bands must overlap and close.",
+  "spec_card": {
+    "reference_anatomy": "two fixed shields joined by three overlapping rolling waist bands",
+    "measurement_basis": "The catalog identifies Southern three-banded armadillo (Tolypeutes matacus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top shows distinct end shields connected by overlapping mid-trunk bands. Side shows a curved shell with a lower opening. The end shields distinguish it from the three-arch tergite row."
+    },
+    "control_invariants": [
+      "Measure the ventral gap at both curl endpoints and inspect overlap with each end shield on an unadorned neutral trunk."
+    ],
+    "modeling_limits": "At curl 1.0 the bands roll into a near-closed ball with the underside opening hidden. Curl changes the shape strongly; the change is not a small adjustment.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.1,
+        "max": 0.9,
+        "basis": "Functional design band. A rolling armadillo shell curves over the trunk; its two end shields and bridging bands extend farther along the trunk than they rise. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two fixed trunk shields with three overlapping waist bands.",
+  "search_terms": "rolling trunk band armor",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole armor, shields and bands.",
+      "at_min": "Small dome with a few visible band rings.",
+      "at_max": "Large dome with the band rings spaced widely."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.35,
+      "changes": "Sets how far the bands overlap and how the rear band rolls over the waist.",
+      "at_min": "Low, open dome with a notch along the underside and bands lying flat.",
+      "at_max": "Rolled into a near-closed ball; the rear band folds forward over the shell."
+    }
+  },
+  "closest": [
+    "carapace",
+    "imbricated_scale_armor",
+    "chiton_valved_dorsum"
+  ],
+  "differs": "Near-transverse trunk bands connect fixed shoulder and pelvic shells and change overlap over a compliant waist during closure. The relative motion is carried by paired curved seams at the ends of the flexible belt.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:547 (rolling_trunk_band_armor)",
+  "limits": [
+    "At curl 1.0 the bands roll into a near-closed ball with the underside opening hidden.",
+    "Curl changes the shape strongly; the change is not a small adjustment."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "flattened_leaf_tail",
+  "purpose": "A broad, flattened tail leaf with an irregular margin and a narrow stem. Pick it over tail_flexible or salamander_axial_fin when the tail should be a flat leaf shape rather than a rod or a fin membrane.",
+  "spec_card": {
+    "reference_anatomy": "caudal peduncle/tail",
+    "measurement_basis": "The catalog identifies Satanic leaf-tailed gecko (Uroplatus phantasticus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top view is a broad pointed leaf/diamond, while side view is very thin; bounds 0.1257 x 0.0088 x 0.1006 establish flattened planform."
+    },
+    "control_invariants": [
+      "Check tail-axis alignment and transition into the peduncle."
+    ],
+    "modeling_limits": "Width above the default changes the outline only slightly.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.015,
+        "max": 0.35,
+        "basis": "Functional design band. A leaf-tailed gecko's caudal blade is dorsoventrally depressed, with shallow relief relative to blade length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Thin caudal leaf with irregular margins and a narrow stem.",
+  "search_terms": "flattened leaf tail",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.04,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole leaf uniformly.",
+      "at_min": "A small leaf.",
+      "at_max": "A large leaf, scaled up overall."
+    },
+    "width": {
+      "min": 0.72,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Changes the breadth of the leaf across its margins.",
+      "at_min": "A narrower leaf, with the upper margin pulled in.",
+      "at_max": "A slightly broader leaf; the outline differs little from the default."
+    }
+  },
+  "closest": [
+    "tail_flexible",
+    "salamander_axial_fin"
+  ],
+  "differs": "An asymmetric expanded tail forms a broad flattened leaf outline with irregular edge cutouts and almost no projecting axial ridge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:143 (flattened_leaf_tail)",
+  "limits": [
+    "Width above the default changes the outline only slightly."
+  ]
+}

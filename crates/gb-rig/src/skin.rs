@@ -1,0 +1,71 @@
+//! Skin clay vertices by the primitives that lie closest: influence falls off
+//! exponentially with distance beyond the nearest primitive.
+use crate::{CLAY_TONE, MAX_INFLUENCES};
+use gb_clay::{Owner, Prim};
+use anyhow::{anyhow, Result};
+use rayon::prelude::*;
+use std::collections::HashMap;
+
+pub struct Skin { pub index: Vec<u16>, pub weight: Vec<f32>, pub tones: Vec<f64> }
+
+/// Keep the 4 largest weights (stable by first appearance on ties), normalised.
+pub fn write_influences(acc: &[(String, f64)], bone_index: &HashMap<String, usize>, idx: &mut [u16], wt: &mut [f32]) -> Result<()> {
+    let mut top: Vec<&(String, f64)> = acc.iter().filter(|(_, w)| *w > 0.0).collect();
+    top.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+    top.truncate(MAX_INFLUENCES);
+    let total: f64 = top.iter().map(|(_, w)| w).sum();
+    let total = if total == 0.0 { 1.0 } else { total };
+    for (k, (name, w)) in top.iter().enumerate() {
+        let i = *bone_index.get(name).ok_or_else(|| anyhow!("weight on unknown bone {name}"))?;
+        idx[k] = i as u16;
+        wt[k] = (w / total) as f32;
+    }
+    Ok(())
+}
+
+fn accumulate(acc: &mut Vec<(String, f64)>, name: &str, w: f64) {
+    if let Some(e) = acc.iter_mut().find(|(n, _)| n == name) { e.1 += w } else { acc.push((name.to_string(), w)) }
+}
+
+pub fn skin_clay(positions: &[f32], prims: &[Prim], bone_index: &HashMap<String, usize>, falloff: f64, tone_falloff: f64) -> Result<Skin> {
+    let n = positions.len() / 3;
+    let reach = 8.0 * falloff;
+    let per: Vec<Result<([u16; 4], [f32; 4], f64)>> = (0..n).into_par_iter().map(|v| {
+        let p = [positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64];
+        let mut d = vec![f64::INFINITY; prims.len()];
+        let mut dmin = f64::INFINITY;
+        for (i, q) in prims.iter().enumerate() {
+            if !q.bounds.contains(p, reach) { continue; }
+            d[i] = q.sdf(p);
+            if d[i] < dmin { dmin = d[i]; }
+        }
+        let mut acc: Vec<(String, f64)> = Vec::with_capacity(8);
+        let (mut ts, mut tw) = (0.0, 0.0);
+        for (i, q) in prims.iter().enumerate() {
+            if d[i] == f64::INFINITY { continue; }
+            let excess = d[i] - dmin;
+            let t = (-excess / tone_falloff).exp();
+            ts += t * q.tone.unwrap_or(CLAY_TONE);
+            tw += t;
+            let w = (-excess / falloff).exp();
+            if w < 1e-4 { continue; }
+            match &q.owner {
+                Owner::Bone(b) => accumulate(&mut acc, b, w),
+                Owner::Weights(f) => for (name, pw) in f(p) { accumulate(&mut acc, &name, w * pw) },
+                Owner::None => {}
+            }
+        }
+        let mut idx = [0u16; 4];
+        let mut wt = [0f32; 4];
+        write_influences(&acc, bone_index, &mut idx, &mut wt)?;
+        Ok((idx, wt, if tw > 0.0 { ts / tw } else { CLAY_TONE }))
+    }).collect();
+    let mut skin = Skin { index: Vec::with_capacity(n * 4), weight: Vec::with_capacity(n * 4), tones: Vec::with_capacity(n) };
+    for r in per {
+        let (i, w, t) = r?;
+        skin.index.extend_from_slice(&i);
+        skin.weight.extend_from_slice(&w);
+        skin.tones.push(t);
+    }
+    Ok(skin)
+}

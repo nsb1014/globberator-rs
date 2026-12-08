@@ -1,0 +1,84 @@
+{
+  "id": "foot_avian",
+  "purpose": "Three forward toes and a recurved hind toe. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Bird foot with three anterior digits and one posterior hallux.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "The hallux opposes the fan of anterior toes. Curved terminal claws clear the supporting pads."
+    },
+    "control_invariants": [
+      "Keep opposition of the hind toe and distinguish pad contact from claw tips."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for Bird foot with three anterior digits and one posterior hallux. A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Three forward toes and a recurved hind toe.",
+  "search_terms": "foot avian",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.035,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [0.1102, -0.0524, -0.2147],
+      "sole": [0.0074, -0.0622, 0.1061],
+      "toe": [-0.0265, -0.0523, 0.3378]
+    }
+  },
+  "closest": [
+    "talons"
+  ],
+  "differs": "Three forward rays and a rear-facing hallux retain the original bird limb’s recurved claws.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:406 (bird_foot)",
+  "limits": []
+}

@@ -1,0 +1,93 @@
+{
+  "id": "supraorbital_ridge",
+  "purpose": "Bony brow ridge over the eyes, either one continuous arch or two shelves with a divided middle. Use it for a heavy brow or a sharper shelf over the eyes.",
+  "spec_card": {
+    "reference_anatomy": "Overhanging bony relief spanning both eyes with optional medial division.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front and top show two raised arches joined at the center. Side shows the curved overhang and depth."
+    },
+    "control_invariants": [
+      "On a neutral head with two camera eyes, measure the overlap above each upper lid and check aperture clearance at both split limits."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.5,
+        "max": 8.0,
+        "basis": "Functional design band. One brow spans two orbits. The catalog median ridge length/root diameter is 0.097/0.048; allow for the arch and the central notch. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Bony ridge over the eyes: heavy ape brow torus, hawk supraorbital shelf.",
+  "search_terms": "brow ridge eyebrow bone eye ridge",
+  "function": "display",
+  "construction": "metaball",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": 90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.335,
+      "overlap": [
+        "Frontal bone above the orbits.",
+        "upper rim of the orbit on the skull"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole ridge.",
+      "at_min": "Small, thin arch over the eyes.",
+      "at_max": "Large, heavy arch spanning the brow."
+    },
+    "overhang": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Thickens the shelves and sets how far they project forward.",
+      "at_min": "Thin, low ridge with a narrow profile.",
+      "at_max": "Thick, full ridge with heavier shelves in both views."
+    },
+    "split": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Switches the midline: 0 keeps the ridge joined, 1 divides it into two shelves.",
+      "at_min": "One continuous ridge joined at the centre.",
+      "at_max": "Two separate shelves with rounded inner ends and a gap at the centre."
+    }
+  },
+  "closest": [
+    "bulge",
+    "head_bovine"
+  ],
+  "differs": "A brow torus or projecting orbital shelf frames the eye from above. It can be positioned independently over an existing orbit.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_aesthetics.py:152 (supraorbital_ridge)",
+  "limits": []
+}

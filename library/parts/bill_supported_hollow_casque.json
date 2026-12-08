@@ -1,0 +1,89 @@
+{
+  "id": "bill_supported_hollow_casque",
+  "purpose": "A hollow, roofed shell spanning the forehead and upper bill, with an open underside. The closest parts are supraorbital_ridge, seahorse_coronet and beak_hooked.",
+  "spec_card": {
+    "reference_anatomy": "roofed hollow shell spanning forehead and upper bill",
+    "measurement_basis": "The catalog identifies Great hornbill (Buceros bicornis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and side show a raised roof with an underside arch. The builder has separate inner and outer roof surfaces, supporting an open underside."
+    },
+    "control_invariants": [
+      "Seat on a neutral bill. Measure rim overlap and minimum clearance inside the cavity across the height and length limits."
+    ],
+    "modeling_limits": "The base is open, so the cavity shows as a dark opening from below.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 0.95,
+        "basis": "Functional design band. A hornbill casque sits longitudinally on its bill. The whole roof should have a broader fore–aft span than its side-to-side span. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "aesthetics",
+  "summary": "Hollow casque shell spanning the forehead and upper bill.",
+  "search_terms": "arched shell across the upper bill",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.95,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole casque.",
+      "at_min": "A small casque at 0.65 of the default size.",
+      "at_max": "A large casque at 1.65 times the default size."
+    },
+    "height": {
+      "min": 0.78,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Raises or lowers the roof of the shell.",
+      "at_min": "A lower, flatter roof.",
+      "at_max": "A taller, rounder roof with a deeper profile."
+    },
+    "length": {
+      "min": 0.76,
+      "max": 1.21,
+      "default": 1.0,
+      "changes": "Stretches the shell along its front-to-back axis.",
+      "at_min": "A shorter casque that looks rounder from the side.",
+      "at_max": "A longer casque that extends farther along its axis."
+    }
+  },
+  "closest": [
+    "supraorbital_ridge",
+    "seahorse_coronet",
+    "beak_hooked"
+  ],
+  "differs": "A roofed suprabill shell spans from forehead to proximal bill and joins the bill along a broad saddle, with a free raised edge and internal cavity.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:797 (bill_supported_hollow_casque)",
+  "limits": [
+    "The base is open, so the cavity shows as a dark opening from below."
+  ]
+}

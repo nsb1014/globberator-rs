@@ -1,0 +1,81 @@
+{
+  "id": "spiny_tail_whorls",
+  "purpose": "A tail section wrapped in rigid spiny rings. Pick it over tail_segmented when the tail needs rigid spine rings instead of articulated segments.",
+  "spec_card": {
+    "reference_anatomy": "tapering tail section wrapped in rigid backward-pointing spine rings",
+    "measurement_basis": "The catalog identifies Egyptian spiny-tailed lizard (Uromastyx aegyptia) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side/top show seven repeated rigid whorls on a tapering open tail; front shows radial spine silhouette and clear inter-ring gaps. Bounds 0.0679 x 0.0605 x 0.1600."
+    },
+    "control_invariants": [
+      "Fit at u=0.04 theta=90; verify ring count changes in whole steps 4..10 and underside/inter-ring bends stay open."
+    ],
+    "modeling_limits": "The rings control changes the number of spine rings, not the size of each spine.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.12,
+        "max": 0.85,
+        "basis": "Functional design band. Multiple defensive whorls encircle a longitudinal tail segment. Keep the maximum spike span below the length of the repeated series. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Backward-pointing scale whorls seated around a tapering tail section.",
+  "search_terms": "spiny tail whorls",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.04,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole tail section and its spines.",
+      "at_min": "Short, slim section with small spines.",
+      "at_max": "Thick, long section with large spines."
+    },
+    "rings": {
+      "min": 4,
+      "max": 10,
+      "default": 7,
+      "whole_numbers": true,
+      "changes": "Sets the number of spine rings along the tail. Each whole number is one ring.",
+      "at_min": "Four spine rings, spaced widely along the section.",
+      "at_max": "Ten spine rings, packed closely along the section."
+    }
+  },
+  "closest": [
+    "tail_segmented",
+    "tail_club",
+    "imbricated_scale_armor"
+  ],
+  "differs": "Repeated rigid spine-bearing rings wrap a flexible tail while keeping the underside and inter-ring bends open.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:308 (spiny_tail_whorls)",
+  "limits": [
+    "The rings control changes the number of spine rings, not the size of each spine."
+  ]
+}

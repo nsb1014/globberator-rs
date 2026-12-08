@@ -1,0 +1,81 @@
+{
+  "id": "clustered_articulated_spinnerets",
+  "purpose": "Three pairs of two-segment, finger-like appendages clustered on the underside of an abdominal tip. Pick it for a rear cluster of silk-placing appendages; use mouth_palps or antenna_segmented for jointed appendages on the head or front.",
+  "spec_card": {
+    "reference_anatomy": "three paired, two-segment silk-placement appendages clustered at abdominal tip",
+    "measurement_basis": "The catalog identifies Golden silk orb-weaver (Trichonephila clavipes) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and top distinguish six appendages arrayed as three bilateral pairs. Larger outer pairs show rounded segment joints."
+    },
+    "control_invariants": [
+      "Measure the smallest tip-to-tip clearance across the gather range on a neutral abdomen and verify that all six bases stay seated."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/06.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Three paired spinnerets articulate around the abdominal tip. Paired articulated appendages expose free silk-placement tips beyond the basal cluster. The smallest dimension should be less than their full working span."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Three paired spinnerets articulate around the abdominal tip.",
+  "search_terms": "clustered articulated spinnerets",
+  "function": "silk",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole cluster, appendage length and thickness together.",
+      "at_min": "A small cluster, about half the default size.",
+      "at_max": "A large cluster, about 1.8 times the default size."
+    },
+    "gather": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Turns the medial pair of appendages inward toward the lateral pairs, or lets them hang apart.",
+      "at_min": "The medial pair hangs lower and sits further from the lateral pairs.",
+      "at_max": "The medial pair tucks in closer beside the lateral pairs."
+    }
+  },
+  "closest": [
+    "mouth_palps",
+    "siphon",
+    "antenna_segmented"
+  ],
+  "differs": "Several short silk-placement appendages occupy independent sockets around the abdominal tip and present a grouped placement surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1231 (clustered_articulated_spinnerets)",
+  "limits": [
+    "gather changes the outline little when seen from the front.",
+    "Each appendage has a fixed two-segment form; the joints are not adjustable."
+  ]
+}

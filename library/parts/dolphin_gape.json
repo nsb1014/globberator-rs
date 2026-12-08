@@ -1,0 +1,72 @@
+{
+  "id": "dolphin_gape",
+  "purpose": "Thin, curved mouth line on the side of a long, closed snout. Use it to show a closed mouth seam, not an open mouth.",
+  "spec_card": {
+    "reference_anatomy": "thin curved closed-mouth seam on a long rostrum",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Side shows a continuous fine curved lip line; front/top show it remains a seam rather than an open cavity, though it is intentionally very thin."
+    },
+    "control_invariants": [
+      "On a long snout, seam should span at least 40% of rostrum length while remaining sub-0.08 rostrum width; inspect at final render scale for visibility."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. The closed lip seam follows a long rostrum and should read as a shallow mark along it, under one third of the axial length in total vertical excursion. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "feeding",
+  "summary": "Shallow lip seam for a closed bottlenose rostrum.",
+  "search_terms": "dolphin mouth smile crease long snout rostrum",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.86,
+      "theta": -16.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 1.6,
+      "default": 1,
+      "changes": "Scales the seam's length and thickness together.",
+      "at_min": "A short, faint seam covering a small part of the snout.",
+      "at_max": "A long seam running most of the way along the snout side, slightly thicker."
+    }
+  },
+  "closest": [
+    "mouth_wide",
+    "muzzle"
+  ],
+  "differs": "A shallow closed lip seam follows the long sides of a bottlenose rostrum. It defines the mouth line on an existing snout.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/pilots.py:34 (dolphin_gape)",
+  "limits": [
+    "The seam is very thin and is hard to see at small scales."
+  ]
+}

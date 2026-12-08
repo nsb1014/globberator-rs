@@ -1,0 +1,154 @@
+{
+  "id": "avian_swim_flipper",
+  "purpose": "A smooth, cambered swimming foil shaped like a penguin wing. Pick it for a swim-only flipper; use wing_feathered for a feathered flying wing.",
+  "spec_card": {
+    "reference_anatomy": "A penguin foreflipper with a continuous flattened foil and a tapered distal outline.",
+    "reference_sources": [
+      {
+        "title": "Functional anatomy of the penguin flipper",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/1404220/"
+      },
+      {
+        "title": "Kinematics and hydrodynamics analyses of swimming penguins",
+        "url": "https://doi.org/10.1242/jeb.242140"
+      }
+    ],
+    "measurement_basis": "The gentoo penguin foil has a published maximum thickness around 17.5–18.6 percent of chord. Compare dorsoventral thickness to leading-to-trailing-edge chord in the same section, away from the shoulder blend.",
+    "rest_pose": {
+      "front": "The leading edge is rounded and the sheet is visibly shallow.",
+      "side": "The root is thicker than the smooth distal end.",
+      "top": "The uninterrupted outline broadens and tapers to the tip."
+    },
+    "control_invariants": [
+      "Scale preserves the foil. Chord and thickness can vary while preserving the flattened section and the smooth leading and trailing edges."
+    ],
+    "proportions": [
+      {
+        "measure": "Foil thickness over chord",
+        "landmarks": "Maximum dorsoventral depth divided by section chord near the broad proximal blade.",
+        "target": 0.18,
+        "tolerance": 0.025
+      }
+    ],
+    "reference_views": "research/phase_e/views/02.jpg",
+    "default_proportions": [
+      {
+        "metric": "blade thickness/chord",
+        "min": 0.155,
+        "max": 0.205,
+        "basis": "Kinematics and hydrodynamics analyses of swimming penguins. Finished proximal blade section at 35% of span, excluding the shoulder."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Continuous penguin swimming foil with an avian joint chain.",
+  "search_terms": "compact swept continuous penguin flipper foil",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.68,
+      "theta": 0.0
+    },
+    "symmetry": "pair",
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "paddle",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole foil, length and width together.",
+      "at_min": "A short, narrow foil, under half the default length.",
+      "at_max": "A long foil, about twice the default length, with a broader root."
+    },
+    "chord": {
+      "min": 0.72,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Changes the fore-aft width of the foil section, from leading edge to trailing edge.",
+      "at_min": "A slightly narrower section with a shorter taper toward the tip.",
+      "at_max": "A slightly wider section with a fuller leading edge."
+    },
+    "thickness": {
+      "min": 0.65,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Changes the depth of the foil section above and below its centreline.",
+      "at_min": "A flat, thin section that tapers to a fine edge.",
+      "at_max": "A deeper section with a rounder, blunter leading edge."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.163, -0.006, 0.014],
+      [0.128, -0.007, -0.075],
+      [0.164, -0.012, -0.084]
+    ],
+    "radii": [0.025, 0.019, 0.012, 0.002],
+    "motion": "auto"
+  },
+  "motion": {
+    "role": "flipper",
+    "root": {
+      "name": "shoulder",
+      "type": "ball"
+    },
+    "joints": [
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 35.2,
+        "bend_axis": [0.0391, 0.9989, -0.0266],
+        "bend_deg": [20, 50]
+      },
+      {
+        "name": "wrist",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 3.4,
+        "bend_axis": [-0.1919, -0.952, -0.2386],
+        "bend_deg": [-10, 15]
+      }
+    ],
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [45, 10]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "wing_feathered"
+  ],
+  "differs": "The swimming wing has a compact foil profile and does not deploy slotted outer primaries.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/regional/motion.py:105 (avian_swim_flipper)",
+  "limits": [
+    "The foil is one smooth solid with no feathers or separate primaries.",
+    "chord changes are subtle in the front view."
+  ]
+}

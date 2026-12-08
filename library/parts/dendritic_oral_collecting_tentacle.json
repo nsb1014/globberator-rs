@@ -1,0 +1,80 @@
+{
+  "id": "dendritic_oral_collecting_tentacle",
+  "purpose": "A soft, tree-branched oral tentacle with many small distal fronds. Pick it over the listed alternatives when the stalk must bend and fold its branches together.",
+  "spec_card": {
+    "reference_anatomy": "tree-branched soft oral collecting tentacle",
+    "measurement_basis": "The catalog identifies Orange-footed sea cucumber (Cucumaria frondosa) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and side show a single stalk splitting into many small distal fronds; top confirms a branched crown rather than a simple arm."
+    },
+    "control_invariants": [
+      "On body host, verify stalk root is seated and crown height is about 1.5x stalk length with at least 3 primary branches visible in front."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/08.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.25,
+        "max": 1.5,
+        "basis": "Functional design target. An extended bushy distal fan must reach a substantial fraction of the upright tentacle height while retaining a distinct stalk below. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "A sea cucumber oral collecting tentacle with branching distal fronds.",
+  "search_terms": "soft stalk with a dendritic bouquet of collecting fronds",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole tentacle uniformly.",
+      "at_min": "Small crown, about 0.65 times default size.",
+      "at_max": "Tall crown, about 1.5 times default size."
+    },
+    "spread": {
+      "min": 0.27,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Sets how far the branches open; lower values fold them up and bend the stalk.",
+      "at_min": "Stalk bends to one side and the branches fold up into a narrow, upright tuft.",
+      "at_max": "No visible change from the default."
+    }
+  },
+  "closest": [
+    "oral_arms",
+    "sabellid_radiolar_crown",
+    "arm_hydrostatic"
+  ],
+  "differs": "A tree-branched soft oral tentacle spreads distal collection branches then folds them together as the stem bends toward the mouth.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1066 (dendritic_oral_collecting_tentacle)",
+  "limits": [
+    "Spread at 1.0 is both the default and the maximum, so the branches cannot open wider than the default.",
+    "At low spread the branches cluster and the stalk bends, so the crown reads as one upright tuft."
+  ]
+}

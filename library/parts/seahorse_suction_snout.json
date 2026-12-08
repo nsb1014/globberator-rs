@@ -1,0 +1,86 @@
+{
+  "id": "seahorse_suction_snout",
+  "purpose": "A slender tube-like snout with a rounded swelling at the back and a rimmed mouth opening at the tip. Pick it for a tubular feeding snout ending in a small opening. Use muzzle for a general snout.",
+  "spec_card": {
+    "reference_anatomy": "slender tube with rounded base and rimmed terminal opening",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows a clearly inset circular opening within a thick rim (114x114 px); side shows the tapered tubular projection (266x114 px)."
+    },
+    "control_invariants": [
+      "Check opening min/max and attachment clearance on a muzzle host."
+    ],
+    "modeling_limits": "Length changes the tube mainly in the three-quarter view; the front view changes little.",
+    "reference_views": "research/phase_e/views/32.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.75,
+        "max": 1.33,
+        "basis": "Functional design target. A seahorse suction snout encloses a tubular oral cavity with a compact cross section. Allow moderate ovality of the root and lip. Head-to-snout projections depend on the species and require a complete head. Anatomy: https://pmc.ncbi.nlm.nih.gov/articles/PMC8443865/. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Slender cranial tube with an inset terminal oral cavity.",
+  "search_terms": "tube with terminal opening",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole snout.",
+      "at_min": "Small snout with a short tube and small mouth rim.",
+      "at_max": "Large snout with a thick tube and wide mouth rim."
+    },
+    "length": {
+      "min": 0.75,
+      "max": 1.32,
+      "default": 1,
+      "changes": "Lengthens the tube forward from the rounded base.",
+      "at_min": "Short tube; the mouth rim sits close to the rounded base.",
+      "at_max": "Long tube; the mouth rim sits far forward on a narrow neck."
+    },
+    "opening": {
+      "min": 0.28,
+      "max": 1,
+      "default": 0.73,
+      "changes": "Widens the mouth opening at the tip.",
+      "at_min": "Mouth is a narrow slit inside the rim.",
+      "at_max": "Mouth is a round, wide opening inside the rim."
+    }
+  },
+  "closest": [
+    "muzzle"
+  ],
+  "differs": "The slender tube ends in a small terminal opening at the end of a narrow facial projection.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:57 (seahorse_suction_snout)",
+  "limits": [
+    "Length changes the tube mainly in the three-quarter view; the front view changes little."
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "id": "wing_feathered",
+  "purpose": "A bird wing on a shoulder, elbow and wrist chain, with separate slotted flight feathers. Use it when the wing needs visible flight feathers and a fold along the body.",
+  "spec_card": {
+    "reference_anatomy": "A feathered avian wing with outer primaries supported by the hand, inner secondaries supported by the forearm, and overlapping coverts.",
+    "reference_sources": [
+      {
+        "title": "U.S. Fish and Wildlife Service feather-position guide",
+        "url": "https://www.fws.gov/lab/featheratlas/id-position.html"
+      },
+      {
+        "title": "Johnston, Variation in size and shape in pigeons, Table 2",
+        "url": "https://sora.unm.edu/sites/default/files/journals/wilson/v102n02/p0213-p0225.pdf"
+      }
+    ],
+    "measurement_basis": "Rock pigeon humerus, ulna and carpometacarpus means give the structural arm proportions. Feather projection extends past the manus. Folding changes span direction and feather overlap while preserving bone lengths.",
+    "rest_pose": {
+      "front": "The proximal wing seats along the neutral thorax with room for the paired wings.",
+      "side": "The leading mantle remains above the layered feather fan.",
+      "top": "Long outer primaries read separately from the shorter inner flight and covering feathers."
+    },
+    "control_invariants": [
+      "Primary count and slot changes preserve the mantle and distinct inner and outer fans. Fold keeps the feather roots attached and avoids obvious intersections."
+    ],
+    "proportions": [
+      {
+        "measure": "Ulna over humerus",
+        "landmarks": "Elbow to wrist divided by shoulder to elbow.",
+        "target": 1.21,
+        "tolerance": 0.08
+      },
+      {
+        "measure": "Manus over ulna",
+        "landmarks": "Wrist to end of modeled hand support divided by elbow to wrist.",
+        "target": 0.61,
+        "tolerance": 0.08
+      }
+    ],
+    "reference_views": "research/phase_e/views/41.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 1.13,
+        "max": 1.29,
+        "basis": "Johnston, Variation in size and shape in pigeons, Table 2. Elbow to wrist divided by shoulder to elbow. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "span 3/span 2",
+        "min": 0.53,
+        "max": 0.69,
+        "basis": "Johnston, Variation in size and shape in pigeons, Table 2. Wrist to end of modeled hand support divided by elbow to wrist. Default rig joint centers approximate reference bone lengths."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Bird wing on a shoulder-elbow-wrist chain, with separate slotted primaries; folds along the body.",
+  "search_terms": "bird wing flight feathers feathered wing",
+  "function": "fly",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.65,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.6,
+      "overlap": [
+        "shoulder girdle (scapula, coracoid, clavicle furcula) and the lateral thoracic wall beside the keel"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "flap",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole wing, from the shoulder to the tip.",
+      "at_min": "A very small wing.",
+      "at_max": "A very large wing that fills the frame."
+    },
+    "primaries": {
+      "min": 6,
+      "max": 11,
+      "default": 10,
+      "whole_numbers": true,
+      "changes": "Sets how many separate flight feathers make up the outer wing. Each whole number is one primary feather.",
+      "at_min": "Six primaries, each feather wider.",
+      "at_max": "Eleven primaries, with more and slightly narrower feathers."
+    },
+    "slots": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Sets how broad the feathers are and how much they overlap.",
+      "at_min": "Broader feathers that overlap more closely.",
+      "at_max": "Narrower feathers with slightly more gaps between them, visible up close."
+    },
+    "fold": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Folds the wing: 1 folds the primaries along the body, and 0 spreads them out.",
+      "at_min": "The wing is spread wide, with the primaries reaching out and down.",
+      "at_max": "The wing is folded, with the primaries bunched and the wing shorter."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.16, 0.025, -0.095],
+      [0.221, 0.0442, -0.0162],
+      [0.123, 0.0033, -0.0648]
+    ],
+    "radii": [0.048, 0.045, 0.033, 0.021],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "shoulder (glenohumeral)",
+        "type": "ball",
+        "range_deg": [0, 150]
+      },
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "range_deg": [0, 140]
+      },
+      {
+        "name": "wrist (carpus)",
+        "type": "hinge",
+        "range_deg": [0, 60]
+      }
+    ]
+  },
+  "motion": {
+    "role": "wing",
+    "root": {
+      "name": "shoulder",
+      "type": "ball",
+      "range_deg": [0, 150]
+    },
+    "joints": [
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 26.4,
+        "bend_axis": [0.2012, -0.9761, 0.0821],
+        "bend_deg": [10, 115]
+      },
+      {
+        "name": "wrist",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 25.4,
+        "bend_axis": [-0.2083, 0.9136, -0.3493],
+        "bend_deg": [0, 115]
+      }
+    ],
+    "states": {
+      "stand": "stowed",
+      "move": "stowed",
+      "stowed": {
+        "bend": [74, 56]
+      },
+      "air": "rest",
+      "water": "stowed"
+    }
+  },
+  "closest": [
+    "bat_flight_wing",
+    "tail_feather_fan"
+  ],
+  "differs": "A shoulder, elbow and wrist carry overlapping flight feathers and slotted primaries. The wing folds along the body.",
+  "regions": {
+    "base": "deformable",
+    "accent": "rigid",
+    "detail": "rigid"
+  },
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_locomotion.py:435 (wing_feathered)",
+  "limits": [
+    "slots has a small visible effect, seen only up close.",
+    "primaries at 10 and 11 look nearly the same at these views.",
+    "From the front the wing is a flat sliver; judge its shape from the three-quarter view."
+  ]
+}

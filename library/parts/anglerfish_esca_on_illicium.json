@@ -1,0 +1,93 @@
+{
+  "id": "anglerfish_esca_on_illicium",
+  "purpose": "A median dorsal stalk on the head that ends in a forked bait lure. Use it for a soft lure on a stalk. The closest part is antenna_segmented, which is a jointed sensor.",
+  "spec_card": {
+    "reference_anatomy": "median dorsal illicium with terminal bifid esca",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows the split two-lobed bait; side shows a single long arched stalk and terminal bait; top confirms centered stalk and fork. Bounds span 0.220 in stalk axis versus 0.0714 width, giving the expected slender ray."
+    },
+    "control_invariants": [
+      "Host-fit check: at body u=0.89, theta=90, verify stalk root is seated and bait clears the head by at least one bait diameter."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The median lure projects forward on a slender ray. Its full lateral envelope including bait must occupy less than half its forward reach. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Pivoted median dorsal ray carrying a bifid terminal bait.",
+  "search_terms": "curved ray with bifid bait",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole lure, stalk and bait together.",
+      "at_min": "A small, short lure with a small bait at the top.",
+      "at_max": "A large lure with a long arching stalk and a wide bait."
+    },
+    "flex": {
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "changes": "Moves the stalk tip down and forward, flattening or raising the arch.",
+      "at_min": "The stalk arches higher and the bait sits high above the base.",
+      "at_max": "The stalk lies flatter and the bait sits lower, with a short tip above it from the front."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "illicium": "lure"
+    }
+  },
+  "hinges": [
+    {
+      "name": "illicium",
+      "axis": [1, 0, 0],
+      "angle": 40,
+      "default_pivot": [0.0, -0.004, 0.0],
+      "range_deg": [0, 40]
+    }
+  ],
+  "closest": [
+    "antenna_segmented"
+  ],
+  "differs": "A median stalk on the face presents a conspicuous soft lure to prey using pivot and flexion.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:208 (anglerfish_esca_on_illicium)",
+  "limits": [
+    "The bait lobes are thin, so they read as flat paddles from the front.",
+    "At size 0.6 the lure is small and its bait loses detail."
+  ]
+}

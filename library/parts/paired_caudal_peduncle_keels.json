@@ -1,0 +1,80 @@
+{
+  "id": "paired_caudal_peduncle_keels",
+  "purpose": "Use for thin longitudinal keels on the sides of a tail stalk, with short oblique accessory pairs beside them. Pick it over tail_fin_heterocercal or fin_paired when the keels sit on the stalk rather than forming a tail fin. Crest_dorsal is the other close match.",
+  "spec_card": {
+    "reference_anatomy": "paired thin longitudinal keels on the sides of a tail peduncle, with short oblique accessory pairs",
+    "measurement_basis": "The catalog identifies Atlantic bluefin tuna (Thunnus thynnus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top shows two long narrow projections with a clear center gap and front shows their lateral pairing. The peduncle seating is untested."
+    },
+    "control_invariants": [
+      "Measure paired projection and minimum separation at the available projection limits with both roots mounted on one neutral peduncle."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Atlantic bluefin tuna (Thunnus thynnus). A narrow projecting edge, row or ribbon follows a substantially longer attachment or support line. Allow relief, overlap and slight curvature through the load-bearing thickness."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Opposite longitudinal peduncle keels flanked by short oblique accessory pairs.",
+  "search_terms": "paired caudal peduncle keels",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.1,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall size of the keels, with the same proportions.",
+      "at_min": "Small keels, about 0.6 of the default size.",
+      "at_max": "Large keels, about 1.6 times the default size, reaching further along the stalk."
+    },
+    "projection": {
+      "min": 0.6,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "How far the longitudinal keels stand out to each side of the tail stalk.",
+      "at_min": "The keels sit closer to the stalk, about four-fifths of the default reach.",
+      "at_max": "The keels stand about a fifth further out to each side than the default."
+    }
+  },
+  "closest": [
+    "tail_fin_heterocercal",
+    "fin_paired",
+    "crest_dorsal"
+  ],
+  "differs": "Thin longitudinal keels project from the lateral walls of the tail stalk. The paired bases taper into the peduncle immediately before the tail, with negligible spanwise movement at the root.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:555 (paired_caudal_peduncle_keels)",
+  "limits": [
+    "Projection changes the main keels; the short accessory pairs change little."
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "elongate_lagomorph_hindfoot",
+  "purpose": "A long, low hind foot with one continuous sole and four short toes at the end of the limb. Pick it over paw_padded when the foot should be long and low with a smooth sole.",
+  "spec_card": {
+    "reference_anatomy": "An adult rabbit hindfoot with an elongated metatarsal portion and four compact distal toes.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "Oryctolagus cuniculus",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Check which region meets a plane in a documented resting pose and in a weight-bearing reference before assigning a stance.",
+    "rest_pose": {
+      "default_shape": "An adult rabbit hindfoot with an elongated metatarsal portion and four compact distal toes."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/09.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band for Oryctolagus cuniculus. A long central metatarsus, toe or paired digit should project farther forward than its overall lateral span, allowing an offset accessory toe or enlarged lateral fringe."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Elongated low hind foot with a continuous plantar surface and four distal toes.",
+  "search_terms": "long low fur-covered metatarsal body and four terminal toes",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.032,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole foot uniformly.",
+      "at_min": "Small foot, about 0.65 times default size.",
+      "at_max": "Large foot, about 1.65 times default size."
+    },
+    "length": {
+      "min": 0.85,
+      "max": 1.23,
+      "default": 1.0,
+      "changes": "Lengthens the foot from the ankle to the toes.",
+      "at_min": "Shorter, more compact foot with the toes closer to the ankle.",
+      "at_max": "Longer foot, with the sole and toes sitting farther from the ankle."
+    },
+    "spread": {
+      "min": 0.92,
+      "max": 1.15,
+      "default": 1.0,
+      "changes": "Moves the four toe tips slightly apart sideways.",
+      "at_min": "Toe tips sit a little closer together.",
+      "at_max": "Toe tips spread slightly wider; the change is small."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0015, -0.0752, -0.0599],
+      "sole": [-0.0, -0.0924, 0.1821],
+      "toe": [-0.016, -0.075, 0.2948]
+    }
+  },
+  "closest": [
+    "paw_padded"
+  ],
+  "differs": "The carnivoran paw emphasizes a short rounded metapodium and discrete plantar pads. The draft elongates and lowers the heel-to-toe body, keeps the plantar surface continuous, and branches into four low unequal distal digits.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:445 (elongate_lagomorph_hindfoot)",
+  "limits": [
+    "The spread control has a small visible effect; the toes move only a little.",
+    "The toe count is fixed at four."
+  ]
+}

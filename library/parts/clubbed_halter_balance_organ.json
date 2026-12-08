@@ -1,0 +1,78 @@
+{
+  "id": "clubbed_halter_balance_organ",
+  "purpose": "A short stalk ending in a club, on a small joint behind a wing, for a balance sensor. Pick it over antenna_segmented when the stalk is short and swings at its base. Use it as a symmetric pair.",
+  "spec_card": {
+    "reference_anatomy": "short stalk ending in a club behind each wing, with basal swing joint",
+    "measurement_basis": "The catalog identifies Housefly (Musca domestica) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "The side and top resolve one thin curved stalk with a distinct terminal club and small basal joint. Bilateral use requires two instances."
+    },
+    "control_invariants": [
+      "At the sweep limits, measure club clearance to a neutral thorax and the adjacent wing while maintaining the basal seat."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/06.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.02,
+        "max": 0.45,
+        "basis": "Functional design band. A distal bulb masses the end of a long narrow lever. Allow base and bulb to widen the shaft silhouette. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "A reduced fly hindwing has a narrow shaft, bulb and basal swing.",
+  "search_terms": "clubbed halter balance organ",
+  "function": "balance",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the stalk and club uniformly.",
+      "at_min": "Small, short stalk and club.",
+      "at_max": "Large stalk and club; the club is more prominent."
+    },
+    "sweep": {
+      "min": -32.0,
+      "max": 32.0,
+      "default": 0.0,
+      "changes": "Swings the stalk about its base, changing its angle to the body.",
+      "at_min": "The stalk runs more horizontally, with the club out to one side of the base.",
+      "at_max": "The stalk stands more upright, with the club above the base and on the other side."
+    }
+  },
+  "closest": [
+    "wing_membrane_insect",
+    "antenna_segmented"
+  ],
+  "differs": "A short narrow stalk with a terminal club oscillates at a small basal joint behind the flight wing.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:596 (clubbed_halter_balance_organ)",
+  "limits": []
+}

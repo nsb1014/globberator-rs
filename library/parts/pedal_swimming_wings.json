@@ -1,0 +1,85 @@
+{
+  "id": "pedal_swimming_wings",
+  "purpose": "A soft, shell-less paddle with a short fleshy root and a broad flat blade, paired at the front of the body. Use it for a soft swimming wing or paddle. Use fin_paired for a fin with a supporting ray skeleton.",
+  "spec_card": {
+    "reference_anatomy": "Sea-angel-like paired soft pedal wings: short fleshy roots with broad shell-less paddles.",
+    "measurement_basis": "The catalog names Sea angel (Clione limacina) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Top shows a broad, smooth, rayless blade; side shows its short root and angled distal blade; front shows the paddle's flat area. No supporting ray skeleton is visible, consistent with the stated soft wing target."
+    },
+    "control_invariants": [
+      "Measure root length and blade area in top view; inspect stroke extrema for tip clearance and verify twist does not invert the root."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for Sea angel (Clione limacina). The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A sea-angel pedal wing with a fleshy root and twistable paddle.",
+  "search_terms": "soft distal paddle with a short fleshy root",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole paddle.",
+      "at_min": "A short, narrow paddle.",
+      "at_max": "A long, broad paddle."
+    },
+    "stroke": {
+      "min": -54.0,
+      "max": 54.0,
+      "default": 13.0,
+      "changes": "Swings the paddle about its root, changing its angle to the body.",
+      "at_min": "A broad blade with its tip angled down and away.",
+      "at_max": "A long, narrow blade angled steeply upward."
+    },
+    "twist": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.34,
+      "changes": "Twists the blade along its length.",
+      "at_min": "The tip sits lower and the blade shows a darker underside.",
+      "at_max": "The tip angles up more steeply than at the default."
+    }
+  },
+  "closest": [
+    "fin_paired",
+    "foot_webbed_long",
+    "wing_membrane_insect"
+  ],
+  "differs": "Paired broad muscular lobes join the front of a shell-less body and flap through a short, fleshy root without a supporting ray skeleton.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1039 (pedal_swimming_wings)",
+  "limits": []
+}

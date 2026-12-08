@@ -1,0 +1,88 @@
+{
+  "id": "shell_seated_foreflipper",
+  "purpose": "A long, tapered flat blade on a broad shoulder cuff set into the body's front edge. Use it for a paired swimming limb that must seat on the body and extend as one flat blade.",
+  "spec_card": {
+    "reference_anatomy": "Cheloniid sea-turtle foreflipper: broad shoulder cuff seated in the anterior shell notch, continuing as one long flattened digit-supported blade.",
+    "measurement_basis": "The catalog names Green sea turtle (Chelonia mydas) as a reference exemplar. Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "top": "A broad shoulder cuff nests between anterior shell lips. The tapered blade projects laterally beyond the notch and swings above or below the shoulder."
+    },
+    "control_invariants": [
+      "The cuff stays embedded in the soft shoulder and the blade clears the hard shell at both stroke limits and across five flex settings."
+    ],
+    "modeling_limits": "The measured fit uses a rigid three-sided shell notch and a compliant shoulder proxy. A different notch needs its own position and scale.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Green sea turtle (Chelonia mydas). The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Cheloniid shoulder cuff and tapered digit-supported blade with elbow flex.",
+  "search_terms": "shell seated foreflipper",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.74,
+      "theta": -12.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole flipper uniformly.",
+      "at_min": "A small flipper, about 0.6 of the default size.",
+      "at_max": "A long flipper, about 1.6 times the default size."
+    },
+    "flex": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "changes": "Bends the blade at the elbow near the shoulder, so the outer blade folds back.",
+      "at_min": "A straight blade that runs in one line from the shoulder.",
+      "at_max": "The blade bends back at the elbow and reaches less far from the shoulder."
+    },
+    "stroke": {
+      "min": -0.73,
+      "max": 0.75,
+      "default": 0.0,
+      "changes": "Swings the blade about the shoulder, raising or lowering its tip.",
+      "at_min": "The blade swings down and back, with the tip pointing steeply downward.",
+      "at_max": "The blade swings up and forward, with the tip pointing steeply upward."
+    }
+  },
+  "closest": [
+    "fin_paired",
+    "avian_swim_flipper",
+    "shell"
+  ],
+  "differs": "A broad shoulder cuff seats within the shell's anterior notch and transitions into a long, flattened digit-supported blade. Its recovery stroke has a constrained passage along the shell lip.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1059 (shell_seated_foreflipper)",
+  "limits": [
+    "The measured fit uses a rigid three-sided shell notch and a compliant shoulder proxy. A different notch needs its own position and scale."
+  ]
+}

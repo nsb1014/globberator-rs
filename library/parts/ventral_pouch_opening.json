@@ -1,0 +1,80 @@
+{
+  "id": "ventral_pouch_opening",
+  "purpose": "A ventral abdominal patch with a rolled entrance and a shallow blind pocket. Use it for a pouch that can admit a separate object.",
+  "spec_card": {
+    "reference_anatomy": "A flexible ventral rim with an entrance into a blind pocket.",
+    "measurement_basis": "The catalog identifies Common brushtail possum (Trichosurus vulpecula) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "The underside exposes a rolled oval lip. A sagittal cut shows the inner wall turning into a closed floor beneath the abdominal patch."
+    },
+    "control_invariants": [
+      "Increasing opening expands the lip and throat. At the default and upper limit a small ellipsoid can enter the shallow blind cavity."
+    ],
+    "modeling_limits": "The minimum setting retains an opening. Deformation around offspring and species-specific pouch depth are unmeasured.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.06,
+        "max": 0.6,
+        "basis": "Functional design band. A shallow blind abdominal pocket needs a measurable return depth inside a longer skin patch. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "aesthetics",
+  "summary": "Abdominal pouch lip and recessed cavity.",
+  "search_terms": "ventral pouch opening",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.34,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall scale of the disc and lip.",
+      "at_min": "Small disc with a short lower point.",
+      "at_max": "Large disc with a broader underside."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Width of the lower aperture and the lip around it.",
+      "at_min": "The narrow lip retains a small opening.",
+      "at_max": "The broad oval lip exposes a larger entrance to the pocket."
+    }
+  },
+  "closest": [
+    "dewlap",
+    "nautilus_protective_hood"
+  ],
+  "differs": "A flexible rim surrounds an opening with depth and a directed entrance into a blind pocket. A projecting neck fold provides no route through the host surface into a bounded cavity.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:778 (ventral_pouch_opening)",
+  "limits": [
+    "The minimum setting retains an opening. Deformation around offspring and species-specific pouch depth are unmeasured."
+  ]
+}

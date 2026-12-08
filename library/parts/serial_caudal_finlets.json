@@ -1,0 +1,218 @@
+{
+  "id": "serial_caudal_finlets",
+  "purpose": "Two opposing rows of small, separate finlets along the tail, one row above and one below. Pick it for a row of detached tail finlets with gaps between them. Use fin_median or tail_fin_heterocercal for a continuous tail fin.",
+  "spec_card": {
+    "reference_anatomy": "two opposing rows of detached, independently rooted finlets along the tail with exposed skin gaps",
+    "measurement_basis": "The catalog identifies Yellowfin tuna (Thunnus albacares) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side shows two rows of short triangular blades with exposed gaps and decreasing size. Top is nearly edge-on. The catalog exposes a size control."
+    },
+    "control_invariants": [
+      "Mount on a neutral peduncle and verify each upper and lower root seats separately. Record gap-to-chord ratio and compare it with the separate dorsal spinelet part."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/32.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.015,
+        "max": 0.6,
+        "basis": "Functional design band for Yellowfin tuna (Thunnus albacares). A median blade or bank of blades works in the sagittal plane. Its root and any included axial core can thicken that plane but must leave the transverse envelope substantially narrower than the vertical one."
+      },
+      {
+        "metric": "separate fin elements",
+        "min": 16,
+        "max": 16,
+        "basis": "Design scope: two opposed banks of eight separate caudal finlets with individual roots."
+      },
+      {
+        "metric": "shortest/tallest fin element",
+        "min": 0.2,
+        "max": 0.8,
+        "basis": "Design band for reduction towards the caudal peduncle. Smallest detached finlet should remain recognizable while appreciably shorter than the largest."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Eight independently rooted finlets in each of two opposing caudal banks.",
+  "search_terms": "serial caudal finlets",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.15,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales all finlets in both rows.",
+      "at_min": "Tiny finlets in two short rows.",
+      "at_max": "Large finlets, with bigger gaps and a wider footprint along the tail."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "dorsal_01": "fin",
+      "dorsal_02": "fin",
+      "dorsal_03": "fin",
+      "dorsal_04": "fin",
+      "dorsal_05": "fin",
+      "dorsal_06": "fin",
+      "dorsal_07": "fin",
+      "dorsal_08": "fin",
+      "ventral_01": "fin",
+      "ventral_02": "fin",
+      "ventral_03": "fin",
+      "ventral_04": "fin",
+      "ventral_05": "fin",
+      "ventral_06": "fin",
+      "ventral_07": "fin",
+      "ventral_08": "fin"
+    }
+  },
+  "hinges": [
+    {
+      "name": "dorsal_01",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.018, 0.081],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_02",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0163, 0.0583],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_03",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0146, 0.0356],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_04",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0129, 0.0129],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_05",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0111, -0.0099],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_06",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0094, -0.0326],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_07",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.0077, -0.0553],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "dorsal_08",
+      "axis": [1, 0, 0],
+      "angle": -12,
+      "default_pivot": [0.0, 0.006, -0.078],
+      "range_deg": [-12, 0]
+    },
+    {
+      "name": "ventral_01",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.018, 0.081],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_02",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0163, 0.0583],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_03",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0146, 0.0356],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_04",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0129, 0.0129],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_05",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0111, -0.0099],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_06",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0094, -0.0326],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_07",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.0077, -0.0553],
+      "range_deg": [0, 12]
+    },
+    {
+      "name": "ventral_08",
+      "axis": [1, 0, 0],
+      "angle": 12,
+      "default_pivot": [0.0, -0.006, -0.078],
+      "range_deg": [0, 12]
+    }
+  ],
+  "closest": [
+    "segmented_spinelet_dorsal",
+    "crest_dorsal",
+    "paired_to_single_caudal_scute_crest"
+  ],
+  "differs": "Short repeatable, independently rooted fins form dorsal and ventral rows separated by exposed skin. A common placement and angle rig must preserve the gaps and diminishing footprint.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:441 (serial_caudal_finlets)",
+  "limits": [
+    "At size 0.6 the finlets are very small and hard to see at full-body scale."
+  ]
+}

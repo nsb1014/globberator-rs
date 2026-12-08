@@ -1,0 +1,234 @@
+{
+  "id": "leg_digitigrade",
+  "purpose": "A toe-walking leg with a raised hock and metatarsal span terminating at the paw socket.",
+  "spec_card": {
+    "reference_anatomy": "Pawed adult domestic dog hindlimb standing square. The knee points forward, the hock is raised, and the paw supports weight through its pads.",
+    "reference_sources": [
+      {
+        "title": "Ontogenetic allometry of the Beagle",
+        "url": "https://link.springer.com/article/10.1186/1746-6148-9-203",
+        "measurements": [
+          "Femur and crus proportions at 51 weeks"
+        ]
+      },
+      {
+        "title": "Pelvic limb alignment in standing healthy dogs",
+        "url": "https://doi.org/10.2460/ajvr.26.04.0154",
+        "measurements": [
+          "Table 1 stifle and tarsal angles from 17 dogs standing square"
+        ]
+      }
+    ],
+    "measurement_basis": "The Beagle cohort gives a reference crus-to-femur ratio of 0.337 / 0.359. Standing angles use the interior angles in a side view, with 180 degrees representing straight. The targets describe a representative hindlimb, with design tolerances that allow individual and breed variation.",
+    "proportions": [
+      {
+        "measure": "Crus length divided by femur length",
+        "landmarks": "Stifle center to hock center divided by hip center to stifle center.",
+        "target": 0.94,
+        "tolerance": 0.1
+      }
+    ],
+    "standing_angles": [
+      {
+        "measure": "Stifle interior angle",
+        "landmarks": "Hip–stifle and stifle–hock lines in a side view.",
+        "target_deg": 143,
+        "tolerance_deg": 12
+      },
+      {
+        "measure": "Hock interior angle",
+        "landmarks": "Stifle–hock line and the axis from the hock along the metatarsals toward their distal joint.",
+        "target_deg": 133,
+        "tolerance_deg": 13
+      }
+    ],
+    "rest_pose": {
+      "front": "The left and right limbs clear one another. The paw sits under the shank without rolling onto its inner or outer edge.",
+      "side": "The femur angles forward and the crus returns toward a raised hock. The metatarsal axis descends toward the paw. The central pad and main digital pads meet the support plane.",
+      "top": "The paws point broadly forward with medial and lateral anatomy mirrored."
+    },
+    "control_invariants": [
+      "Uniform scale preserves joint proportions and socket orientation.",
+      "Hock-height variation retains a raised hock and leaves the paw frame usable for a level stance. Preserve the default hindlimb target at the default setting.",
+      "The leg ends at a socket at the base of the digits. The paw supplies the pads and support landmarks."
+    ],
+    "modeling_limits": "The reference measures the entire pes through the paw. The shorter hock-to-socket span is a modeling estimate. Hindlimb measurements also drive the generic foreleg in the quadruped fixture.",
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 0.84,
+        "max": 1.04,
+        "basis": "Ontogenetic allometry of the Beagle. Reference crus/femur is 0.337/0.359, with the Phase C design tolerance. Stifle center to hock center divided by hip center to stifle center. Default rig joint centers approximate reference bone lengths."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Mammal leg standing on its toes: shoulder/hip ball, elbow/knee hinge, raised wrist/hock.",
+  "search_terms": "raised heel canine leg dog leg",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.587,
+      "theta": 30.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "bat_hindfoot",
+      "burrowing_forefoot",
+      "claws",
+      "elongate_lagomorph_hindfoot",
+      "foot_anuran",
+      "foot_avian",
+      "foot_grasping",
+      "foot_hoof",
+      "foot_plantigrade",
+      "foot_sprawling",
+      "foot_webbed_long",
+      "hoof_frog_heel_assembly",
+      "individually_lobate_swim_toes",
+      "inward_claw_bearing_forefoot",
+      "lamellar_climbing_digit",
+      "nail_rim_cushion_foot",
+      "offset_two_toe_running_foot",
+      "opposed_toe_bundles",
+      "partially_fused_perching_foot",
+      "paw_digitigrade",
+      "paw_padded",
+      "sand_fringe_digit",
+      "splayed_two_toe_sole",
+      "split_axis_bark_grip_foot",
+      "suspensory_hook_manus",
+      "syndactyl_grooming_toes",
+      "talons",
+      "tarsal_hook",
+      "toad_stellate_digit_organs",
+      "totipalmate_hallux_swim_web"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.77,
+      "overlap": [
+        "Lateral thoracic wall and scapular muscle sling, dorsolateral to the thorax",
+        "Dorsolateral pelvis at the hip socket, the acetabulum region of the pelvic girdle"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole leg and paw uniformly.",
+      "at_min": "Scale 0.4: a small leg, 40 percent of the default size in every direction.",
+      "at_max": "Scale 3.0: a large leg, three times the default size in every direction."
+    },
+    "hock_lift": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Sets the height of the hock, the raised heel joint on the rear of the leg. Higher values raise it.",
+      "at_min": "At 0 the metatarsus inclines farther forward and the hock sits lower above a planted paw.",
+      "at_max": "At 1 the metatarsus stands more upright and raises the hock above the paw while maintaining its length."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.012, -0.3461, 0.0992],
+      [0.012, -0.3174, -0.1218],
+      [0.006, -0.1887, 0.0921]
+    ],
+    "radii": [0.105, 0.082, 0.047, 0.039],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "shoulder",
+        "type": "ball",
+        "range_deg": [-40, 70]
+      },
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "range_deg": [0, 150]
+      },
+      {
+        "name": "carpus (wrist)",
+        "type": "hinge",
+        "range_deg": [-20, 90]
+      }
+    ]
+  },
+  "motion": {
+    "role": "leg",
+    "stance": "digitigrade",
+    "root": {
+      "name": "hip or shoulder",
+      "type": "ball",
+      "range_deg": [-40, 70]
+    },
+    "joints": [
+      {
+        "name": "knee or elbow",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 37.0,
+        "bend_axis": [0.9993, 0.036, 0.0047],
+        "bend_deg": [15, 105]
+      },
+      {
+        "name": "hock or wrist",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 47.0,
+        "bend_axis": [-0.9994, -0.0351, -0.0069],
+        "bend_deg": [15, 106]
+      }
+    ],
+    "socket": {
+      "kind": "foot",
+      "joint": "metatarsophalangeal",
+      "forward": [0, 0, 1],
+      "normal": [0, -1, 0],
+      "default_tip": "paw_digitigrade"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [85, 93]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "leg_plantigrade",
+    "leg_bird"
+  ],
+  "differs": "The raised hock and sloping metapodial keep the heel off the substrate and place the distal socket above the supporting toes.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_legs.py:120 (_digitigrade)",
+  "limits": []
+}

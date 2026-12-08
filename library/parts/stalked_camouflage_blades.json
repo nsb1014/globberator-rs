@@ -1,0 +1,82 @@
+{
+  "id": "stalked_camouflage_blades",
+  "purpose": "Display part: five separate stalks, each carrying a leaf-like blade, fanned around the attach point. Pick it over frill or fin_paired when the blades should stay separate, each on its own stalk, rather than forming one continuous fringe.",
+  "spec_card": {
+    "reference_anatomy": "Five leaflike display blades on separately rooted narrow stalks.",
+    "measurement_basis": "The catalog identifies Leafy seadragon (Phycodurus eques) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side separates the blades into individual tapered leaves and shows their narrow supporting stalks. The front overlaps several of them."
+    },
+    "control_invariants": [
+      "On a curved flank fixture, count the five separate attachments and measure minimum edge clearance between neighboring blades at both flow limits."
+    ],
+    "modeling_limits": "flow has a small visible effect compared with size.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.25,
+        "max": 1.0,
+        "basis": "Functional design band. A group of separately rooted leaflike blades must fill two dimensions so that it can break up the outline of the seadragon. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "aesthetics",
+  "summary": "Individually rooted stalks carrying lobed seadragon dermal blades.",
+  "search_terms": "stalked camouflage blades",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.37,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall scale of all stalks and blades.",
+      "at_min": "Smallest cluster; stalks and blades are short.",
+      "at_max": "Largest cluster; stalks and blades are long and spread wider."
+    },
+    "flow": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.1,
+      "changes": "Offsets the stalk necks and blade tips slightly along the z axis and sideways.",
+      "at_min": "Stalk tips and blades sit a little to one side; blade shapes stay the same.",
+      "at_max": "Stalk tips and blades sit a little to the other side; blade shapes stay the same."
+    }
+  },
+  "closest": [
+    "frill",
+    "fin_paired",
+    "tentacle_fringe"
+  ],
+  "differs": "Multiple decorative blades emerge on narrow stalks with individual roots distributed over flank and tail. Their leaf-like surfaces can remain distinct when the local host curves.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1138 (stalked_camouflage_blades)",
+  "limits": [
+    "flow has a small visible effect compared with size."
+  ]
+}

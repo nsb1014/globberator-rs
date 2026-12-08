@@ -1,0 +1,91 @@
+{
+  "id": "stalked_tube_operculum",
+  "purpose": "A serrated funnel-shaped stopper on a long curved stalk that closes an opening. Pick it over plate, nautilus_protective_hood or sabellid_radiolar_crown when the part is a stalked stopper.",
+  "spec_card": {
+    "reference_anatomy": "A long-stalked funnel stopper with a serrated circular rim for closing a protective tube.",
+    "measurement_basis": "The catalog identifies Common serpulid worm (Serpula vermicularis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows the bent stalk and expanded stopper. Top resolves the circular rim and its radial teeth."
+    },
+    "control_invariants": [
+      "Use a neutral tube to compare stopper and tube-mouth diameters and measure closed-seat coverage across extension and rim limits."
+    ],
+    "modeling_limits": "Extension changes stalk length; the stalk curve looks similar at every setting.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.2,
+        "max": 0.95,
+        "basis": "Functional design band. A serpulid stopper sits on an elongated stalk below its flared cap. Its height should exceed cap width. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Stalk-borne serrated funnel that seats against a tubeworm tube opening.",
+  "search_terms": "annulated funnel plug carried on a curved peduncle",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the funnel and stalk uniformly.",
+      "at_min": "Small funnel on a short stalk.",
+      "at_max": "Large funnel on a long stalk."
+    },
+    "extension": {
+      "min": 0.43,
+      "max": 1.13,
+      "default": 1.0,
+      "changes": "Sets the stalk length, raising or lowering the funnel above the base.",
+      "at_min": "Short stalk; the funnel sits low and close to the base.",
+      "at_max": "Long stalk; the funnel sits high above the base."
+    },
+    "rim": {
+      "min": 0.8,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Changes the width of the funnel's flared crown.",
+      "at_min": "Narrower crown with a tighter flare.",
+      "at_max": "Wider, more open crown; the serrated edge spreads further out."
+    }
+  },
+  "closest": [
+    "plate",
+    "nautilus_protective_hood",
+    "sabellid_radiolar_crown"
+  ],
+  "differs": "A funnel-shaped stopper is carried on an elongate flexible stalk at the crown base and seats against the protective tube opening during withdrawal.",
+  "regions": {
+    "peduncle": "deformable",
+    "stopper": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:887 (stalked_tube_operculum)",
+  "limits": [
+    "Extension changes stalk length; the stalk curve looks similar at every setting."
+  ]
+}

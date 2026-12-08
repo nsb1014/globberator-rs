@@ -1,0 +1,88 @@
+{
+  "id": "lateral_headfoil_sensor_seats",
+  "purpose": "A flattened, continuous crossbar across the front of the head, with small seats at both ends. Pick it for a single wide bar-shaped head piece. Use eye_camera for separate, individual eyes.",
+  "spec_card": {
+    "reference_anatomy": "continuous lateral headfoil crossbar",
+    "measurement_basis": "The catalog identifies Scalloped hammerhead (Sphyrna lewini) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Exposed eyes terminate the transverse headfoil. The paired nare seats lie medial to the eyes along the leading margin."
+    },
+    "control_invariants": [
+      "At reduced and default spread, both eyes project laterally beyond the skin. The fitted slit nostrils remain on opposite leading margins, medial to the eyes."
+    ],
+    "modeling_limits": "The nare seats are shallow edge indentations. Fit nostril_slit for an external groove and lip. The internal passages and sensory performance are unmodeled.",
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 2.0,
+        "max": 5.0,
+        "basis": "Reference-informed default band. FAO diagnosis of Sphyrna lewini puts the distance from snout tip to rear blade insertion below half of head width. Use the front and rear extremes of the isolated blades as a proxy. The upper limit is a design cap for a foil with appreciable chord. https://www.fao.org/4/i3178e/i3178e.pdf#page=283"
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Continuous flattened cranial crossbar with lateral eye seats.",
+  "search_terms": "continuous transverse cranial crossbar",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.96,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the crossbar.",
+      "at_min": "A small, short crossbar, about 0.65 times the default size.",
+      "at_max": "A large, long crossbar, about 1.65 times the default size."
+    },
+    "spread": {
+      "min": 0.8,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Width of the crossbar from one end to the other.",
+      "at_min": "A narrower bar with its ends closer together.",
+      "at_max": "A wider bar with its ends pushed farther apart."
+    },
+    "notch": {
+      "min": 0.65,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Sets the V notch at the middle of the leading edge; clearest from above.",
+      "at_min": "0.65: the leading edge runs straight across the middle with no notch.",
+      "at_max": "1.35: a clear V notch cuts into the middle of the leading edge."
+    }
+  },
+  "closest": [
+    "eye_camera",
+    "ray_cephalic_lobes",
+    "nostril_slit"
+  ],
+  "differs": "A continuous flattened head crossbar blends into the cranium and houses eyes at both distal ends and olfactory openings along its leading edge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:597 (lateral_headfoil_sensor_seats)",
+  "limits": [
+    "The nare seats are shallow edge indentations. Fit nostril_slit for an external groove and lip. The internal passages and sensory performance are unmodeled."
+  ]
+}

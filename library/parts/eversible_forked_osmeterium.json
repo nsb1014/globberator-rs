@@ -1,0 +1,81 @@
+{
+  "id": "eversible_forked_osmeterium",
+  "purpose": "A soft display fork that comes out of one slit on the back behind the head and folds back into it. Pick it when a single forked organ on the back is wanted, instead of the closest parts tongue, arm_hydrostatic or siphon.",
+  "spec_card": {
+    "reference_anatomy": "head anterior surface",
+    "measurement_basis": "The catalog identifies Black swallowtail (Papilio polyxenes) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front view clearly branches into two tapered arms from one stalk; side view shows tapered eversible profile; bounds 0.1424 x 0.2281 x 0.0684."
+    },
+    "control_invariants": [
+      "Test retracted/extended pose and ensure fork clears the muzzle."
+    ],
+    "modeling_limits": "Deploy above the default changes the branch length and spread only slightly. At deploy 0 the fork is a compact knot with no branches visible.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.25,
+        "max": 1.6,
+        "basis": "Functional design band. The deployed osmeterium bifurcates at the top of a stalk. Its spread should be comparable to vertical reach within the sweep of the two arms. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "A soft fork deploys above the larval prothorax.",
+  "search_terms": "eversible forked osmeterium",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole fork uniformly.",
+      "at_min": "Small fork with short branches.",
+      "at_max": "Large fork with long branches."
+    },
+    "deploy": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.88,
+      "changes": "Extends the two branches from a folded knot to a full forked shape.",
+      "at_min": "A tight cluster of folded lobes with no branches showing.",
+      "at_max": "Full-length branches, with the tips a little farther apart than at the default."
+    }
+  },
+  "closest": [
+    "tongue",
+    "arm_hydrostatic",
+    "siphon"
+  ],
+  "differs": "A forked soft organ emerges through a single dorsal slit behind the head and retracts into that seam, with both branches opening from a common base.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1212 (eversible_forked_osmeterium)",
+  "limits": [
+    "Deploy above the default changes the branch length and spread only slightly.",
+    "At deploy 0 the fork is a compact knot with no branches visible."
+  ]
+}

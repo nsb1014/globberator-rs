@@ -1,0 +1,121 @@
+{
+  "id": "horn_sweep",
+  "purpose": "A single tapered horn on the body surface. Pick it when the horn needs an adjustable angle, curl and tip hook. It has no branches and no ridges.",
+  "spec_card": {
+    "reference_anatomy": "Tapered shaft with adjustable sweep, lift, splay and tip hook.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows a tapered curve. Side shows the narrow rising tip, and top resolves the rounded root."
+    },
+    "control_invariants": [
+      "Measure horn base area and tip offset across its curl and hook controls and check clearance on a neutral dorsal or cranial seat."
+    ],
+    "modeling_limits": "At length 0.07 the horn is only a small rounded nub. At width 0.38 the base becomes a broad, faceted block that reads as a blade. At taper 2.0 the tip thins to a hairline that barely renders.",
+    "reference_views": "research/phase_e/views/17.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.03,
+        "max": 0.65,
+        "basis": "Functional design band. A swept horn is a tapered shaft with a strong principal axis. Curvature of the tip should still leave a slender lateral silhouette.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Tapered shaft with adjustable sweep, lift, splay and tip hook.",
+  "search_terms": "horn sweep",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.92,
+      "theta": 45.0
+    }
+  },
+  "controls": {
+    "length": {
+      "min": 0.07,
+      "max": 1.2,
+      "default": 0.42,
+      "changes": "Overall length of the shaft, from a stub to a long horn.",
+      "at_min": "A small rounded nub, only slightly taller than its base.",
+      "at_max": "A long, thin horn, several times taller than the default."
+    },
+    "width": {
+      "min": 0.025,
+      "max": 0.38,
+      "default": 0.13,
+      "changes": "Thickness of the shaft at its base, from a thin rod to a broad cone.",
+      "at_min": "A needle-thin, slightly curved rod.",
+      "at_max": "A very wide base with a flat faceted side, so the horn looks blade-like."
+    },
+    "splay": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.45,
+      "changes": "Angle of the shaft, from rising straight up to lying out sideways.",
+      "at_min": "A straight, upright cone with no curve.",
+      "at_max": "A short shaft lying nearly flat and sideways, with the tip curling up."
+    },
+    "lift": {
+      "min": -0.6,
+      "max": 1.6,
+      "default": 0.3,
+      "changes": "Height of the upper shaft; raises the tip above the base.",
+      "at_min": "A short, curled stub that sits low, with the tip folded inward.",
+      "at_max": "A tall, thin horn with the tip far above the base."
+    },
+    "sweep": {
+      "min": -1.2,
+      "max": 1.2,
+      "default": 0.15,
+      "changes": "Bends the shaft sideways. Negative runs it straight out; positive curls the tip back toward the base.",
+      "at_min": "The shaft runs straight, angled outward from the base.",
+      "at_max": "The tip curls back over the shaft in a loop toward the base."
+    },
+    "taper": {
+      "min": 0.4,
+      "max": 2.0,
+      "default": 0.85,
+      "changes": "How quickly the shaft narrows from base to tip.",
+      "at_min": "Stays thick along most of its length, then ends in a blunt point.",
+      "at_max": "Narrows fast to a hairline tip that barely renders."
+    },
+    "hook": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Curls the tip back and over at the end of the shaft.",
+      "at_min": "No visible change from the default.",
+      "at_max": "The tip curls back into a hook that turns up and back over the shaft."
+    }
+  },
+  "closest": [
+    "horn_curl",
+    "unicorn_spiral_horn"
+  ],
+  "differs": "One unbranched shaft offers separate controls for lift, sweep, splay and a terminal hook, allowing placement across a range of skull shapes.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/head.py:116 (swept_horn)",
+  "limits": [
+    "At length 0.07 the horn is only a small rounded nub.",
+    "At width 0.38 the base becomes a broad, faceted block that reads as a blade.",
+    "At taper 2.0 the tip thins to a hairline that barely renders."
+  ]
+}

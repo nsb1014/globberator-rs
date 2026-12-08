@@ -1,0 +1,79 @@
+{
+  "id": "ceratal_field",
+  "purpose": "A flat oval patch on one flank carrying a dense field of many separate tapered papillae in staggered rows, as on a nudibranch. Pick it over tentacle_fringe or paired_branchial_plumes when the parts are many small separate spikes spread over a body section.",
+  "spec_card": {
+    "reference_anatomy": "dense staggered field of separate tapered flank papillae",
+    "measurement_basis": "The catalog identifies Opalescent nudibranch (Hermissenda opalescens) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top/side views show two staggered rows of individually separated tapered papillae on one patch, not a continuous fringe. Bounds x ±0.0290, y -0.0120..0.0306, z -0.0490..0.0490."
+    },
+    "control_invariants": [
+      "Check splay 1.28 for papillae clearing the host surface."
+    ],
+    "modeling_limits": "The count is fixed: two staggered fields of about 40 papillae, and no control changes the number. Splay alters the lean of all papillae together; the row layout stays the same.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 0.95,
+        "basis": "Functional design band. Two staggered fields of cerata along a nudibranch flank should extend longitudinally beyond the breadth of a single flank patch. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two staggered fields of tapering separate cerata attached to one nudibranch flank.",
+  "search_terms": "staggered rows of independent tapered mantle outgrowths",
+  "function": "breathe",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the flank patch and all papillae uniformly.",
+      "at_min": "A small patch, about 65 percent of the default size, with short papillae.",
+      "at_max": "A large patch, about 1.5 times the default size, with tall papillae."
+    },
+    "splay": {
+      "min": 0.54,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Sets how far the papillae lean and curve sideways.",
+      "at_min": "Papillae stand more upright and bunch together with little sideways lean.",
+      "at_max": "Papillae lean and curve outward more, spreading across the flank."
+    }
+  },
+  "closest": [
+    "tentacle_fringe",
+    "paired_branchial_plumes"
+  ],
+  "differs": "Separate tapered papillae emerge in dense staggered rows from lateral mantle surfaces along a body section.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1835 (ceratal_field)",
+  "limits": [
+    "The count is fixed: two staggered fields of about 40 papillae, and no control changes the number.",
+    "Splay alters the lean of all papillae together; the row layout stays the same."
+  ]
+}

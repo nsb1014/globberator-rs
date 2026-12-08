@@ -1,0 +1,108 @@
+{
+  "id": "crossed_bill_tips",
+  "purpose": "Two curved bill tips that cross past each other at the front. Use it over beak_hooked or hand_pincer when the tips should cross sideways.",
+  "spec_card": {
+    "reference_anatomy": "opposing laterally crossed hooked bill tips",
+    "measurement_basis": "The catalog identifies Red crossbill (Loxia curvirostra) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front visibly shows one hooked tip crossing past the other; side shows opposing upper/lower bill pieces and gape; top confirms lateral offset/crossing. Bill span 0.073 is about 1.6x axial depth 0.045, enough to read as two crossing tips."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.91, theta=-90, verify crossed tips project clear of the host and do not merge at the root; raise gape_deg to 19 to confirm jaw separation."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. The tips cross sideways ahead of the bill seat. Their full lateral sweep must remain smaller than the length of the bill section. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      },
+      {
+        "metric": "lower_bill_length/upper_bill_length",
+        "min": 0.83,
+        "max": 1.0,
+        "basis": "Adult Iberian Red Crossbills in Alonso et al., Table 1, have mean lower-bill lengths around 17 mm and upper bills around 18–19 mm. Use a slightly broader engineering interval for projected seat-to-tip lengths on a hooked, partly open pair. https://www.aranzadi.eus/wp-content/files_mf/1297872781Ardea_9499107.pdf"
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Hooked opposing bill tips that cross sideways past each other.",
+  "search_terms": "opposed bills with a lateral overcross",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.91,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole bill pair.",
+      "at_min": "A small pair, about 0.65 of the default size.",
+      "at_max": "A large pair, about 1.65 times the default size."
+    },
+    "crossing": {
+      "min": 0.86,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Scales the sideways offset of the bill tips, which sets how far they cross.",
+      "at_min": "Tips sit slightly closer to the centre, with a small change in overlap.",
+      "at_max": "Tips sit slightly further out, with a small change in overlap."
+    },
+    "gape_deg": {
+      "min": 0.0,
+      "max": 19.0,
+      "default": 3.0,
+      "changes": "Rotates the lower bill down about its hinge, opening a gap between the tips.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 3.7% of the part's size from the default.",
+      "at_max": "The lower bill swings down and away, opening a clear gap between the tips."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 14,
+      "default_pivot": [0.0, -0.015, -0.016],
+      "range_deg": [0, 14]
+    }
+  ],
+  "closest": [
+    "beak_hooked",
+    "hand_pincer"
+  ],
+  "differs": "Upper and lower bill tips curve laterally past one another and create a crossing tip contact that changes under off-axis jaw motion.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:484 (crossed_bill_tips)",
+  "limits": [
+    "Crossing changes the tip position only slightly across its range.",
+    "Gape at 0 and 3 degrees looks nearly the same."
+  ]
+}

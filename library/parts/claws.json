@@ -1,0 +1,122 @@
+{
+  "id": "claws",
+  "purpose": "Four curved toe claws in a row, each set in a sheath. Use it for a digit or paw that grips or hooks with claws.",
+  "spec_card": {
+    "reference_anatomy": "A coordinated row of four curved claws seated in separate digital sheaths.",
+    "measurement_basis": "Place the row on a four-digit host and check sheath overlap and hook clearance at extend and curve extremes.",
+    "rest_pose": {
+      "default_shape": "A coordinated row of four curved claws seated in separate digital sheaths."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/06.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.025,
+        "max": 0.7,
+        "basis": "Class-level design band. Row of four curved toe claws in sheaths; extend pushes them out and curve sets the hook. Four adjacent sheaths and their curving claws form a row with less relief than its working span."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 4,
+        "max": 4,
+        "basis": "Design count for the four-claw default extension array. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Row of four curved toe claws in sheaths; extend pushes them out and curve sets the hook.",
+  "search_terms": "claws",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.793,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "Distal phalanx tip of each digit, not the core",
+        "None. Claws are keratin sheaths on the distal phalanges and do not touch the core."
+      ]
+    },
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.08,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales all four claws.",
+      "at_min": "Four small claws, about a third of the default size.",
+      "at_max": "Four large claws, about three times the default size."
+    },
+    "curve": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Bends the claw tip from a straight point into a hook.",
+      "at_min": "Tips are straight, tapering points.",
+      "at_max": "Tips curl down into a deep hook."
+    },
+    "extend": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Pushes the claw point out of its sheath, lengthening the visible claw.",
+      "at_min": "Tips sit just past the sheath edge, and the sheath shows clearly.",
+      "at_max": "Tips stick well out past the sheath, long and pointed."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [-0.1055, -0.0535, 0.052],
+      "sole": [0.0, -0.0621, 0.0647],
+      "toe": [-0.0343, -0.0537, 0.0768]
+    }
+  },
+  "closest": [
+    "talons",
+    "tarsal_hook"
+  ],
+  "differs": "Four separate claws emerge from sheaths. Extension and hook controls change the exposed claws independently of the host foot silhouette.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_manipulation.py:260 (claws)",
+  "limits": [
+    "The row is fixed at four claws; the count cannot be changed."
+  ]
+}

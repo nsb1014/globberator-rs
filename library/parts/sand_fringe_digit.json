@@ -1,0 +1,91 @@
+{
+  "id": "sand_fringe_digit",
+  "purpose": "A long, slender toe with two rows of pointed fringe scales along its sides. Pick it to widen a toe's contact on loose ground. Use foot_webbed_long to join toes by webbing, or claws for a pointed tip.",
+  "spec_card": {
+    "reference_anatomy": "A fringe-toed lizard digit with two lateral rows of pointed sand scales.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "Mojave fringe-toed lizard (Uma scoparia)",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Fit to an outer toe on a neutral foot and check that neighboring toes leave room for the lateral fringe.",
+    "rest_pose": {
+      "default_shape": "A fringe-toed lizard digit with two lateral rows of pointed sand scales."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band for Mojave fringe-toed lizard (Uma scoparia). A long central metatarsus, toe or paired digit should project farther forward than its overall lateral span, allowing an offset accessory toe or enlarged lateral fringe."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Long toe with two rows of individually pointed sand-fringe scales.",
+  "search_terms": "sand fringe digit",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.007,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.75,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Scales the toe and its fringe together.",
+      "at_min": "A short, slender toe with small fringe scales.",
+      "at_max": "A longer, thicker toe with larger fringe scales."
+    },
+    "fringe": {
+      "min": 0.55,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Sets how far the scales project sideways from the toe.",
+      "at_min": "Scales are short, low bumps lying close along the toe's lower edge.",
+      "at_max": "Scales are long, pointed and stand out clearly along both sides of the toe."
+    }
+  },
+  "closest": [
+    "foot_webbed_long",
+    "claws"
+  ],
+  "differs": "Free lateral combs on individual toes increase contact width while the toe gaps stay open.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:192 (sand_fringe_digit)",
+  "limits": [
+    "At fringe 0.55 the scales are very small and sit close to the toe, so the fringe is barely visible."
+  ]
+}

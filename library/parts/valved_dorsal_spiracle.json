@@ -1,0 +1,104 @@
+{
+  "id": "valved_dorsal_spiracle",
+  "purpose": "A dorsal breathing inlet set on top of the head just behind the eye, with a recessed flap that opens or seals the passage. Choose it over the closest parts when a dorsal opening behind the eye needs a recessed, hinged flap.",
+  "spec_card": {
+    "reference_anatomy": "dorsal spiracle inlet with raised lip and recessed hinged valve",
+    "measurement_basis": "The catalog identifies Little skate (Leucoraja erinacea) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front clearly shows an oval ring and inner flap/recess; side shows a raised lip and top shows slanted inlet outline, distinguishing it from a plain slit."
+    },
+    "control_invariants": [
+      "Sweep open_deg 0-36; flap must rotate about its hinge while remaining inside the lip and reveal more recess at closed state."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.05,
+        "max": 0.65,
+        "basis": "Functional design band. An external spiracular valve is a shallow lid over an inlet. Its surrounding housing should preserve an oblate profile. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Dorsal inlet and recessed valve with an independent hinge.",
+  "search_terms": "slanted inlet with a recessed valve",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.91,
+      "theta": 0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole inlet.",
+      "at_min": "A small oval inlet with a small inner flap.",
+      "at_max": "A large oval inlet with a wide raised lip and a larger flap."
+    },
+    "aperture": {
+      "min": 0.82,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Widens or narrows the opening and its lip.",
+      "at_min": "A smaller opening with a thin raised lip around the flap.",
+      "at_max": "A much wider opening, with the lip standing out as a separate raised ring."
+    },
+    "open_deg": {
+      "min": 0.0,
+      "max": 36.0,
+      "default": 20.0,
+      "changes": "Tilts the inner valve flap about its hinge.",
+      "at_min": "The flap sits flatter and deeper, so more of the dark recess shows.",
+      "at_max": "The flap tilts slightly further open; the change is small."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "gate": "gill"
+    }
+  },
+  "hinges": [
+    {
+      "name": "gate",
+      "axis": [1, 0, 0],
+      "angle": -16,
+      "default_pivot": [0.004, 0.014, -0.003],
+      "range_deg": [-16, 0]
+    }
+  ],
+  "closest": [
+    "gill_slits",
+    "nostril_slit",
+    "paired_branchial_plumes"
+  ],
+  "differs": "A dorsal intake aperture sits just behind the eye and uses a recessed flap to open or seal the passage.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1077 (valved_dorsal_spiracle)",
+  "limits": [
+    "open_deg changes the flap only slightly at this scale.",
+    "At aperture above 1.0 the rim stands out as a separate raised ring from the body."
+  ]
+}

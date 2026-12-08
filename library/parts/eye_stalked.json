@@ -1,0 +1,94 @@
+{
+  "id": "eye_stalked",
+  "purpose": "Eye on a movable stalk that rises from the head and folds down into a socket. Use it for an eye that stands up on a stalk and can be withdrawn.",
+  "spec_card": {
+    "reference_anatomy": "stalked movable eye",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front/side clearly show bulbous eye on curved stalk with basal socket bulb; top confirms stalk-to-eye offset and ringed eye cap."
+    },
+    "control_invariants": [
+      "Seat basal bulb in anterior-lateral orbit and test retraction without interpenetration; model bounds 0.239 x 0.274 x 0.161, upright reach/eye width ~1.15 (model ratio, not sourced crustacean ratio)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.08,
+        "max": 0.65,
+        "basis": "Functional design band. A crab eye and socket form a stalk longer than its minor transverse span. Catalog root diameter/reach is 0.030/0.060; include room for an offset eye bulb. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Eye on a movable stalk that folds down into a socket.",
+  "search_terms": "eye stalked",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.9,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 2.0,
+      "overlap": [
+        "Anterior-lateral orbit of the carapace front margin, between the frontal teeth."
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole eye and stalk.",
+      "at_min": "A small eye on a short stub stalk.",
+      "at_max": "A large eye on a long stalk, with a bulb at the base."
+    },
+    "stalk": {
+      "min": 0.2,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Sets how long the stalk is between the head and the eye.",
+      "at_min": "A short stalk; the eye sits close to the head.",
+      "at_max": "A tall, slightly curved stalk; the eye stands well above the head."
+    },
+    "retract": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Folds the stalk down and draws the eye into a short, rounded socket.",
+      "at_min": "The default: the stalk stands fully up.",
+      "at_max": "The eye sits low and compact against the head; the stalk is almost hidden."
+    }
+  },
+  "closest": [
+    "eye_camera",
+    "rigid_eyestalk_antenna_crown"
+  ],
+  "differs": "A globe sits at the distal end of a movable stalk and can lower towards its socket. The stalk supplies clearance above the head.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:204 (eye_stalked)",
+  "limits": [
+    "At retract 1 the stalk is almost hidden, so the stalk control barely shows."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "wing_membrane_insect",
+  "purpose": "A thin, veined flight wing that lies back along the body when folded. Use it for a membranous insect-style wing where the fold and vein count are set separately.",
+  "spec_card": {
+    "reference_anatomy": "thin veined insect flight wing stowed beneath an elytron",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "Bounds are about 0.316 x 0.061 x 0.651 at fold 1, with four default longitudinal veins and an explicit metathorax-under-elytra sink/overlap. This is a coherent stowed membrane; veins are small but represented."
+    },
+    "control_invariants": [
+      "Static fixture: compare fold 1 versus 0 and count four veins at size 1.0 and 2.0; verify the root stays under the elytron overlap zone. Fold states are static poses, not a linkage claim."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/41.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for thin veined insect flight wing stowed beneath an elytron. The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Thin veined flight wing folded under the elytron at rest.",
+  "search_terms": "wing membrane insect",
+  "function": "fly",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.4,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.67,
+      "overlap": [
+        "metathorax under elytra, x 0.00-0.06, z -0.14 to -0.06"
+      ]
+    }
+  },
+  "capability": "flap",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole wing.",
+      "at_min": "A small teardrop-shaped wing.",
+      "at_max": "A large, long teardrop-shaped wing."
+    },
+    "fold": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Changes the wing's angle: at 0 it stands up nearly vertical, and at 1 it lies back flatter.",
+      "at_min": "The wing stands nearly upright and looks like a thin line from the front.",
+      "at_max": "The wing lies back flat and points out to the side, as at the default."
+    },
+    "veins": {
+      "min": 0,
+      "max": 8,
+      "default": 4,
+      "whole_numbers": true,
+      "changes": "Sets how many longitudinal veins run along the wing. Each whole number is one vein, and every second vein has a short branch.",
+      "at_min": "No veins; the wing is a plain membrane.",
+      "at_max": "Eight veins, closely spaced across the wing."
+    }
+  },
+  "motion": {
+    "role": "wing",
+    "states": {
+      "stand": "stowed",
+      "move": "stowed",
+      "stowed": {
+        "fold": "back"
+      },
+      "air": "rest",
+      "water": "stowed"
+    }
+  },
+  "closest": [
+    "elytron",
+    "radially_folding_hindwing"
+  ],
+  "differs": "A thin veined wing emerges beneath the wing case and provides an individual flight surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:534 (wing_membrane_insect)",
+  "limits": [
+    "From the front the wing is almost edge-on, so judge its shape from the three-quarter view.",
+    "Veins show as thin ridges and are hard to see at small sizes."
+  ]
+}

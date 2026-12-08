@@ -1,0 +1,78 @@
+{
+  "id": "crustacean_swimmerets",
+  "purpose": "Five pairs of abdominal paddles on ventral roots, each with two flat branches. Pick it over fin_paired when the body needs a row of paired paddles along the underside.",
+  "spec_card": {
+    "reference_anatomy": "Five paired biramous abdominal swimmerets on serial ventral roots (crustacean).",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Front shows paired two-branch paddles; side shows a repeated row with roots and the top view separates the paired branches. This matches the metadata's five-pair, ventral, two-branch construction."
+    },
+    "control_invariants": [
+      "Measure root-to-root spacing and branch width in side/top views; verify five pairs remain distinct at minimum size."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle/greatest span",
+        "min": 0.07,
+        "max": 0.9,
+        "basis": "Functional design band for Five paired biramous abdominal swimmerets on serial ventral roots (crustacean). A repeated locomotor or grasping array follows a main axis. Its transverse spread must leave a longer direction along which successive roots can be distinguished."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Five paired biramous abdominal paddles on a series of ventral roots.",
+  "search_terms": "crustacean swimmerets",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the paddle row uniformly.",
+      "at_min": "Small row of five pairs, about half default size.",
+      "at_max": "Large row of paddles, about 1.8 times default size."
+    },
+    "stroke": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.28,
+      "changes": "Swings the paddles through one stroke cycle. Cyclic: 0 and 1 give the same pose.",
+      "at_min": "Paddles angle down and out, with the inner branch splayed away from the body.",
+      "at_max": "Same as the minimum, because the control repeats over one cycle."
+    }
+  },
+  "closest": [
+    "fin_paired"
+  ],
+  "differs": "Repeated paired ventral paddles are rooted segment-by-segment, with a stroke needing phased local articulation.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:142 (crustacean_swimmerets)",
+  "limits": [
+    "Stroke sets the swing of all pairs together, with a small phase offset from row to row."
+  ]
+}

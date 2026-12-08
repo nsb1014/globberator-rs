@@ -1,0 +1,88 @@
+{
+  "id": "mane",
+  "purpose": "A row of tufted clumps along the neck or top of the head, for a shaggy crest. Use when the crest should read as a dense line of tufts.",
+  "spec_card": {
+    "reference_anatomy": "A generic shaggy crest made of overlapping tapered clumps.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "top": "Top distinguishes tapered separated tips and overlapping roots. Side shows the clumps layering in one direction."
+    },
+    "control_invariants": [
+      "Attach along a neutral neck and count readable tips at both spread extremes. Check root overlap and lateral clearance."
+    ],
+    "modeling_limits": "The clumps read as solid lobes with pointed tips, not as soft hair. At minimum spread the clumps press together into one compact block.",
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.2,
+        "max": 1.0,
+        "basis": "Functional design band. Overlapping groups of hair clumps form a neck crest. Even when swept, the cluster occupies a broader field than a single pencil-like lock.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Shaggy mane of soft clumps over the neck or head (lions, minotaurs, horses).",
+  "search_terms": "neck mane neck fur",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.75,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole mane uniformly.",
+      "at_min": "A tiny cluster of small tufts.",
+      "at_max": "A large crest of tufts, about three times the default size."
+    },
+    "length": {
+      "min": 0.3,
+      "max": 2.5,
+      "default": 1.0,
+      "changes": "Sets how far the tufts reach out from their clumps.",
+      "at_min": "Low, short bumps with little reach.",
+      "at_max": "Long, sharp-tipped spikes that stick out from the body."
+    },
+    "spread": {
+      "min": 0.2,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Sets how far the clumps fan apart sideways.",
+      "at_min": "The clumps stack close together in a compact block.",
+      "at_max": "The clumps splay apart, with the outer ones turned outward."
+    }
+  },
+  "closest": [
+    "tail_tuft",
+    "frill"
+  ],
+  "differs": "A field of soft overlapping locks covers the neck or head over a broad seat. Its strands form a shaggy perimeter.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:57 (mane)",
+  "limits": [
+    "The clumps read as solid lobes with pointed tips, not as soft hair.",
+    "At minimum spread the clumps press together into one compact block."
+  ]
+}

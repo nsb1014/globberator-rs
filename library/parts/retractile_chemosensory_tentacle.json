@@ -1,0 +1,89 @@
+{
+  "id": "retractile_chemosensory_tentacle",
+  "purpose": "A small retractile sensory tentacle on the face, seated in a rimmed canal. Pick it when one extendable sensing organ is wanted. Use whiskers, tentacle_fringe or nostril_slit for other facial sensing.",
+  "spec_card": {
+    "reference_anatomy": "short eversible tentacle seated in a rimmed facial canal",
+    "measurement_basis": "The catalog identifies Ringed caecilian (Siphonops annulatus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows a rounded mound with a rimmed opening; side shows a projecting tentacle and top confirms its single central attachment and extension."
+    },
+    "control_invariants": [
+      "At reach=0 verify only the rim/bump remains; at reach=1 measure tentacle length >= mound radius and ensure it emerges from the canal rather than the mound surface."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/29.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 1.2,
+        "basis": "Functional design band. A short sensory projection emerges from a broad facial canal. Its stalk and buried socket together should have appreciable forward reach relative to the mounting width. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Short eversible facial tentacle in a recessed aperture.",
+  "search_terms": "facial canal and eversible tentacle",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.91,
+      "theta": 0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole organ: the rounded facial mound around the canal and the tentacle together.",
+      "at_min": "A small rounded mound with a short, thin tentacle.",
+      "at_max": "A large rounded mound with a longer tentacle reaching farther out."
+    },
+    "reach": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.68,
+      "changes": "Extends the tentacle out of the canal.",
+      "at_min": "Tentacle withdrawn; only a small rimmed opening with a bump shows.",
+      "at_max": "Tentacle extended as a long stalk reaching out to the side of the mound."
+    },
+    "curl": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.25,
+      "changes": "Bends the extended tentacle sideways and down, setting the tip direction.",
+      "at_min": "Straight tentacle pointing out to the side, away from the mound.",
+      "at_max": "Tentacle bends back and down, so the tip curves toward the lower side of the mound."
+    }
+  },
+  "closest": [
+    "whiskers",
+    "tentacle_fringe",
+    "nostril_slit"
+  ],
+  "differs": "A short sensory tentacle extends and retracts into a defined facial canal between the eye region and nostril, leaving a slit-shaped remnant at rest.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:957 (retractile_chemosensory_tentacle)",
+  "limits": [
+    "At reach 0 the tentacle is withdrawn and only the rimmed opening and a short bump show.",
+    "curl has little visible effect when reach is near 0, because the tentacle is withdrawn."
+  ]
+}

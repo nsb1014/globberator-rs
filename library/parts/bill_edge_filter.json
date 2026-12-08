@@ -1,0 +1,103 @@
+{
+  "id": "bill_edge_filter",
+  "purpose": "Opposing upper and lower bill rims, each set with staggered comb-like lamellae. Pick it for a filtering bill edge; use beak_hooked for a hooked bill or racked_baleen_plates for hanging baleen.",
+  "spec_card": {
+    "reference_anatomy": "opposing upper/lower bill rims with staggered lamellae",
+    "measurement_basis": "The catalog identifies Chilean flamingo (Phoenicopterus chilensis) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side exposes two separated opposing rails with dense repeated comb teeth; front shows paired margins rather than a closed bill; top confirms two independent curved rails. Each rail is about 0.15 long and 24 lamellae are visibly repeated."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.91, theta=-90, verify both rails seat symmetrically on the oral front and default gape remains approximately 0.065 without rail intersection."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. The apposed lamellar margins form a longitudinal filter along the bill. The modeled portion includes the broad bill rim and must have more forward reach than transverse span. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Opposing bill margins with staggered hooked lamellar rows.",
+  "search_terms": "opposing rails with hooked lamellae",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.91,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole bill edge, length and tooth size together.",
+      "at_min": "A small pair of bill rims, under half the default length.",
+      "at_max": "A long pair of bill rims, about one and two-thirds times the default length."
+    },
+    "lamellae": {
+      "min": 16,
+      "max": 34,
+      "default": 24,
+      "whole_numbers": true,
+      "changes": "Sets the number of lamellae in each row: 16 to 34, the count per rim.",
+      "at_min": "Fewer, larger lamellae spaced widely along each rim.",
+      "at_max": "More, smaller lamellae packed densely along each rim."
+    },
+    "gape": {
+      "min": 0.02,
+      "max": 0.16,
+      "default": 0.065,
+      "changes": "Sets how far the lower rims drop away from the upper rims, opening the gap between them.",
+      "at_min": "The upper and lower rims sit close together, nearly shut.",
+      "at_max": "The lower rims drop well away from the upper rims, leaving a wide gap."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 8,
+      "default_pivot": [0.0, 0.0, -0.052],
+      "range_deg": [0, 8]
+    }
+  ],
+  "closest": [
+    "beak_hooked",
+    "racked_baleen_plates"
+  ],
+  "differs": "Opposing comb-like lamellae integrated into the margins of a bill form a route between the jaw edges. Hanging racks of baleen and a hooked bill cover different forms.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:418 (bill_edge_filter)",
+  "limits": [
+    "The two sides are separate left and right sets with a gap between them, not one closed bill.",
+    "lamellae changes are visible mainly as tooth spacing on the rims."
+  ]
+}

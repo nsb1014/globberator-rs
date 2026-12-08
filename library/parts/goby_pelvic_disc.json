@@ -1,0 +1,85 @@
+{
+  "id": "goby_pelvic_disc",
+  "purpose": "A low ventral disc with a flat base and radial ridges, used as one central holdfast on the belly. Pick it over fin_paired when the paired fins should join into one sucker.",
+  "spec_card": {
+    "reference_anatomy": "Goby fused pelvic-fin sucker: one central low ventral disc with recessed contact face and radial ridges.",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The underside resolves an unbroken rounded rim and radial floor texture, distinct from the clefted textured rim of the compound disc."
+    },
+    "control_invariants": [
+      "Mount beneath a neutral belly and measure the largest rim-to-host gap at default and small offsets."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.65,
+        "basis": "Functional design band for Goby fused pelvic-fin sucker: one central low ventral disc with recessed contact face and radial ridges. A horizontal seat or radial contact field has substantially less vertical relief than fore-aft diameter. Allow the raised central mass and the thickness of the surrounding rim."
+      },
+      {
+        "metric": "recess depth/disc diameter",
+        "min": 0.015,
+        "max": 0.35,
+        "basis": "Suction-disc design band: a continuous seal must stand proud of the central contact face. Recess is the separation of their ventral surfaces divided by transverse disc diameter."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "locomotion",
+  "summary": "Ventral fused pelvic-fin sucker with one recessed contact surface.",
+  "search_terms": "recessed flattened rim",
+  "function": "adhere",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.58,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole disc uniformly.",
+      "at_min": "Small low dome, about 0.6 times the default size.",
+      "at_max": "Large low dome, about 1.6 times the default size."
+    },
+    "cup": {
+      "min": 0.05,
+      "max": 1.0,
+      "default": 0.75,
+      "changes": "Deepens the recessed contact face on the underside of the disc; seen from below.",
+      "at_min": "0.05: the underside is almost flat inside its rim.",
+      "at_max": "1: a deeper recess inside the rim."
+    }
+  },
+  "closest": [
+    "fin_paired"
+  ],
+  "differs": "The fins join in the centre to form a ventral holdfast with a shared distal rim.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:258 (goby_pelvic_disc)",
+  "limits": [
+    "The recessed sucker face is on the underside; view it from below."
+  ]
+}

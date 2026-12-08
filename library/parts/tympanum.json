@@ -1,0 +1,96 @@
+{
+  "id": "tympanum",
+  "purpose": "A round eardrum set into the skin behind the eye on the side of the head. Use it for a simple sound-receiving disc. Set rim and recess to change how far it stands out from the skin.",
+  "spec_card": {
+    "reference_anatomy": "round lateral eardrum disc with rim and recessed center",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front shows a nearly round dish with a raised continuous rim and inset center; side confirms disc-like thickness and top confirms lateral oval profile."
+    },
+    "control_invariants": [
+      "Place behind the eye and sink into the head; exposed disc diameter should be 0.5-1.5 head radii and center must not protrude beyond rim."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.75,
+        "max": 1.33,
+        "basis": "Functional design band. The frog/lizard catalog gives median diameter and length 0.052/0.052. Use a near-circular frontal drum allowing a raised rim and modest ovality. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Rounded eardrum behind the eye, set in a raised rim (frogs, iguanas).",
+  "search_terms": "tympanum",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.845,
+      "theta": 30.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.45,
+      "overlap": [
+        "Lateral head surface directly behind the eye, over the otic capsule.",
+        "skin flush with the side of the head; the middle ear sits behind it"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole disc.",
+      "at_min": "A small disc with a faint rim.",
+      "at_max": "A large disc, with its rim and recess at the same proportions."
+    },
+    "rim": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Raises a ring around the edge of the disc.",
+      "at_min": "The edge is a smooth, gentle slope with no raised ring.",
+      "at_max": "A tall raised ring around the edge, with a deep inner wall."
+    },
+    "recess": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.2,
+      "changes": "Sinks the centre of the disc, deepening the inner dish.",
+      "at_min": "A shallow, nearly flat centre.",
+      "at_max": "A deeper inner dish, with a dark inner wall along one side."
+    }
+  },
+  "closest": [
+    "ear_pinna",
+    "eye_simple"
+  ],
+  "differs": "A circular membrane sits in a raised rim behind the eye. Its face remains close to the head surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:309 (tympanum)",
+  "limits": [
+    "The outline is an irregular rounded shape, not a true circle, at every setting.",
+    "At the default rim the disc stands out as a raised ring rather than sitting flush with the skin.",
+    "At size 0.4 the rim and recess details are barely visible."
+  ]
+}

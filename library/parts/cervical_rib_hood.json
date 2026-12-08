@@ -1,0 +1,80 @@
+{
+  "id": "cervical_rib_hood",
+  "purpose": "A single tapered collar, open at the top, that widens into a hood when spread. Pick it for a hooded neck collar; use the closest parts for frills or rib membranes.",
+  "spec_card": {
+    "reference_anatomy": "single tapered cervical collar expanding to a hood",
+    "measurement_basis": "The catalog identifies Spectacled cobra (Naja naja) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front view shows one continuous symmetric hood; side confirms tapered collar height rather than separate frill blades. Bounds x ±0.0777, y -0.1250..0.1650, z -0.0264..0.0267."
+    },
+    "control_invariants": [
+      "Check spread minimum remains open at the top and does not collapse into neck."
+    ],
+    "modeling_limits": "The hood is one closed shell; no separate ribs are visible. Between spread 0.84 and 1.0 the change is small.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 2.0,
+        "max": 15.0,
+        "basis": "Functional design band. A cobra's spread cervical ribs form an upright collar compressed fore–aft. Include thickness for the supporting neck. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "One tapered cervical collar with a continuous spread hood.",
+  "search_terms": "cervical rib hood",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.84,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.64,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole collar, height and width together.",
+      "at_min": "A small collar, under half the default height.",
+      "at_max": "A tall collar, about one and a half times the default height."
+    },
+    "spread": {
+      "min": 0.12,
+      "max": 1.0,
+      "default": 0.84,
+      "changes": "Sets how far the hood bulges out from the collar.",
+      "at_min": "A narrow, nearly straight column of even width.",
+      "at_max": "A broader bulge near the middle, a little wider than the default."
+    }
+  },
+  "closest": [
+    "frill",
+    "reptile_rib_patagium"
+  ],
+  "differs": "Paired extending neck ribs spread an enclosing cervical hood alongside an elongated neck.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:411 (cervical_rib_hood)",
+  "limits": [
+    "The hood is one closed shell; no separate ribs are visible.",
+    "Between spread 0.84 and 1.0 the change is small."
+  ]
+}

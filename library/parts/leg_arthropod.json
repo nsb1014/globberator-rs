@@ -1,0 +1,266 @@
+{
+  "id": "leg_arthropod",
+  "purpose": "An articulated arthropod leg ending at the tarsal hook socket.",
+  "spec_card": {
+    "reference_anatomy": "A generalized walking insect leg with a seated coxa, long femur and tibia, and a short jointed tarsus with a terminal claw.",
+    "reference_sources": [
+      {
+        "title": "Smithsonian examination of insect leg anatomy",
+        "url": "https://repository.si.edu/server/api/core/bitstreams/78d88e1c-017a-4292-9cef-e2727124bc3d/content#page=74"
+      },
+      {
+        "title": "Locomotor system simulations and muscle modeling of Carausius morosus, Table 2.1",
+        "url": "https://kups.ub.uni-koeln.de/3351/1/diss_mb_rev_1.4_Publication.pdf"
+      }
+    ],
+    "measurement_basis": "Middle walking leg. Coxa, femur and tibia use the tabulated 1.57, 13.47 and 13.20 mm. The short tarsus and claw are free to conform to a support.",
+    "rest_pose": {
+      "front": "The femur leaves the body laterally before a thinner tibia turns toward the support plane.",
+      "side": "Small tarsal segments lead to the terminal claw.",
+      "top": "The paired limbs leave their thoracic mounts with left-right clearance."
+    },
+    "control_invariants": [
+      "Sprawl changes the stance direction without changing the femur–tibia order. Segment variation preserves short tarsal elements. Tibia teeth leave the distal joints and claw visible."
+    ],
+    "proportions": [
+      {
+        "measure": "Coxa over femur",
+        "landmarks": "Body mount to femur base divided by femur base to tibial hinge.",
+        "target": 0.117,
+        "tolerance": 0.025
+      },
+      {
+        "measure": "Tibia over femur",
+        "landmarks": "Tibial hinge to first tarsal article divided by femur span.",
+        "target": 0.98,
+        "tolerance": 0.07
+      }
+    ],
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 1/span 2",
+        "min": 0.092,
+        "max": 0.142,
+        "basis": "Locomotor system simulations and muscle modeling of Carausius morosus, Table 2.1. Body mount to femur base divided by femur base to tibial hinge. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "span 3/span 2",
+        "min": 0.91,
+        "max": 1.05,
+        "basis": "Locomotor system simulations and muscle modeling of Carausius morosus, Table 2.1. Tibial hinge to first tarsal article divided by femur span. Default rig joint centers approximate reference bone lengths."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Thin jointed walking leg: ball joint at the coxa, hinged segments; leaves the body sideways, then turns down.",
+  "search_terms": "leg arthropod",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.528,
+      "theta": -35.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "bat_hindfoot",
+      "burrowing_forefoot",
+      "claws",
+      "elongate_lagomorph_hindfoot",
+      "foot_anuran",
+      "foot_avian",
+      "foot_grasping",
+      "foot_hoof",
+      "foot_plantigrade",
+      "foot_sprawling",
+      "foot_webbed_long",
+      "hoof_frog_heel_assembly",
+      "individually_lobate_swim_toes",
+      "inward_claw_bearing_forefoot",
+      "lamellar_climbing_digit",
+      "nail_rim_cushion_foot",
+      "offset_two_toe_running_foot",
+      "opposed_toe_bundles",
+      "partially_fused_perching_foot",
+      "paw_digitigrade",
+      "paw_padded",
+      "sand_fringe_digit",
+      "splayed_two_toe_sole",
+      "split_axis_bark_grip_foot",
+      "suspensory_hook_manus",
+      "syndactyl_grooming_toes",
+      "talons",
+      "tarsal_hook",
+      "toad_stellate_digit_organs",
+      "totipalmate_hallux_swim_web"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.85,
+      "overlap": [
+        "thoracic side, x 0.20-0.28, y 0.26-0.34, z 0.12-0.20",
+        "thoracic side, x 0.20-0.28, y 0.26-0.34, z -0.06 to 0.02"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole leg and claw uniformly.",
+      "at_min": "Scale 0.4: a small, thin leg, 40 percent of the default size in every direction.",
+      "at_max": "Scale 3.0: a large leg, three times the default size in every direction."
+    },
+    "segments": {
+      "min": 3,
+      "max": 5,
+      "default": 4,
+      "whole_numbers": true,
+      "changes": "Whole-number count of small segments between the ankle and the claw: 3 gives one, 4 gives two, 5 gives three.",
+      "at_min": "3: one short segment between the ankle and the claw.",
+      "at_max": "5: three short segments between the ankle and the claw, giving a longer jointed tip."
+    },
+    "sprawl_deg": {
+      "min": 20,
+      "max": 80,
+      "default": 55,
+      "whole_numbers": true,
+      "changes": "Whole-number degrees: the angle of the upper leg from the body. Higher values turn it flatter and more sideways.",
+      "at_min": "20: the upper leg rises steeply from the body, nearly upright.",
+      "at_max": "80: the upper leg runs almost flat and sideways from the body before dropping to the tip."
+    },
+    "tibia_teeth": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Whole-number switch. 0 leaves the tibia smooth; 1 adds four short spines along one side of it.",
+      "at_min": "0: the tibia, the segment between knee and ankle, is smooth.",
+      "at_max": "1: four short, sharp spines along one side of the tibia."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.047, -0.012, 0.008],
+      [0.3522, 0.2237, -0.055],
+      [-0.015, -0.383, 0.144],
+      [-0.0425, -0.085, 0.0825],
+      [-0.0425, -0.085, 0.0825]
+    ],
+    "radii": [0.061, 0.044, 0.037, 0.023, 0.0185, 0.014],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "coxa",
+        "type": "ball",
+        "range_deg": [-45, 45]
+      },
+      {
+        "name": "femur-tibia",
+        "type": "hinge",
+        "range_deg": [-70, 120]
+      },
+      {
+        "name": "propodus-dactyl (tip)",
+        "type": "hinge",
+        "range_deg": [-50, 45]
+      },
+      {
+        "name": "tibia-tarsus (ankle, tarsus tip claw)",
+        "type": "hinge",
+        "range_deg": [-30, 30]
+      }
+    ]
+  },
+  "motion": {
+    "role": "leg",
+    "stance": "point",
+    "root": {
+      "name": "coxa",
+      "type": "ball",
+      "range_deg": [-45, 45]
+    },
+    "joints": [
+      {
+        "name": "trochanter-femur",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 49.5,
+        "bend_axis": [-0.0718, 0.3433, 0.9365],
+        "bend_deg": [0, 90]
+      },
+      {
+        "name": "femur-tibia",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 125.0,
+        "bend_axis": [0.079, -0.3535, -0.9321],
+        "bend_deg": [40, 165]
+      },
+      {
+        "name": "tibia-tarsus",
+        "type": "hinge",
+        "at": 3,
+        "rest_bend_deg": 29.0,
+        "bend_axis": [-0.7752, -0.1955, -0.6008],
+        "bend_deg": [-30, 60]
+      },
+      {
+        "name": "tarsus",
+        "type": "hinge",
+        "at": 4,
+        "rest_bend_deg": 0.0,
+        "bend_axis": null,
+        "bend_deg": [-45, 45],
+        "axis": [-0.05685, -0.6806, -0.73044]
+      }
+    ],
+    "socket": {
+      "kind": "foot",
+      "joint": "tarsus",
+      "forward": [0, 0, 1],
+      "normal": [0, -1, 0],
+      "default_tip": "tarsal_hook"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [80, 160, 50, 30]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "leg_sprawling",
+    "antenniform_feeling_leg"
+  ],
+  "differs": "A lateral coxa carries a chain of narrow hinged walking segments with a high bend and descending lower segments.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_legs.py:93 (_arthropod)",
+  "limits": []
+}

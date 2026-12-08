@@ -1,0 +1,77 @@
+{
+  "id": "ray_continuous_pectoral_disc",
+  "purpose": "A flat ray-like body core with one continuous pectoral disc running out to the wing tips. Pick it for a whole ray body where the wing and core are one smooth shape. Use fin_paired for separate paired fins.",
+  "spec_card": {
+    "reference_anatomy": "A flattened batoid core with pectoral fins continuous from the central body into the lateral disc tips.",
+    "measurement_basis": "Measure disc width relative to disc length on one ray species and inspect the control extremes for a continuous pectoral edge.",
+    "rest_pose": {
+      "default_shape": "A flattened batoid core with pectoral fins continuous from the central body into the lateral disc tips."
+    },
+    "control_invariants": [
+      "Retain the continuous body surface and its defining radial or bilateral layout across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/29.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.5,
+        "max": 2.2,
+        "basis": "Functional design band for A flattened batoid core with pectoral fins continuous from the central body into the lateral disc tips. The radially rooted or bilateral field occupies a broad footprint in both host-surface directions. Allow the ray tips and an oval or diamond-like margin."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Whole ray core and pectoral disc with a continuous leading edge.",
+  "search_terms": "flat triangular disc",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "core",
+    "host": "body_plan",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "span": {
+      "min": 0.8,
+      "max": 8.0,
+      "default": 4.2,
+      "changes": "Sets the width of the disc from wing tip to wing tip, across the body.",
+      "at_min": "Very small disc, a thin flat sliver.",
+      "at_max": "Very wide disc, with the wing tips far out to each side."
+    },
+    "tip_lift": {
+      "min": -0.12,
+      "max": 0.16,
+      "default": 0.015,
+      "changes": "Bends the wing tips up or down, shaping the leading edge of the disc.",
+      "at_min": "Wing tips droop down and back, with a low, flat edge.",
+      "at_max": "Wing tips curl up at the outer edges, making a raised rim."
+    }
+  },
+  "closest": [
+    "fin_paired"
+  ],
+  "differs": "The pectoral root extends into the whole lateral body outline; shaping the core is necessary to eliminate the short-root seam.",
+  "fit": {
+    "op": "add_part with part=ID; a core part shapes the body itself",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:177 (ray_continuous_pectoral_disc)",
+  "limits": [
+    "At the minimum span the disc is only a thin sliver and is hard to see at full-body scale."
+  ]
+}

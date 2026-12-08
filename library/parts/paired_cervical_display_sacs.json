@@ -1,0 +1,88 @@
+{
+  "id": "paired_cervical_display_sacs",
+  "purpose": "Use for two membranes on the front of the neck that bulge out through separate openings to change the display silhouette. Pick it over vocal_sac when there are two sacs side by side. Dewlap and frill are the other close matches.",
+  "spec_card": {
+    "reference_anatomy": "Paired cervical membranes inflate through separate openings.",
+    "measurement_basis": "The catalog identifies Greater sage-grouse (Centrocercus urophasianus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Two matching domed sacs with center divider/opening are visible front; side/top verify paired volume. Measured mesh extents (x,y,z)=[0.2378, 0.1368, 0.0766]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "Inflate changes little between the default and its maximum; the outline is nearly the same.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.1,
+        "max": 3.5,
+        "basis": "Functional design band. The paired gular sacs expand side by side. Allow room for two inflated sacs across the common cervical margin. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired cervical membranes inflate through separate openings.",
+  "search_terms": "paired volume-changing throat membranes",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.8,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the two sacs, with the same proportions.",
+      "at_min": "Small sacs, about two-thirds of the default size.",
+      "at_max": "Large sacs, about 1.65 times the default size."
+    },
+    "inflate": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.82,
+      "changes": "How far the two membranes bulge out from the neck.",
+      "at_min": "Flat, thin membranes lying close to the neck, like shallow discs.",
+      "at_max": "Full, domed sacs, slightly fuller than the default."
+    },
+    "broad": {
+      "min": 0.83,
+      "max": 1.13,
+      "default": 1.0,
+      "changes": "Width of each sac across the neck.",
+      "at_min": "Narrower sacs, each about four-fifths of the default width.",
+      "at_max": "Wider sacs, each about one-eighth wider than the default."
+    }
+  },
+  "closest": [
+    "vocal_sac",
+    "dewlap",
+    "frill"
+  ],
+  "differs": "Two anterior cervical membranes bulge through separate openings of a feathered collar, exposing a shared center divider and changing the display silhouette together.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:840 (paired_cervical_display_sacs)",
+  "limits": [
+    "Inflate changes little between the default and its maximum; the outline is nearly the same."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "solid_axial_swim_paddle",
+  "purpose": "A one-piece, laterally flattened tail that is round at the root and broadens into a paddle. Use it when the paddle is part of a solid tail; use salamander_axial_fin when the paddle is a separate membrane.",
+  "spec_card": {
+    "reference_anatomy": "Solid sea-snake-like axial tail paddle: round root transitioning continuously into a laterally flattened broad paddle.",
+    "measurement_basis": "The catalog names Yellow-bellied sea snake (Hydrophis platurus) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "side": "The side render is one continuous solid body, broadening from a thick root into a tapered paddle with no separated fin flanges."
+    },
+    "control_invariants": [
+      "Static cross-section measurements at root and paddle mid-length to confirm flattening while retaining a solid load-bearing core."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "distal blade thickness/depth",
+        "min": 0.05,
+        "max": 0.6,
+        "basis": "Class-level design band for lateral compression of the axial paddle or median fin rim. At three quarters of fore-aft length the transverse section must be less than three fifths as thick as it is deep. Excludes the rounded proximal peduncle."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "One continuous sea snake tail with a round root and flattened axial paddle.",
+  "search_terms": "solid axial swim paddle",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.02,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole tail uniformly.",
+      "at_min": "A small tail, about 0.6 of the default size.",
+      "at_max": "A thick, long tail, about 1.6 times the default size."
+    },
+    "bend": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.12,
+      "changes": "Bends the tail sideways from its root, swinging the flattened paddle to one side.",
+      "at_min": "The tail curls up and back in a tight curl, with the paddle turned edge-on.",
+      "at_max": "The tail sweeps out to the other side as a long, flat paddle."
+    }
+  },
+  "closest": [
+    "tail_flexible",
+    "salamander_axial_fin",
+    "fin_median"
+  ],
+  "differs": "The tail broadens within the continuous, flattened solid core, with broad flanks and a compressed trailing edge. Cross-section and taper must produce a load-bearing paddle without flanges split off from the core.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1266 (solid_axial_swim_paddle)",
+  "limits": [
+    "The paddle is one solid body; its flanks do not separate into fins.",
+    "At the minimum bend the tail curls tightly and the paddle is seen nearly edge-on from the front."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "kneecap",
+  "purpose": "A rounded kneecap for the front of a knee or elbow. Add it with add_part on the limb (on: the limb uid) just below the joint, so it rides with the lower segment and stays over the bending joint.",
+  "spec_card": {
+    "reference_anatomy": "Rounded kneecap that covers the front of a knee or elbow; mount it on the limb just below the joint.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front is a single rounded oval dome; side shows forward projection over a limb-facing base, top is symmetric across limb. Measured mesh extents (x,y,z)=[0.1163, 0.0578, 0.1277]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "Mount it on the lower segment just past the joint: u slightly above the joint's fraction of the limb (about .56 on leg_plantigrade), theta 90 on a near-vertical leg. Its size is not tied to the limb; set scale to match the limb's width at the joint. It is rigid and follows one bone, so on very deep bends it slides down the front of the joint rather than wrapping around it.",
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.45,
+        "max": 1.0,
+        "basis": "Functional design band. A kneecap is an oval shield covering a joint. Its second principal dimension must remain substantial to shield the joint.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Rounded kneecap that covers the front of a knee or elbow; mount it on the limb just below the joint.",
+  "search_terms": "kneecap",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.56,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole cap.",
+      "at_min": "0.4: a small cap, under half the default size.",
+      "at_max": "3.0: a large cap, three times the default size."
+    },
+    "width": {
+      "min": 0.6,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Widens or narrows the cap across the limb.",
+      "at_min": "0.6: a narrow, almost round cap.",
+      "at_max": "1.5: a broad oval cap, much wider than it is long."
+    },
+    "projection": {
+      "min": 0.3,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Sets how far the cap stands out from the limb surface.",
+      "at_min": "0.3: a nearly flat plate lying on the limb.",
+      "at_max": "1.8: a tall dome that stands well out from the joint."
+    }
+  },
+  "closest": [
+    "bulge",
+    "plate",
+    "supraorbital_ridge"
+  ],
+  "differs": "A rigid cap mounted on a limb segment just below a joint, so it rides with the lower segment and stays over the front of the bending joint; bulge, plate and brow ridges sit on the body or head.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:1275 (kneecap)",
+  "limits": [
+    "Mount it on the lower segment just past the joint: u slightly above the joint's fraction of the limb (about .56 on leg_plantigrade), theta 90 on a near-vertical leg.",
+    "Its size is not tied to the limb; set scale to match the limb's width at the joint.",
+    "It is rigid and follows one bone, so on very deep bends it slides down the front of the joint rather than wrapping around it."
+  ]
+}

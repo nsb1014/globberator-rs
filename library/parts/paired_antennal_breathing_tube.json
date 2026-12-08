@@ -1,0 +1,81 @@
+{
+  "id": "paired_antennal_breathing_tube",
+  "purpose": "Use for two forward antennae whose opposed edges close into one breathing tube in front of the head. Pick it over antenna_segmented when the pair should form a closed tube. Siphon and gill_slits are the other close matches.",
+  "spec_card": {
+    "reference_anatomy": "two opposed antennae closing into a central breathing tube",
+    "measurement_basis": "The catalog identifies Masked crab (Corystes cassivelaunus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows the paired circular tube opening; top shows two long opposed setal-edged members joined along a channel; side shows tapered antennae."
+    },
+    "control_invariants": [
+      "At separate=0, verify the two members share a continuous tube lumen; at separate=1, tips should exceed head width as documented."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.015,
+        "max": 0.5,
+        "basis": "Functional design band. Opposed crab antennae form a long tube. The combined antennae and basal sockets need a minor span below half of its principal length. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Two opposed hairy antennae close into a breathing channel.",
+  "search_terms": "paired antennal breathing tube",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Overall size of the antenna pair and its tube, with the same proportions.",
+      "at_min": "A small pair, about half the default size.",
+      "at_max": "A large pair, about 1.8 times the default size, with a longer tube."
+    },
+    "separate": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Splits the closed tube into two separate antennae, one to each side.",
+      "at_min": "The two antennae form one joined tube, the same as the default.",
+      "at_max": "The two antennae split apart, one to each side, with separate tips."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "siphon",
+    "gill_slits"
+  ],
+  "differs": "Two forward antennae align their opposed setal margins into a temporary tube continuous with a groove between the eyes.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1789 (paired_antennal_breathing_tube)",
+  "limits": [
+    "At separate 1.0 the two antennae spread wide to each side, well past the width of the head."
+  ]
+}

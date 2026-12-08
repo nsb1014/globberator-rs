@@ -1,0 +1,94 @@
+{
+  "id": "folding_peduncular_scalpel",
+  "purpose": "A cylindrical body patch with a longitudinal groove and a hinged blade that folds out of it. Pick it over stinger or claws when the blade should lie in a recessed seat and swing out on a hinge.",
+  "spec_card": {
+    "reference_anatomy": "caudal peduncle",
+    "measurement_basis": "The catalog identifies Blue tang (Acanthurus coeruleus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Views show a narrow deployable blade projecting from a compact peduncular mount; bounds 0.0514 x 0.0460 x 0.1070."
+    },
+    "control_invariants": [
+      "Test folded versus extended clearance and hinge axis."
+    ],
+    "modeling_limits": "Opened above the default changes the blade angle only slightly.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Functional design band. The peduncular blade is longitudinal even when deployed outward from the tail. Its transverse envelope includes the seat. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Folding surgeonfish caudal scale with a recessed flank pocket.",
+  "search_terms": "folding peduncular scalpel",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.15,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole body and blade uniformly.",
+      "at_min": "A small body with a short blade.",
+      "at_max": "A large body with a larger blade, scaled up overall."
+    },
+    "opened": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.73,
+      "changes": "Swings the blade out of its groove about its hinge.",
+      "at_min": "The blade lies inside the groove, nearly flush with the body.",
+      "at_max": "The blade stands out from the groove and tilts slightly further than the default."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "caudal_spine": "spine"
+    }
+  },
+  "hinges": [
+    {
+      "name": "caudal_spine",
+      "axis": [0.0, 1.0, 0.0],
+      "angle": 51.0,
+      "default_pivot": [0.005, 0.0, -0.027],
+      "range_deg": [0, 51.0]
+    }
+  ],
+  "closest": [
+    "stinger",
+    "claws",
+    "tail_flexible"
+  ],
+  "differs": "A laterally mounted blade hinges from a body groove on the caudal peduncle. Blade deployment exposes a cutting edge and leaves a visible recessed seat.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1718 (folding_peduncular_scalpel)",
+  "limits": [
+    "Opened above the default changes the blade angle only slightly."
+  ]
+}

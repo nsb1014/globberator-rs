@@ -1,0 +1,87 @@
+{
+  "id": "fossorial_tibial_shovel",
+  "purpose": "A broad toothed tibial shovel on a small articulated tarsus. Pick it over the closest parts leg_arthropod or claws for a digging leg with a rigid, toothed soil-contact edge.",
+  "spec_card": {
+    "reference_anatomy": "fossorial arthropod tibial shovel: broad toothed blade beside a small articulated tarsus",
+    "measurement_basis": "The catalog identifies European mole cricket (Gryllotalpa gryllotalpa) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side shows a broad toothed digging edge and a small inset lateral tarsus. Front clarifies that the broad teeth sit on one blade."
+    },
+    "control_invariants": [
+      "Measure tooth count and tarsus-to-blade clearance at the pitch and tarsus limits on a neutral leg."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.65,
+        "basis": "Functional design band for European mole cricket (Gryllotalpa gryllotalpa). A projecting plate, contact pad or fringe needs a broad working face. Its short dimension includes the arch, return or proximal seat and should remain narrower than the working span."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A four-tooth tibial shovel articulates beside an inset tarsus.",
+  "search_terms": "fossorial tibial shovel",
+  "function": "dig",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole shovel and tarsus uniformly.",
+      "at_min": "Small toothed blade with a tiny tarsus.",
+      "at_max": "Large toothed blade with a longer tarsus."
+    },
+    "pitch": {
+      "min": -32.0,
+      "max": 32.0,
+      "default": 0.0,
+      "changes": "Rotates the toothed blade about its long axis, changing the angle of the tooth row.",
+      "at_min": "Blade rotated one way, with the teeth angled upward in the three-quarter view.",
+      "at_max": "Blade rotated the other way, with the teeth angled downward."
+    },
+    "tarsus": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.65,
+      "changes": "Sets how far the small articulated tarsus extends from the blade.",
+      "at_min": "Tarsus extends long and angled out from the lower edge of the blade.",
+      "at_max": "Tarsus folds short and tight under the blade."
+    }
+  },
+  "closest": [
+    "leg_arthropod",
+    "claws"
+  ],
+  "differs": "A broad toothed tibial shovel seats beside a small articulated tarsus, creating a rigid soil-contact edge proximal to the foot.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:547 (fossorial_tibial_shovel)",
+  "limits": [
+    "The tarsus control changes only the small foot; the toothed blade keeps the same shape."
+  ]
+}

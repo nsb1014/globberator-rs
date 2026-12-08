@@ -1,0 +1,87 @@
+{
+  "id": "chicken_paired_wattles",
+  "purpose": "Two smooth pendant skin lobes that hang from either side of the head or jaw, with a gap down the middle. Pick it over dewlap when the throat has two separate hanging lobes rather than one throat fold.",
+  "spec_card": {
+    "reference_anatomy": "two pendant jaw-side lobes with medial gap",
+    "measurement_basis": "The catalog identifies Gallus gallus domesticus as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front view clearly shows two separate smooth lobes and a full central cleft; side shows pendant drop. Bounds x ±0.0248, y -0.0788..0.0137, z -0.0115..0.0419."
+    },
+    "control_invariants": [
+      "Check max splay keeps both jaw seats attached."
+    ],
+    "modeling_limits": "The lobes are smooth shells with no folds or wrinkles; they read as two plain lobes. The gap between the lobes stays open at every setting; the lobes never meet.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.2,
+        "max": 1.2,
+        "basis": "Functional design band. Each pendant lobe has a long vertical axis. Include separation between their roots when measuring the width of the pair. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Two pendant cutaneous lobes with independent jaw-side seats and a medial cleft.",
+  "search_terms": "chicken paired wattles",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales both lobes uniformly.",
+      "at_min": "Two small lobes, about 60 percent of the default length.",
+      "at_max": "Two large lobes, about 1.65 times the default length and width."
+    },
+    "drop": {
+      "min": 0.68,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Sets how far the lobes hang below the seat.",
+      "at_min": "Shorter lobes that hang less far down than the default.",
+      "at_max": "Longer lobes that hang further down."
+    },
+    "splay": {
+      "min": -0.4,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Moves the lower ends of the lobes apart or together.",
+      "at_min": "The lower ends draw slightly closer together, and the lobes sit nearly parallel.",
+      "at_max": "The lower ends move apart, so the lobes lean away from each other."
+    }
+  },
+  "closest": [
+    "dewlap"
+  ],
+  "differs": "Two lobes drop from bilateral cranial seats with a full-length medial gap. A dewlap is a single throat fold.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:262 (chicken_paired_wattles)",
+  "limits": [
+    "The lobes are smooth shells with no folds or wrinkles; they read as two plain lobes.",
+    "The gap between the lobes stays open at every setting; the lobes never meet."
+  ]
+}

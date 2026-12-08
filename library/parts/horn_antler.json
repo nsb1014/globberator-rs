@@ -1,0 +1,87 @@
+{
+  "id": "horn_antler",
+  "purpose": "A single antler beam with three forward-pointing tines. Use it for a deer-like branched horn on the head.",
+  "spec_card": {
+    "reference_anatomy": "Deer antler: one curved beam with tines along its front edge.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Branched antler has a thick root and multiple upward tines; bounds 0.2000 x 0.4918 x 0.2148."
+    },
+    "control_invariants": [
+      "Confirm root socket and tine clearance at horn scale extremes."
+    ],
+    "modeling_limits": "The render shows one beam with three tines; it does not form a wide crown of branches. The tines stay at three per beam; they change in length but not in number.",
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.12,
+        "max": 0.9,
+        "basis": "Functional design band. An antler beam and its tines rise from a single lateral root. The one-sided spread should remain smaller than its vertical extent in this upright rest form. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Deer antler: one curved beam with tines along its front edge.",
+  "search_terms": "horn antler",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.9,
+      "theta": 70.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the antler.",
+      "at_min": "A very small antler, far smaller than the default in the same frame.",
+      "at_max": "A large antler, several times the default length in the same frame."
+    },
+    "tines": {
+      "min": 0.2,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Length of the three tines on the beam.",
+      "at_min": "Tines are short stubs close to the beam.",
+      "at_max": "Tines are long, sharp points that reach well out from the beam."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Lean of the beam and how far the tines stand out from it.",
+      "at_min": "The beam stands more upright and the tines lie close against it.",
+      "at_max": "The beam leans further over and the tines stand farther out from it."
+    }
+  },
+  "closest": [
+    "horn_sweep",
+    "horn_curl"
+  ],
+  "differs": "Distinct tines branch off a single curved beam, creating multiple terminal points on each antler.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/head.py:53 (horn_antler)",
+  "limits": [
+    "The render shows one beam with three tines; it does not form a wide crown of branches.",
+    "The tines stay at three per beam; they change in length but not in number."
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "id": "leg_plantigrade",
+  "purpose": "A thigh and shank terminating at a level ankle socket for a heel-bearing foot.",
+  "spec_card": {
+    "reference_anatomy": "Adult human weight-bearing leg in relaxed upright stance with a separate plantigrade foot at the ankle.",
+    "reference_sources": [
+      {
+        "title": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007",
+        "url": "https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf",
+        "measurements": [
+          "4 Ankle circumference",
+          "21 Calf circumference",
+          "35 Foot breadth, horizontal",
+          "36 Foot length",
+          "78 Thigh circumference",
+          "D6 Calf link",
+          "D29 Thigh link"
+        ]
+      }
+    ],
+    "measurement_basis": "Rounded ratios of the reported female and male 50th-percentile measurements. D6 and D29 use vertical distances between surface landmarks as proxies for joint-center spans. Convert circumference to a circular-equivalent radius by dividing by 2π. The tolerances are design bands for the default build.",
+    "proportions": [
+      {
+        "measure": "Shank length divided by thigh length",
+        "landmarks": "Knee center to ankle center divided by hip center to knee center.",
+        "target": 1.04,
+        "tolerance": 0.08
+      },
+      {
+        "measure": "Proximal thigh equivalent radius divided by leg length",
+        "landmarks": "Measure circumference normal to the thigh axis immediately below the gluteal fold. Leg length is the sum of the hip-to-knee and knee-to-ankle spans.",
+        "target": 0.12,
+        "tolerance": 0.02
+      },
+      {
+        "measure": "Maximum calf equivalent radius divided by leg length",
+        "landmarks": "Take the largest circumference normal to the shank axis. Use the same hip-to-knee plus knee-to-ankle denominator.",
+        "target": 0.075,
+        "tolerance": 0.012
+      },
+      {
+        "measure": "Ankle equivalent radius divided by leg length",
+        "landmarks": "Measure the minimum circumference immediately above the ankle bones. Use the same hip-to-knee plus knee-to-ankle denominator.",
+        "target": 0.044,
+        "tolerance": 0.008
+      },
+      {
+        "measure": "Foot length divided by leg length",
+        "landmarks": "Measure hindmost heel to the end of the longest toe along the foot's forward axis. Applies to the reference foot tip.",
+        "target": 0.32,
+        "tolerance": 0.03
+      },
+      {
+        "measure": "Forefoot breadth divided by foot length",
+        "landmarks": "Measure the widest transverse span at the metatarsal heads, with the reference foot on a plane.",
+        "target": 0.38,
+        "tolerance": 0.03
+      }
+    ],
+    "rest_pose": {
+      "front": "The hip seats inside the lateral pelvis. The knee stays beneath the hip with visible clearance from the opposite knee. The ankle is visibly narrower than the calf.",
+      "side": "The thigh and shank are nearly aligned in the default standing pose. The knee flexes rearward from extension, and the heel and ball of the foot rest on a common plane.",
+      "top": "The feet point broadly forward with the great toes medial. The reference tip uses a medial arch between heel and forefoot."
+    },
+    "control_invariants": [
+      "Uniform size preserves shape ratios and ankle socket orientation.",
+      "Knee bend and forward incline change posture while preserving span lengths, medial and lateral sides, and clean knee contours.",
+      "Ankle outset changes stance width while keeping the end frame usable by the foot. Check mirrored clearance on the neutral host.",
+      "The leg ends at the ankle socket. The foot tip owns its sole, arch, toes, and contact landmarks."
+    ],
+    "modeling_limits": "Measure the free limb below the host blend. Check skin smoothness and contact at the heel and forefoot on the built surface. Record deviations where blending obscures landmarks.",
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 0.96,
+        "max": 1.12,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Knee center to ankle center divided by hip center to knee center. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "thigh equivalent radius/leg length",
+        "min": 0.1,
+        "max": 0.14,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Section of proximal thigh at 20% of hip-knee span."
+      },
+      {
+        "metric": "calf equivalent radius/leg length",
+        "min": 0.063,
+        "max": 0.087,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Calf section at 32% of knee-ankle span."
+      },
+      {
+        "metric": "ankle equivalent radius/leg length",
+        "min": 0.036,
+        "max": 0.052,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Ankle section at 94% of knee-ankle span."
+      },
+      {
+        "metric": "mounted foot length/leg length",
+        "min": 0.29,
+        "max": 0.35,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Heel to longest toe after seating the reference tip at the default ankle radius."
+      },
+      {
+        "metric": "forefoot breadth/foot length",
+        "min": 0.35,
+        "max": 0.41,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Transverse metatarsal breadth relative to heel-to-toe length of the mounted reference foot."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Ape leg (hip ball, knee hinge, ankle) that stands on the whole sole.",
+  "search_terms": "flat foot leg humanoid upright leg heel down",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.2,
+      "theta": 0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "bat_hindfoot",
+      "burrowing_forefoot",
+      "claws",
+      "elongate_lagomorph_hindfoot",
+      "foot_anuran",
+      "foot_avian",
+      "foot_grasping",
+      "foot_hoof",
+      "foot_plantigrade",
+      "foot_sprawling",
+      "foot_webbed_long",
+      "hoof_frog_heel_assembly",
+      "individually_lobate_swim_toes",
+      "inward_claw_bearing_forefoot",
+      "lamellar_climbing_digit",
+      "nail_rim_cushion_foot",
+      "offset_two_toe_running_foot",
+      "opposed_toe_bundles",
+      "partially_fused_perching_foot",
+      "paw_digitigrade",
+      "paw_padded",
+      "sand_fringe_digit",
+      "splayed_two_toe_sole",
+      "split_axis_bark_grip_foot",
+      "suspensory_hook_manus",
+      "syndactyl_grooming_toes",
+      "talons",
+      "tarsal_hook",
+      "toad_stellate_digit_organs",
+      "totipalmate_hallux_swim_web"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.57,
+      "overlap": [
+        "Pelvis, the acetabular region and the lower trunk mesh. The hip ball socket sits in the lateral pelvis."
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole leg and foot uniformly.",
+      "at_min": "Scale 0.4: a small leg, 40 percent of the default size in every direction.",
+      "at_max": "Scale 3.0: a large leg, three times the default size in every direction."
+    },
+    "knee_bend_deg": {
+      "min": 0,
+      "max": 60,
+      "default": 6,
+      "whole_numbers": true,
+      "changes": "Sets the knee bend in the resting pose. Higher values fold the shin back under the thigh.",
+      "at_min": "0 degrees: a straight leg, the shin continues the line of the thigh.",
+      "at_max": "60 degrees: the knee is clearly bent and the shin angles back under the thigh."
+    },
+    "incline_deg": {
+      "min": 0.0,
+      "max": 24.0,
+      "default": 0.0,
+      "changes": "Tilts the leg from vertical. Higher values lean the knee and ankle forward.",
+      "at_min": "0 degrees: the leg is more upright, with the knee set further back.",
+      "at_max": "24 degrees: the leg leans forward, with the thigh and shin angled more from vertical."
+    },
+    "ankle_outset": {
+      "min": 0.0,
+      "max": 0.18,
+      "default": 0.0,
+      "changes": "Tilts the leg laterally along +X to widen the stance. Both span lengths stay constant.",
+      "at_min": "0: the lower leg sits straight under the knee, with no sideways offset.",
+      "at_max": "0.18: the ankle and foot sit clearly to one side, angling the lower leg outward."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.0, -0.3395, 0.0178],
+      [0.0, -0.3535, -0.0185]
+    ],
+    "radii": [0.081, 0.049, 0.032],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "hip",
+        "type": "ball",
+        "range_deg": [-30, 90]
+      },
+      {
+        "name": "knee",
+        "type": "hinge",
+        "range_deg": [0, 150]
+      },
+      {
+        "name": "ankle",
+        "type": "hinge",
+        "range_deg": [-40, 40]
+      }
+    ]
+  },
+  "motion": {
+    "role": "leg",
+    "stance": "plantigrade",
+    "root": {
+      "name": "hip",
+      "type": "ball",
+      "range_deg": [-30, 90]
+    },
+    "joints": [
+      {
+        "name": "knee",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 6.0,
+        "bend_axis": [1.0, 0.0, 0.0],
+        "bend_deg": [0, 150]
+      }
+    ],
+    "socket": {
+      "kind": "foot",
+      "joint": "ankle",
+      "forward": [0, 0, 1],
+      "normal": [0, -1, 0],
+      "default_tip": "foot_plantigrade"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [120]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "leg_digitigrade",
+    "leg_sprawling"
+  ],
+  "differs": "A mostly upright thigh and shin put the ankle low enough for a heel-bearing foot. Its knee flexes fore and aft under the hip.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_legs.py:234 (_plantigrade)",
+  "limits": []
+}

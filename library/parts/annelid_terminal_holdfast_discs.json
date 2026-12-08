@@ -1,0 +1,100 @@
+{
+  "id": "annelid_terminal_holdfast_discs",
+  "purpose": "A single broad ventral end disc that holds a limb tip to a surface. Pick it for one holdfast; use suckers for a row of repeated ventral cups.",
+  "spec_card": {
+    "reference_anatomy": "A leech-like terminal sucker opening toward the support surface.",
+    "measurement_basis": "Compare the underside to a leech posterior disc and locate the rim and cup in an end-on view on a neutral host.",
+    "rest_pose": {
+      "default_shape": "A leech-like terminal sucker opening toward the support surface."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.5,
+        "max": 2.2,
+        "basis": "Functional design band for A leech-like terminal sucker opening toward the support surface. The radially rooted or bilateral field occupies a broad footprint in both host-surface directions. Allow the ray tips and an oval or diamond-like margin."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "locomotion",
+  "summary": "Ventral end sucker with anterior and posterior profiles.",
+  "search_terms": "ventral anterior posterior leech sucker",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center",
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.035,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole disc, its footprint and its height together.",
+      "at_min": "A small low dome, under half the default width.",
+      "at_max": "A large low dome, about twice the default width."
+    },
+    "anterior": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Switches the form: 0 is a smooth dome; 1 is the anterior form with a raised central peak and a narrower footprint.",
+      "at_min": "A smooth, wide dome with a flat rim, the same as the default.",
+      "at_max": "A narrower dome with a small raised peak at the top and an uneven outline."
+    },
+    "contact": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.35,
+      "changes": "Lowers the rim around the disc, deepening the cup that grips the surface.",
+      "at_min": "0: the rim sits high, leaving a low, shallow dome.",
+      "at_max": "1: the rim drops, giving taller, steeper walls."
+    }
+  },
+  "closest": [
+    "suckers"
+  ],
+  "differs": "One broad disc at each end must serve as an alternating body support; repeated ventral arm cups operate differently.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/motion.py:190 (annelid_terminal_holdfast_discs)",
+  "limits": [
+    "The contact cup is on the underside; view it from below to judge it."
+  ]
+}

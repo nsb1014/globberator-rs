@@ -1,0 +1,78 @@
+{
+  "id": "chiton_valved_dorsum",
+  "purpose": "A row of eight overlapping shell valves across the back, each rounded at its ends. Pick it over carapace when separate overlapping plates are needed rather than one domed shell.",
+  "spec_card": {
+    "reference_anatomy": "long overlapping row of dorsal valves",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Top/side views show a longitudinal sequence of overlapping hard valves with peripheral girdle; curl 0 remains a straight row. Bounds x ±0.2700, y 0.0150..0.1750, z -0.5096..0.5052."
+    },
+    "control_invariants": [
+      "Check maximum curl for valve self-intersection."
+    ],
+    "modeling_limits": "At the maximum curl the row looks folded rather than smoothly curved.",
+    "reference_views": "research/phase_e/views/05.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.28,
+        "max": 0.9,
+        "basis": "Functional design band. Eight broad transverse chiton valves form an elongated oval row in dorsal view. Width must stay smaller than total row length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Eight overlapping shell valves with rounded end caps.",
+  "search_terms": "chiton valved dorsum",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "repeated"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole valve row uniformly.",
+      "at_min": "Small row of valves.",
+      "at_max": "Large row of valves."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 85.0,
+      "default": 0.0,
+      "changes": "Bends the row of valves sideways so it curves around the body.",
+      "at_min": "Valves lie in a straight row along the back.",
+      "at_max": "The row bends strongly; from the front the valves stack into a tighter arc."
+    }
+  },
+  "closest": [
+    "carapace"
+  ],
+  "differs": "Longitudinally overlapping dorsal valves are embedded in a peripheral girdle and can change alignment.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:361 (chiton_valved_dorsum)",
+  "limits": [
+    "At the maximum curl the row looks folded rather than smoothly curved."
+  ]
+}

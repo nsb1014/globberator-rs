@@ -1,0 +1,82 @@
+{
+  "id": "eversible_palpal_adhesive_pad",
+  "purpose": "A palp tip with a flat, round adhesive face that projects from a bordered recess. Pick it over the listed alternatives when the face must extend out and fold back.",
+  "spec_card": {
+    "reference_anatomy": "Solifuge palp terminal adhesive pad projecting/folding back from a bordered recess, paired.",
+    "measurement_basis": "The catalog names Common sun spider (Galeodes arabs) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Paired terminal layered oval/disc forms visible at tips.",
+      "side": "Tapered palp shaft ends in a projecting pad assembly.",
+      "top": "Rounded bordered terminal pad; paired symmetry implied."
+    },
+    "control_invariants": [
+      "Rotate paired palps toward a plane; compare extend min/default and inspect distal faces from below."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. A solifuge palp extends a fitting pad from its paired terminal lips. The deployed palp projects beyond its adhesive terminal pad. Its smallest thickness should occupy a fraction of the complete exposed span."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "A solifuge palp extends a fitting pad from its paired terminal lips.",
+  "search_terms": "eversible palpal adhesive pad",
+  "function": "adhere",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole palp tip uniformly.",
+      "at_min": "Small tip, about half default size.",
+      "at_max": "Large tip, about 1.8 times default size."
+    },
+    "extend": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.81,
+      "changes": "Pushes the adhesive disc out of its recess and widens the rim flaps.",
+      "at_min": "Disc is folded into the recess; only a shallow rim and lips show.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 5.1% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "leg_arthropod",
+    "mouth_palps",
+    "anuran_terminal_adhesive_pads"
+  ],
+  "differs": "A flexible adhesive face projects from the distal palp and folds back into a bordered terminal recess.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1992 (eversible_palpal_adhesive_pad)",
+  "limits": [
+    "Extend values above the default show almost no change in the render."
+  ]
+}

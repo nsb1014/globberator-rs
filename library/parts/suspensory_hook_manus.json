@@ -1,0 +1,115 @@
+{
+  "id": "suspensory_hook_manus",
+  "purpose": "Locomotion foot for a limb tip: a narrow hand with three long curved hooks for holding a branch from below. Pick it over arm_grasping, hand_basic or claws when the grip is made by long parallel hooks.",
+  "spec_card": {
+    "reference_anatomy": "A three-toed sloth manus with three long parallel claws for hanging below a branch.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "Brown-throated three-toed sloth (Bradypus variegatus)",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Hang the hand from a neutral cylinder to check simultaneous hook seating and wrist clearance.",
+    "rest_pose": {
+      "default_shape": "A three-toed sloth manus with three long parallel claws for hanging below a branch."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.008,
+        "max": 0.48,
+        "basis": "Functional design band for Brown-throated three-toed sloth (Bradypus variegatus). The grasping, anchoring or levering elements project appreciably beyond their basal seat. The smaller crosswise dimension must fit several times within that reach, including folded or fanned members."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 3,
+        "max": 3,
+        "basis": "The three-toed sloth forefoot requires three independently identifiable hanging hooks. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Suspensory manus with three parallel branch hooks.",
+  "search_terms": "suspensory hook manus",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.016,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall scale of the hand and its hooks.",
+      "at_min": "Small hand with short, small hooks.",
+      "at_max": "Large hand; the hooks are long relative to the palm."
+    },
+    "curl": {
+      "min": 0.1,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Amount of bend in the three hooks.",
+      "at_min": "Hooks curve less and their tips sit a little farther out.",
+      "at_max": "Hooks curve slightly more and their tips curl a little further in."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "knuckle",
+    "contacts": {
+      "heel": [-0.0, -0.0307, -0.0036],
+      "sole": [-0.0017, -0.0409, 0.0438],
+      "toe": [-0.0161, -0.0294, 0.0658]
+    }
+  },
+  "closest": [
+    "arm_grasping",
+    "hand_basic",
+    "claws"
+  ],
+  "differs": "An elongated narrow hand carries a close set of long hooks whose inner curves form the principal support against a branch. The proximal palm remains outside the branch-contact arc.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:568 (suspensory_hook_manus)",
+  "limits": [
+    "curl has a small visible effect; the hook shape changes little across its range."
+  ]
+}

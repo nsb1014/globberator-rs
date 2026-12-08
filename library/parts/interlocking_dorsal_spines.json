@@ -1,0 +1,111 @@
+{
+  "id": "interlocking_dorsal_spines",
+  "purpose": "A rigid dorsal display of two unequal spines on a shared trough. Pick it over fin_median, stinger or horn_sweep when the spines must fold down into the trough and lock upright.",
+  "spec_card": {
+    "reference_anatomy": "Two triggerfish dorsal spines with a medial locking face and a recessed dorsal trough.",
+    "measurement_basis": "The catalog identifies Reef triggerfish (Rhinecanthus rectangulus) as an anatomical exemplar.",
+    "rest_pose": {
+      "oblique": "A stout primary spine and shorter locking spine rise from separate sockets. The staggered roots let the spines fold side by side in the recessed dorsal patch.",
+      "section": "The shorter spine meets the rear recess of the upright primary. Releasing it opens a gap before the pair lowers."
+    },
+    "control_invariants": [
+      "Across the raise and release limits, measure the spine-to-trough clearance and the overlap of the upright lock."
+    ],
+    "modeling_limits": "The lock uses slight solid overlap to mark static engagement. Pivot stagger, lateral travel and trough shape are inferred fixture geometry. Mechanical load and species-specific joint kinematics remain unverified.",
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.08,
+        "max": 0.8,
+        "basis": "Functional design band. A primary spine must rise far enough above its shallow trench to engage a shorter trigger spine. Include lateral clearance between their bases. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired triggerfish dorsal spines, with a recessed first spine and shared supporting trough.",
+  "search_terms": "interlocking dorsal spines",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.71,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole spine assembly, trough included.",
+      "at_min": "Small trough with short, slender spines.",
+      "at_max": "Large trough with a much taller primary spine."
+    },
+    "raised": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.95,
+      "changes": "Lifts the primary and locking spines from the trough into their upright display pose.",
+      "at_min": "Both spines lie folded down in the trough; only small bumps show above it.",
+      "at_max": "Spines stand upright, almost the same as the default."
+    },
+    "release": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Swings the second (locking) spine further away from the primary spine when raised.",
+      "at_min": "Same as the default: the second spine stands close to the primary spine.",
+      "at_max": "The second spine tilts further away from the primary spine; the change is small."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "primary_spine": "spine",
+      "locking_spine": "spine"
+    }
+  },
+  "hinges": [
+    {
+      "name": "primary_spine",
+      "axis": [1, 0, 0],
+      "angle": -75.0,
+      "default_pivot": [0.0, -0.006, 0.027],
+      "range_deg": [-75.0, 0]
+    },
+    {
+      "name": "locking_spine",
+      "axis": [1, 0, 0],
+      "angle": -63.0,
+      "default_pivot": [0.009, -0.005, 0.008],
+      "range_deg": [-63.0, 0]
+    }
+  ],
+  "closest": [
+    "segmented_spinelet_dorsal",
+    "crest_dorsal"
+  ],
+  "differs": "A stout leading spine locks in its raised pose when the second spine engages its base. The paired pivots and contact surfaces define the assembly.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1647 (interlocking_dorsal_spines)",
+  "limits": [
+    "Release the upright lock before lowering the spines. The two surfaces share a small volume in the static locked pose.",
+    "The folded shafts clear the trough floor and remain joined to the stationary pivot seats."
+  ]
+}

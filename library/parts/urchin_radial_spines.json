@@ -1,0 +1,87 @@
+{
+  "id": "urchin_radial_spines",
+  "purpose": "Pick for a dense radial field of rigid spines on an oblate body. Compare crest_dorsal.",
+  "spec_card": {
+    "reference_anatomy": "Dense radial field of individually supported rigid spines covering an oblate sea-urchin test.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "side": "A compact oblate silhouette is surrounded by many tapered spines radiating in multiple directions; the field reads as coverage over the body rather than a single dorsal crest."
+    },
+    "control_invariants": [
+      "At height=0.77/1.08 and length=0.74/1.14, verify spine-tip radial extent changes monotonically and all tips remain outside the test surface; report radial min/max and penetration count."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.65,
+        "max": 1.5,
+        "basis": "Functional design band for Dense radial field of individually supported rigid spines covering an oblate sea-urchin test. The circumferential rows around a rounded body must cover comparable transverse and fore-aft diameters."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Tapered spine field for an oblate sea urchin test.",
+  "search_terms": "radial field with stout pivot bases and shorter oral spines",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "radial"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole spine field uniformly.",
+      "at_min": "Small, about 0.6 times the default size.",
+      "at_max": "Large, about 1.6 times the default size."
+    },
+    "height": {
+      "min": 0.77,
+      "max": 1.08,
+      "default": 0.89,
+      "changes": "Sets the height of the spine field over the body.",
+      "at_min": "Spine field sits lower with a flatter, wider outline.",
+      "at_max": "Spine field sits taller with a domed outline."
+    },
+    "length": {
+      "min": 0.74,
+      "max": 1.14,
+      "default": 1.0,
+      "changes": "Sets the length of each spine.",
+      "at_min": "Short spines, forming a compact field.",
+      "at_max": "Long spines, forming a wider and taller field."
+    }
+  },
+  "closest": [
+    "crest_dorsal"
+  ],
+  "differs": "Spines cover the test and assist locomotion; they are individually supported around the body.",
+  "regions": {
+    "spines": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:363 (urchin_radial_spines)",
+  "limits": []
+}

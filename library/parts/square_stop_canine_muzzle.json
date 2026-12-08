@@ -1,0 +1,87 @@
+{
+  "id": "square_stop_canine_muzzle",
+  "purpose": "A straight, blunt canine muzzle with a defined stop, a square nose and a closed lip corner. Pick it over muzzle when the snout needs a flat bridge and a square tip.",
+  "spec_card": {
+    "reference_anatomy": "Straight canine bridge with a defined stop, closed lip commissure and square nose.",
+    "measurement_basis": "The catalog identifies Canis lupus familiaris as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Broad squared canine head and short stop read clearly in front/side; bounds 0.1820 x 0.2019 x 0.3476."
+    },
+    "control_invariants": [
+      "Check nose socket alignment and jaw clearance on canine host."
+    ],
+    "modeling_limits": "Stop changes the height of the skull above the bridge, not the snout length. The nose pad and lip keep nearly the same shape at every setting.",
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.67,
+        "max": 1.5,
+        "basis": "Functional design target. A broad, almost square canine muzzle should have comparable width and height. Use this as a coarse whole-part proxy since the partial head lacks the occiput used in Boxer breed lengths. Breed morphology: https://www.ukcdogs.com/breed-standards/boxer. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Straight canine bridge with a defined stop, closed lip commissure and square nose.",
+  "search_terms": "straight blunt canine rostrum with stop, lip commissure and paired nares",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.85,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole muzzle and nose.",
+      "at_min": "Small muzzle with a short bridge.",
+      "at_max": "Large muzzle with a long, deep bridge."
+    },
+    "reach": {
+      "min": 0.79,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Lengthens or shortens the muzzle forward from the face.",
+      "at_min": "Short muzzle; the nose sits close to the head.",
+      "at_max": "Long muzzle; the bridge extends further forward."
+    },
+    "stop": {
+      "min": 0.76,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Raises or lowers the skull above the muzzle bridge.",
+      "at_min": "Lower, flatter brow above the bridge.",
+      "at_max": "Taller, rounder brow above the nose, with a higher skull."
+    }
+  },
+  "closest": [
+    "muzzle"
+  ],
+  "differs": "The existing fox-derived muzzle tapers gradually beyond the cheek pads. The draft holds tip breadth, changes the curvature into an explicit stop and straight bridge, and seats two rimmed nostrils above a closed lip commissure.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:321 (square_stop_canine_muzzle)",
+  "limits": [
+    "Stop changes the height of the skull above the bridge, not the snout length.",
+    "The nose pad and lip keep nearly the same shape at every setting."
+  ]
+}

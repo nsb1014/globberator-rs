@@ -1,0 +1,79 @@
+{
+  "id": "retractile_lamellate_rhinophore",
+  "purpose": "A tapered, ridged sensory stalk rising from a conical sheath. Pick it for one raised, retractable sensory stalk. Use antenna_segmented for a jointed antenna or paired_branchial_plumes for plumes.",
+  "spec_card": {
+    "reference_anatomy": "one raised retractile lamellate rhinophore in a sheath",
+    "measurement_basis": "The catalog identifies Sea lemon (Doris pseudoargus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and side show a tapered stalk with repeated transverse ridges rising from a broad conical collar; top shows the central opening/rim."
+    },
+    "control_invariants": [
+      "On a host, verify withdrawn extension leaves the stalk below the sheath rim and that stalk height at extension=1.0 is at least 2x sheath height."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.12,
+        "max": 0.85,
+        "basis": "Functional design band. The nudibranch's lamellate rhinophore rises higher than its collar is wide, leaving a distinct stalk above the sheath. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Retractile lamellate nudibranch sensory stalk in a raised sheath.",
+  "search_terms": "tapered pleated sensory stem seated inside a round sheath",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole organ: the sheath and the stalk together.",
+      "at_min": "A small sheath with a short, slender stalk.",
+      "at_max": "A large sheath with a tall, thicker stalk."
+    },
+    "extension": {
+      "min": 0.32,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Raises the stalk out of the sheath or withdraws it inside.",
+      "at_min": "Stalk withdrawn; the sheath top is a flat rim with a small central opening.",
+      "at_max": "Stalk fully raised, a tapering column of ridges above the sheath."
+    }
+  },
+  "closest": [
+    "antenna_segmented",
+    "paired_branchial_plumes"
+  ],
+  "differs": "An upright stalk has overlapping transverse lamellae and retracts into a dedicated dorsal pocket rim.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:724 (retractile_lamellate_rhinophore)",
+  "limits": [
+    "The default extension is also the maximum, so the stalk does not rise beyond the default.",
+    "At extension 0.32 the stalk is hidden and only a small opening shows in the sheath top."
+  ]
+}

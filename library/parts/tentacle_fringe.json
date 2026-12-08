@@ -1,0 +1,110 @@
+{
+  "id": "tentacle_fringe",
+  "purpose": "Ring of many fine hanging tentacles around a bell margin. Use it for a fringe of many thin strands.",
+  "spec_card": {
+    "reference_anatomy": "Ring of many fine tentacles around a bell margin.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Dense fine fringe filaments form a continuous comb with a mounted basal edge; bounds 0.5804 x 0.3767 x 0.5642."
+    },
+    "control_invariants": [
+      "Check filament visibility at intended render scale and attachment orientation."
+    ],
+    "modeling_limits": "The count control changes strand density only; the outline of the ring does not change.",
+    "reference_views": "research/phase_e/views/38.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.8,
+        "max": 1.25,
+        "basis": "Functional design target. The marginal tentacles surround a radial medusa bell. A circular host requires comparable horizontal spans with allowance for asymmetric tentacle sway. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      },
+      {
+        "metric": "strand_root_radius/free_length",
+        "min": 0.017,
+        "max": 0.04,
+        "basis": "The original catalog measured an individual medusa strand radius of 0.003 over length 0.12 in normalized units (0.025). Rounded physical observations give 0.001/0.030 (0.033). Compare the median basal ring radius with the arc length of the free strand. The model interval allows taper, curved rest pose and neighboring-root clearance."
+      },
+      {
+        "metric": "exposed_strand_count",
+        "min": 80,
+        "max": 80,
+        "basis": "The original jellyfish catalog entry records 80 marginal tentacles on the exemplar. Count finished free strands on the bell ring at default count. This count is an exemplar default; the control serves other medusae."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Ring of many fine tentacles around a bell margin.",
+  "search_terms": "tentacle fringe",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": -90.0
+    },
+    "surface_mount": {
+      "fits_rim": "radial",
+      "rim_radius": 0.23
+    },
+    "symmetry": "radial",
+    "sinks_in": {
+      "fraction_of_root_radius": 2.5,
+      "overlap": [
+        "Bell margin rim, where fine tentacles root into the mesoglea"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole fringe.",
+      "at_min": "Small, short fringe.",
+      "at_max": "Large fringe with long strands."
+    },
+    "sway": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Sets how much the strands bend sideways: 0 straight, 1 wavy.",
+      "at_min": "Strands hang straight and parallel.",
+      "at_max": "Strands bend and wave, spreading outward."
+    },
+    "count": {
+      "min": 56,
+      "max": 104,
+      "default": 80,
+      "whole_numbers": true,
+      "changes": "Sets the number of strands around the ring.",
+      "at_min": "Sparser strands with gaps between them.",
+      "at_max": "Dense curtain with strands close together."
+    }
+  },
+  "closest": [
+    "oral_arms",
+    "sabellid_radiolar_crown"
+  ],
+  "differs": "Many fine simple tentacles originate around the perimeter of a bell, forming a marginal skirt around the central oral structures.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:422 (tentacle_fringe)",
+  "limits": [
+    "The count control changes strand density only; the outline of the ring does not change."
+  ]
+}

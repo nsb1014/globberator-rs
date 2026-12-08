@@ -1,0 +1,110 @@
+{
+  "id": "splayed_two_toe_sole",
+  "purpose": "A soft two-toed sole with two forward lobes on a broad pad and separate dorsal nails. Pick it over foot_hoof or paw_padded when the foot should be a two-lobed soft pad. Use it as a limb tip through tip_params.",
+  "spec_card": {
+    "reference_anatomy": "A dromedary foot with two broad toe lobes, separate nails, and a shared compliant support region.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "Dromedary (Camelus dromedarius)",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Compare sole and nail contact on a floor plate at two splay settings. Use a calibrated reference to set breadth tolerance.",
+    "rest_pose": {
+      "default_shape": "A dromedary foot with two broad toe lobes, separate nails, and a shared compliant support region."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/34.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.45,
+        "max": 1.6,
+        "basis": "Functional design band for Dromedary (Camelus dromedarius). A hoof capsule or shared load-bearing sole needs substantial transverse breadth while allowing a longer toe or a broad heel. A narrow rod fails this class-level support requirement."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 2,
+        "max": 2,
+        "basis": "Dromedary paired digits terminate in separate anterior nails on a common plantar support. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Soft didactyl pad with separate dorsal nails and toe lobes.",
+  "search_terms": "splayed two toe sole",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.021,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the sole and its lobes.",
+      "at_min": "Small sole with two small lobes.",
+      "at_max": "Large sole with long, broad lobes."
+    },
+    "splay": {
+      "min": 0.18,
+      "max": 1.0,
+      "default": 0.65,
+      "changes": "Moves the two toe lobes outward from the centre line.",
+      "at_min": "Lobes sit close together with a narrow central gap.",
+      "at_max": "Lobes sit slightly wider apart than at the default; the change is small."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [-0.0636, -0.108, -0.058],
+      "sole": [0.0, -0.129, 0.0725],
+      "toe": [-0.0455, -0.108, 0.172]
+    }
+  },
+  "closest": [
+    "foot_hoof",
+    "hoof_frog_heel_assembly",
+    "nail_rim_cushion_foot"
+  ],
+  "differs": "Two large toe-bearing lobes share a broad soft sole with a distal cleft and separate dorsal nails. Under stance the lobes can diverge while the proximal pad remains continuous.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:141 (splayed_two_toe_sole)",
+  "limits": [
+    "Splay above the default changes the lobe spacing only slightly.",
+    "This is a limb tip, not a body part; it attaches through tip_params on a limb."
+  ]
+}

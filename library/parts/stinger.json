@@ -1,0 +1,104 @@
+{
+  "id": "stinger",
+  "purpose": "Bulbous venom vesicle ending in a curved barb, placed at a tail tip. Use it for a sting at the end of a tail.",
+  "spec_card": {
+    "reference_anatomy": "A scorpion-like terminal telson with a rounded proximal body and a curved distal point.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33444929/"
+      }
+    ],
+    "measurement_basis": "Seat it on the separate five-section tail and check the end-axis and base overlap in two static arch poses.",
+    "rest_pose": {
+      "default_shape": "A scorpion-like terminal telson with a rounded proximal body and a curved distal point."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Bulbous venom vesicle ending in a curved sharp barb, on the tail tip. The distal barb projects past the bulb; curvature and vesicle diameter are included in the crosswise envelope."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Bulbous venom vesicle ending in a curved sharp barb, on the tail tip.",
+  "search_terms": "stinger",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.1,
+      "theta": 90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.0,
+      "overlap": [
+        "Posterior end of metasomal segment V; the telson bulb sits inside the ring."
+      ]
+    },
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.026,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole stinger, bulb and barb together.",
+      "at_min": "Very small, a tiny knob with a short barb.",
+      "at_max": "Large, the bulb and barb are about three times the default size."
+    },
+    "bulb": {
+      "min": 0.3,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Widens the venom bulb in the middle of the stinger.",
+      "at_min": "Slim, elongated bulb with a visible band where it meets the base.",
+      "at_max": "Wide, round bulb with the barb sweeping over a broad body."
+    },
+    "hook": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "changes": "Bends the barb: 0 leaves a straight point, 1 bends it into a long hook.",
+      "at_min": "Straight, tapered point rising above the bulb with no curl.",
+      "at_max": "Long curved barb sweeping back and down over the bulb."
+    }
+  },
+  "closest": [
+    "barbed_caudal_sting",
+    "tail_club"
+  ],
+  "differs": "A swollen venom vesicle tapers into a curved terminal barb. The bulb and sting form one tail-tip silhouette.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_manipulation.py:351 (stinger)",
+  "limits": [
+    "At hook 0 the tip is a straight point with no curved barb."
+  ]
+}

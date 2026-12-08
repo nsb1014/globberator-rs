@@ -1,0 +1,76 @@
+{
+  "id": "stomatopod_hammer_limb",
+  "purpose": "Pick for a folding strike limb that ends in a club rather than a closing pincer. Compare pincer_limb, which has a closing chela.",
+  "spec_card": {
+    "reference_anatomy": "Stomatopod second maxilliped with a folded dactyl club.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Segmented robust limb terminates in a large hammer-like club; bent profile is readable in all views; bounds 0.1288 x 0.3209 x 0.2579."
+    },
+    "control_invariants": [
+      "Test rotation and grip/socket clearance on a limb host."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. A single raptorial appendage folds in its strike plane. Its total sideways width must stay smaller than its vertical fold, including the dactyl club. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Stomatopod second maxilliped with a folded dactyl club.",
+  "search_terms": "stomatopod hammer limb",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole limb uniformly.",
+      "at_min": "Small limb, about half the default length.",
+      "at_max": "Large limb, about 1.8 times the default length."
+    },
+    "extend": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Unfolds the carpus and club-tipped dactyl outward from the merus end.",
+      "at_min": "Folded back against the limb, the same as the default.",
+      "at_max": "Unfolded; the distal part reaches out in a near-straight line with the club at the far end."
+    }
+  },
+  "closest": [
+    "pincer_limb"
+  ],
+  "differs": "The folding prey-strike limb terminates in a club and has no closing chela.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:41 (stomatopod_hammer_limb)",
+  "limits": []
+}

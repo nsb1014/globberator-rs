@@ -1,0 +1,103 @@
+{
+  "id": "hinged_gill_cover",
+  "purpose": "A movable, arched gill cover with a fixed front hinge and a free rear edge. Pick it over gill_slits or paired_branchial_plumes when an overlapping plate is needed.",
+  "spec_card": {
+    "reference_anatomy": "arched overlapping opercular plate on anterior hinge with free rear edge",
+    "measurement_basis": "The catalog identifies Bluegill (Lepomis macrochirus) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side shows a single convex plate with a narrow hinge edge and a broad free rear margin."
+    },
+    "control_invariants": [
+      "Mount on a neutral fish head. At open angles 0, 5 and 23 degrees, measure rear-edge clearance and hinge edge displacement."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.03,
+        "max": 0.6,
+        "basis": "Functional design band. The opercular flap needs two extensive plate axes and a smaller thickness, allowing space for a raised hinge. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Arched opercular plate on an anterior hinge with a free rear edge.",
+  "search_terms": "anterior hinge and curved gill cover",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.91,
+      "theta": 0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall size of the gill cover.",
+      "at_min": "A small plate, far smaller than the default in the same frame.",
+      "at_max": "A large plate, several times the default width in the same frame."
+    },
+    "width": {
+      "min": 0.78,
+      "max": 1.19,
+      "default": 1.0,
+      "changes": "Width of the plate, from the hinge outward to the rear edge.",
+      "at_min": "A narrower plate; its rear edge sits closer to the hinge.",
+      "at_max": "A wider plate; its rear edge extends farther from the hinge."
+    },
+    "open_deg": {
+      "min": 0.0,
+      "max": 23.0,
+      "default": 5.0,
+      "changes": "Angle of the plate about its hinge, so the free rear edge swings outward.",
+      "at_min": "The plate sits more closed against the body.",
+      "at_max": "The plate stands farther from the hinge, with its rear edge swung outward."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "operculum": "gill"
+    }
+  },
+  "hinges": [
+    {
+      "name": "operculum",
+      "axis": [0, 1, 0],
+      "angle": -15,
+      "default_pivot": [-0.01, 0.0, 0.041],
+      "range_deg": [-15, 0]
+    }
+  ],
+  "closest": [
+    "gill_slits",
+    "paired_branchial_plumes"
+  ],
+  "differs": "A movable, overlapping gill cover with a free rear edge. Slits and exposed gill plumes represent different structures.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:395 (hinged_gill_cover)",
+  "limits": [
+    "The hinge shows as a thin upright strip on the front edge of the plate.",
+    "open_deg and width change the plate only modestly in these renders."
+  ]
+}

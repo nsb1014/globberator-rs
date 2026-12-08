@@ -1,0 +1,110 @@
+{
+  "id": "everting_jaw_crown",
+  "purpose": "A soft tapered sleeve that rolls out of the mouth and ends in four curved hook jaws. Pick it over mouth_trunk or jaws_toothed when the mouth should be an everting sleeve with radial hooks.",
+  "spec_card": {
+    "reference_anatomy": "everted tapered sleeve ending in four radial hook jaws",
+    "measurement_basis": "The catalog identifies Bloodworm (Glycera dibranchiata) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows four curved hook tips arranged radially around the opening; side shows the tapered sleeve and exposed distal crown; top confirms four-way layout."
+    },
+    "control_invariants": [
+      "On a mouth host, verify exactly 4 hooks and sleeve length from root to crown is at least 2x crown diameter."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.75,
+        "max": 1.33,
+        "basis": "Functional design target. Four radial jaws emerge from the cross section of a pharyngeal sleeve. Keep the transverse envelope close to round while allowing the soft cuff to flatten. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      },
+      {
+        "metric": "radial_element_count",
+        "min": 4,
+        "max": 4,
+        "basis": "Four jaws surround the everted pharynx of Glycera dibranchiata. Count distinct finished element axes."
+      },
+      {
+        "metric": "smallest_pitch/turn",
+        "min": 0.205,
+        "max": 0.295,
+        "basis": "Four jaws surround the everted pharynx of Glycera dibranchiata. One sector of a regular 4-element array occupies 1/4 turn. Allow ±18% of one sector for curvature and a noncircular mouth when measuring the mean axis of each element."
+      },
+      {
+        "metric": "largest_pitch/turn",
+        "min": 0.205,
+        "max": 0.295,
+        "basis": "Four jaws surround the everted pharynx of Glycera dibranchiata. One sector of a regular 4-element array occupies 1/4 turn. Allow ±18% of one sector for curvature and a noncircular mouth when measuring the mean axis of each element."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "External bloodworm pharynx cuff ending in four radial curved jaw tips.",
+  "search_terms": "soft tapered sleeve with four curved tips on its exposed leading face",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole crown uniformly.",
+      "at_min": "A small sleeve with four short hooks.",
+      "at_max": "A large sleeve with four hooks, scaled up overall."
+    },
+    "extension": {
+      "min": 0.35,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Sets how far the sleeve has rolled out of the body; the hook tips move with it.",
+      "at_min": "A short, mostly retracted sleeve, with the four hooks close to the body surface.",
+      "at_max": "Same as the default: the full sleeve with four hooks at its exposed tip."
+    },
+    "gape": {
+      "min": 0.15,
+      "max": 1.0,
+      "default": 0.55,
+      "changes": "Sets how far the four hook tips splay outward from the crown.",
+      "at_min": "Hook tips sit closer together near the centre of the crown.",
+      "at_max": "Hook tips splay slightly further outward from the crown."
+    }
+  },
+  "closest": [
+    "mouth_trunk",
+    "jaws_toothed",
+    "mandibles"
+  ],
+  "differs": "A soft sleeve rolls through the mouth rim and presents four hook jaws radially on its newly exposed distal crown.",
+  "regions": {
+    "everted_cuff": "deformable",
+    "jaw_tips": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1914 (everting_jaw_crown)",
+  "limits": [
+    "The gape control has only a small visible effect on the hook tips."
+  ]
+}

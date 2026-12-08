@@ -1,0 +1,102 @@
+{
+  "id": "postincisor_oral_seal",
+  "purpose": "Upper and lower lip folds that meet behind two upper and two lower external incisor blocks, so the teeth can touch the substrate while the mouth stays sealed. Pick it over jaws_toothed or mouth_wide when the incisors should stick out of the mouth.",
+  "spec_card": {
+    "reference_anatomy": "recessed upper/lower lip folds behind external incisors",
+    "measurement_basis": "The catalog identifies Naked mole-rat (Heterocephalus glaber) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front has two lip slabs separated by a gape with two paired rectangular incisor blocks; side shows recessed folds behind projecting teeth (160x170 px)."
+    },
+    "control_invariants": [
+      "Check lip closure at gape minimum and incisor projection independently."
+    ],
+    "modeling_limits": "projection changes only the incisor blocks; the lip folds stay the same.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 1,
+        "max": 4,
+        "basis": "Functional design target. The upper and lower lip elements stretch across the mouth behind the external incisors. The transverse seal should span more than the projection of the short incisor-seat module. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Lips seat behind teeth that protrude for substrate contact.",
+  "search_terms": "external incisors and separate recessed lip folds",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall scale of the lip and incisor set; the shape stays the same.",
+      "at_min": "Small lip and incisor set, same shape.",
+      "at_max": "Large lip and incisor set, same shape."
+    },
+    "gape": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.48,
+      "changes": "Opening between the upper and lower lip folds.",
+      "at_min": "Lips nearly touch; the lower lip sits close under the upper.",
+      "at_max": "Lower jaw drops away, leaving a wide gap between the lip folds."
+    },
+    "projection": {
+      "min": 0.76,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "How far the incisor blocks reach forward and down.",
+      "at_min": "Incisor blocks are shorter and project less.",
+      "at_max": "Incisor blocks project farther forward and down."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 9,
+      "default_pivot": [0.0, -0.01, -0.053],
+      "range_deg": [0, 9]
+    }
+  ],
+  "closest": [
+    "jaws_toothed",
+    "mouth_wide",
+    "muzzle"
+  ],
+  "differs": "Facial lip folds meet behind externally exposed incisors, allowing the teeth to protrude and contact substrate while the oral entrance seals behind them.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1374 (postincisor_oral_seal)",
+  "limits": [
+    "projection changes only the incisor blocks; the lip folds stay the same."
+  ]
+}

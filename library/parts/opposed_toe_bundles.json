@@ -1,0 +1,100 @@
+{
+  "id": "opposed_toe_bundles",
+  "purpose": "A limb tip of five clawed toes in two opposed bundles of three and two, forming a grip. Use it for a broad gripping hand or foot that closes on a branch. Use foot_grasping or talons when the toes are not grouped into two opposed bundles.",
+  "spec_card": {
+    "reference_anatomy": "A chameleon grip with five clawed toes in opposing groups of two and three.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5472528/"
+      }
+    ],
+    "measurement_basis": "Count bundle membership in a close view and verify that the two groups meet a cylindrical perch from opposite sides.",
+    "rest_pose": {
+      "default_shape": "A chameleon grip with five clawed toes in opposing groups of two and three."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/23.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for Veiled chameleon (Chamaeleo calyptratus). A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 5,
+        "max": 5,
+        "basis": "A chameleon foot divides five claws into two opposed bundles. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Five chameleon toes arranged in opposed three- and two-digit bundles.",
+  "search_terms": "opposed toe bundles",
+  "function": "grasp",
+  "construction": "deformable",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot",
+      "hand"
+    ],
+    "reference_radius": 0.006,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the toe bundles and claws together.",
+      "at_min": "A small tip with short, fine claws.",
+      "at_max": "A large tip with long, thick toes and claws."
+    },
+    "grip": {
+      "min": 0.05,
+      "max": 0.78,
+      "default": 0.27,
+      "changes": "Closes the two toe bundles toward each other and bends the toes inward.",
+      "at_min": "The two bundles are spread apart and their claws point outward and down.",
+      "at_max": "The two bundles draw together into a narrower arch, with the claws closer to the centre."
+    }
+  },
+  "closest": [
+    "foot_grasping",
+    "talons"
+  ],
+  "differs": "Two opposing toe bundles act as broad grip faces with shared movement within each bundle.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:50 (opposed_toe_bundles)",
+  "limits": []
+}

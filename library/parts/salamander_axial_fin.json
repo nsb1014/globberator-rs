@@ -1,0 +1,79 @@
+{
+  "id": "salamander_axial_fin",
+  "purpose": "A thin continuous dorsal and ventral membrane on a tapered tail. Use it when the fin must follow a bending tail, not sit on one fixed dorsal patch as fin_median does.",
+  "spec_card": {
+    "reference_anatomy": "Salamander-like continuous dorsal/ventral fin membrane following a tapered axial tail.",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "side": "The side render is a continuous thin upper/lower membrane around a tapered horizontal axial core, narrowing to a pointed tail tip."
+    },
+    "control_invariants": [
+      "Static side measurement of membrane depth along root, mid-tail, and tip; check for self-overlap at the bend extremes."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.015,
+        "max": 0.6,
+        "basis": "Functional design band for Salamander-like continuous dorsal/ventral fin membrane following a tapered axial tail. A median blade or bank of blades works in the sagittal plane. Its root and any included axial core can thicken that plane but must leave the transverse envelope substantially narrower than the vertical one."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Continuous dorsal and ventral tail membrane over a tapered axial core.",
+  "search_terms": "long median membrane",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.12,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole fin and tail core uniformly.",
+      "at_min": "A small, short fin, about 0.6 of the default size.",
+      "at_max": "A long, deep fin, about 1.6 times the default size."
+    },
+    "bend": {
+      "min": -0.65,
+      "max": 0.65,
+      "default": 0.0,
+      "changes": "Bends the tail sideways from its root, so the fin swings to one side.",
+      "at_min": "The tail curls sideways into a tight curl with the tip turned up and back.",
+      "at_max": "The tail sweeps out to the other side as a long, flat fin."
+    }
+  },
+  "closest": [
+    "fin_median"
+  ],
+  "differs": "A soft median sheet follows the taper and movement of the axial tail instead of occupying one fixed dorsal patch.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:226 (salamander_axial_fin)",
+  "limits": [
+    "Seen end-on from the front, the fin is a narrow diamond and reads poorly.",
+    "At the minimum bend the tail curls into a tight loop and the fin folds over itself."
+  ]
+}

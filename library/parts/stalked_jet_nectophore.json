@@ -1,0 +1,86 @@
+{
+  "id": "stalked_jet_nectophore",
+  "purpose": "A lateral swimming bell with an outlet opening on one side. Pick it over bell_radial or siphon when the jet outlet must face sideways and be adjustable.",
+  "spec_card": {
+    "reference_anatomy": "Lateral colonial swimming bell/nectophore with a separately oriented circumferential jet outlet.",
+    "measurement_basis": "The catalog names Siphonophore (Nanomia bijuga) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "side": "The default mesh shows a stalked bell and offset outlet near its edge. The attachment seat is small and requires a closer mounted view."
+    },
+    "control_invariants": [
+      "Measure outlet axis angle and mouth diameter across bias/constriction extremes; inspect a close crop to verify the seat remains attached."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/35.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.025,
+        "max": 0.7,
+        "basis": "Class-level design band. A lateral colonial swimming bell with a short seat and adjustable outlet. The swimming bell projects from its attachment stalk. The short envelope should remain less than three quarters of the longest for a distinct projecting bell."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A lateral colonial swimming bell with a short seat and adjustable outlet.",
+  "search_terms": "offset muscular bell with a directional circumferential outlet",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole bell and outlet uniformly.",
+      "at_min": "Small bell with a small outlet.",
+      "at_max": "Large bell with a proportionally larger outlet."
+    },
+    "bias": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.18,
+      "changes": "Tilts the bell and moves the outlet opening around its rim.",
+      "at_min": "Outlet opening sits low on the bell, facing down and out.",
+      "at_max": "Outlet opening moves up and to one side, closer to the top edge."
+    },
+    "constriction": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.32,
+      "changes": "Narrows the outlet mouth.",
+      "at_min": "Wide, round outlet opening.",
+      "at_max": "Small outlet opening with a visible rim around it."
+    }
+  },
+  "closest": [
+    "bell_radial",
+    "siphon"
+  ],
+  "differs": "An asymmetric lateral bell on a colony-axis seat contains a separately oriented outlet and can direct the jet away from its attachment axis.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1704 (stalked_jet_nectophore)",
+  "limits": [
+    "The seat is a small bump and is barely visible in the default views."
+  ]
+}

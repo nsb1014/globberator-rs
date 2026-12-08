@@ -1,0 +1,79 @@
+{
+  "id": "reptile_rib_patagium",
+  "purpose": "A paired thoracic membrane held out by six elongated rib ridges, for a gliding surface on the trunk. Pick it over bat_flight_wing when the membrane spans the ribs instead of a wing.",
+  "spec_card": {
+    "reference_anatomy": "Draco-like paired thoracic patagium carried by elongated ribs",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "side": "Bounds are broad (about 0.432 x 0.060 x 0.701), and the part specifies six elongated thoracic rib ridges with a membrane spanning them. Default spread is already maximum; narrowing only is intentional."
+    },
+    "control_invariants": [
+      "Static fixture: at spread 1.0 and 0.16, measure membrane width and count six visible rib ridges per side; verify the leading edge can meet a forelimb as a geometric fit, without adding a dynamic linkage."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/29.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.002,
+        "max": 0.22,
+        "basis": "Functional design band for Draco-like paired thoracic patagium carried by elongated ribs. The thin dimension of the supported swimming or flight surface should occupy at most about one fifth of its greatest span; root reinforcement, sweep and camber contribute to the whole-part envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Thoracic membrane carried by six elongated rib ridges.",
+  "search_terms": "lateral thoracic rib fan gliding membrane",
+  "function": "fly",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.58,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole membrane and its rib ridges.",
+      "at_min": "Small membrane, roughly half the default span.",
+      "at_max": "Large membrane, twice the default size, with a long leading edge."
+    },
+    "spread": {
+      "min": 0.16,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Sets the width of the membrane across the ribs.",
+      "at_min": "Narrow, nearly flat strip with little fold between the ribs.",
+      "at_max": "No visible change from the default."
+    }
+  },
+  "closest": [
+    "bat_flight_wing"
+  ],
+  "differs": "The paired lateral membranes attach to elongated thoracic ribs and couple to forelimbs at the leading edge during flight.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/motion.py:131 (reptile_rib_patagium)",
+  "limits": [
+    "Spread at its maximum equals the default, so spread can only narrow the membrane.",
+    "At minimum spread the membrane narrows to a thin, nearly flat strip."
+  ]
+}

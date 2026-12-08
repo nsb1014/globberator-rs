@@ -1,0 +1,112 @@
+{
+  "id": "foot_webbed_long",
+  "purpose": "A long-toed hind foot with skin webbed between the toes, for paddling. Use it when a broad, webbed foot is needed.",
+  "spec_card": {
+    "reference_anatomy": "An anuran-style hindfoot with elongated toes joined by interdigital webbing.",
+    "measurement_basis": "Compare branch count, membrane extent, and cuff seating at the middle and wide web settings.",
+    "rest_pose": {
+      "default_shape": "An anuran-style hindfoot with elongated toes joined by interdigital webbing."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.52,
+        "basis": "Functional design band for An anuran-style hindfoot with elongated toes joined by interdigital webbing. The paddling or steering surface spreads along its planform. Include the proximal seat and raised rays when limiting depth to roughly half of fore-aft reach."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Long-toed hind foot with webbing between the toes.",
+  "search_terms": "webbed foot swimming toes frog foot",
+  "function": "swim",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.075,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "Distal end of the tarsal segment of hind_leg_L. The foot is a terminal extension, so it only needs to seat into the tarsus."
+      ]
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.035,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the whole foot.",
+      "at_min": "A very small foot, far smaller than the default in the same frame.",
+      "at_max": "A large foot, several times the default width in the same frame."
+    },
+    "toes": {
+      "min": 4,
+      "max": 5,
+      "default": 5,
+      "whole_numbers": true,
+      "changes": "Number of toes. 4 gives four toes; 5 gives five toes.",
+      "at_min": "Four toes fanned out from the cuff.",
+      "at_max": "Five toes, with one extra toe between the others."
+    },
+    "web": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "changes": "Amount of skin between the toes, from the toe roots toward the tips.",
+      "at_min": "No web; the toes are separate rods with no skin between them.",
+      "at_max": "Web reaches farther toward the toe tips, filling more of the gap between toes."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0047, -0.0429, -0.0193],
+      "sole": [0.0088, -0.0557, 0.1815],
+      "toe": [0.0155, -0.0436, 0.3285]
+    }
+  },
+  "closest": [
+    "foot_anuran",
+    "totipalmate_hallux_swim_web",
+    "individually_lobate_swim_toes"
+  ],
+  "differs": "Four or five forward rays fan from offset roots with rounded terminal pads. Web reach changes independently of toe count, exposing the pads and distal rays.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:239 (foot_webbed_long)",
+  "limits": [
+    "Seen from the front, the foot is a thin, flat shape with little depth.",
+    "The top of the part is a cylindrical cuff that joins the limb."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "barrel_osculum_funnel",
+  "purpose": "An open, thick-walled collar with an uneven terminal rim around a tapered cavity. Pick it for a sponge-style vent; use siphon, mouth_wide or bell_radial for a tube, open mouth or bell.",
+  "spec_card": {
+    "reference_anatomy": "thick irregular open osculum collar with tapered cavity",
+    "measurement_basis": "The catalog identifies Giant barrel sponge (Xestospongia muta) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top/front views expose a broad uneven rim and open center; side view shows the thick collar wall. Bounds x -0.1406..0.1502, y -0.0890..0.0167, z -0.1318..0.1379."
+    },
+    "control_invariants": [
+      "Check bore extremes for visible cavity without wall inversion."
+    ],
+    "modeling_limits": "Only a local sector is modelled; the complete sponge body is not included. bore changes are small and hard to see in the front view.",
+    "reference_views": "research/phase_e/views/02.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.7,
+        "max": 1.45,
+        "basis": "Functional design band. The mouth of a barrel-shaped sponge is round to irregularly oval in plan. Local lobes should leave two comparable rim spans. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "A sponge's uneven terminal rim and open thick-walled osculum sector.",
+  "search_terms": "wide irregular terminal rim around a tapered shallow cavity",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole collar, width and height together.",
+      "at_min": "A small collar, under half the default width.",
+      "at_max": "A wide collar, about one and a half times the default width."
+    },
+    "bore": {
+      "min": 0.84,
+      "max": 1.14,
+      "default": 1.0,
+      "changes": "Changes the width of the open cavity inside the collar.",
+      "at_min": "The cavity opening is slightly narrower than the default.",
+      "at_max": "The cavity opening is slightly wider than the default."
+    }
+  },
+  "closest": [
+    "siphon",
+    "mouth_wide",
+    "bell_radial"
+  ],
+  "differs": "A broad terminal rim opens down into a tapered surface cavity continuous with a thick vertical wall.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1386 (barrel_osculum_funnel)",
+  "limits": [
+    "Only a local sector is modelled; the complete sponge body is not included.",
+    "bore changes are small and hard to see in the front view."
+  ]
+}

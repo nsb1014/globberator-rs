@@ -1,0 +1,77 @@
+{
+  "id": "shared_colonial_cloacal_rim",
+  "purpose": "A flat oval tunic disc with one central raised outlet, ringed by nine separate intake rims on short arms. Pick it for a colony of separate intake openings around one shared outlet. Use siphon or zooid_lophophore_crown for a single siphon or crown.",
+  "spec_card": {
+    "reference_anatomy": "one shared outlet ringed by nine separate intake rims",
+    "measurement_basis": "The catalog identifies Star ascidian (Botryllus schlosseri) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top clearly shows one central raised outlet surrounded by nine separate peripheral rims on a flat disc (222x212 px); front/side confirm low disc profile (222x43 and 212x44 px)."
+    },
+    "control_invariants": [
+      "Check all nine rims remain seated and distinct under scale changes."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. The common tunic patch carries shallow openings on an encrusting star-ascidian colony. Limit the height of the rims and patch to a third of the local footprint. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Common excurrent aperture ringed by individual exterior zooid openings.",
+  "search_terms": "single central outlet enclosed by independently seated intake rims",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the tunic disc, the central outlet and the nine intake rims together.",
+      "at_min": "A small flat disc with short arms and small rims.",
+      "at_max": "A wide flat disc with long arms and tall rims."
+    },
+    "excurrent": {
+      "min": 0.6,
+      "max": 1.3,
+      "default": 1.0,
+      "changes": "Sizes the shared central outlet of the colony; clearest from above.",
+      "at_min": "0.6: a small central opening.",
+      "at_max": "1.3: a wider central opening with a fuller rim."
+    }
+  },
+  "closest": [
+    "siphon",
+    "zooid_lophophore_crown"
+  ],
+  "differs": "Several separate zooid intake rims sit around a single shared external excurrent rim in a continuous low tunic sheet.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1782 (shared_colonial_cloacal_rim)",
+  "limits": []
+}

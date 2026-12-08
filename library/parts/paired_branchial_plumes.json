@@ -1,0 +1,79 @@
+{
+  "id": "paired_branchial_plumes",
+  "purpose": "A projecting branched plume bank of three feathered rami with trailing filaments. Use it for external gill plumes that stand out from the body. Use gill_slits when the gills are recessed openings in the surface.",
+  "spec_card": {
+    "reference_anatomy": "One branchial bank of three rami and trailing filaments.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Each bank has three branched feathered rami with trailing filaments; side/top show projection from body mount. Measured mesh extents (x,y,z)=[0.0585, 0.0662, 0.0687]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "Each render shows one bank of three rami; the sweep does not show a mirrored second bank.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.25,
+        "max": 1.0,
+        "basis": "Functional design band. Three separate rami support an array of filaments that must spread out to expose a respiratory surface. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "One branchial bank of three rami and trailing filaments.",
+  "search_terms": "three feathered rami",
+  "function": "breathe",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.8,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole plume bank.",
+      "at_min": "A small bank with short rami close to the body.",
+      "at_max": "A large bank with long rami that reach far from the body."
+    },
+    "flare": {
+      "min": 0.65,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Widens the spread of the rami by moving their tips sideways.",
+      "at_min": "The rami stand more upright and bunch closer together.",
+      "at_max": "The rami fan out wider, with tips pointing further sideways."
+    }
+  },
+  "closest": [
+    "gill_slits"
+  ],
+  "differs": "A projecting branched plume array requires separate geometry from recessed slit apertures.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:195 (paired_branchial_plumes)",
+  "limits": [
+    "Each render shows one bank of three rami; the sweep does not show a mirrored second bank."
+  ]
+}

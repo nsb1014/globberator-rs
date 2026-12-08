@@ -1,0 +1,80 @@
+{
+  "id": "five_row_bossed_scutes",
+  "purpose": "Fifteen separate projecting bony scutes in five rows along the back and flanks. Pick it over the listed alternatives when the armour should be separate bumps with skin between the rows.",
+  "spec_card": {
+    "reference_anatomy": "trunk dorsal/side surface",
+    "measurement_basis": "The catalog identifies Atlantic sturgeon (Acipenser oxyrinchus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top view visibly contains five longitudinal rows (4x3-ish repeated bosses); bounds 0.1066 x 0.0897 x 0.1077 show a compact armor patch."
+    },
+    "control_invariants": [
+      "Count exactly five rows after deformation and test dorsal curvature."
+    ],
+    "modeling_limits": "Boss changes the height of each scute, not its footprint, in the renders.",
+    "reference_views": "research/phase_e/views/12.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.45,
+        "max": 2.0,
+        "basis": "Functional design band. Several longitudinal rows of osteoderms share one trunk patch. Include both flanks and enough longitudinal extent to repeat the bosses. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Fifteen projecting osteoderms in one dorsal, two lateral and two ventrolateral rows.",
+  "search_terms": "five row bossed scutes",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.55,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole set of scutes uniformly.",
+      "at_min": "Small set, about 0.6 times default size.",
+      "at_max": "Large set, about 1.6 times default size."
+    },
+    "boss": {
+      "min": 0.6,
+      "max": 1.4,
+      "default": 1.0,
+      "changes": "Raises or lowers the projecting height of each scute.",
+      "at_min": "Low, flattened scutes with shallow peaks.",
+      "at_max": "Tall, pointed scutes, most visible on the dorsal row."
+    }
+  },
+  "closest": [
+    "plate",
+    "imbricated_scale_armor",
+    "carapace"
+  ],
+  "differs": "Separate projecting bony scutes form one dorsal, two lateral and two ventrolateral rows, leaving substantial skin between rows. Root orientation differs at each row.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:951 (five_row_bossed_scutes)",
+  "limits": [
+    "Boss changes the height of each scute, not its footprint, in the renders."
+  ]
+}

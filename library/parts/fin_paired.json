@@ -1,0 +1,96 @@
+{
+  "id": "fin_paired",
+  "purpose": "Long, swept side fin on the lower flank, used as a paddle or steering fin. Use it for a flat, wing-like side fin, not an upright fin.",
+  "spec_card": {
+    "reference_anatomy": "Paired pectoral/pelvic side fins: long swept, flat wing-like steering paddles on the lower flank.",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The top render shows a broad rounded proximal pad tapering to a long posterior-pointing tip, consistent with a lateral swept fin rather than an upright fin."
+    },
+    "control_invariants": [
+      "Static bilateral fit check: measure left/right root symmetry and tip sweep, then inspect underside clearance at default droop."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/11.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for Paired pectoral/pelvic side fins: long swept, flat wing-like steering paddles on the lower flank. The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Swept fin on the lower flank (pectoral, pelvic); wing-like for lift and steering.",
+  "search_terms": "pectoral fin side fin flipper",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.592,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.585,
+      "overlap": [
+        "anterior-lateral trunk core behind the gill region, at the pectoral girdle",
+        "ventral-lateral trunk core, pelvic girdle region"
+      ]
+    }
+  },
+  "capability": "paddle",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole fin.",
+      "at_min": "A small fin, a short paddle.",
+      "at_max": "A large fin, about three times the default size."
+    },
+    "sweep": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Adjusts how far the fin's tip sweeps back along the body; the effect is subtle.",
+      "at_min": "A slightly different outline in the three-quarter view; the front view looks almost the same as the default.",
+      "at_max": "Nearly the same as the default in both views."
+    },
+    "droop_deg": {
+      "min": 0,
+      "max": 45,
+      "default": 20,
+      "whole_numbers": true,
+      "changes": "Tilts the fin down from flat (0 degrees) to steeply hanging (45 degrees).",
+      "at_min": "The fin lies nearly flat and horizontal along the flank.",
+      "at_max": "The fin hangs steeply downward from the flank, close to diagonal."
+    }
+  },
+  "closest": [
+    "fin_median",
+    "lobed_fin_with_distal_ray_fan"
+  ],
+  "differs": "A swept individual blade projects laterally from a flank seat for steering or lift. Pair the blades across the body.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:569 (fin_paired)",
+  "limits": [
+    "The sweep control has little visible effect; the front view barely changes across its range."
+  ]
+}

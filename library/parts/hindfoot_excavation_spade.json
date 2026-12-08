@@ -1,0 +1,79 @@
+{
+  "id": "hindfoot_excavation_spade",
+  "purpose": "A hard curved spade on the inner hind heel for digging backward. Pick it over claws, foot_hoof or paw_padded when one blade should sit on the heel and leave the toes free.",
+  "spec_card": {
+    "reference_anatomy": "reptile medial hind heel: one hard recurved excavation spade with toes left free",
+    "measurement_basis": "The catalog identifies Eastern spadefoot (Scaphiopus holbrookii) as an anatomical exemplar. Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "front": "The blade extends beyond the medial heel and behind the three forward toes on the neutral hindfoot."
+    },
+    "control_invariants": [
+      "The heel intersects the blade at both bevel limits. The edge remains below the heel sole and clears all three forward toes."
+    ],
+    "modeling_limits": "The excavation edge is rigid. Soil resistance and backward digging motion were outside the static fit test.",
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Recurved medial metatarsal spade for backward excavation. The hardened cutting margin projects from the heel, with less thickness normal to the spade than extent along its working edge."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Recurved medial metatarsal spade for backward excavation.",
+  "search_terms": "hindfoot excavation spade",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.75,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Scales the whole spade uniformly.",
+      "at_min": "Small curved blade, about three-quarters of the default size.",
+      "at_max": "Large curved blade, about 1.35 times the default size."
+    },
+    "bevel": {
+      "min": 0.62,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Changes the depth of the blade across its thickness, so the cutting edge is deeper or shallower.",
+      "at_min": "Shallower blade in the front view, with a narrower profile.",
+      "at_max": "Deeper blade in the front view, with a fuller profile."
+    }
+  },
+  "closest": [
+    "claws",
+    "foot_hoof",
+    "paw_padded"
+  ],
+  "differs": "A hard cutting spade sits on the inner heel, leaving forward toes clear for traction.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:212 (hindfoot_excavation_spade)",
+  "limits": [
+    "The excavation edge is rigid. Soil resistance and backward digging motion were outside the static fit test."
+  ]
+}

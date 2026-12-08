@@ -1,0 +1,81 @@
+{
+  "id": "retractile_circumanal_gill_wreath",
+  "purpose": "A ring of nine branched gill plumes around one central opening, seated in a shared pocket. Pick it when the gills form a single radial crown. Use gill_slits or paired_branchial_plumes when gills are separate openings or pairs.",
+  "spec_card": {
+    "reference_anatomy": "nine branched gill plumes arranged radially around one central opening in shared pocket",
+    "measurement_basis": "The catalog identifies Willan’s dorid (Chromodoris willani) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front render shows a common oval pocket and radial crown of pinnate branches with a central opening; repeated plume count and shared seating are legible."
+    },
+    "control_invariants": [
+      "At extension=1, count nine primary plume stems around the pocket and ensure all stay within x width 0.04883 and y span 0.03872; repeat at extension=0.12 for stub withdrawal."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/30.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.5,
+        "max": 2.2,
+        "basis": "Functional design band for Willan’s dorid (Chromodoris willani). The radially rooted or bilateral field occupies a broad footprint in both host-surface directions. Allow the ray tips and an oval or diamond-like margin."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Gill plume wreath opening from a common posterior mantle pocket.",
+  "search_terms": "radial pinnate gill plumes seated within one retractile pocket",
+  "function": "breathe",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole wreath: the shared pocket and all plumes together.",
+      "at_min": "A small pocket with short, compact plumes.",
+      "at_max": "A large pocket with tall, widely spaced plumes."
+    },
+    "extension": {
+      "min": 0.12,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Raises the plumes out of the pocket or withdraws them into it.",
+      "at_min": "Plumes withdrawn into a shallow oval pocket; only short stubs show above the rim.",
+      "at_max": "Plumes fully raised, branching upward and outward from the rim."
+    }
+  },
+  "closest": [
+    "gill_slits",
+    "paired_branchial_plumes",
+    "sabellid_radiolar_crown"
+  ],
+  "differs": "A ring of branchial plumes around a central opening shares a dorsal pocket and can withdraw as a group.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1634 (retractile_circumanal_gill_wreath)",
+  "limits": [
+    "The default extension is also the maximum, so the plumes do not extend beyond the default.",
+    "At extension 0.12 the plumes are reduced to short stubs inside the pocket and the wreath is nearly hidden."
+  ]
+}

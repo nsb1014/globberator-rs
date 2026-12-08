@@ -1,0 +1,140 @@
+{
+  "id": "paw_padded",
+  "purpose": "A padded paw with a central sole pad and digit pads, used as a limb tip. Pick it when a paw with a large sole pad is wanted.",
+  "spec_card": {
+    "reference_anatomy": "Adult canine hind paw in quiet standing, with four forward digital pads and a broad central metatarsal pad.",
+    "reference_sources": [
+      {
+        "title": "Weight distribution by pad in dogs standing at rest",
+        "url": "https://doi.org/10.4067/S0719-81322022000300139",
+        "measurements": [
+          "Static pad-level support"
+        ]
+      },
+      {
+        "title": "Pad force distribution in Greyhounds and Labrador Retrievers",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15566087/",
+        "measurements": [
+          "Central pad and digital pad load during gait"
+        ]
+      }
+    ],
+    "measurement_basis": "Check support on a level plane with the paw installed on a neutral hindlimb. Measure surface heights under the central pad and the two middle digital pads. The tolerance is a design limit for the static build.",
+    "proportions": [
+      {
+        "measure": "Support height spread divided by paw length",
+        "landmarks": "Largest height difference between the lowest mesh points on the central pad and the two middle digital pads, divided by rear-to-front paw length.",
+        "target": 0,
+        "tolerance": 0.02
+      }
+    ],
+    "rest_pose": {
+      "front": "Two middle and two outer toes read as distinct digits. The paw sits level across its width.",
+      "side": "The fitted leg flows into the paw without a raised cuff or gap. The central pad and main digital pads reach the support plane.",
+      "top": "Four toes fan forward from the paw. The two middle digits reach beyond the outer digits."
+    },
+    "control_invariants": [
+      "The default four digits preserve recognizable canine anatomy.",
+      "Size and toe spread preserve the socket seat and usable pad contact.",
+      "Digit-count variants retain a broad central pad and room for separate toe pads."
+    ],
+    "modeling_limits": "Pad shape and toe divisions can soften where sculpted volumes join. Keep the support pads distinguishable. A reference breadth-to-length ratio remains to be measured.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "pad height spread/paw length",
+        "min": 0,
+        "max": 0.02,
+        "basis": "Pad force distribution in Greyhounds and Labrador Retrievers. Functional contact band. Difference in support height between central pad and two middle digital pads in quiet standing, relative to hind-paw length."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Paw with a central pad and four digital pads.",
+  "search_terms": "animal paw cat paw dog paw toe pads",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.6,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.0,
+      "overlap": [
+        "None. The paw is a distal segment attached to the carpus of the foreleg and does not touch the core.",
+        "None. The paw is a distal segment attached to the hock of the hindleg and does not touch the core."
+      ]
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.05,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall scale of the paw; the shape stays the same.",
+      "at_min": "Small paw, same shape.",
+      "at_max": "Large paw, same shape."
+    },
+    "toe_pads": {
+      "min": 3,
+      "max": 5,
+      "default": 4,
+      "whole_numbers": true,
+      "changes": "Number of digit pads, a whole number. 3 gives three digit pads, 4 gives four, 5 gives five.",
+      "at_min": "Three digit pads: two outer pads and one central pad.",
+      "at_max": "Five narrow digit pads packed close together."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Angle of the outer digits, fanning them apart.",
+      "at_min": "Digits sit close together; outer pads tuck toward the middle.",
+      "at_max": "Outer digits swing outward, leaving gaps between the pads."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [0.0107, -0.0914, 0.0011],
+      "sole": [0.0003, -0.1135, 0.1188],
+      "toe": [-0.0258, -0.0926, 0.1806]
+    }
+  },
+  "closest": [
+    "paw_digitigrade",
+    "nail_rim_cushion_foot"
+  ],
+  "differs": "A raised central plantar pad and three to five digital pads sit on a shared paw. Spread controls their lateral spacing.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:194 (paw_padded)",
+  "limits": [
+    "toe_pads changes the digit count only; the sole and foot outline stay the same."
+  ]
+}

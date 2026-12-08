@@ -1,0 +1,115 @@
+{
+  "id": "head_bovine",
+  "purpose": "A heavy, integrated head with a broad muzzle, nostril pad and hinged lower jaw. Use it for a blunt, wide-faced head on the body.",
+  "spec_card": {
+    "reference_anatomy": "Integrated bovine skull with ridged brows, cheeks, muzzle and hinged lower jaw.",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "At rest the upper and lower jaws share a centerline. The broad nasal pad and the separate nostrils face forward below the eyes."
+    },
+    "control_invariants": [
+      "Check horn socket and neck transition on body host."
+    ],
+    "modeling_limits": "Brow ridges are subtle in these renders; the head reads as a broad, rounded skull. brow has only a slight effect on the render, most visible at the eye ridge in the three-quarter view.",
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "temple_width/poll_to_muzzle",
+        "min": 0.34,
+        "max": 0.54,
+        "basis": "Mature Somba taurine cattle, 75 cows and 27 bulls. Temple breadth divided by poll-to-muzzle length averages approximately 0.42 for cows and 0.44 for bulls, calculated from sex-specific group means. The broader design interval allows variation in the skull and our straight sagittal chord proxy for the tape measurement. https://bec.uac.bj/uploads/publication/f33713cef83f26041efb35a2517c146a.pdf"
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Integrated bovine skull with ridged brows, cheeks, muzzle and hinged lower jaw.",
+  "search_terms": "bovine bull cattle cow skull head muzzle heavy brow jaw hinge",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.96,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "capability": "mouth",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3,
+      "default": 1,
+      "changes": "Overall size of the head.",
+      "at_min": "A very small head, far smaller than the default in the same frame.",
+      "at_max": "A large head, several times the default width in the same frame."
+    },
+    "snout": {
+      "min": 0.78,
+      "max": 1.4,
+      "default": 1,
+      "changes": "Length of the head forward of the eyes, which moves the muzzle and lower jaw forward or back.",
+      "at_min": "A shorter head; the muzzle sits closer to the eyes.",
+      "at_max": "A longer head; the muzzle and lower jaw project farther forward."
+    },
+    "brow": {
+      "min": 0.55,
+      "max": 1.5,
+      "default": 1,
+      "changes": "Depth and prominence of the brow above the eyes.",
+      "at_min": "The brow is flatter, with less ridge above the eyes.",
+      "at_max": "The brow sits slightly more prominent above the eyes."
+    },
+    "muzzle": {
+      "min": 0.8,
+      "max": 1.35,
+      "default": 1,
+      "changes": "Width and depth of the muzzle and nostril pad.",
+      "at_min": "A narrower, shallower nostril pad.",
+      "at_max": "A wider, deeper nostril pad that extends farther across the face."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "jaw": "jaw"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [1, 0, 0],
+      "angle": 27.0,
+      "default_pivot": [0.0, -0.123, 0.112],
+      "range_deg": [0, 27.0]
+    }
+  ],
+  "closest": [
+    "muzzle",
+    "supraorbital_ridge"
+  ],
+  "differs": "A complete skull places the brows, cheeks, broad muzzle and hinged lower jaw together. The component muzzle and ridge can be placed independently on an existing head.",
+  "regions": {
+    "base": "rigid",
+    "detail": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/anatomy.py:28 (head_bovine)",
+  "limits": [
+    "Brow ridges are subtle in these renders; the head reads as a broad, rounded skull.",
+    "brow has only a slight effect on the render, most visible at the eye ridge in the three-quarter view."
+  ]
+}

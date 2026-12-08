@@ -1,0 +1,79 @@
+{
+  "id": "tail_tuft",
+  "purpose": "Hairy tuft for a tail tip. Place it at the rear tip (u near 0).",
+  "spec_card": {
+    "reference_anatomy": "Hairy tuft for the tail tip (lions, bulls, donkeys); place at the rear tip (u near 0).",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Compact tuft has a central root and multiple rounded lobes/rays visible from top; bounds 0.2621 x 0.1990 x 0.3242."
+    },
+    "control_invariants": [
+      "Verify tuft remains centered at tail tip and rays do not collapse under scale."
+    ],
+    "modeling_limits": "At length 0.3 the tuft is a small lumpy cap, not a set of separate strands.",
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.35,
+        "max": 1.0,
+        "basis": "Functional design band. A tail tassel with coarse bundled hairs fills a second dimension around its root instead of forming a single filament.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Hairy tuft for the tail tip (lions, bulls, donkeys); place at the rear tip (u near 0).",
+  "search_terms": "tail tuft",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "face",
+    "default_position": {
+      "u": 0.0,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole tuft.",
+      "at_min": "Small tuft.",
+      "at_max": "Large tuft."
+    },
+    "length": {
+      "min": 0.3,
+      "max": 2.5,
+      "default": 1.0,
+      "changes": "Sets the length of the strands in the tuft.",
+      "at_min": "Short, lumpy cap with stubby strands.",
+      "at_max": "Long strands that splay outward."
+    }
+  },
+  "closest": [
+    "mane",
+    "tail_club"
+  ],
+  "differs": "A compact terminal bunch of hair surrounds the tail tip, leaving the proximal tail shaft exposed.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:236 (tail_tuft)",
+  "limits": [
+    "At length 0.3 the tuft is a small lumpy cap, not a set of separate strands."
+  ]
+}

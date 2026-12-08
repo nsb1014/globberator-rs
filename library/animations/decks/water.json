@@ -1,0 +1,1881 @@
+[
+  {
+    "archetype": "fish",
+    "action": "cruise",
+    "title": "Cruise",
+    "category": "locomotion",
+    "pattern": "swim",
+    "seconds": 1.18,
+    "loop": true,
+    "notes": "Keep the head almost still while each lateral bend grows toward the tail.",
+    "style": {
+      "stride": 0.85,
+      "lift": 0.65,
+      "pitch": 0.45,
+      "tilt": 0.35,
+      "reach": 1.0
+    },
+    "native_clip": "swim"
+  },
+  {
+    "archetype": "fish",
+    "action": "burst_swim",
+    "title": "Burst swim",
+    "category": "locomotion",
+    "pattern": "swim",
+    "seconds": 0.58,
+    "loop": true,
+    "notes": "Drive two quick alternating tail sweeps under a stable head before narrowing the stroke.",
+    "style": {
+      "stride": 1.7,
+      "lift": 0.85,
+      "pitch": 0.55,
+      "tilt": 0.45,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "current_hold",
+    "title": "Current hold",
+    "category": "locomotion",
+    "pattern": "swim",
+    "seconds": 1.65,
+    "loop": true,
+    "notes": "Use small, fast tail corrections and open fins to hold a level heading against the current.",
+    "style": {
+      "stride": 0.48,
+      "lift": 0.38,
+      "pitch": 0.3,
+      "tilt": 0.65,
+      "reach": 1.3
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "bank_left",
+    "title": "Bank left",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Tilt into the left turn with the head already on the new heading while the tail follows.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.75,
+      "pitch": 0.5,
+      "tilt": 1.4,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "bank_right",
+    "title": "Bank right",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Lead with the rightward head turn and uncurl the tail as the fins settle level.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.75,
+      "pitch": 0.5,
+      "tilt": 1.4,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "push_off",
+    "title": "Push off",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.72,
+    "loop": false,
+    "notes": "Preload the tail to one side, snap through center, then straighten into forward travel.",
+    "style": {
+      "stride": 1.48,
+      "lift": 0.72,
+      "pitch": 0.8,
+      "tilt": 0.55,
+      "reach": 0.9
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "fin_brake",
+    "title": "Fin brake",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.92,
+    "loop": false,
+    "notes": "Let the tail oscillation decay while both pectoral fins flare into a broad braking pose.",
+    "style": {
+      "stride": 0.7,
+      "lift": 0.5,
+      "pitch": 0.8,
+      "tilt": 0.6,
+      "reach": 1.55
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "pitch_dive",
+    "title": "Pitch dive",
+    "category": "transition",
+    "pattern": "dive",
+    "seconds": 1.32,
+    "loop": false,
+    "notes": "Tip nose-down ahead of a tail stroke and level the head once the new depth is reached.",
+    "style": {
+      "stride": 0.85,
+      "lift": 0.65,
+      "pitch": 1.35,
+      "tilt": 0.7,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "pitch_climb",
+    "title": "Pitch climb",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.3,
+    "loop": false,
+    "notes": "Lift the snout through a low tail stroke and reduce the pitch as the fish levels out.",
+    "style": {
+      "stride": 0.95,
+      "lift": 0.85,
+      "pitch": 1.4,
+      "tilt": 0.68,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "stationary_fin_trim",
+    "title": "Stationary fin trim",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.35,
+    "loop": true,
+    "notes": "Hold a level body while the fins scull and the tail makes narrow balance strokes.",
+    "style": {
+      "stride": 0.35,
+      "lift": 0.4,
+      "pitch": 0.4,
+      "tilt": 0.35,
+      "reach": 1.35
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "alert_scan",
+    "title": "Alert scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.66,
+    "loop": false,
+    "notes": "Rotate slowly toward the target with the trailing tail slack until the second half.",
+    "style": {
+      "stride": 0.4,
+      "lift": 0.45,
+      "pitch": 0.55,
+      "tilt": 0.85,
+      "reach": 0.72
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "near_bottom_rest",
+    "title": "Near bottom rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.8,
+    "loop": true,
+    "notes": "Settle close to the bottom with a quiet tail and a narrow regular fin motion.",
+    "style": {
+      "stride": 0.15,
+      "lift": 0.24,
+      "pitch": 0.28,
+      "tilt": 0.22,
+      "reach": 0.6
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "ventilate_gills",
+    "title": "Ventilate gills",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 1.31,
+    "loop": true,
+    "notes": "Open and close the gill covers with faint pectoral trim and an otherwise quiet trunk.",
+    "style": {
+      "stride": 0.18,
+      "lift": 0.28,
+      "pitch": 0.3,
+      "tilt": 0.3,
+      "reach": 0.6
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "food_approach",
+    "title": "Food approach",
+    "category": "feeding",
+    "pattern": "look",
+    "seconds": 1.04,
+    "loop": false,
+    "notes": "Aim the snout at the food, lock the gaze, and pause at reach distance.",
+    "style": {
+      "stride": 0.45,
+      "lift": 0.45,
+      "pitch": 0.6,
+      "tilt": 0.42,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "suction_feed",
+    "title": "Suction feed",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.62,
+    "loop": false,
+    "notes": "Expand the mouth quickly, then close it while the trunk steadies on the fins.",
+    "style": {
+      "stride": 0.55,
+      "lift": 0.55,
+      "pitch": 0.75,
+      "tilt": 0.36,
+      "reach": 1.48
+    },
+    "native_clip": "suction_feed"
+  },
+  {
+    "archetype": "fish",
+    "action": "swallow_reset",
+    "title": "Swallow reset",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.96,
+    "loop": false,
+    "notes": "Close the gape in two short beats and settle back into level fin trim.",
+    "style": {
+      "stride": 0.26,
+      "lift": 0.3,
+      "pitch": 0.45,
+      "tilt": 0.33,
+      "reach": 0.64
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "fin_flare",
+    "title": "Fin flare",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.23,
+    "loop": false,
+    "notes": "Raise the dorsal and spread the pectoral fins while curving the tail just off center.",
+    "style": {
+      "stride": 0.75,
+      "lift": 0.55,
+      "pitch": 0.7,
+      "tilt": 1.08,
+      "reach": 1.45
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "short_bite",
+    "title": "Short bite",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.69,
+    "loop": false,
+    "notes": "Pull the head slightly back, lunge once with an open jaw, then close and coast.",
+    "style": {
+      "stride": 1.25,
+      "lift": 0.64,
+      "pitch": 0.78,
+      "tilt": 0.48,
+      "reach": 1.65
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "c_start_escape",
+    "title": "C start escape",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.55,
+    "loop": false,
+    "notes": "Fold into a compact C bend and reverse it to depart while the head leads the escape.",
+    "style": {
+      "stride": 1.76,
+      "lift": 1.0,
+      "pitch": 0.65,
+      "tilt": 1.44,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "lateral_flinch",
+    "title": "Lateral flinch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.53,
+    "loop": false,
+    "notes": "Deflect the head away from contact and let the smaller tail correction follow.",
+    "style": {
+      "stride": 1.1,
+      "lift": 0.55,
+      "pitch": 0.53,
+      "tilt": 1.16,
+      "reach": 0.8
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "sink_roll",
+    "title": "Sink roll",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 1.86,
+    "loop": false,
+    "notes": "Let the fins go slack and roll to one side as the body gradually sinks.",
+    "style": {
+      "stride": 0.25,
+      "lift": 0.75,
+      "pitch": 0.62,
+      "tilt": 1.65,
+      "reach": 0.45
+    }
+  },
+  {
+    "archetype": "fish",
+    "action": "right_and_settle",
+    "title": "Right and settle",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 1.14,
+    "loop": false,
+    "notes": "Open the lower pectoral fin and follow a stabilizing tail beat back to level.",
+    "style": {
+      "stride": 0.86,
+      "lift": 0.8,
+      "pitch": 0.68,
+      "tilt": 1.48,
+      "reach": 1.22
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "fluke_cruise",
+    "title": "Fluke cruise",
+    "category": "locomotion",
+    "pattern": "swim",
+    "seconds": 1.46,
+    "loop": true,
+    "notes": "Send the vertical bend through the tail stock into the flukes while the snout holds its line.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.98,
+      "pitch": 0.55,
+      "tilt": 0.45,
+      "reach": 1.0
+    },
+    "native_clip": "swim"
+  },
+  {
+    "archetype": "cetacean",
+    "action": "fluke_sprint",
+    "title": "Fluke sprint",
+    "category": "locomotion",
+    "pattern": "swim",
+    "seconds": 0.76,
+    "loop": true,
+    "notes": "Increase vertical fluke excursion and cadence while the flippers stay close to the trunk.",
+    "style": {
+      "stride": 1.55,
+      "lift": 1.42,
+      "pitch": 0.7,
+      "tilt": 0.35,
+      "reach": 0.7
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "porpoise_travel",
+    "title": "Porpoise travel",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 1.64,
+    "loop": true,
+    "notes": "Arc through a low surface leap and send the tail through on a shallow nose-first return.",
+    "style": {
+      "stride": 1.2,
+      "lift": 1.36,
+      "pitch": 1.55,
+      "tilt": 0.35,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "flipper_bank_left",
+    "native_clip": "swim_turn",
+    "title": "Flipper bank left",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.55,
+    "loop": false,
+    "notes": "Lower the inner flipper into the left bank while the outside flipper trims the arc.",
+    "style": {
+      "stride": 0.95,
+      "lift": 1.12,
+      "pitch": 0.6,
+      "tilt": 1.45,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "flipper_bank_right",
+    "title": "Flipper bank right",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.55,
+    "loop": false,
+    "notes": "Roll into the right bank, let the flukes catch up, then level both flippers.",
+    "style": {
+      "stride": 0.95,
+      "lift": 1.12,
+      "pitch": 0.6,
+      "tilt": 1.45,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "cruise_start",
+    "title": "Cruise start",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.05,
+    "loop": false,
+    "notes": "Arch the tail stock slightly, then follow the first deep fluke stroke with a long forward glide.",
+    "style": {
+      "stride": 1.4,
+      "lift": 1.25,
+      "pitch": 1.04,
+      "tilt": 0.45,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "cruise_stop",
+    "title": "Cruise stop",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.4,
+    "loop": false,
+    "notes": "Taper the fluke beat to zero as the flippers fan outward and take the remaining load.",
+    "style": {
+      "stride": 0.65,
+      "lift": 0.68,
+      "pitch": 0.85,
+      "tilt": 0.5,
+      "reach": 1.48
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "surface_for_breath",
+    "title": "Surface for breath",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.45,
+    "loop": false,
+    "notes": "Bring the blowhole through the surface before the tail stock follows the rising head.",
+    "style": {
+      "stride": 0.85,
+      "lift": 1.12,
+      "pitch": 1.25,
+      "tilt": 0.48,
+      "reach": 0.9
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "fluke_out_dive",
+    "title": "Fluke out dive",
+    "category": "transition",
+    "pattern": "dive",
+    "seconds": 1.65,
+    "loop": false,
+    "notes": "Pitch the head below the surface and let the flukes briefly clear before following down.",
+    "style": {
+      "stride": 1.1,
+      "lift": 1.25,
+      "pitch": 1.5,
+      "tilt": 0.5,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "float_trim",
+    "title": "Float trim",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.62,
+    "loop": true,
+    "notes": "Float level and use soft flipper corrections with the flukes barely moving.",
+    "style": {
+      "stride": 0.22,
+      "lift": 0.42,
+      "pitch": 0.38,
+      "tilt": 0.38,
+      "reach": 0.8
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "spyhop",
+    "title": "Spyhop",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 2.2,
+    "loop": false,
+    "notes": "Rise nose-up with short fluke corrections, hold at the waterline, then ease below.",
+    "style": {
+      "stride": 0.65,
+      "lift": 1.25,
+      "pitch": 1.7,
+      "tilt": 0.42,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "hang_drift",
+    "title": "Hang drift",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.15,
+    "loop": true,
+    "notes": "Hold a relaxed diagonal posture while the flippers drift and the tail stock stays loose.",
+    "style": {
+      "stride": 0.15,
+      "lift": 0.36,
+      "pitch": 0.88,
+      "tilt": 0.36,
+      "reach": 0.55
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "surface_exhale",
+    "title": "Surface exhale",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 1.72,
+    "loop": false,
+    "notes": "Expose the blowhole with a small head lift and let the body settle back after the breath.",
+    "style": {
+      "stride": 0.28,
+      "lift": 0.64,
+      "pitch": 0.85,
+      "tilt": 0.4,
+      "reach": 0.62
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "track_school",
+    "title": "Track school",
+    "category": "feeding",
+    "pattern": "look",
+    "seconds": 1.74,
+    "loop": false,
+    "notes": "Lead a shallow search curve with the snout and trim the inside flipper to hold it.",
+    "style": {
+      "stride": 0.58,
+      "lift": 0.62,
+      "pitch": 0.68,
+      "tilt": 1.18,
+      "reach": 1.0
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "scoop_lunge",
+    "title": "Scoop lunge",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.06,
+    "loop": false,
+    "notes": "Open the jaws on approach and coast through the take before the mouth closes.",
+    "style": {
+      "stride": 0.99,
+      "lift": 0.9,
+      "pitch": 1.0,
+      "tilt": 0.48,
+      "reach": 1.52
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "chew_reset",
+    "title": "Chew reset",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.32,
+    "loop": false,
+    "notes": "Finish two small jaw closures while outspread flippers steady the return to neutral.",
+    "style": {
+      "stride": 0.35,
+      "lift": 0.58,
+      "pitch": 0.52,
+      "tilt": 0.48,
+      "reach": 0.76
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "tail_slap_display",
+    "title": "Tail slap display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.55,
+    "loop": false,
+    "notes": "Raise the flukes above the surface and follow one broad strike back to a level pose.",
+    "style": {
+      "stride": 1.4,
+      "lift": 1.5,
+      "pitch": 1.32,
+      "tilt": 0.52,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "shoulder_charge",
+    "title": "Shoulder charge",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.92,
+    "loop": false,
+    "notes": "Draw the flippers close and use a single deep fluke drive to send the shoulder forward.",
+    "style": {
+      "stride": 1.5,
+      "lift": 1.2,
+      "pitch": 0.94,
+      "tilt": 0.65,
+      "reach": 1.08
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "roll_under",
+    "title": "Roll under",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 1.06,
+    "loop": false,
+    "notes": "Drop one flipper and roll out of the approach before settling on a lower heading.",
+    "style": {
+      "stride": 1.05,
+      "lift": 1.05,
+      "pitch": 0.9,
+      "tilt": 1.6,
+      "reach": 0.9
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "surface_startle",
+    "title": "Surface startle",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.64,
+    "loop": false,
+    "notes": "Give a short head dip and flipper flick while the flukes stay a beat behind.",
+    "style": {
+      "stride": 0.82,
+      "lift": 0.9,
+      "pitch": 1.05,
+      "tilt": 0.9,
+      "reach": 0.72
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "limp_descent",
+    "title": "Limp descent",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 2.26,
+    "loop": false,
+    "notes": "Relax the flippers and descend gradually in a quiet off-axis roll.",
+    "style": {
+      "stride": 0.23,
+      "lift": 0.85,
+      "pitch": 0.75,
+      "tilt": 1.25,
+      "reach": 0.45
+    }
+  },
+  {
+    "archetype": "cetacean",
+    "action": "flipper_recovery",
+    "title": "Flipper recovery",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 1.35,
+    "loop": false,
+    "notes": "Outspread the flippers and use one measured downward fluke push to recover level trim.",
+    "style": {
+      "stride": 0.85,
+      "lift": 1.1,
+      "pitch": 0.78,
+      "tilt": 1.12,
+      "reach": 1.12
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "flipper_stroke",
+    "title": "Flipper stroke",
+    "category": "locomotion",
+    "pattern": "paddle",
+    "seconds": 1.74,
+    "loop": true,
+    "notes": "Swing both front flippers through a broad power stroke while the rear flippers steer.",
+    "style": {
+      "stride": 1.0,
+      "lift": 1.0,
+      "pitch": 0.6,
+      "tilt": 0.4,
+      "reach": 1.2
+    },
+    "native_clip": "swim"
+  },
+  {
+    "archetype": "paddler",
+    "action": "quick_paddle",
+    "title": "Quick paddle",
+    "category": "locomotion",
+    "pattern": "paddle",
+    "seconds": 0.84,
+    "loop": true,
+    "notes": "Repeat shorter strokes with a tucked recovery close to the shell between each push.",
+    "style": {
+      "stride": 1.4,
+      "lift": 1.17,
+      "pitch": 0.52,
+      "tilt": 0.5,
+      "reach": 0.8
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "spread_glide",
+    "title": "Spread glide",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 2.1,
+    "loop": true,
+    "notes": "Hold both front flippers extended within a slow glide while the rear pair makes fine corrections.",
+    "style": {
+      "stride": 0.32,
+      "lift": 0.45,
+      "pitch": 0.45,
+      "tilt": 0.52,
+      "reach": 1.4
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "paddle_turn_left",
+    "title": "Paddle turn left",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.45,
+    "loop": false,
+    "notes": "Hold the left flipper close and sweep the right flipper broadly to bring the nose around.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.85,
+      "pitch": 0.53,
+      "tilt": 1.1,
+      "reach": 1.5
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "paddle_turn_right",
+    "title": "Paddle turn right",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.45,
+    "loop": false,
+    "notes": "Open the left flipper into a longer stroke while the right flipper folds near the shell.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.85,
+      "pitch": 0.53,
+      "tilt": 1.1,
+      "reach": 1.5
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "stroke_start",
+    "title": "Stroke start",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.01,
+    "loop": false,
+    "notes": "Extend both front flippers forward, load the initial push, and set the shell into a glide.",
+    "style": {
+      "stride": 1.15,
+      "lift": 0.92,
+      "pitch": 0.9,
+      "tilt": 0.46,
+      "reach": 1.32
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "drag_brake",
+    "title": "Drag brake",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.17,
+    "loop": false,
+    "notes": "Spread all flippers for drag and let the head draw back slightly as travel stops.",
+    "style": {
+      "stride": 0.62,
+      "lift": 0.56,
+      "pitch": 0.85,
+      "tilt": 0.6,
+      "reach": 1.68
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "emerge_shallows",
+    "title": "Emerge shallows",
+    "category": "transition",
+    "pattern": "rise",
+    "seconds": 1.75,
+    "loop": false,
+    "notes": "Lift the head above the surface while keeping the front flippers poised for a shallow stroke.",
+    "style": {
+      "stride": 0.98,
+      "lift": 1.05,
+      "pitch": 1.22,
+      "tilt": 0.52,
+      "reach": 1.1
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "push_below_surface",
+    "title": "Push below surface",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 1.5,
+    "loop": false,
+    "notes": "Drop the shell front ahead of a broad downstroke and ease into a submerged glide.",
+    "style": {
+      "stride": 1.14,
+      "lift": 1.05,
+      "pitch": 1.28,
+      "tilt": 0.45,
+      "reach": 1.19
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "float_station",
+    "title": "Float station",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.52,
+    "loop": true,
+    "notes": "Keep the shell steady with occasional small alternating rear flipper corrections.",
+    "style": {
+      "stride": 0.26,
+      "lift": 0.4,
+      "pitch": 0.45,
+      "tilt": 0.52,
+      "reach": 0.52
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "neck_scan",
+    "title": "Neck scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.78,
+    "loop": false,
+    "notes": "Extend the head from the shell, sweep it toward the target, and pause before retracting.",
+    "style": {
+      "stride": 0.28,
+      "lift": 0.42,
+      "pitch": 0.68,
+      "tilt": 0.66,
+      "reach": 0.85
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "bottom_rest",
+    "title": "Bottom rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.05,
+    "loop": true,
+    "notes": "Lower the shell into a steady bottom pose with the front flippers gently folded.",
+    "style": {
+      "stride": 0.16,
+      "lift": 0.28,
+      "pitch": 0.3,
+      "tilt": 0.34,
+      "reach": 0.62
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "surface_breath",
+    "title": "Surface breath",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 1.94,
+    "loop": true,
+    "notes": "Keep the flippers loose and let a gentle neck extension bring the nostrils clear.",
+    "style": {
+      "stride": 0.2,
+      "lift": 0.56,
+      "pitch": 0.82,
+      "tilt": 0.32,
+      "reach": 0.72
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "bottom_search",
+    "title": "Bottom search",
+    "category": "feeding",
+    "pattern": "look",
+    "seconds": 1.73,
+    "loop": false,
+    "notes": "Angle the head toward the substrate and sweep slowly with the forward flippers spread.",
+    "style": {
+      "stride": 0.46,
+      "lift": 0.52,
+      "pitch": 1.08,
+      "tilt": 0.6,
+      "reach": 1.22
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "vegetation_bite",
+    "title": "Vegetation bite",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Reach down with the beak, close on the vegetation, and draw the head partway back.",
+    "style": {
+      "stride": 0.58,
+      "lift": 0.5,
+      "pitch": 1.12,
+      "tilt": 0.44,
+      "reach": 1.39
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "feeding_reset",
+    "title": "Feeding reset",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.1,
+    "loop": false,
+    "notes": "Make two compact jaw movements while the shell and outspread flippers remain steady.",
+    "style": {
+      "stride": 0.2,
+      "lift": 0.36,
+      "pitch": 0.48,
+      "tilt": 0.34,
+      "reach": 0.75
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "shield_in",
+    "title": "Shield in",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.08,
+    "loop": false,
+    "notes": "Partially retract the head and fold the flippers close to present a compact shell profile.",
+    "style": {
+      "stride": 0.43,
+      "lift": 0.5,
+      "pitch": 0.8,
+      "tilt": 0.85,
+      "reach": 0.52
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "beak_snap",
+    "title": "Beak snap",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.79,
+    "loop": false,
+    "notes": "Gather the neck into the front rim, snap forward, and retract close to the shell again.",
+    "style": {
+      "stride": 0.89,
+      "lift": 0.55,
+      "pitch": 0.86,
+      "tilt": 0.56,
+      "reach": 1.48
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "scull_back",
+    "title": "Scull back",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 1.04,
+    "loop": false,
+    "notes": "Reverse a quick front flipper sweep and let the shell retreat before resuming trim.",
+    "style": {
+      "stride": 1.2,
+      "lift": 0.7,
+      "pitch": 0.62,
+      "tilt": 1.03,
+      "reach": 1.3
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "withdraw_flinch",
+    "title": "Withdraw flinch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.59,
+    "loop": false,
+    "notes": "Pull in the head as one front flipper jerks inward, then let the rear flippers follow.",
+    "style": {
+      "stride": 0.73,
+      "lift": 0.62,
+      "pitch": 0.64,
+      "tilt": 0.85,
+      "reach": 0.69
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "shell_roll",
+    "title": "Shell roll",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 1.85,
+    "loop": false,
+    "notes": "Tip slowly to one side with the flippers spread before they curl toward the underside.",
+    "style": {
+      "stride": 0.53,
+      "lift": 0.8,
+      "pitch": 0.67,
+      "tilt": 1.66,
+      "reach": 1.27
+    }
+  },
+  {
+    "archetype": "paddler",
+    "action": "roll_righting",
+    "title": "Roll righting",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 1.31,
+    "loop": false,
+    "notes": "Sweep one front flipper under the body and level the shell as the opposite flipper opens.",
+    "style": {
+      "stride": 0.89,
+      "lift": 0.88,
+      "pitch": 0.81,
+      "tilt": 1.55,
+      "reach": 1.27
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "eel_cruise",
+    "title": "Eel cruise",
+    "category": "locomotion",
+    "pattern": "undulate",
+    "seconds": 1.55,
+    "loop": true,
+    "notes": "Allow lateral waves to increase in width from the head toward the tapered tail.",
+    "style": {
+      "stride": 1.0,
+      "lift": 0.76,
+      "pitch": 0.5,
+      "tilt": 1.1,
+      "reach": 1.0
+    },
+    "native_clip": "swim"
+  },
+  {
+    "archetype": "serpentine",
+    "action": "escape_wave",
+    "title": "Escape wave",
+    "category": "locomotion",
+    "pattern": "undulate",
+    "seconds": 0.72,
+    "loop": true,
+    "notes": "Pack faster alternating waves behind a narrow head path as the tail clears last.",
+    "style": {
+      "stride": 1.62,
+      "lift": 0.89,
+      "pitch": 0.55,
+      "tilt": 1.35,
+      "reach": 1.15
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "bottom_slither",
+    "title": "Bottom slither",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.76,
+    "loop": true,
+    "notes": "Lay each lateral curve against the substrate while the head advances into the next open arc.",
+    "style": {
+      "stride": 1.12,
+      "lift": 0.27,
+      "pitch": 0.35,
+      "tilt": 0.98,
+      "reach": 1.18
+    },
+    "native_clip": "crawl"
+  },
+  {
+    "archetype": "serpentine",
+    "action": "head_turn_left",
+    "title": "Head turn left",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.45,
+    "loop": false,
+    "notes": "Carry the leftward head path into successive spine sections until the tail settles along it.",
+    "style": {
+      "stride": 0.92,
+      "lift": 0.62,
+      "pitch": 0.5,
+      "tilt": 1.35,
+      "reach": 1.09
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "head_turn_right",
+    "title": "Head turn right",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.45,
+    "loop": false,
+    "notes": "Send the head into a right arc, then let the turn travel backward through the whole body.",
+    "style": {
+      "stride": 0.92,
+      "lift": 0.62,
+      "pitch": 0.5,
+      "tilt": 1.35,
+      "reach": 1.09
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "launch_from_coil",
+    "title": "Launch from coil",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.13,
+    "loop": false,
+    "notes": "Unwind the outer bend head-first and pass one widening thrust wave through the tail.",
+    "style": {
+      "stride": 1.46,
+      "lift": 0.84,
+      "pitch": 0.7,
+      "tilt": 1.27,
+      "reach": 1.14
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "stop_into_coil",
+    "title": "Stop into coil",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.75,
+    "loop": false,
+    "notes": "Shorten the forward wave until the head settles above the widening loop behind it.",
+    "style": {
+      "stride": 0.8,
+      "lift": 0.52,
+      "pitch": 0.78,
+      "tilt": 1.42,
+      "reach": 0.8
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "leave_substrate",
+    "title": "Leave substrate",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.22,
+    "loop": false,
+    "notes": "Raise the head and release the remaining contact points in order as the body lifts into water.",
+    "style": {
+      "stride": 0.85,
+      "lift": 1.25,
+      "pitch": 0.9,
+      "tilt": 0.78,
+      "reach": 1.16
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "settle_to_substrate",
+    "title": "Settle to substrate",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 1.52,
+    "loop": false,
+    "notes": "Lower the head first and settle each curved section to the substrate in sequence.",
+    "style": {
+      "stride": 0.76,
+      "lift": 0.83,
+      "pitch": 0.97,
+      "tilt": 0.85,
+      "reach": 0.93
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "coiled_breath",
+    "title": "Coiled breath",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.57,
+    "loop": true,
+    "notes": "Keep the coil planted while the head and first bend move with a slow quiet breath.",
+    "style": {
+      "stride": 0.2,
+      "lift": 0.42,
+      "pitch": 0.42,
+      "tilt": 0.53,
+      "reach": 0.63
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "raised_head_scan",
+    "title": "Raised head scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.95,
+    "loop": false,
+    "notes": "Lift the head on the front curve and look across the nearby space while the base stays put.",
+    "style": {
+      "stride": 0.47,
+      "lift": 0.92,
+      "pitch": 0.92,
+      "tilt": 0.79,
+      "reach": 1.08
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "loose_coil_rest",
+    "title": "Loose coil rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.12,
+    "loop": true,
+    "notes": "Rest the head against a broad loop and allow only a small pulse in the neck.",
+    "style": {
+      "stride": 0.14,
+      "lift": 0.28,
+      "pitch": 0.32,
+      "tilt": 0.62,
+      "reach": 0.58
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "gape_ventilation",
+    "title": "Gape ventilation",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 1.47,
+    "loop": true,
+    "notes": "Open and close the jaws in a low regular rhythm while the body stays braced.",
+    "style": {
+      "stride": 0.19,
+      "lift": 0.34,
+      "pitch": 0.48,
+      "tilt": 0.34,
+      "reach": 0.68
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "scent_search",
+    "title": "Scent search",
+    "category": "feeding",
+    "pattern": "look",
+    "seconds": 1.46,
+    "loop": false,
+    "notes": "Carry the snout in a low searching arc while the neck trails and the rear body rests.",
+    "style": {
+      "stride": 0.51,
+      "lift": 0.47,
+      "pitch": 0.68,
+      "tilt": 0.95,
+      "reach": 1.18
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "forward_snap_feed",
+    "title": "Forward snap feed",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.83,
+    "loop": false,
+    "notes": "Extend the first body bend toward the food, close the jaws, and gather the head back.",
+    "style": {
+      "stride": 0.95,
+      "lift": 0.69,
+      "pitch": 0.85,
+      "tilt": 0.76,
+      "reach": 1.4
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "swallow_wave",
+    "title": "Swallow wave",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.55,
+    "loop": false,
+    "notes": "Close the jaws in staggered pulses and let the bend under the throat settle rearward.",
+    "style": {
+      "stride": 0.35,
+      "lift": 0.48,
+      "pitch": 0.68,
+      "tilt": 0.63,
+      "reach": 0.78
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "s_curve_warning",
+    "title": "S curve warning",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.43,
+    "loop": false,
+    "notes": "Raise the head above a tightly gathered S as the tail end stays near the floor.",
+    "style": {
+      "stride": 0.77,
+      "lift": 1.08,
+      "pitch": 1.24,
+      "tilt": 1.05,
+      "reach": 0.97
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "coil_strike",
+    "title": "Coil strike",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.72,
+    "loop": false,
+    "notes": "Release the front curves in a short lunge while the rear coil remains planted.",
+    "style": {
+      "stride": 1.25,
+      "lift": 0.83,
+      "pitch": 0.85,
+      "tilt": 1.34,
+      "reach": 1.62
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "rearward_withdrawal",
+    "title": "Rearward withdrawal",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 1.02,
+    "loop": false,
+    "notes": "Start the withdrawal at the head and retract the front half into the anchored rear curves.",
+    "style": {
+      "stride": 1.37,
+      "lift": 0.66,
+      "pitch": 0.67,
+      "tilt": 1.16,
+      "reach": 0.96
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "neck_recoil",
+    "title": "Neck recoil",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.64,
+    "loop": false,
+    "notes": "Fold the first bend away quickly and let a smaller ripple dissipate behind it.",
+    "style": {
+      "stride": 1.02,
+      "lift": 0.68,
+      "pitch": 0.73,
+      "tilt": 1.29,
+      "reach": 0.83
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "uncoil_collapse",
+    "title": "Uncoil collapse",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 1.78,
+    "loop": false,
+    "notes": "Lower the head until the standing curves relax and the longest loop opens along the floor.",
+    "style": {
+      "stride": 0.62,
+      "lift": 0.85,
+      "pitch": 0.99,
+      "tilt": 1.28,
+      "reach": 0.76
+    }
+  },
+  {
+    "archetype": "serpentine",
+    "action": "raise_from_rest",
+    "title": "Raise from rest",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 1.36,
+    "loop": false,
+    "notes": "Gather the nearest bend against the floor, then lift the head and hold the restored curve.",
+    "style": {
+      "stride": 0.74,
+      "lift": 1.2,
+      "pitch": 1.05,
+      "tilt": 0.81,
+      "reach": 0.97
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "bell_pulse",
+    "title": "Bell pulse",
+    "category": "locomotion",
+    "pattern": "pulse",
+    "seconds": 1.6,
+    "loop": true,
+    "notes": "Curl the bell margin inward during contraction and let the trailing arms follow the body on recovery.",
+    "style": {
+      "stride": 1.02,
+      "lift": 1.05,
+      "pitch": 0.6,
+      "tilt": 0.78,
+      "reach": 1.1
+    },
+    "native_clip": "bell_pulse"
+  },
+  {
+    "archetype": "radial",
+    "action": "rapid_pulse",
+    "title": "Rapid pulse",
+    "category": "locomotion",
+    "pattern": "pulse",
+    "seconds": 0.86,
+    "loop": true,
+    "notes": "Close the margin on quick beats while the arms lag through the shortened recovery.",
+    "style": {
+      "stride": 1.48,
+      "lift": 1.23,
+      "pitch": 0.58,
+      "tilt": 0.92,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "open_drift",
+    "title": "Open drift",
+    "category": "locomotion",
+    "pattern": "glide",
+    "seconds": 2.34,
+    "loop": true,
+    "notes": "Let the expanded bell coast with tiny rim motion and a relaxed trailing arm spread.",
+    "style": {
+      "stride": 0.28,
+      "lift": 0.52,
+      "pitch": 0.49,
+      "tilt": 0.65,
+      "reach": 0.84
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "left_rim_steer",
+    "title": "Left rim steer",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.65,
+    "loop": false,
+    "notes": "Deepen the right half of the bell stroke so the bell heads left while its arms trail.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.87,
+      "pitch": 0.77,
+      "tilt": 1.42,
+      "reach": 1.08
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "right_rim_steer",
+    "title": "Right rim steer",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 1.65,
+    "loop": false,
+    "notes": "Deepen the left half of the bell stroke to bring the facing right before spreading the ring evenly.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.87,
+      "pitch": 0.77,
+      "tilt": 1.42,
+      "reach": 1.08
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "first_pulse",
+    "title": "First pulse",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.25,
+    "loop": false,
+    "notes": "Gather the open rim quickly and rebound into the first displacement as the arms follow.",
+    "style": {
+      "stride": 1.28,
+      "lift": 1.08,
+      "pitch": 0.72,
+      "tilt": 0.75,
+      "reach": 1.23
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "pulse_fade",
+    "title": "Pulse fade",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.51,
+    "loop": false,
+    "notes": "Reduce each contraction until the bell rests in its expanded drift shape.",
+    "style": {
+      "stride": 0.57,
+      "lift": 0.51,
+      "pitch": 0.54,
+      "tilt": 0.81,
+      "reach": 0.88
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "release_substrate",
+    "title": "Release substrate",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 1.51,
+    "loop": false,
+    "notes": "Curl contacting tips inward in sequence and lift the disc after the last tip releases.",
+    "style": {
+      "stride": 0.83,
+      "lift": 1.28,
+      "pitch": 1.0,
+      "tilt": 0.98,
+      "reach": 1.13
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "settle_to_perch",
+    "title": "Settle to perch",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 1.76,
+    "loop": false,
+    "notes": "Lower the rim toward its support and plant successive tip contacts before the center settles.",
+    "style": {
+      "stride": 0.66,
+      "lift": 0.98,
+      "pitch": 1.05,
+      "tilt": 1.13,
+      "reach": 1.3
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "rim_flutter",
+    "title": "Rim flutter",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.23,
+    "loop": true,
+    "notes": "Keep the radial center still while the rim makes a gentle circumferential flutter.",
+    "style": {
+      "stride": 0.38,
+      "lift": 0.46,
+      "pitch": 0.35,
+      "tilt": 0.55,
+      "reach": 0.67
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "sector_probe",
+    "title": "Sector probe",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.88,
+    "loop": false,
+    "notes": "Lift a narrow sector and angle the disc toward it while the opposite tips stay low.",
+    "style": {
+      "stride": 0.54,
+      "lift": 0.65,
+      "pitch": 0.95,
+      "tilt": 1.23,
+      "reach": 1.02
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "relaxed_disc",
+    "title": "Relaxed disc",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.15,
+    "loop": true,
+    "notes": "Hold a wide radial profile with slack arms and a shallow breathing ripple.",
+    "style": {
+      "stride": 0.15,
+      "lift": 0.27,
+      "pitch": 0.28,
+      "tilt": 0.42,
+      "reach": 0.58
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "asymmetric_balance",
+    "title": "Asymmetric balance",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 1.64,
+    "loop": true,
+    "notes": "Make one sector of the margin flutter briefly to level the disc after a slow tilt.",
+    "style": {
+      "stride": 0.45,
+      "lift": 0.63,
+      "pitch": 0.67,
+      "tilt": 1.13,
+      "reach": 0.77
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "prey_orient",
+    "title": "Prey orient",
+    "category": "feeding",
+    "pattern": "look",
+    "seconds": 1.58,
+    "loop": false,
+    "notes": "Lean the disc toward the food and reach first with the nearest pair of arm tips.",
+    "style": {
+      "stride": 0.56,
+      "lift": 0.7,
+      "pitch": 0.87,
+      "tilt": 1.13,
+      "reach": 1.28
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "gather_to_center",
+    "title": "Gather to center",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.4,
+    "loop": false,
+    "notes": "Hook the outer arm tips inward in succession while the central disc rises slightly.",
+    "style": {
+      "stride": 0.66,
+      "lift": 0.73,
+      "pitch": 0.68,
+      "tilt": 0.9,
+      "reach": 1.45
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "release_after_feed",
+    "title": "Release after feed",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.7,
+    "loop": false,
+    "notes": "Relax the arm curl gradually from the center outward before the rim opens to its resting span.",
+    "style": {
+      "stride": 0.35,
+      "lift": 0.54,
+      "pitch": 0.5,
+      "tilt": 0.67,
+      "reach": 1.05
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "rim_expand_display",
+    "title": "Rim expand display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.24,
+    "loop": false,
+    "notes": "Spread the rim wide and lift the flexible arms outward around the disc in a single ring.",
+    "style": {
+      "stride": 0.62,
+      "lift": 0.88,
+      "pitch": 0.76,
+      "tilt": 1.02,
+      "reach": 1.72
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "arm_flick",
+    "title": "Arm flick",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.8,
+    "loop": false,
+    "notes": "Reload one sector close to the disc and flick those arms outward in a short radial arc.",
+    "style": {
+      "stride": 1.03,
+      "lift": 0.69,
+      "pitch": 0.83,
+      "tilt": 1.34,
+      "reach": 1.55
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "snap_contract_retreat",
+    "title": "Snap contract retreat",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.82,
+    "loop": false,
+    "notes": "Collapse the rim into a compact bell and recoil away before spreading the arms on recovery.",
+    "style": {
+      "stride": 1.28,
+      "lift": 0.95,
+      "pitch": 0.98,
+      "tilt": 1.23,
+      "reach": 1.27
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "local_rim_retract",
+    "native_clip": "rim_retract",
+    "title": "Local rim retract",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.73,
+    "loop": false,
+    "notes": "Tuck the touched sector first and let the surrounding rim follow with a smaller curl.",
+    "style": {
+      "stride": 0.73,
+      "lift": 0.64,
+      "pitch": 0.58,
+      "tilt": 1.32,
+      "reach": 0.92
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "slack_sink",
+    "title": "Slack sink",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 2.05,
+    "loop": false,
+    "notes": "Allow the disc to tilt and fall while the rim and trailing arms lose tension.",
+    "style": {
+      "stride": 0.25,
+      "lift": 0.81,
+      "pitch": 0.85,
+      "tilt": 1.42,
+      "reach": 0.63
+    }
+  },
+  {
+    "archetype": "radial",
+    "action": "reopen_upright",
+    "title": "Reopen upright",
+    "category": "reaction",
+    "pattern": "rise",
+    "seconds": 1.36,
+    "loop": false,
+    "notes": "Reopen the rim from one side to the other while the disc rises back to a level facing.",
+    "style": {
+      "stride": 0.78,
+      "lift": 1.15,
+      "pitch": 0.86,
+      "tilt": 1.31,
+      "reach": 1.14
+    }
+  }
+]

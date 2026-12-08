@@ -1,0 +1,88 @@
+{
+  "id": "bovine_four_quarter_udder",
+  "purpose": "A ventral udder: a broad body with a median cleft and four teats on its underside. Pick it for a four-teated underside; use bulge for a plain rounded swelling.",
+  "spec_card": {
+    "reference_anatomy": "broad ventral four-quarter udder with four teats",
+    "measurement_basis": "The catalog identifies Bos taurus as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and side show a broad body with pendant teats. Top shows the common attachment surface."
+    },
+    "control_invariants": [
+      "In an underside fixture, count the four teats, locate their attachment centers and measure spacing relative to udder width."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.7,
+        "max": 0.9,
+        "basis": "Reference-derived modeling interval. First-lactation Holstein and Ukrainian Black-and-White cohorts measured mean maximum width over fore-aft length of 35.2/44.5 and 33.1/42.3 (0.79 and 0.78). Allow 0.10 around those means for shape variation in a general part. This is a design tolerance, not a measured population interval. https://managementjournal.usamv.ro/pdf/vol.23_1/Art36.pdf"
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-1.jpg"
+  },
+  "category": "feeding",
+  "summary": "Ventral bovine udder with a median cleft and four continuous teat roots.",
+  "search_terms": "bovine four quarter udder",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.23,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole udder, body and teats together.",
+      "at_min": "A small udder, about 0.6 of the default width.",
+      "at_max": "A large udder, about 1.65 times the default width."
+    },
+    "fullness": {
+      "min": 0.85,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Scales the height of the body; higher values give a taller, rounder udder.",
+      "at_min": "A flatter, lower body.",
+      "at_max": "A taller, rounder body that bulges more at the sides."
+    },
+    "teat_length": {
+      "min": 0.72,
+      "max": 1.28,
+      "default": 1.0,
+      "changes": "Lengthens or shortens the four teats hanging from the underside.",
+      "at_min": "Short, stubby teats just below the body.",
+      "at_max": "Long teats that hang clearly below the body."
+    }
+  },
+  "closest": [
+    "bulge"
+  ],
+  "differs": "The broad ventral seat, paired quarter relief and four continuous teat branches are outside a generic bulk primitive.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:193 (bovine_four_quarter_udder)",
+  "limits": [
+    "The teats are plain rounded cylinders with no tip detail.",
+    "The median cleft is subtle in the renders."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "free_climbing_wing_digits",
+  "purpose": "A juvenile wing hand with two free clawed digits that can grip a branch. Pick it over the listed alternatives when two free digits are needed; a single thumb or a continuous flight edge does not match.",
+  "spec_card": {
+    "reference_anatomy": "juvenile climbing bird wing hand: two free clawed digits",
+    "measurement_basis": "The catalog identifies Hoatzin (Opisthocomus hoazin) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front and side resolve two hooked free digits. Top separates those from the trailing projections of the wing-hand base."
+    },
+    "control_invariants": [
+      "Measure distance between the two free tips at grip limits. Seat the base on a wing proxy and check that a branch can meet both claws before the wing surface."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/14.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.008,
+        "max": 0.48,
+        "basis": "Functional design band for Hoatzin (Opisthocomus hoazin). The grasping, anchoring or levering elements project appreciably beyond their basal seat. The smaller crosswise dimension must fit several times within that reach, including folded or fanned members."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 2,
+        "max": 2,
+        "basis": "A climbing hoatzin hatchling uses two separately clawed wing digits. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Nestling wing hand with two free climbing digits.",
+  "search_terms": "free climbing wing digits",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole wing hand uniformly.",
+      "at_min": "Small hand, about 0.45 times default size.",
+      "at_max": "Large hand, about 2 times default size, with longer claws."
+    },
+    "grip": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.56,
+      "changes": "Sets how far the two claws curl down and back.",
+      "at_min": "Claws are shorter and curve less, leaving the tips more open.",
+      "at_max": "Claws curve further down and back, with longer, more hooked tips."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "bat_flight_wing",
+    "claws"
+  ],
+  "differs": "Two free clawed digits project from the juvenile wing hand and can wrap a branch while developing wing surfaces remain clear. A single free thumb or a continuous flight edge misses the two-digit reach and release.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:696 (free_climbing_wing_digits)",
+  "limits": [
+    "Grip changes only the claw curl; the digit positions stay fixed.",
+    "The pinfeathers and the thin rear spar do not change with grip."
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "arm_grasping",
+  "purpose": "A shoulder and elbow chain terminating at a hand socket on the wrist. The default hand supports grasping and knuckle poses.",
+  "spec_card": {
+    "reference_anatomy": "Adult human arm in relaxed upright stance with a separate grasping hand at the wrist.",
+    "reference_sources": [
+      {
+        "title": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007",
+        "url": "https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf",
+        "measurements": [
+          "3 Acromion–radiale length",
+          "42 Hand breadth",
+          "44 Hand length",
+          "67 Radiale–stylion length"
+        ]
+      }
+    ],
+    "measurement_basis": "Rounded ratios of the reported female and male 50th-percentile measurements. The surface landmarks approximate modeled joint centers. The tolerances are design bands for the default build.",
+    "proportions": [
+      {
+        "measure": "Forearm length divided by upper-arm length",
+        "landmarks": "Elbow center to wrist center divided by shoulder center to elbow center.",
+        "target": 0.79,
+        "tolerance": 0.05
+      },
+      {
+        "measure": "Hand length divided by upper-arm length",
+        "landmarks": "Wrist center to middle fingertip with fingers extended, measured along the hand's long axis and divided by shoulder center to elbow center. Applies to the reference hand tip.",
+        "target": 0.58,
+        "tolerance": 0.04
+      },
+      {
+        "measure": "Palm breadth divided by hand length",
+        "landmarks": "Width across the metacarpal heads, excluding the thumb, divided by wrist-to-middle-fingertip length with fingers extended. Applies to the reference hand tip.",
+        "target": 0.44,
+        "tolerance": 0.04
+      }
+    ],
+    "rest_pose": {
+      "front": "The upper arm hangs at the side. The forearm and wrist stay close to the shoulder's vertical line with room for the hand to clear the thigh.",
+      "side": "The shoulder seats in the upper lateral trunk. The elbow is relaxed with a small forward bend; the forearm hangs below it and projects slightly forward.",
+      "top": "The forearm's bend is chiefly fore–aft. The separate hand seats at the wrist with its palm toward the thigh and thumb toward the front."
+    },
+    "control_invariants": [
+      "Uniform size preserves the arm's proportions and socket orientation.",
+      "The arm ends at its wrist socket. The hand attaches as its own part with its local forward direction and palm normal aligned to the socket.",
+      "Digit count and curl belong to the hand. Their changes preserve the wrist seat and the orientation of the palm.",
+      "For a knuckle-walking hand, the backs of the middle phalanges of the supporting fingers meet the floor. Check the index, middle, and ring fingers on a flat plane with the wrist seated in its load-bearing pose and the thumb and fingertips clear."
+    ],
+    "modeling_limits": "A fused shoulder transition may soften the contour. The shoulder pivot lies a quarter of the root radius lateral to the ribcage surface, within the deltoid. Judge the seated joint and visible shoulder shape on a neutral host. Record any persistent wrist seam separately from orientation.",
+    "reference_views": "research/phase_e/views/01.jpg",
+    "default_proportions": [
+      {
+        "metric": "span 2/span 1",
+        "min": 0.74,
+        "max": 0.84,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Elbow center to wrist center divided by shoulder center to elbow center. Default rig joint centers approximate reference bone lengths."
+      },
+      {
+        "metric": "extended hand length/upper arm",
+        "min": 0.54,
+        "max": 0.62,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Reference default hand measured with extended fingers from wrist to longest fingertip."
+      },
+      {
+        "metric": "extended palm breadth/hand length",
+        "min": 0.4,
+        "max": 0.48,
+        "basis": "2012 Anthropometric Survey of U.S. Army Personnel, NATICK/TR-15/007. Breadth at metacarpal heads excluding the thumb on the reference hand."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Shoulder-elbow-wrist arm ending in a hand (ape arm, frog forelimb).",
+  "search_terms": "grasping arm forearm elbow forelimb",
+  "function": "grasp",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.73,
+      "theta": 0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "claws",
+      "crustacean_tail_fan",
+      "hand_basic",
+      "hand_pincer",
+      "horseshoe_crab_telson_spike",
+      "lamellar_climbing_digit",
+      "opposed_toe_bundles",
+      "pincer_crescent",
+      "stinger",
+      "suspensory_hook_manus",
+      "tail_fin_heterocercal",
+      "toad_stellate_digit_organs",
+      "wyvern_tail_spade"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "Shoulder girdle, the scapula and the lateral thoracic wall. The root sits under the upper trunk mesh at the shoulder joint.",
+        "Distal forearm, the wrist. Knuckle-walking digits are flexed and rest on the dorsal middle phalanges, so the mesh contact is at the knuckle region."
+      ]
+    },
+    "pivot_inset_in_root_radii": -0.25
+  },
+  "capability": "hand",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole arm and hand uniformly.",
+      "at_min": "Scale 0.4: a small arm, 40 percent of the default size in every direction.",
+      "at_max": "Scale 3.0: a large arm, three times the default size in every direction."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.052, -0.294, -0.01],
+      [0.042, -0.228, 0.042]
+    ],
+    "radii": [0.064, 0.037, 0.035],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "shoulder",
+        "type": "ball",
+        "range_deg": [-90, 150]
+      },
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "range_deg": [0, 150]
+      },
+      {
+        "name": "wrist",
+        "type": "hinge",
+        "range_deg": [-70, 70]
+      }
+    ]
+  },
+  "motion": {
+    "role": "arm",
+    "root": {
+      "name": "shoulder",
+      "type": "ball",
+      "range_deg": [-90, 150]
+    },
+    "joints": [
+      {
+        "name": "elbow",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 12.2,
+        "bend_axis": [-0.984, -0.1752, 0.0331],
+        "bend_deg": [0, 150]
+      }
+    ],
+    "socket": {
+      "kind": "hand",
+      "joint": "wrist",
+      "forward": [0, -1, 0],
+      "normal": [-1, 0, 0],
+      "default_tip": "hand_basic"
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [130]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "arm_hydrostatic",
+    "leg_plantigrade"
+  ],
+  "differs": "A shoulder, elbow hinge and wrist position a separately mounted hand. The upper arm and forearm provide two lever segments for reaching.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_manipulation.py:109 (arm_grasping)",
+  "limits": [
+    "Finger count, curl and knuckle support are hand controls."
+  ]
+}

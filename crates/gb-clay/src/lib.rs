@@ -1,0 +1,9 @@
+//! Signed-distance clay: primitives, smooth-union field sampling, surface nets,
+//! Taubin smoothing and triangulation.
+pub mod prim;
+pub mod field;
+pub mod mesh;
+
+pub use prim::{Prim, Shape, Ring, Owner, BoneWeights, Bounds};
+pub use field::{Grid, smin, primitive_bounds, OUTSIDE};
+pub use mesh::{surface_nets, quad_adjacency, taubin, triangulate, signed_volume, mesh_field, ClayMesh};

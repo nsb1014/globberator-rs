@@ -1,0 +1,79 @@
+{
+  "id": "vascular_flank_filaments",
+  "purpose": "A patch of many small tapered filaments on the flank skin, for a dense skirt of simple filaments. Pick it over tentacle_fringe or paired_branchial_plumes when the feature is a skin patch rather than a fringe or plume.",
+  "spec_card": {
+    "reference_anatomy": "A patch of separately rooted small flanking filaments spread over skin.",
+    "measurement_basis": "The catalog identifies Hairy frog (Trichobatrachus robustus) as an anatomical exemplar.",
+    "rest_pose": {
+      "top": "Top shows numerous short projections distributed over an oval field. Side and front show their low reach relative to the carrier surface."
+    },
+    "control_invariants": [
+      "Fit to a curved flank and count exposed rooted filaments. Measure reach-to-patch-width across its control range."
+    ],
+    "modeling_limits": "Filament tips are fine and hard to see at the smallest size.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.035,
+        "max": 0.65,
+        "basis": "Functional design band. Short papillae project from a broader frog flank surface. The integrated patch should retain a low rather than shrub-like profile. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Tapered outer skin papillae on a curved local flank patch.",
+  "search_terms": "vascular flank filaments",
+  "function": "breathe",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.3,
+      "theta": 20.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole patch uniformly.",
+      "at_min": "Small patch with fine filaments.",
+      "at_max": "Large patch with longer filaments."
+    },
+    "reach": {
+      "min": 0.55,
+      "max": 1.3,
+      "default": 1.0,
+      "changes": "Sets how far each filament extends from the skin.",
+      "at_min": "Short, stubby filaments close to the skin.",
+      "at_max": "Long filaments that lean and curl further out."
+    }
+  },
+  "closest": [
+    "tentacle_fringe",
+    "paired_branchial_plumes"
+  ],
+  "differs": "A dense skirt of simple filaments arises from the flank and hindlimb skin with distributed roots.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/reptiles.py:366 (vascular_flank_filaments)",
+  "limits": [
+    "Filament tips are fine and hard to see at the smallest size."
+  ]
+}

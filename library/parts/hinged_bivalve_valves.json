@@ -1,0 +1,78 @@
+{
+  "id": "hinged_bivalve_valves",
+  "purpose": "A pair of cupped scallop-style valves that meet at a shared dorsal hinge and can open. Pick it when the body needs a bivalve pair that opens, rather than the single domed, shield or plated forms listed in closest.",
+  "spec_card": {
+    "reference_anatomy": "bivalve mantle/body side",
+    "measurement_basis": "The catalog identifies Great scallop (Pecten maximus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Two opposing shell valves are visibly separated by a hinge/gap in front and side views; bounds 0.1070 x 0.0448 x 0.0981."
+    },
+    "control_invariants": [
+      "Open/close the hinge and verify valve edges meet without interpenetration."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/16.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.1,
+        "max": 1.0,
+        "basis": "Functional design band. A pair of valves enclosing a mantle cavity forms a shell broader in plane than deep at ordinary gape. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired scallop valves with a shared hinge, auricles and unequal depth.",
+  "search_terms": "opposed auriculate fan shells with an unequal bowl depth",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole valve pair uniformly.",
+      "at_min": "A small pair, about two-thirds of the default width, with the valves nearly closed.",
+      "at_max": "A large pair, about 1.5 times the default width, with the same proportions."
+    },
+    "gape": {
+      "min": 0.0,
+      "max": 95.0,
+      "default": 15.0,
+      "changes": "Swings the flat upper valve about the dorsal hinge, opening the pair.",
+      "at_min": "Valves lie closed, one on the other, as a flat lens.",
+      "at_max": "The flat upper valve swings up and away, leaving the cupped lower valve open below it."
+    }
+  },
+  "closest": [
+    "shell",
+    "carapace",
+    "chiton_valved_dorsum"
+  ],
+  "differs": "Two cupped valves face one another and rotate around a shared dorsal line, with an opposing closure rim and hinge ears.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:653 (hinged_bivalve_valves)",
+  "limits": []
+}

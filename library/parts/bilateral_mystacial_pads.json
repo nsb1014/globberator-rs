@@ -1,0 +1,87 @@
+{
+  "id": "bilateral_mystacial_pads",
+  "purpose": "Two flat, oval whisker beds either side of a midline furrow, with dimpled follicle seats. Pick it for a muzzle with whisker pads; use whiskers for a raised fan of fibres.",
+  "spec_card": {
+    "reference_anatomy": "paired mystacial whisker pads",
+    "measurement_basis": "The catalog identifies Felis catus as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows two oval lobes separated by a medial furrow with staggered follicle dimples; side/top confirm shallow relief and bilateral continuity."
+    },
+    "control_invariants": [
+      "Check pads straddle muzzle symmetrically and remain shallow; model bounds 0.223 x 0.128 x 0.093, width/height ~2.40 (model ratio only, not sourced cat anatomy)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.3,
+        "max": 4.0,
+        "basis": "Functional design band. Two side-by-side whisker beds should be broader across both cheeks than their common height; keep enough vertical room for multiple follicle rows. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Paired cat whisker beds with a shallow midline furrow and staggered follicle seats.",
+  "search_terms": "continuous shallow cheek seat with paired lobes and staggered ostia",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.85,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole pair of pads, width and height together.",
+      "at_min": "Two small ovals, under half the default width.",
+      "at_max": "Two large ovals, about one and a half times the default width."
+    },
+    "fullness": {
+      "min": 0.74,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Raises the lobe of each pad slightly above the surface.",
+      "at_min": "The lobes sit flatter, closer to the surface.",
+      "at_max": "The lobes rise slightly higher, giving a fuller pad."
+    },
+    "relief": {
+      "min": 0.4,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Sets how deep the follicle dimples sit in each pad.",
+      "at_min": "The follicle dimples are shallow and less distinct.",
+      "at_max": "The follicle dimples are deeper and more distinct."
+    }
+  },
+  "closest": [
+    "whiskers"
+  ],
+  "differs": "The whiskers family emits a unilateral boss with an upright fan of fibres. The generic muzzle has subdued cheek swellings. The draft uses one broad attachment seat and two short lobe fields with integrated follicle dimples and a medial furrow.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:408 (bilateral_mystacial_pads)",
+  "limits": [
+    "The pads are shallow and flat-topped; they add little height to the face.",
+    "fullness changes are subtle in the renders."
+  ]
+}

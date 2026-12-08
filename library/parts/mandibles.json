@@ -1,0 +1,104 @@
+{
+  "id": "mandibles",
+  "purpose": "Paired jaws that close sideways, for gripping and cutting food. Use for insect or arachnid-style biting jaws; curl and tines set the shape.",
+  "spec_card": {
+    "reference_anatomy": "paired sideways-closing curved cutting jaws with inner tine",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "top": "Top shows one crescent blade with an inner spur and rounded base. Its paired working position depends on the host placement."
+    },
+    "control_invariants": [
+      "Mount a mirrored pair at the mouth margin. Measure the meeting gap and inner spur clearance at the gape limits."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. A single grasping mandible projects forward from its joint. Include the medial tines, while keeping their lateral envelope below the blade reach. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Sideways-closing jaw: one curved blade with up to three inner tines and an optional pincer spur (beetle mandibles, chelicerae).",
+  "search_terms": "mandibles",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.93,
+      "theta": -63.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.915,
+      "overlap": [
+        "head front, x 0.00-0.12, z 0.36-0.44",
+        "Anterior ventral margin of the prosoma, at the midline-adjacent socket."
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole jaw pair uniformly.",
+      "at_min": "A small hooked pincer, about 40 percent of the default size.",
+      "at_max": "A large jaw, about three times the default size, with a long tapered tip."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.5,
+      "default": 0.7,
+      "changes": "Sets how sharply the jaw curls. Low values hook the tip back; high values straighten the jaw.",
+      "at_min": "The jaw forms a tight hook, with the tip turned back and down.",
+      "at_max": "The jaw runs nearly straight out from the head as a long, tapering spike."
+    },
+    "tines": {
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "whole_numbers": true,
+      "changes": "Sets the count of small tines on the inner edge of the jaw: 0 none, 1 one (default), 2 two, 3 three.",
+      "at_min": "No tines; the jaw is a single smooth hook.",
+      "at_max": "Three short spurs along the inner edge, spaced along the jaw."
+    },
+    "chelate": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Adds a pincer spur near the tip of the jaw blade.",
+      "at_min": "0: no spur; a single curved blade.",
+      "at_max": "1: a pointed spur near the tip forms a small pincer with the blade."
+    }
+  },
+  "closest": [
+    "jaws_toothed",
+    "vertical_fang_chelicera"
+  ],
+  "differs": "A curved jaw blade closes sideways with its opposite number. Inner tines and an optional spur provide lateral gripping edges.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_feeding.py:294 (mandibles)",
+  "limits": [
+    "Tines are small spurs; they do not read as large branches even at maximum."
+  ]
+}

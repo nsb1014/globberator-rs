@@ -1,0 +1,80 @@
+{
+  "id": "interlocking_feather_vane_patch",
+  "purpose": "A small vane patch in which adjacent barbs hook together across a seam. Pick it over wing_feathered or tail_feather_fan when only a seam patch is needed, not a full feather outline.",
+  "spec_card": {
+    "reference_anatomy": "Vane patch with complementary hooks and rails between adjacent barbs.",
+    "measurement_basis": "The catalog identifies Rock pigeon (Columba livia) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Tiny opposed barb rows form a closed hooked seam/loop in front; side and top retain thin paired rails. Measured mesh extents (x,y,z)=[0.0129, 0.0026, 0.0407]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "The patch is two thin rows of barbs; from the front it reads as a thin loop, not a full feather. Feather outline and overlap are not shown; only the hooked seam is modelled.",
+    "reference_views": "research/phase_e/views/18.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.01,
+        "max": 0.35,
+        "basis": "Functional design band. Hooks join vanes in a low feather sheet. Their rise and substrate thickness occupy only a fraction of the patch length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Vane patch with complementary hooks and rails between adjacent barbs.",
+  "search_terms": "interlocking feather vane patch",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole patch uniformly.",
+      "at_min": "Very small patch, about 0.45 times the default size.",
+      "at_max": "Large patch, about twice the default size."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.1,
+      "changes": "Widens the gap between the two barb rows and lifts the hooks away from their partners.",
+      "at_min": "Hooks sit closed against the opposite row in a tight seam.",
+      "at_max": "Hooks curl away from the opposite row and the two rows are clearly separated."
+    }
+  },
+  "closest": [
+    "wing_feathered",
+    "tail_feather_fan"
+  ],
+  "differs": "Opposing barbule edges mate via visible hooks across the gap between adjacent barbs, producing a reversible seam inside one feather. Feather outlines and row overlap do not capture this interface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:1050 (interlocking_feather_vane_patch)",
+  "limits": [
+    "The patch is two thin rows of barbs; from the front it reads as a thin loop, not a full feather.",
+    "Feather outline and overlap are not shown; only the hooked seam is modelled."
+  ]
+}

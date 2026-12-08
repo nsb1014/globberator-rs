@@ -1,0 +1,90 @@
+{
+  "id": "ventral_protrusible_suction_mouth",
+  "purpose": "A mouth on the underside of the head, carried on a tubular collar that ends in a flared oral lip ring. Choose it over the closest parts when the mouth sits under the head with a flared lip ring at its end.",
+  "spec_card": {
+    "reference_anatomy": "Elliptical ventral mouth with a protruding collar.",
+    "measurement_basis": "The catalog identifies White sturgeon (Acipenser transmontanus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front shows a flared terminal rim. Side shows the protruding curved collar and its continuous transition into the lip."
+    },
+    "control_invariants": [
+      "Mount below a neutral head. Measure rim diameter, clearance and collar projection at neutral and extreme reach."
+    ],
+    "modeling_limits": "Reach between 0.82 and 1.0 looks nearly the same. At reach 0 the collar folds into a flat brim that hangs out below the mouth. flare changes only the base and lip width, and the effect is small.",
+    "reference_views": "research/phase_e/views/40.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 1,
+        "max": 4,
+        "basis": "Functional design target. The ventral sturgeon mouth is transversely expanded. The side-to-side span of the lip ring should exceed the forward span of the mounted lip and carrier module. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Elliptical ventral mouth with a protruding collar.",
+  "search_terms": "ventral oral collar with flared tube",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.95,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole mouth.",
+      "at_min": "A small mouth with a short collar.",
+      "at_max": "A large mouth, with a taller collar and a wider base."
+    },
+    "reach": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.82,
+      "changes": "Lengthens the collar tube that carries the mouth outward.",
+      "at_min": "A short, mostly flat ring with a broad brim sticking out below the head.",
+      "at_max": "A longer tube with a narrower neck, ending in the same flared lip ring."
+    },
+    "flare": {
+      "min": 0.78,
+      "max": 1.2,
+      "default": 1.0,
+      "changes": "Widens the flared base and lip ring of the collar.",
+      "at_min": "A narrower lip ring and base.",
+      "at_max": "A wider lip ring that flares out more at the base."
+    }
+  },
+  "closest": [
+    "mouth_trunk",
+    "seahorse_suction_snout",
+    "mouth_wide"
+  ],
+  "differs": "A ventral, initially tucked mouth emerges below the rostrum on a short protrusible linkage with a flexible collar and a downward-facing lip opening.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:862 (ventral_protrusible_suction_mouth)",
+  "limits": [
+    "Reach between 0.82 and 1.0 looks nearly the same.",
+    "At reach 0 the collar folds into a flat brim that hangs out below the mouth.",
+    "flare changes only the base and lip width, and the effect is small."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "seahorse_coronet",
+  "purpose": "A compact bony column with a blunt, ridged crown for the top of the skull. Its broad seat tapers into a short flared crest.",
+  "spec_card": {
+    "reference_anatomy": "Dwarf seahorse (Hippocampus zosterae), blunt cranial coronet.",
+    "measurement_basis": "One CC0 skeleton photograph, 494 × 720 pixels. Estimated projected crown height 50 px, seat chord 69 px and head length 289 px. The absolute design bands allow for ambiguous roof contacts, obliquity and a simplified neutral head.",
+    "rest_pose": {
+      "front": "The broad seat tapers into a short column. A dorsal oblique view shows the slightly flared, undulating rim around a shallow crown depression."
+    },
+    "control_invariants": [
+      "At default height the crown rises about 0.17 head lengths above a neutral skull roof. Changing height preserves the broad seat."
+    ],
+    "modeling_limits": "The reference is an oblique view of a single skeleton with indeterminate life stage. Surface detail and variation across specimens are unmeasured.",
+    "reference_sources": [
+      {
+        "title": "Dadriaen, dwarf seahorse skeleton, 2016 (CC0)",
+        "url": "https://commons.wikimedia.org/wiki/File:Hippocampus_zosterae_skeleton.jpg",
+        "measurements": [
+          "Oblique side-view crown height perpendicular to the roof chord, projected roof chord, projected snout-tip to rear-skull length."
+        ]
+      }
+    ],
+    "proportions": [
+      {
+        "measure": "Exposed crown height divided by head length",
+        "landmarks": "Crown tip to local dorsal roof line, normal to the roof; snout tip to rear skull in side view.",
+        "target": 0.17,
+        "tolerance": 0.04
+      },
+      {
+        "measure": "Fore–aft coronet seat chord divided by head length",
+        "landmarks": "Distance between visible contacts with the roof, divided by the same projected head length.",
+        "target": 0.24,
+        "tolerance": 0.05
+      }
+    ],
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "exposed_height/head_length",
+        "min": 0.13,
+        "max": 0.21,
+        "basis": "Reference-informed default band. Phase D projected dwarf-seahorse skeleton height/head length 0.17 ±0.04. Height is measured above the neutral roof from the default crest's highest vertex. https://commons.wikimedia.org/wiki/File:Hippocampus_zosterae_skeleton.jpg",
+        "definition": "Highest Y above the roof at the mount divided by the 0.51-unit projected head length of the dorsal ellipsoid fixture in research/phase_d/sensory."
+      },
+      {
+        "metric": "roof_seat_chord/head_length",
+        "min": 0.19,
+        "max": 0.29,
+        "basis": "Specimen-informed default band. Projected roof seat of the CC0 dwarf-seahorse skeleton spans 0.24 ±0.05 head lengths. https://commons.wikimedia.org/wiki/File:Hippocampus_zosterae_skeleton.jpg",
+        "definition": "In the Phase D mounted side-view fixture, the sagittal chord across the crown at local roof height divided by 0.51 head length."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Compact median cranial column with a blunt dwarf-seahorse crown.",
+  "search_terms": "knobbed cranial column",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole coronet.",
+      "at_min": "Small coronet, a short column on a small bulb.",
+      "at_max": "Large coronet, a tall column on a wide lower bulb."
+    },
+    "height": {
+      "min": 0.75,
+      "max": 1.3,
+      "default": 1,
+      "changes": "Stretches the column upward, making the crown higher above the bulb.",
+      "at_min": "Short column; the crown sits close to the bulb.",
+      "at_max": "Tall, narrow column with the crown well above the bulb."
+    },
+    "lean": {
+      "min": -0.15,
+      "max": 0.24,
+      "default": 0.03,
+      "changes": "Tilts the crown fore–aft around its broad seat.",
+      "at_min": "The upper column stands more upright in side view.",
+      "at_max": "The upper column inclines farther toward the rear."
+    }
+  },
+  "closest": [
+    "crest_dorsal"
+  ],
+  "differs": "One high compact cranial column ends in a knob or crown; the closest crest is a longitudinal ridge.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:27 (seahorse_coronet)",
+  "limits": [
+    "The reference is an oblique view of a single skeleton with indeterminate life stage. Surface detail and variation across specimens are unmeasured."
+  ]
+}

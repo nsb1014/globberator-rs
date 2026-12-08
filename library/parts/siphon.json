@@ -1,0 +1,86 @@
+{
+  "id": "siphon",
+  "purpose": "A short, muscular funnel on a rounded base beside the head that aims a water jet. Pick it for a jet funnel whose direction can be set.",
+  "spec_card": {
+    "reference_anatomy": "Short muscular cephalopod funnel beside the head/mantle junction for directed water jetting.",
+    "measurement_basis": "Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "front": "Side shows the rounded base and tubular funnel with an open mouth; top shows the funnel's aim and base; front still reads as a funnel, though high aim would hide the opening as the metadata warns."
+    },
+    "control_invariants": [
+      "Sweep aim_deg 0/30/90 and measure mouth visibility and base overlap at the ventral mantle junction in side/front views."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.04,
+        "max": 0.8,
+        "basis": "Functional design band for Short muscular cephalopod funnel beside the head/mantle junction for directed water jetting. A projecting branch, stalk, funnel or sleeve must expose an axis beyond the proximal seat. Expanded ends, bristles and rims add crosswise bulk."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Short muscular funnel beside the head that aims a water jet.",
+  "search_terms": "siphon",
+  "function": "swim",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.74,
+      "theta": 90.0
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.0,
+      "overlap": [
+        "ventral mantle wall at the head-mantle junction"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole siphon: rounded base and funnel.",
+      "at_min": "Small base with a short, narrow funnel.",
+      "at_max": "Large base with a wide, long funnel."
+    },
+    "aim_deg": {
+      "min": 0,
+      "max": 90,
+      "default": 30,
+      "whole_numbers": true,
+      "changes": "Angle in degrees that turns the funnel tube away from the base.",
+      "at_min": "0 degrees: the funnel runs straight out, low and to the rear of the base.",
+      "at_max": "90 degrees: the funnel curves up and its opening faces up and away."
+    }
+  },
+  "closest": [
+    "staggered_ascidian_siphon_pair",
+    "stalked_jet_nectophore"
+  ],
+  "differs": "A short muscular funnel beside the head aims the excurrent jet through its free end. A single outlet can be oriented independently.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:679 (siphon)",
+  "limits": [
+    "At aim_deg 90 the opening faces up and away, so it is hidden in the front view."
+  ]
+}

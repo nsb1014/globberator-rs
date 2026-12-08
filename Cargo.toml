@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/nsb1014/globberator-rs"
+
+[workspace.dependencies]
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+rayon = "1.10"
+anyhow = "1"
+flate2 = "1"
+png = "0.17"
+meshopt = "0.6"
+xatlas-rs-v2 = "0.1.4"
+mikktspace = "0.3"
+gb-core = { path = "crates/gb-core" }
+gb-clay = { path = "crates/gb-clay" }
+gb-parts = { path = "crates/gb-parts" }
+gb-rig = { path = "crates/gb-rig" }
+gb-motion = { path = "crates/gb-motion" }
+gb-game = { path = "crates/gb-game" }
+gb-gltf = { path = "crates/gb-gltf" }
+gb-render = { path = "crates/gb-render" }
+gb-tools = { path = "crates/gb-tools" }
+
+[profile.release]
+debug = 1
+
+[profile.dev]
+opt-level = 2
+
+[profile.test]
+opt-level = 3

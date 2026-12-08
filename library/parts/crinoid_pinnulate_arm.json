@@ -1,0 +1,79 @@
+{
+  "id": "crinoid_pinnulate_arm",
+  "purpose": "A segmented feeding arm with alternating side pinnules along a groove. Pick it over the listed alternatives when the arm needs a jointed axis with two rows of separate side pinnules.",
+  "spec_card": {
+    "reference_anatomy": "segmented arm with alternating side pinnules and food groove",
+    "measurement_basis": "The catalog identifies Rosy feather star (Antedon bifida) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top shows a central segmented axis with two alternating rows of many separate pinnules; side shows the shallow grooved axis; front confirms pinnules project laterally. Axis span is 0.131 with width about 0.065, a slender arm carrying distinct branches."
+    },
+    "control_invariants": [
+      "Host-fit check: at u=0.5, theta=90, ensure axis root is seated while both pinnule rows remain exposed; check curl=0 still preserves a straight axis."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The lateral pinnules border a long low segment. Its dorsoventral thickness must stay below half the length of the represented arm section. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "A crinoid arm segment with alternating pinnules and a shallow open food groove.",
+  "search_terms": "segmented open-groove feeding arm with alternate pinnules",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole arm uniformly.",
+      "at_min": "Smaller arm, about 0.65 times default size.",
+      "at_max": "Larger arm, about 1.5 times default size."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.36,
+      "changes": "Bends the arm along its length so the outer part arches up.",
+      "at_min": "Arm is straight, with pinnules in a flat row on either side.",
+      "at_max": "Arm is strongly bent, with the outer part arching up and pinnules tilted out of the plane."
+    }
+  },
+  "closest": [
+    "arm_hydrostatic",
+    "sabellid_radiolar_crown",
+    "sea_star_rayed_core"
+  ],
+  "differs": "A jointed axis carries two rows of separately seated side pinnules with surface collecting grooves leading to the arm groove.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1105 (crinoid_pinnulate_arm)",
+  "limits": [
+    "The arm is thin, so the pinnules read as fine detail only at larger sizes."
+  ]
+}

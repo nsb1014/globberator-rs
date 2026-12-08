@@ -1,0 +1,83 @@
+{
+  "id": "bat_hindfoot",
+  "purpose": "A small oval heel with five thin curved toes that hang down from the end of a bat hindlimb. Use it for a bat-style hind foot that hangs from the limb.",
+  "spec_card": {
+    "reference_anatomy": "A compact bat hindfoot with five independently hooked toes on a shared heel.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3996600/"
+      }
+    ],
+    "measurement_basis": "Fit a hind ankle in a hanging posture and compare hook and heel landmarks with a documented adult bat foot.",
+    "rest_pose": {
+      "default_shape": "A compact bat hindfoot with five independently hooked toes on a shared heel."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for A compact bat hindfoot with five independently hooked toes on a shared heel. A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Small bat foot with five curled toes.",
+  "search_terms": "bat hind foot toes",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.02,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.5,
+      "default": 1,
+      "changes": "Scales the heel and all five toes uniformly.",
+      "at_min": "A small heel about 60 percent of the default size, with short toes.",
+      "at_max": "A heel about 1.5 times the default size, with longer toes."
+    }
+  },
+  "closest": [
+    "suspensory_hook_manus",
+    "talons"
+  ],
+  "differs": "Five close-set curled toes form a small hanging foot. All five hooks point around the support from the same end of the foot.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/pilots.py:176 (bat_hindfoot)",
+  "limits": [
+    "The toes are single curved shapes with no separate joints.",
+    "The foot is small relative to the limb; it reads as a claw cluster rather than a full foot."
+  ]
+}

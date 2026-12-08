@@ -1,0 +1,202 @@
+{
+  "id": "pincer_limb",
+  "purpose": "A full jointed arm that ends in a claw with a fixed finger and a hinged finger. Use it for a whole claw-bearing arm; the arm has a shoulder, a wrist and a pincer joint.",
+  "spec_card": {
+    "reference_anatomy": "A crab cheliped with proximal arm segments, a carpus, and a chela with opposing fixed and movable fingers.",
+    "reference_sources": [
+      {
+        "title": "Anatomy of the post-larval blue crab",
+        "url": "https://repository.library.noaa.gov/view/noaa/46687/noaa_46687_DS1.pdf#page=86"
+      },
+      {
+        "title": "First record of Austruca albimana and Tirmilyra concinnus from India",
+        "url": "https://doi.org/10.1007/s44289-024-00013-w"
+      }
+    ],
+    "measurement_basis": "Austruca albimana provides a large-chela finger-to-palm reference. Measure in the oblique grasp plane. Bulk and left–right asymmetry change section breadth while the moving and fixed finger continue to meet around the same hinge.",
+    "rest_pose": {
+      "front": "The arm leaves its lateral host with distinct cuticular sections.",
+      "side": "The carpus separates the proximal arm from the widening chela.",
+      "top": "The opposing fingers and their junction read clearly, including from a slightly open reference pose."
+    },
+    "control_invariants": [
+      "Claw bulk and asymmetry preserve the opening plane and the carpus seat. Each claw retains a fixed and a movable finger."
+    ],
+    "proportions": [
+      {
+        "measure": "Dactylus over palm length",
+        "landmarks": "Moving pivot to terminal dactyl tip divided by carpus-to-pivot distance.",
+        "target": 1.35,
+        "tolerance": 0.15
+      }
+    ],
+    "reference_views": "research/phase_e/views/27.jpg",
+    "default_proportions": [
+      {
+        "metric": "dactylus/palm",
+        "min": 1.2,
+        "max": 1.5,
+        "basis": "First record of Austruca albimana and Tirmilyra concinnus from India. Greatest distance to moving finger skin from the jaw pivot, divided by carpus-to-pivot distance."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Jointed arm ending in a chela: a fixed finger and a hinged finger.",
+  "search_terms": "pincer limb",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.72,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.4,
+      "overlap": [
+        "Anterolateral margin of the carapace, the first pereiopod socket (coxa and ischium region), overlapping about 6 mm into the core.",
+        "Lateral-anterior corner of the prosoma, at the coxal articulation of leg pair 1 region; extend into the prosomal shell about 4.5 mm so the coxa is seated inside the rigid carapace."
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "grasp",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall scale of the limb and claw; the shape stays the same.",
+      "at_min": "Small limb and claw, same shape.",
+      "at_max": "Large limb and claw, same shape."
+    },
+    "claw_bulk": {
+      "min": 0.5,
+      "max": 2.5,
+      "default": 1.2,
+      "changes": "Thickness of the claw body and fingers.",
+      "at_min": "Slim claw on a slim arm end.",
+      "at_max": "Very large, rounded claw body, much wider than the arm."
+    },
+    "asymmetry": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Extra width added to the claw on one side.",
+      "at_min": "No visible change from the default.",
+      "at_max": "Claw body is broader in the front view."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.133, 0.074, 0.008],
+      [0.146, -0.107, 0.012],
+      [0.098, 0.027, 0.02],
+      [0.141, 0.014, 0.033]
+    ],
+    "radii": [0.045, 0.037, 0.034, 0.044, 0.071],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "ischium-body shoulder",
+        "type": "ball",
+        "range_deg": [-30, 30]
+      },
+      {
+        "name": "carpus (wrist)",
+        "type": "hinge",
+        "range_deg": [-60, 60]
+      },
+      {
+        "name": "propodus-dactyl pincer",
+        "type": "hinge",
+        "range_deg": [0, 45]
+      }
+    ]
+  },
+  "motion": {
+    "role": "claw",
+    "root": {
+      "name": "shoulder",
+      "type": "ball",
+      "range_deg": [-30, 30]
+    },
+    "hinges": {
+      "jaw": "grip"
+    },
+    "paired_asymmetry": true,
+    "joints": [
+      {
+        "name": "merus-carpus",
+        "type": "hinge",
+        "at": 1,
+        "rest_bend_deg": 65.2,
+        "bend_axis": [0.0695, -0.0171, -0.9974],
+        "bend_deg": [20, 120]
+      },
+      {
+        "name": "carpus-propodus",
+        "type": "hinge",
+        "at": 2,
+        "rest_bend_deg": 51.7,
+        "bend_axis": [-0.1672, -0.1183, 0.9788],
+        "bend_deg": [0, 110]
+      },
+      {
+        "name": "propodus",
+        "type": "hinge",
+        "at": 3,
+        "rest_bend_deg": 9.7,
+        "bend_axis": [0.2401, -0.1627, -0.957],
+        "bend_deg": [-30, 50]
+      }
+    ],
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [110, 100, 30]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "hinges": [
+    {
+      "name": "jaw",
+      "axis": [0.1133, -0.6179, 0.7781],
+      "angle": -26.0,
+      "default_pivot": [0.5658, -0.0354, 0.056],
+      "range_deg": [-26.0, 0]
+    }
+  ],
+  "closest": [
+    "hand_pincer",
+    "pincer_crescent"
+  ],
+  "differs": "The full jointed arm reaches from a body root to a chela. Its proximal walking-limb segments position the claw away from the trunk.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_manipulation.py:44 (pincer_limb)",
+  "limits": [
+    "asymmetry barely shows at its minimum, which equals the default.",
+    "At the maximum claw_bulk the claw body is far wider than the arm."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "bulge",
+  "purpose": "A soft, low mass that blends into the body, for a muscle, hump or belly. Use it to add bulk to the body surface. Most of the mass sits under the skin.",
+  "spec_card": {
+    "reference_anatomy": "A generic local soft-tissue mound with a broad blended surface transition.",
+    "measurement_basis": "A stylized or general-purpose target uses a neutral fixture and the stated form and control checks.",
+    "rest_pose": {
+      "front": "All views show a smooth low-ended oval mass. Its proportions are set by the three size controls and taper."
+    },
+    "control_invariants": [
+      "Fit on a neutral rounded surface and measure visible rise and seat overlap as the three size controls vary independently."
+    ],
+    "modeling_limits": "Rendered alone the whole mass shows; on a body most of it is buried by design. taper barely shows in renders (moves the surface at most 4.5% of the part's size).",
+    "reference_views": "research/phase_e/views/04.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.1,
+        "max": 0.85,
+        "basis": "Functional design band. A blended local mound needs positive relief and a broader footprint than its elevation at rest."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Soft muscle mass or hump that blends into the body (shoulders, haunches, chest, humps, bellies).",
+  "search_terms": "bulge",
+  "function": "bulk",
+  "construction": "metaball",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.62,
+      "theta": 20.0
+    }
+  },
+  "controls": {
+    "width": {
+      "min": 0.3,
+      "max": 4.0,
+      "default": 1.0,
+      "changes": "Widens the mass across the body.",
+      "at_min": "A thin, flat, disc-like mass.",
+      "at_max": "A broad, wide mass."
+    },
+    "height": {
+      "min": 0.3,
+      "max": 4.0,
+      "default": 1.0,
+      "changes": "Moves the mass outward from the surface.",
+      "at_min": "The mass sits lower and its visible bulk is slightly smaller.",
+      "at_max": "The mass sits farther out and its visible bulk is slightly larger."
+    },
+    "length": {
+      "min": 0.3,
+      "max": 4.0,
+      "default": 1.0,
+      "changes": "Stretches the mass along the length of the body.",
+      "at_min": "A short, round mass.",
+      "at_max": "A long, cigar-shaped mass that runs diagonally in the three-quarter view."
+    },
+    "taper": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Shifts the mass a small amount along the body's length.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 4.5% of the part's size from the default.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 4.5% of the part's size from the default."
+    }
+  },
+  "closest": [
+    "muzzle",
+    "supraorbital_ridge"
+  ],
+  "differs": "A featureless soft mound adds local volume wherever the host needs muscle, a hump or padding. It has no facial landmarks to align.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/body.py:263 (bulge)",
+  "limits": [
+    "Rendered alone the whole mass shows; on a body most of it is buried by design.",
+    "taper barely shows in renders (moves the surface at most 4.5% of the part's size)."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "foot_grasping",
+  "purpose": "A plantigrade foot with four toes and a big toe (hallux) that splays to grip. Pick it for a grasping, ape-like foot.",
+  "spec_card": {
+    "reference_anatomy": "An ape-like foot with four long toes and an opposing hallux beside a defined heel.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8793834/"
+      }
+    ],
+    "measurement_basis": "Fit to a neutral ankle and compare heel, midfoot, and hallux landmarks at the splay and curl extremes.",
+    "rest_pose": {
+      "default_shape": "An ape-like foot with four long toes and an opposing hallux beside a defined heel."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 2.0,
+        "basis": "Functional design band for An ape-like foot with four long toes and an opposing hallux beside a defined heel. A grasping or splayed footprint must have a meaningful transverse spread as well as reach along the toe axes. The design range allows angled rays, a rear hallux and opposed pairs."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Plantigrade ape foot with an opposable big toe.",
+  "search_terms": "ape foot grasping toes opposable big toe",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.344,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.4,
+      "overlap": [
+        "Distal shank and the ankle, where it meets the leg mesh."
+      ]
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.05,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the whole foot.",
+      "at_min": "A very small foot, far smaller than the default in the same frame.",
+      "at_max": "A large foot, several times the default width in the same frame."
+    },
+    "hallux_angle_deg": {
+      "min": 10,
+      "max": 60,
+      "default": 35,
+      "whole_numbers": true,
+      "changes": "Splay of the big toe away from the other toes.",
+      "at_min": "The big toe lies close beside the other toes, angled forward.",
+      "at_max": "The big toe sticks out sideways from the foot at a wide angle."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "changes": "Bend of the toes down at their joints.",
+      "at_min": "Toes lie nearly straight and extend forward.",
+      "at_max": "Toes bend down at the joints, so the tips angle toward the ground."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0016, -0.0737, -0.0969],
+      "sole": [-0.012, -0.0913, 0.1157],
+      "toe": [-0.0192, -0.075, 0.2047]
+    }
+  },
+  "closest": [
+    "hand_basic",
+    "foot_plantigrade"
+  ],
+  "differs": "An opposable hallux reaches across the other toes for a pedal grip. The foot retains a long plantar surface and a distinct heel.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_locomotion.py:282 (foot_grasping)",
+  "limits": [
+    "In these renders the foot reads as a hand-like form; the heel and arch from the code are not clearly visible.",
+    "The top of the part is a flat cylindrical cuff that joins the limb."
+  ]
+}

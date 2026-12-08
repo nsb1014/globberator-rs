@@ -1,0 +1,233 @@
+{
+  "id": "tail_flexible",
+  "purpose": "Long, continuous tapering tail for balance and steering. Use it for a smooth tail with no joints.",
+  "spec_card": {
+    "reference_anatomy": "A generalized smooth vertebrate tail. Use the tapered domestic-cat tail as a baseline for the slim default variant.",
+    "reference_sources": [
+      {
+        "title": "Balance in the cat and the anatomy of the caudal series",
+        "url": "https://www.sciencedirect.com/science/article/pii/S0166432897001010"
+      },
+      {
+        "title": "USDA Wildlife Services, Free-ranging and feral cats",
+        "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A101-PURL-gpo173402/pdf/GOVPUB-A101-PURL-gpo173402.pdf#page=13"
+      }
+    ],
+    "measurement_basis": "The domestic cat baseline uses average tail and body lengths of 30 and 46 cm. This is a neutral-host fitting ratio. Fur, lateral compression and individual tail length vary independently.",
+    "rest_pose": {
+      "front": "The centerline seats at the rear midline and narrows away from the body.",
+      "side": "The outer surface stays continuous through the default bend.",
+      "top": "The slim default is round in section. Compression belongs to the variant that calls for a flatter section."
+    },
+    "control_invariants": [
+      "Taper preserves a distinct base and tip. Brush changes the covering profile while compression changes the section without exposing the internal chain."
+    ],
+    "proportions": [
+      {
+        "measure": "Tail length over body length",
+        "landmarks": "Sacrum-to-tip arc length divided by head-and-body length. Set host size or recipe scale to evaluate this reference.",
+        "target": 0.65,
+        "tolerance": 0.12
+      }
+    ],
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle/greatest span",
+        "min": 0.015,
+        "max": 0.5,
+        "basis": "Functional design band for A generalized smooth vertebrate tail. Use the tapered domestic-cat tail as a baseline for the slim default variant. An elongated axial lever, appendage or blade extends several shaft widths from its insertion. This whole-part reach check includes the gentle resting curve."
+      },
+      {
+        "metric": "mounted tail/head-body length",
+        "min": 0.53,
+        "max": 0.77,
+        "basis": "USDA Wildlife Services, Free-ranging and feral cats. Domestic cat length reference: tail 30 cm, head and body 46 cm. Fit a size-one tail at recipe scale 0.35 to a fixed 46 cm longitudinal neutral host and compare its joint-chain arc to host length."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Tapering tail of many vertebrae used for balance and steering; bushy in foxes, slim in cats, long and compressed in iguanas.",
+  "search_terms": "tail flexible",
+  "function": "balance",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.407,
+      "theta": -90.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "claws",
+      "crustacean_tail_fan",
+      "hand_basic",
+      "hand_pincer",
+      "horseshoe_crab_telson_spike",
+      "lamellar_climbing_digit",
+      "opposed_toe_bundles",
+      "pincer_crescent",
+      "stinger",
+      "suspensory_hook_manus",
+      "tail_fin_heterocercal",
+      "toad_stellate_digit_organs",
+      "wyvern_tail_spade"
+    ],
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.75,
+      "overlap": [
+        "Posterior dorsal rump, the sacrum and caudal vertebrae at the back of the pelvis",
+        "Posterior-dorsal sacral end of the core, z -0.12 to -0.14"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole tail.",
+      "at_min": "Small, thin tail.",
+      "at_max": "Large, thick tail."
+    },
+    "taper": {
+      "min": 0.1,
+      "max": 1.0,
+      "default": 0.6,
+      "changes": "Sets tip thickness relative to the base.",
+      "at_min": "Tail narrows to a fine point at the tip.",
+      "at_max": "Tail stays thick to a blunt, rounded tip."
+    },
+    "brush": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Swells the middle of the tail into a fuller, bushy section.",
+      "at_min": "Same as the default: a slim, even tail.",
+      "at_max": "Middle of the tail swells into a thick, bushy section."
+    },
+    "compress": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Flattens the cross-section from round toward side-to-side.",
+      "at_min": "Same as the default: round cross-section.",
+      "at_max": "Flattened cross-section, seen as a thin blade from the front."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.012, -0.006, -0.14],
+      [0.026, -0.054, -0.16],
+      [0.016, -0.035, -0.17],
+      [-0.012, 0.043, -0.16],
+      [-0.028, 0.084, -0.17]
+    ],
+    "radii": [0.063, 0.058, 0.0529, 0.0479, 0.0428, 0.0378],
+    "motion": "tail",
+    "joints": [
+      {
+        "name": "tail base",
+        "type": "ball",
+        "range_deg": [-60, 60]
+      },
+      {
+        "name": "tail_mid",
+        "type": "ball",
+        "range_deg": [-40, 40]
+      },
+      {
+        "name": "autotomy_plane",
+        "type": "fixed",
+        "range_deg": [0, 0]
+      }
+    ]
+  },
+  "motion": {
+    "role": "tail",
+    "root": {
+      "name": "tail base",
+      "type": "ball",
+      "range_deg": [-60, 60]
+    },
+    "joints": [
+      {
+        "name": "base",
+        "type": "ball",
+        "at": 1,
+        "rest_bend_deg": 16.5,
+        "bend_axis": [-0.9652, -0.2515, -0.0719],
+        "bend_deg": [0, 35]
+      },
+      {
+        "name": "mid",
+        "type": "ball",
+        "at": 2,
+        "rest_bend_deg": 7.8,
+        "bend_axis": [0.8873, 0.461, -0.0114],
+        "bend_deg": [0, 35]
+      },
+      {
+        "name": "mid",
+        "type": "ball",
+        "at": 3,
+        "rest_bend_deg": 28.3,
+        "bend_axis": [0.9418, 0.3356, 0.0196],
+        "bend_deg": [0, 40]
+      },
+      {
+        "name": "tip",
+        "type": "ball",
+        "at": 4,
+        "rest_bend_deg": 12.0,
+        "bend_axis": [0.9287, 0.3697, 0.0297],
+        "bend_deg": [0, 40]
+      }
+    ],
+    "socket": {
+      "follow_segment": true,
+      "kind": "hand",
+      "joint": "terminal",
+      "forward": [0, 0, -1],
+      "normal": [0, -1, 0],
+      "default_tip": ""
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": "rest",
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "tail_segmented",
+    "seahorse_grasping_tail"
+  ],
+  "differs": "A continuous tapering vertebrate tail bends along its length for balance and steering, with a variable slender or bushy outline.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_locomotion.py:668 (tail_flexible)",
+  "limits": [
+    "The compress control changes only the cross-section; the path of the tail does not change."
+  ]
+}

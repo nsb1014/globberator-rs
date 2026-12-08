@@ -1,0 +1,95 @@
+{
+  "id": "ground_contact_pectoral_crutch",
+  "purpose": "A short, fleshy pectoral lever ending in a rayed fan that rests on a flat surface. Pick it over the listed alternatives when the fan must bear weight on the ground.",
+  "spec_card": {
+    "reference_anatomy": "Mudskipper-like short fleshy pectoral lever ending in a broad rayed fan that bears body weight on mud or a flat substrate.",
+    "measurement_basis": "The catalog names Great blue-spotted mudskipper (Boleophthalmus pectinirostris) as a reference exemplar. Default mesh bounds describe the build. Species proportions and mounted fit require the landmark check in the audit record.",
+    "rest_pose": {
+      "top": "The independent bulbous hinge/lever and flat fan distinguish it from a generic paired fin; however the fan renders as one continuous flat surface with no individually separated digits, matching the stated limit."
+    },
+    "control_invariants": [
+      "Ground-plane fit with body load axis: verify the distal fan is coplanar with the substrate and the proximal hinge remains elevated rather than sinking through it."
+    ],
+    "modeling_limits": "The isolated mesh shows default static form. Host seating, contact and articulation require separate fixture evidence.",
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for Great blue-spotted mudskipper (Boleophthalmus pectinirostris). The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Mudskipper pectoral lever with a separate distal hinge and ray-supported contact fan.",
+  "search_terms": "ground contact pectoral crutch",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.62,
+      "theta": -34.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole limb uniformly.",
+      "at_min": "Small limb, about 0.6 times default size.",
+      "at_max": "Large limb, about 1.6 times default size."
+    },
+    "recovery": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.08,
+      "changes": "Rotates the fan about its hinge, folding it from a broad disc into a narrow blade.",
+      "at_min": "Broad rayed fan lies flat at the end of the lever.",
+      "at_max": "Fan is folded into a narrow, blade-like shape trailing out from the lever end."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "contact_fan": "fin"
+    }
+  },
+  "hinges": [
+    {
+      "name": "contact_fan",
+      "axis": [0, 0, 1],
+      "angle": 37.0,
+      "default_pivot": [0.054, -0.047, -0.011],
+      "range_deg": [0, 37.0]
+    }
+  ],
+  "closest": [
+    "fin_paired",
+    "avian_swim_flipper",
+    "leg_sprawling"
+  ],
+  "differs": "A short, fleshy pectoral lever puts the distal ray fan onto a load-bearing contact plane, with the fin root and elbow-like bend turning independently.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1475 (ground_contact_pectoral_crutch)",
+  "limits": [
+    "Recovery from 0 to the default changes the fan very little.",
+    "The fan is one flat surface with no separate digits."
+  ]
+}

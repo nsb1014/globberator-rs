@@ -1,0 +1,89 @@
+{
+  "id": "recursive_basket_arm_fork",
+  "purpose": "One arm that forks repeatedly into thin branches with separately curling free ends. Pick it over the closest parts when the arm should split again and again with curling tips.",
+  "spec_card": {
+    "reference_anatomy": "repeatedly bifurcating arm with curling free ends",
+    "measurement_basis": "The catalog identifies Northern basket star (Gorgonocephalus arcticus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top exposes a trunk splitting into multiple Y branches with four free ends (226x210 px); front/side are thin profiles (226x32 and 210x32 px)."
+    },
+    "control_invariants": [
+      "Check curl extremes for branch self-intersection."
+    ],
+    "modeling_limits": "At curl 0 the branches lie straight and flat, so the arm reads as one line. Spread changes the branch angles only slightly in the renders. Curl above the default folds the branch ends back over the arm.",
+    "reference_views": "research/phase_e/views/29.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. A branching basket-star arm spreads over a broad collecting surface. Limit its out-of-plane depth to one third of its fore-aft reach for this fork module. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "One basket-star arm with shared skeletal bifurcations and four curling ends.",
+  "search_terms": "repeated Y-shaped arm bifurcations with independent free ends",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole arm and all its branches.",
+      "at_min": "Short arm with small branches.",
+      "at_max": "Long arm with thicker branches and a larger distal fork."
+    },
+    "spread": {
+      "min": 0.82,
+      "max": 1.43,
+      "default": 1.0,
+      "changes": "Sets the angle of the outer arm and the branches after each fork.",
+      "at_min": "Outer arm tip stays lower and flatter, close to the line of the arm.",
+      "at_max": "Outer arm tip angles upward; the forks open slightly wider."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.38,
+      "changes": "Sets how much the branch ends bend, hook and curl over the arm.",
+      "at_min": "Branch ends run straight out; the arm is a flat, straight line.",
+      "at_max": "Branch ends coil into tight hooks, and the arm bends and folds."
+    }
+  },
+  "closest": [
+    "oral_arms",
+    "sea_star_rayed_core",
+    "sabellid_radiolar_crown"
+  ],
+  "differs": "A skeletal arm divides repeatedly into separately curling daughter branches, preserving joints across each bifurcation.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1448 (recursive_basket_arm_fork)",
+  "limits": [
+    "At curl 0 the branches lie straight and flat, so the arm reads as one line.",
+    "Spread changes the branch angles only slightly in the renders.",
+    "Curl above the default folds the branch ends back over the arm."
+  ]
+}

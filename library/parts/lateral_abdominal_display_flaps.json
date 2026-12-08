@@ -1,0 +1,81 @@
+{
+  "id": "lateral_abdominal_display_flaps",
+  "purpose": "Paired thin flaps that spread from a raised abdominal plate into a broad display fan. Pick it over frill, tail_feather_fan or reptile_rib_patagium when the display is two side flaps on a central plate.",
+  "spec_card": {
+    "reference_anatomy": "Paired thin flaps wrap a raised abdominal display plate.",
+    "measurement_basis": "The catalog identifies Peacock spider (Maratus volans) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Three-lobed plate with bilateral broad lateral flaps is clear front; side/top show raised central plate and spread fan. Measured mesh extents (x,y,z)=[0.47, 0.2982, 0.1397]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "At spread 0 the flaps lie against the plate sides and show only as thin edges. The spread maximum equals the default, so the upper end adds no visible change.",
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.6,
+        "max": 3.0,
+        "basis": "Functional design band. A peacock spider fan presents a broad abdomen framed by lateral flaps; its front-facing panel has appreciable height and width. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired thin flaps wrap a raised abdominal display plate.",
+  "search_terms": "lateral abdominal display flaps",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "centre"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the central plate and both flaps together.",
+      "at_min": "Small plate with two narrow flaps, a compact shape.",
+      "at_max": "Large plate with broad flaps that fill much of the frame."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Fans the two side flaps out from the central plate, or folds them back against its sides.",
+      "at_min": "Flaps folded against the sides of the plate; only thin edges show outside it.",
+      "at_max": "No visible change from the default; the flaps stand out to each side in a broad fan."
+    }
+  },
+  "closest": [
+    "frill",
+    "tail_feather_fan",
+    "reptile_rib_patagium"
+  ],
+  "differs": "Bilateral soft side flaps spread from a raised central abdominal plate into a broad display fan, then wrap close against the abdominal sides.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1005 (lateral_abdominal_display_flaps)",
+  "limits": [
+    "At spread 0 the flaps lie against the plate sides and show only as thin edges.",
+    "The spread maximum equals the default, so the upper end adds no visible change."
+  ]
+}

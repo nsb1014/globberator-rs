@@ -1,0 +1,87 @@
+{
+  "id": "projectile_tongue_skeleton",
+  "purpose": "A tongue that is projected out on a long stalk and ends in a flat adhesive pad. Pick it when the tongue reaches well beyond the mouth. It is a projected tongue, not a tongue that stays inside the mouth.",
+  "spec_card": {
+    "reference_anatomy": "projected stalk ending in flat adhesive pad",
+    "measurement_basis": "The catalog identifies Ensatina (Ensatina eschscholtzii) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side shows a long tapered stalk terminating in a broad pad (300x58 px); front/top show pad-over-stalk alignment (50x58 and 50x300 px)."
+    },
+    "control_invariants": [
+      "Check retracted reach minimum for storage-section clearance."
+    ],
+    "modeling_limits": "Reach from the default 0.81 to the maximum 1.0 changes the stalk length only slightly.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.33,
+        "basis": "Functional design target. The projected stalk carries the adhesive pad out of the salamander mouth. At least three pad widths must fit along the deployed stalk and pad. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Ballistic tongue pad on an extended skeletal and soft-tissue tether.",
+  "search_terms": "skeletal projectile tether and broad pad",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole tongue assembly: stalk and terminal pad.",
+      "at_min": "Small assembly with a short, thin stalk and a small pad near the body.",
+      "at_max": "Large assembly with a long stalk and a wide pad far from the body."
+    },
+    "reach": {
+      "min": 0.03,
+      "max": 1.0,
+      "default": 0.81,
+      "changes": "Projects the stalk forward and moves the pad forward.",
+      "at_min": "Stalk short and folded, pad close to the head.",
+      "at_max": "Stalk fully projected, pad furthest forward. Close to the default in length."
+    },
+    "lift": {
+      "min": -0.38,
+      "max": 0.76,
+      "default": 0.28,
+      "changes": "Raises or lowers the pad and forward end of the stalk.",
+      "at_min": "Pad sits low, pointing down from the stalk.",
+      "at_max": "Pad sits high, raised above the stalk in the front view."
+    }
+  },
+  "closest": [
+    "tongue",
+    "odonate_prehensile_labium"
+  ],
+  "differs": "An internal tongue skeleton is carried out into a projected stalk ending in an expanded adhesive pad; a distinct oral storage section accommodates the retracted assembly.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1291 (projectile_tongue_skeleton)",
+  "limits": [
+    "Reach from the default 0.81 to the maximum 1.0 changes the stalk length only slightly."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "syndactyl_grooming_toes",
+  "purpose": "A pair of free grooming claws on digits enclosed in one shared sleeve, used as a limb tip. Pick it over foot_grasping or claws when two claws share a sleeve with a cleft between them.",
+  "spec_card": {
+    "reference_anatomy": "A marsupial grooming pair with two distal claws emerging from a single shared digit sheath.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "Red-necked wallaby (Notamacropus rufogriseus)",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Mount at the medial side of a neutral wallaby foot and confirm the shared base and separated claws stay visible at a usable scale.",
+    "rest_pose": {
+      "default_shape": "A marsupial grooming pair with two distal claws emerging from a single shared digit sheath."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/37.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band for Red-necked wallaby (Notamacropus rufogriseus). A long central metatarsus, toe or paired digit should project farther forward than its overall lateral span, allowing an offset accessory toe or enlarged lateral fringe."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 2,
+        "max": 2,
+        "basis": "Two grooming claws emerge separately from the syndactyl sleeve. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Marsupial grooming toe pair within a shared sheath.",
+  "search_terms": "syndactyl grooming toes",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.012,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the sleeve and both claws together.",
+      "at_min": "Small sleeve with two short claws.",
+      "at_max": "Large sleeve with two long claws."
+    },
+    "flex": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.37,
+      "changes": "Changes how far the claw tips curve.",
+      "at_min": "Claw tips are straighter and less curved.",
+      "at_max": "Claw tips curve further and hook more."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [0.0044, -0.0112, 0.0559],
+      "sole": [-0.0, -0.0137, 0.0584],
+      "toe": [-0.0045, -0.0108, 0.0605]
+    }
+  },
+  "closest": [
+    "foot_grasping",
+    "claws"
+  ],
+  "differs": "Two distinct claw tips sit on digits enclosed in a shared sleeve beside larger free toes. An array of independently rooted claws lacks the shared base and cleft between the tips.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:616 (syndactyl_grooming_toes)",
+  "limits": [
+    "flex changes only the claw tips; the shared sleeve stays the same."
+  ]
+}

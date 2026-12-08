@@ -1,0 +1,93 @@
+{
+  "id": "paw_digitigrade",
+  "purpose": "Four-toed padded paw with an optional medial dewclaw. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Canine paw with four distal digital pads and one central support pad.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "The two middle toes project forward. The optional medial dewclaw sits proximal to the load-bearing toes."
+    },
+    "control_invariants": [
+      "Keep the middle digital pads and central pad within the support band at default scale."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "pad height spread/paw length",
+        "min": 0,
+        "max": 0.02,
+        "basis": "Phase B canine support-plane design band. Compare the central pad and both middle digital pads on a level sole and divide their vertical spread by paw length."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Four-toed padded paw with an optional medial dewclaw.",
+  "search_terms": "paw digitigrade",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.039,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    },
+    "dewclaw": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "whole_numbers": true,
+      "changes": "Adds the raised medial digit.",
+      "at_min": "No dewclaw.",
+      "at_max": "One medial dewclaw above the pads."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [0.0, -0.0687, -0.0124],
+      "sole": [0.0, -0.08, 0.1195],
+      "toe": [0.024, -0.0661, 0.1863]
+    }
+  },
+  "closest": [
+    "paw_padded"
+  ],
+  "differs": "A compact distal pad and four rounded toe pads fit the raised metatarsals, with an optional raised medial dewclaw.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:139 (digitigrade_paw)",
+  "limits": []
+}

@@ -1,0 +1,95 @@
+{
+  "id": "lobed_fin_with_distal_ray_fan",
+  "purpose": "A paired fin with a thick, fleshy lobe near the body that runs into a flat fan of fin rays. Pick it when the fin needs a movable joint between the lobe and the ray fan. Use fin_paired for a plain paired fin and avian_swim_flipper for a bird-like flipper.",
+  "spec_card": {
+    "reference_anatomy": "paired lobe-finned appendage: thick muscular proximal lobe transitioning through a joint into a distal ray fan",
+    "measurement_basis": "The catalog identifies West Indian Ocean coelacanth (Latimeria chalumnae) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Observed/default: distinct fleshy lobe plus fine-ridged distal fan. Metadata claims a movable distal joint; deployed/folded claim remains unobserved."
+    },
+    "control_invariants": [
+      "Render fold=0 and fold=1 from side and top; verify the distal fan bends at one joint while the proximal lobe remains fixed and separate."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/20.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.015,
+        "max": 0.42,
+        "basis": "Functional design band for West Indian Ocean coelacanth (Latimeria chalumnae). The flattened distal fan, rays or feathers create a broad working surface. A thick root, pitched blade or folded digit can occupy part of the short envelope."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Muscular lateral fin lobe continuing into a jointed asymmetrical distal ray fringe.",
+  "search_terms": "lobed fin with distal ray fan",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.64,
+      "theta": -12.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall size of the fin.",
+      "at_min": "A small fin, about 0.6 times the default size.",
+      "at_max": "A large fin, about 1.6 times the default size."
+    },
+    "fold": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.1,
+      "changes": "Bend of the ray fan away from the lobe at the distal joint.",
+      "at_min": "Hard to see in front and three-quarter views: the surface moves at most 1.9% of the part's size from the default.",
+      "at_max": "The ray fan bends sharply down and away from the lobe, at about 45 degrees."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "distal_fan": "fin"
+    }
+  },
+  "hinges": [
+    {
+      "name": "distal_fan",
+      "axis": [0, 0, 1],
+      "angle": 40,
+      "default_pivot": [0.095, -0.018, -0.021],
+      "range_deg": [0, 40]
+    }
+  ],
+  "closest": [
+    "fin_paired",
+    "avian_swim_flipper",
+    "leg_sprawling"
+  ],
+  "differs": "A thick fleshy proximal lobe has a movable distal transition into a fin-ray fan. The lobe, distal flex axis and terminal fan require distinct sections and articulation.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:775 (lobed_fin_with_distal_ray_fan)",
+  "limits": [
+    "fold below its default of 0.1 shows no visible change; the fan stays in line with the lobe.",
+    "The fan is a flat blade with fine ray ridges; it does not show separate rays at small sizes."
+  ]
+}

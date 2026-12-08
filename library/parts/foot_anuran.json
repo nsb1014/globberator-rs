@@ -1,0 +1,84 @@
+{
+  "id": "foot_anuran",
+  "purpose": "Long webbed rays for a jumping frog. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Frog hindfoot with long rays and interdigital webbing.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "Broad membrane spans five rays and narrows to free toe tips."
+    },
+    "control_invariants": [
+      "Keep the web between the rays with the cut edge proximal to the toe tips."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/13.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.52,
+        "basis": "Functional design band for Frog hindfoot with long rays and interdigital webbing. The paddling or steering surface spreads along its planform. Include the proximal seat and raised rays when limiting depth to roughly half of fore-aft reach."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Long webbed rays for a jumping frog.",
+  "search_terms": "foot anuran",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.026,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [0.0, -0.0344, 0.0286],
+      "sole": [-0.0035, -0.0407, 0.3487],
+      "toe": [-0.0, -0.0338, 0.4549]
+    }
+  },
+  "closest": [
+    "foot_webbed_long"
+  ],
+  "differs": "Five narrow rays share a low instep and carry a fixed broad, scalloped web most of the way out to their small tips. This long-reaching foot is the default for the jumping leg.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:302 (frog_foot)",
+  "limits": []
+}

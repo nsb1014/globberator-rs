@@ -1,0 +1,84 @@
+{
+  "id": "tarsal_hook",
+  "purpose": "Terminal curved hook on an articulated tarsus. Mount at the distal foot socket.",
+  "spec_card": {
+    "reference_anatomy": "Curved terminal hook at the end of an arthropod tarsus.",
+    "measurement_basis": "Extracted distal anatomy from the Phase B socket pilots. Inspect at default scale in the authored socket frame.",
+    "rest_pose": {
+      "default_shape": "A single curved tip projects past the proximal seat. The distal point provides the support contact."
+    },
+    "control_invariants": [
+      "Retain the seat and the distal curve as tip size varies."
+    ],
+    "modeling_limits": "Represents external geometry and the documented contact regions. Load-dependent pad and soft tissue deformation require separate evidence.",
+    "reference_views": "research/phase_e/views/38.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.06,
+        "max": 0.8,
+        "basis": "Class-level design band. Terminal curved hook on an articulated tarsus. A curved terminal point must project beyond its proximal seat. Its envelope is shorter in the direction normal to the hook plane."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Terminal curved hook on an articulated tarsus.",
+  "search_terms": "tarsal hook",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.014,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Adjusts overall tip size relative to the socket.",
+      "at_min": "Smallest distal outline.",
+      "at_max": "Largest distal outline."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "point",
+    "contacts": {
+      "heel": [-0.0294, -0.0326, 0.045],
+      "sole": [-0.0292, -0.0332, 0.0465],
+      "toe": [-0.0291, -0.0321, 0.048]
+    }
+  },
+  "closest": [
+    "foot_avian"
+  ],
+  "differs": "A single curved terminal hook seats on the distal arthropod tarsus.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_legs.py:116 (tarsal_hook)",
+  "limits": []
+}

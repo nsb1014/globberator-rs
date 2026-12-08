@@ -1,0 +1,80 @@
+{
+  "id": "pressure_erectile_dermal_spine_field",
+  "purpose": "Use for a flat patch of skin covered in short spines that can lie flat or stand up. Pick it over stinger or imbricated_scale_armor when the spines are a raised field that changes stance. Plate is the other close match.",
+  "spec_card": {
+    "reference_anatomy": "skin-linked patch of short spines with inflation stance",
+    "measurement_basis": "The catalog identifies Long-spine porcupinefish (Diodon holocanthus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front/side show a dense row of embedded triangular spines; top shows distributed diagonal bases across a skin patch. Bounds 0.2232 x 0.0591 x 0.1895."
+    },
+    "control_invariants": [
+      "Surface-fit at u=0.48 theta=90; compare inflation 0 versus 1 for embedded bases and no host penetration."
+    ],
+    "modeling_limits": "At inflation 0 the spines lie nearly flat on the skin and are hard to see.",
+    "reference_views": "research/phase_e/views/28.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.05,
+        "max": 0.8,
+        "basis": "Functional design band. A field of erectable spines covers a local skin patch. At ordinary inflation spine rise stays subordinate to patch length. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "A local porcupinefish flank sample with skin-linked changes in dermal spine stance.",
+  "search_terms": "pressure erectile dermal spine field",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.48,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall size of the spine patch, with the same spacing and proportions.",
+      "at_min": "A small patch, about 0.6 of the default size, with fine spines.",
+      "at_max": "A large patch, about 1.6 times the default size."
+    },
+    "inflation": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.75,
+      "changes": "How far the spines rise from the skin, and how much the skin arches.",
+      "at_min": "Spines lie low and nearly flat, and the skin is flatter.",
+      "at_max": "Spines stand up more steeply from the skin, and the skin arches slightly more."
+    }
+  },
+  "closest": [
+    "stinger",
+    "imbricated_scale_armor",
+    "plate"
+  ],
+  "differs": "Dermal spines rotate from a laid-back rest pose towards radial extension as the surrounding skin expands. Each spine needs an embedded base and a linked distribution over the deforming host.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1296 (pressure_erectile_dermal_spine_field)",
+  "limits": [
+    "At inflation 0 the spines lie nearly flat on the skin and are hard to see."
+  ]
+}

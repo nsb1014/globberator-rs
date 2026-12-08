@@ -1,0 +1,90 @@
+{
+  "id": "nose_pad",
+  "purpose": "A moist nose pad with two nostrils at the front of the muzzle. Use for a nose pad with bean-shaped nostrils; projection sets how far it bulges.",
+  "spec_card": {
+    "reference_anatomy": "moist rounded nose pad with paired comma-shaped nostrils",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front has a rounded triangular pad and two recessed bean/comma openings; side confirms projection and top confirms a continuous pad."
+    },
+    "control_invariants": [
+      "Fit at u~0.99; confirm pad overlaps the rostral muzzle without floating and nostril centers stay within the front-facing pad width."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.2,
+        "max": 3.0,
+        "basis": "Functional design band. A single transverse rhinarium carries two nares. The pad should be broader than its height while retaining an adequate vertical margin around the apertures. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Moist nose pad with comma-shaped nostrils (fox, cat) or a flat ape nose.",
+  "search_terms": "nose pad",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.99,
+      "theta": -90.0
+    },
+    "surface_mount": {
+      "accepts_seat": "nose"
+    },
+    "symmetry": "centre",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.5,
+      "overlap": [
+        "Rostral tip of the muzzle over the nasal bones",
+        "Nasal bone and anterior tip of the skull, at the front of the head"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the nose pad uniformly.",
+      "at_min": "A small pad, about 40 percent of the default size.",
+      "at_max": "A large pad, about three times the default size, with deep nostrils."
+    },
+    "projection": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "changes": "Sets how far the pad bulges out from the face.",
+      "at_min": "A flatter pad, with the nostrils set into a flatter face.",
+      "at_max": "A rounder, more bulging pad, with the nostrils still on its front face."
+    }
+  },
+  "closest": [
+    "suid_rostral_disc",
+    "nostril_slit"
+  ],
+  "differs": "A soft raised nasal pad groups the nostrils on one terminal surface, with comma-like nares or a flatter ape profile.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_sensory.py:330 (nose_pad)",
+  "limits": [
+    "The default is a rounded, three-sided pad; a flat, ape-style nose is not shown in these renders.",
+    "projection changes the bulge of the pad more than the shape of the nostrils."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "suid_rostral_disc",
+  "purpose": "Sensory part: a flat oval terminal pad with a thick rim and two recessed nostrils. Pick it over nose_pad when the tip should be a broad oval disc with open nostril recesses.",
+  "spec_card": {
+    "reference_anatomy": "broad terminal suid rostral disc with thick rim and paired recessed nostrils",
+    "measurement_basis": "The catalog identifies Sus scrofa domesticus as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front clearly shows a wide oval pad, raised perimeter, and two dark recessed nostrils; side confirms shallow disc depth and top confirms breadth."
+    },
+    "control_invariants": [
+      "At muzzle tip, disc width should exceed depth and nostril centers should be symmetric about the midline; check width/depth >= 2.0."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 1.2,
+        "max": 3.0,
+        "basis": "Functional design band. A pig's rooting pad supports two horizontally spaced nares in one blunt frontal disc. The whole pad should be wider than high. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Terminal rooting pad with a turned oval rim and two recessed nostrils.",
+  "search_terms": "suid rostral disc",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.98,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall scale of the disc and its nostrils.",
+      "at_min": "Small oval disc with two small nostril holes.",
+      "at_max": "Large oval disc with two wide nostril recesses."
+    },
+    "width": {
+      "min": 0.82,
+      "max": 1.22,
+      "default": 1.0,
+      "changes": "Width of the oval disc, side to side.",
+      "at_min": "Narrower oval; the nostrils sit closer together.",
+      "at_max": "Wider oval; the nostrils sit farther apart."
+    },
+    "flare": {
+      "min": 0.68,
+      "max": 1.2,
+      "default": 1.0,
+      "changes": "Size of the two nostril recesses.",
+      "at_min": "Small, shallow nostril openings.",
+      "at_max": "Large nostril openings with visible inner walls."
+    }
+  },
+  "closest": [
+    "nose_pad"
+  ],
+  "differs": "A flared working face with paired forward-facing recessed vestibules and a full thick rim needs a distinct terminal outline and recess geometry.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/game.py:164 (suid_rostral_disc)",
+  "limits": [
+    "flare changes only the nostril recesses; the outline of the disc does not change."
+  ]
+}

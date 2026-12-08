@@ -1,0 +1,267 @@
+{
+  "id": "arm_hydrostatic",
+  "purpose": "A boneless arm that bends anywhere along its length and ends in a fine tip, used for grasping. Use it when the arm should curl freely rather than at fixed joints.",
+  "spec_card": {
+    "reference_anatomy": "A common-octopus-like muscular arm with a continuous taper and distributed bending.",
+    "reference_sources": [
+      {
+        "title": "Motor control pathways in the nervous system of Octopus vulgaris arm",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6478645/"
+      },
+      {
+        "title": "Xie et al., Arm taper angle diversity among various octopus species, supplementary figure S1",
+        "url": "https://bertoldi.seas.harvard.edu/files/bertoldi/files/soro_gus.pdf"
+      }
+    ],
+    "measurement_basis": "Octopus vulgaris provides the approximately 10-degree taper reference. Model a conical shaft along a curved centerline, with modest ovality and rounded ends. The taper control adjusts the distal diameter.",
+    "rest_pose": {
+      "front": "The exposed arm has a continuous profile from the seated base to the tip.",
+      "side": "The curve flows through the shaft with a finer distal curl.",
+      "top": "The root is broad and the tip narrows continuously. Any oral detail follows the inside of the curve."
+    },
+    "control_invariants": [
+      "Scale preserves the taper. Curl changes curvature along the shaft without hinge-like corners. Taper leaves a usable root and distal tip."
+    ],
+    "proportions": [
+      {
+        "measure": "Full shaft taper angle (degrees)",
+        "landmarks": "Twice the arctangent of radius loss divided by centerline distance. Use sections at 25 and 75 percent of exposed shaft length.",
+        "target": 9.93,
+        "tolerance": 2
+      }
+    ],
+    "reference_views": "research/phase_e/views/02.jpg",
+    "default_proportions": [
+      {
+        "metric": "shaft taper degrees",
+        "min": 7.93,
+        "max": 11.93,
+        "basis": "Xie et al., Arm taper angle diversity among various octopus species, supplementary figure S1. Full taper angle from equivalent mesh radii at 25% and 75% of rig arc length."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Boneless arm that bends anywhere along its length and tapers to a fine tip.",
+  "search_terms": "arm hydrostatic",
+  "function": "grasp",
+  "construction": "deformable",
+  "attach": {
+    "kind": "limb",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.645,
+      "theta": -35.0
+    },
+    "compatible_tips": [
+      "annelid_terminal_holdfast_discs",
+      "anuran_terminal_adhesive_pads",
+      "claws",
+      "crustacean_tail_fan",
+      "hand_basic",
+      "hand_pincer",
+      "horseshoe_crab_telson_spike",
+      "lamellar_climbing_digit",
+      "opposed_toe_bundles",
+      "pincer_crescent",
+      "stinger",
+      "suspensory_hook_manus",
+      "tail_fin_heterocercal",
+      "toad_stellate_digit_organs",
+      "wyvern_tail_spade"
+    ],
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.2,
+      "overlap": [
+        "oral crown / ventral head wall at arm base; arm base is embedded in the buccal-crown ring",
+        "oral crown / ventral head wall at arm base; arm base is embedded in the buccal-crown ring"
+      ]
+    },
+    "pivot_inset_in_root_radii": 0.5
+  },
+  "capability": "hand",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole arm and its tip together.",
+      "at_min": "A tiny, short curled arm at 0.4 of the default size.",
+      "at_max": "A large arm at 3 times the default size."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.5,
+      "default": 0.8,
+      "changes": "Bends the outer part of the arm into a coil near the tip.",
+      "at_min": "The arm runs nearly straight, tapering to a point at the far end.",
+      "at_max": "The outer part curls into a tight coil at the far end."
+    },
+    "taper": {
+      "min": 0.05,
+      "max": 0.5,
+      "default": 0.15,
+      "changes": "Sets the thickness of the tip end of the arm.",
+      "at_min": "The tip ends in a thin, fine point.",
+      "at_max": "The tip is thicker and ends in a blunt, rounder end."
+    }
+  },
+  "chain": {
+    "segments": [
+      [0.096, -0.04, 0.013],
+      [0.109, -0.074, 0.016],
+      [0.129, -0.033, 0.019],
+      [0.125, 0.035, 0.024],
+      [0.0867, 0.0387, 0.0143],
+      [0.0541, 0.0575, 0.0118],
+      [0.0176, 0.0615, 0.0096],
+      [-0.0114, 0.0477, 0.0073],
+      [-0.0244, 0.0251, 0.0052],
+      [-0.0223, 0.0055, 0.0034]
+    ],
+    "radii": [0.0807, 0.0716, 0.0601, 0.0484, 0.0369, 0.0286, 0.0216, 0.016, 0.0117, 0.0086, 0.0066],
+    "motion": "auto",
+    "joints": [
+      {
+        "name": "basal bend zone (hydrostatic, ~10% arm length)",
+        "type": "hydrostatic",
+        "range_deg": [0, 180]
+      },
+      {
+        "name": "mid-arm bend zone (hydrostatic, ~50% arm length)",
+        "type": "hydrostatic",
+        "range_deg": [0, 180]
+      },
+      {
+        "name": "distal coil zone (hydrostatic, ~85% arm length)",
+        "type": "hydrostatic",
+        "range_deg": [0, 360]
+      }
+    ]
+  },
+  "motion": {
+    "role": "tentacle",
+    "root": {
+      "name": "base",
+      "type": "ball"
+    },
+    "joints": [
+      {
+        "name": "basal bend 1",
+        "type": "hydrostatic",
+        "at": 1,
+        "rest_bend_deg": 11.5,
+        "bend_axis": [0.1164, -0.043, -0.9923],
+        "bend_deg": [0, 25]
+      },
+      {
+        "name": "basal bend 2",
+        "type": "hydrostatic",
+        "at": 2,
+        "rest_bend_deg": 19.7,
+        "bend_axis": [-0.146, -0.0012, 0.9893],
+        "bend_deg": [0, 32]
+      },
+      {
+        "name": "basal bend 3",
+        "type": "hydrostatic",
+        "at": 3,
+        "rest_bend_deg": 29.7,
+        "bend_axis": [-0.1657, -0.082, 0.9828],
+        "bend_deg": [0, 40]
+      },
+      {
+        "name": "mid-arm bend 1",
+        "type": "hydrostatic",
+        "at": 4,
+        "rest_bend_deg": 8.5,
+        "bend_axis": [-0.2291, 0.1598, 0.9602],
+        "bend_deg": [0, 22]
+      },
+      {
+        "name": "mid-arm bend 2",
+        "type": "hydrostatic",
+        "at": 5,
+        "rest_bend_deg": 22.4,
+        "bend_axis": [-0.1233, -0.0876, 0.9885],
+        "bend_deg": [0, 36]
+      },
+      {
+        "name": "mid-arm bend 3",
+        "type": "hydrostatic",
+        "at": 6,
+        "rest_bend_deg": 27.0,
+        "bend_axis": [-0.0753, -0.1327, 0.9883],
+        "bend_deg": [0, 41]
+      },
+      {
+        "name": "distal coil 1",
+        "type": "hydrostatic",
+        "at": 7,
+        "rest_bend_deg": 29.0,
+        "bend_axis": [-0.0033, -0.1532, 0.9882],
+        "bend_deg": [0, 43]
+      },
+      {
+        "name": "distal coil 2",
+        "type": "hydrostatic",
+        "at": 8,
+        "rest_bend_deg": 30.5,
+        "bend_axis": [0.0742, -0.1347, 0.9881],
+        "bend_deg": [0, 45]
+      },
+      {
+        "name": "distal coil 3",
+        "type": "hydrostatic",
+        "at": 9,
+        "rest_bend_deg": 31.6,
+        "bend_axis": [0.1338, -0.0766, 0.988],
+        "bend_deg": [0, 46]
+      }
+    ],
+    "socket": {
+      "follow_segment": true,
+      "kind": "hand",
+      "joint": "terminal",
+      "forward": [1, 0, 0],
+      "normal": [0, -1, 0],
+      "default_tip": ""
+    },
+    "states": {
+      "stand": "rest",
+      "move": "rest",
+      "stowed": {
+        "bend": [20, 27, 36, 18, 32, 38, 40, 41, 42]
+      },
+      "air": "rest",
+      "water": "rest"
+    }
+  },
+  "closest": [
+    "arm_grasping",
+    "tail_flexible"
+  ],
+  "differs": "A soft taper bends along its length and its distal surface can carry suckers. The whole arm can wrap around an object.",
+  "fit": {
+    "op": "add_limb with family=ID (set_limb to change)",
+    "settings": {
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "scale": "uniform size of the whole limb and its tip",
+      "rot": "[x, y, z] degrees, turns the limb about its root",
+      "params": "this part's controls (below)",
+      "tip, tip_params": "a tip part mounted at the end of the chain, with its own controls",
+      "mirror": "false keeps a single limb instead of a left and right pair",
+      "bend_limits": "one [min, max] degree range (or null) per inner joint; overrides motion.joints[].bend_deg for this asset"
+    },
+    "not_applied": {
+      "segments, radii": "come from the family; to author your own chain, omit family",
+      "root_blend, glute_shape, ball_hip, ball_hip_inset": "apply only to limbs with their own segments"
+    }
+  },
+  "source": "globberator/parts/research_manipulation.py:144 (arm_hydrostatic)",
+  "limits": [
+    "The root end is a flat, faceted cut where the arm meets the body.",
+    "At curl 1.5 the coil is tight and sits only at the far end of the arm."
+  ]
+}

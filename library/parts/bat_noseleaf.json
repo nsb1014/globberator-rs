@@ -1,0 +1,86 @@
+{
+  "id": "bat_noseleaf",
+  "purpose": "A bat nose ornament: a horseshoe-shaped nasal base around paired nostrils, with a tall pointed spear rising above it. The closest part is nose_pad.",
+  "spec_card": {
+    "reference_anatomy": "bat noseleaf",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "Front has paired nostril depressions in a horseshoe base with a tall pointed spear; side proves spear rises separately; top shows bilateral base."
+    },
+    "control_invariants": [
+      "Seat centerline on muzzle and keep base flush; model bounds 0.190 x 0.240 x 0.083, spear height/base width ~1.26 (model ratio, not sourced bat proportion)."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/03.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.35,
+        "max": 1.5,
+        "basis": "Functional design band. A phyllostomid-type facial leaf combines a tall spear and bilateral horseshoe. A narrow isolated spike or a broad transverse bar loses one of those profiles. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "sensory",
+  "summary": "Thin facial spear and raised horseshoe surrounding paired nostrils.",
+  "search_terms": "nose spear and narial horseshoe",
+  "function": "sense",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.89,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.8,
+      "default": 1,
+      "changes": "Scales the whole nose piece, base and spear together.",
+      "at_min": "A small nose piece with a short spear at 0.6 of the default size.",
+      "at_max": "A large nose piece with a tall spear at 1.8 times the default size."
+    },
+    "spear": {
+      "min": 0.76,
+      "max": 1.25,
+      "default": 1,
+      "changes": "Makes the spear taller and more pointed above the base.",
+      "at_min": "The spear is short and rounded at the top.",
+      "at_max": "The spear is tall and slender, with a pointed tip."
+    },
+    "spread": {
+      "min": 0.8,
+      "max": 1.25,
+      "default": 1,
+      "changes": "Widens or narrows the base side to side, moving the nostrils apart or closer.",
+      "at_min": "The base is narrower and the nostrils sit closer together.",
+      "at_max": "The base is wider and the nostrils sit farther apart."
+    }
+  },
+  "closest": [
+    "nose_pad"
+  ],
+  "differs": "A nasal plate surrounds the apertures and projects up as a separate thin flap.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:123 (bat_noseleaf)",
+  "limits": [
+    "The spread control widens only the base; the spear keeps its width."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "suckers",
+  "purpose": "Two rows of suction cups along the underside of an arm, shrinking toward the tip. Use it for a gripping arm with cups.",
+  "spec_card": {
+    "reference_anatomy": "Two underside rows of suction cups along a gripping arm",
+    "measurement_basis": "Phase D measurements use finished mesh surfaces in part-local library units. The fixture dimensions describe a neutral fit study. Species-specific landmark tolerances remain unmeasured.",
+    "rest_pose": {
+      "front": "Two staggered rows face outward from the gripping surface. Each disc has a raised lip around a recessed center."
+    },
+    "control_invariants": [
+      "The total count is shared between rows. A single row stays centered. Disc rims remain distinct at the sampled count and row endpoints."
+    ],
+    "modeling_limits": "Dense distal cups become difficult to resolve in a whole-arm view. The gripping surface is rigid and suction under load is untested.",
+    "reference_views": "research/phase_e/views/36.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle/greatest span",
+        "min": 0.07,
+        "max": 0.9,
+        "basis": "Functional design band for Two underside rows of suction cups along a gripping arm. A repeated locomotor or grasping array follows a main axis. Its transverse spread must leave a longer direction along which successive roots can be distinguished."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Two rows of cupped suction discs along the underside of an arm, shrinking toward the tip.",
+  "search_terms": "suction cups octopus suckers",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "limb",
+    "orient": "surface",
+    "default_position": {
+      "u": 0.64,
+      "theta": -35.0
+    },
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 1.2,
+      "overlap": [
+        "oral crown / ventral head wall at arm base; arm base is embedded in the buccal-crown ring"
+      ]
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Scales the whole cup strip.",
+      "at_min": "Short, thin strip.",
+      "at_max": "Long, thick strip with cup texture along its length."
+    },
+    "per_arm": {
+      "min": 20,
+      "max": 280,
+      "default": 120,
+      "whole_numbers": true,
+      "changes": "Sets the number of cups per arm.",
+      "at_min": "Few large cups, each a separate round disc along the strip.",
+      "at_max": "Many smaller cups along the arm. A close view resolves the rim around each depression."
+    },
+    "rows": {
+      "min": 1,
+      "max": 2,
+      "default": 2,
+      "whole_numbers": true,
+      "changes": "Sets one or two rows of cups along the underside.",
+      "at_min": "One central row of cupped discs along the gripping surface.",
+      "at_max": "Two staggered rows, with the total count split between them."
+    }
+  },
+  "closest": [
+    "ambulacral_tube_feet",
+    "compound_ventral_suction_disc"
+  ],
+  "differs": "Two rows of small cupped discs seat directly along the underside of an arm and decrease in size towards its tip.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/research_manipulation.py:192 (suckers)",
+  "limits": [
+    "Dense distal cups become difficult to resolve in a whole-arm view. The gripping surface is rigid and suction under load is untested."
+  ]
+}

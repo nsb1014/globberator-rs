@@ -1,0 +1,90 @@
+{
+  "id": "waterline_split_eye",
+  "purpose": "A round eye with two openings on one globe, one facing air and one facing water. Choose it over the closest parts when one globe should carry two optical apertures.",
+  "spec_card": {
+    "reference_anatomy": "single globe bearing separate air-facing and water-facing optical apertures",
+    "measurement_basis": "The catalog identifies Largescale four-eyes (Anableps anableps) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "The front surface has two separated aperture marks on one continuous globe. The side and top support the single-globe layout."
+    },
+    "control_invariants": [
+      "Place the globe against a horizontal water plane and measure the aperture centers relative to the waterline. Compare with the two lobes of split_waterline_compound_eye."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/41.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.55,
+        "max": 1.0,
+        "basis": "Functional design band. Both air and water viewing surfaces sit on one globe. Two substantial transverse dimensions should remain evident despite asymmetric apertures. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "sensory",
+  "summary": "Single globular orbit with two asymmetrical optical apertures.",
+  "search_terms": "two optical apertures on one globe",
+  "function": "sense",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "forward",
+    "default_position": {
+      "u": 0.91,
+      "theta": 0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole eye.",
+      "at_min": "A small eye with the same two openings.",
+      "at_max": "A large, round eye with the same two openings."
+    },
+    "split_height": {
+      "min": -0.005,
+      "max": 0.006,
+      "default": 0.0,
+      "changes": "Shifts the openings and the band between them up or down the globe.",
+      "at_min": "The upper opening and the band between the openings sit lower on the globe.",
+      "at_max": "The upper opening and the band between the openings sit higher; the lower opening moves up a little."
+    },
+    "flatten": {
+      "min": 0.8,
+      "max": 1.18,
+      "default": 1.0,
+      "changes": "Deepens the dents of both openings, making them darker and more recessed.",
+      "at_min": "Shallow, soft openings.",
+      "at_max": "Deeper openings; the upper one shows as a thin dark slit."
+    }
+  },
+  "closest": [
+    "eye_camera",
+    "eye_stalked"
+  ],
+  "differs": "A single eye presents two separate pupil openings and air-facing and water-facing optical zones within one globe, registered to the habitual surface line.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:649 (waterline_split_eye)",
+  "limits": [
+    "split_height changes the openings only by a small amount.",
+    "The openings are shallow dents on the globe, and they are barely visible at small sizes."
+  ]
+}

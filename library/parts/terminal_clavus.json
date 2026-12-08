@@ -1,0 +1,80 @@
+{
+  "id": "terminal_clavus",
+  "purpose": "A broad rear fan that acts as a terminal rudder across the rear trunk margin, with a scalloped free edge. Choose it over the closest parts when the rear fin should be a wide fan across the full rear margin.",
+  "spec_card": {
+    "reference_anatomy": "Broad terminal rear rudder spanning the blunt trunk margin, with a scalloped free edge.",
+    "measurement_basis": "The catalog identifies Ocean sunfish (Mola mola) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "A deep, thin fan fills the rear profile and its free edge has repeated scallops/ossicle-like lobes. The front view is expected to show only a sliver because the plate is thin, while the side view exposes the full depth."
+    },
+    "control_invariants": [
+      "At turn=-1, 0, +1, measure rear-fan centroid lateral displacement and confirm the scalloped edge remains present in side/three-quarter views without detaching from the trunk seat."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/38.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.025,
+        "max": 0.7,
+        "basis": "Class-level design band. Broad terminal rudder with a full-depth seat and scalloped ossicle-supported margin. The rudder fits across the rear margin of the body. Its thickness through the leading and trailing faces should remain small compared with its cross-body span."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Broad terminal rudder with a full-depth seat and scalloped ossicle-supported margin.",
+  "search_terms": "terminal clavus",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.01,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole fan, height and depth together.",
+      "at_min": "A small crescent fan with the same scalloped rear edge.",
+      "at_max": "A large crescent fan, much taller and deeper than the default."
+    },
+    "turn": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Shifts the broad face of the fan sideways, so the fan bulges toward one side of the midline.",
+      "at_min": "The fan bulges to one side in the front view, and its scalloped edge is less visible in the three-quarter view.",
+      "at_max": "The fan bulges to the other side in the front view, and its scalloped edge shows broadly in the three-quarter view."
+    }
+  },
+  "closest": [
+    "tail_fin_heterocercal",
+    "fin_median",
+    "salamander_axial_fin"
+  ],
+  "differs": "A deep rear fan attaches across the blunt trunk margin and joins the ends of the dorsal and anal regions. The wide posterior seat replaces a narrow terminal peduncle root.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:586 (terminal_clavus)",
+  "limits": [
+    "The fan is a thin plate, so the front view shows only a narrow sliver."
+  ]
+}

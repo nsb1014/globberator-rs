@@ -1,0 +1,100 @@
+{
+  "id": "pelvic_shield_spine_pair",
+  "purpose": "A flat ventral shield with two long serrated spines, one on each side, hinged at the shield's edges. Use it for a paired pelvic spine pair on a flat ventral plate. Use plate for a plate with no spines, and stinger for a single spine.",
+  "spec_card": {
+    "reference_anatomy": "flat ventral shield with bilateral serrated hinged spines",
+    "measurement_basis": "The catalog identifies Three-spined stickleback (Gasterosteus aculeatus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top view shows one shield and two symmetric serrated spines; side shows edge seating and clearance. Bounds 0.0664 x 0.0411 x 0.1007; paired spine tips remain distinct."
+    },
+    "control_invariants": [
+      "Fit on a body at u=0.55, theta=-90; verify both hinges clear the ventral surface through spread 0..1."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/26.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.2,
+        "max": 1.3,
+        "basis": "Functional design band. A stickleback pelvic girdle supports two splayed spines. Require a substantial transverse seat while allowing their fore–aft sweep. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Ventral skeletal shield with bilateral spine seats and serrated pelvic spines.",
+  "search_terms": "pelvic shield spine pair",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.55,
+      "theta": -90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the shield and both spines.",
+      "at_min": "A small shield with short spines.",
+      "at_max": "A large shield with long spines."
+    },
+    "spread": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.62,
+      "changes": "Swings the two spines away from the shield, from lying along it to splaying outward.",
+      "at_min": "The spines lie close to the shield and point back along it.",
+      "at_max": "The spines angle out and down, splayed apart in a wide V."
+    }
+  },
+  "motion": {
+    "hinges": {
+      "left": "spine",
+      "right": "spine"
+    }
+  },
+  "hinges": [
+    {
+      "name": "left",
+      "axis": [1, 0.12, 0],
+      "angle": -60,
+      "default_pivot": [0.016, -0.003, -0.005],
+      "range_deg": [-60, 0]
+    },
+    {
+      "name": "right",
+      "axis": [-1, 0.12, 0],
+      "angle": -60,
+      "default_pivot": [-0.016, -0.003, -0.005],
+      "range_deg": [-60, 0]
+    }
+  ],
+  "closest": [
+    "plate",
+    "stinger",
+    "fin_paired"
+  ],
+  "differs": "Long pelvic spines seat on opposite sides of a shared ventral girdle plate. Each can clear the belly when erected, with its own seat and pivot.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:514 (pelvic_shield_spine_pair)",
+  "limits": []
+}

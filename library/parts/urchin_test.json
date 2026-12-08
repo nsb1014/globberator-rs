@@ -1,0 +1,84 @@
+{
+  "id": "urchin_test",
+  "purpose": "Pick for a hollow, plated, radially symmetric enclosure with paired pore rows and small tubercles. Compare shell.",
+  "spec_card": {
+    "reference_anatomy": "A radially plated echinoid test with repeated pore fields, tubercles, and an apical opening.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://s3.amazonaws.com/media.fisheries.noaa.gov/2024-11/species-idguide_2024.pdf#page=104"
+      }
+    ],
+    "measurement_basis": "Confirm pore rows and opening continuity around the hollow test, then calibrate height-to-width against the selected species.",
+    "rest_pose": {
+      "default_shape": "A radially plated echinoid test with repeated pore fields, tubercles, and an apical opening."
+    },
+    "control_invariants": [
+      "Retain the continuous body surface and its defining radial or bilateral layout across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.38,
+        "max": 0.62,
+        "basis": "Reference-informed default band. The bare Arbacia punctulata test is about half its diameter in height; a figured specimen is 12 mm high at 25 mm diameter. Allow ±0.12 for individual profile and projecting tubercles. https://www.palaeo-electronica.org/2010_3/224/system.htm"
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Hollow sea urchin test with openings, foot pores, and skeletal tubercles.",
+  "search_terms": "oblate plated enclosure with paired meridional pore rows",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "core",
+    "host": "body_plan",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "radial"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole test uniformly.",
+      "at_min": "Small, about 0.6 times the default size.",
+      "at_max": "Large, about 1.6 times the default size."
+    },
+    "height": {
+      "min": 0.77,
+      "max": 1.08,
+      "default": 0.89,
+      "changes": "Sets how tall the dome is over the test.",
+      "at_min": "Flatter, wider outline with the apical opening on the top.",
+      "at_max": "Taller, rounder dome."
+    }
+  },
+  "closest": [
+    "shell"
+  ],
+  "differs": "A fused radially organized body enclosure places foot pores in meridional bands.",
+  "regions": {
+    "skin": "rigid"
+  },
+  "fit": {
+    "op": "add_part with part=ID; a core part shapes the body itself",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:285 (urchin_test)",
+  "limits": []
+}

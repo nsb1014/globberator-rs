@@ -1,0 +1,87 @@
+{
+  "id": "paired_nectar_trapping_tongue",
+  "purpose": "A forked tongue with two grooves and fringed tips for taking up liquid. Pick it over tongue or seahorse_suction_snout when the tongue should split into two fringed prongs.",
+  "spec_card": {
+    "reference_anatomy": "bifid grooved tongue with fringed tips",
+    "measurement_basis": "The catalog identifies Ruby-throated hummingbird (Archilochus colubris) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Top clearly splits into two long prongs with repeated marginal fringe (88x296 px); side is a thin extended tongue (296x28 px)."
+    },
+    "control_invariants": [
+      "Inspect tip-open extremes close-up; do not infer liquid capture from static geometry."
+    ],
+    "modeling_limits": "tip_open changes only the fringed tips; the grooves and fork stay the same.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0,
+        "max": 0.25,
+        "basis": "Functional design target. The two distal hummingbird grooves and their fringes form a slender paired liquid collector. Reserve four dorsoventral thicknesses over the represented tongue length. The represented module stops short of the tongue root. Anatomy: https://doi.org/10.1073/pnas.1016944108. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Bifid grooved tongue with a compliant distal lamellar fringe.",
+  "search_terms": "paired C-section tongue grooves with fringed tips",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Overall scale of the tongue; the shape stays the same.",
+      "at_min": "Small tongue, same shape.",
+      "at_max": "Large tongue, same shape."
+    },
+    "fork": {
+      "min": 0.6,
+      "max": 1.27,
+      "default": 1.0,
+      "changes": "Spread of the two prongs apart.",
+      "at_min": "Prongs sit closer together, with fringed tips near the midline.",
+      "at_max": "Prongs spread wider apart, with fringed tips farther out."
+    },
+    "tip_open": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.45,
+      "changes": "Opening of the fringed tips.",
+      "at_min": "Tips are short and rounded in the front view.",
+      "at_max": "Tips flare out into thin, flat fringes."
+    }
+  },
+  "closest": [
+    "tongue",
+    "seahorse_suction_snout"
+  ],
+  "differs": "Two elongated tongue grooves terminate in compliant edges and fringed tips that open in liquid and close through withdrawal.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1212 (paired_nectar_trapping_tongue)",
+  "limits": [
+    "tip_open changes only the fringed tips; the grooves and fork stay the same."
+  ]
+}

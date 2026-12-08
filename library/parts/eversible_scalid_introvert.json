@@ -1,0 +1,80 @@
+{
+  "id": "eversible_scalid_introvert",
+  "purpose": "A cylindrical sleeve with a five-sided mouth and several rings of short outward scalids. Pick it over mouth_trunk or claws when the body needs a ringed sleeve covered in small projecting spines.",
+  "spec_card": {
+    "reference_anatomy": "priapulid introvert: cylindrical eversible sleeve with five-sided mouth and circumferential scalid rows",
+    "measurement_basis": "The catalog identifies Priapulid worm (Priapulus caudatus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "The end-on front view shows a polygonal opening surrounded by projections. Side resolves several rows of projections along the sleeve."
+    },
+    "control_invariants": [
+      "Count the exposed rows and measure opening width and sleeve clearance at the protrusion limits on a neutral anterior body."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.04,
+        "max": 0.8,
+        "basis": "Functional design band for Priapulid worm (Priapulus caudatus). A projecting branch, stalk, funnel or sleeve must expose an axis beyond the proximal seat. Expanded ends, bristles and rims add crosswise bulk."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Macroscopic priapulid introvert with several transverse rows of shallow projecting scalids.",
+  "search_terms": "stretchable sleeve exposing repeated circumferential rows of scalids",
+  "function": "support",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole sleeve uniformly.",
+      "at_min": "A small sleeve with a small five-sided opening.",
+      "at_max": "A large sleeve, scaled up overall."
+    },
+    "protrusion": {
+      "min": 0.31,
+      "max": 1.0,
+      "default": 1.0,
+      "changes": "Sets how far the sleeve extends from the body; the scalid rows move with it.",
+      "at_min": "A short sleeve, with the scalid rows closer together.",
+      "at_max": "Same as the default: the full-length sleeve with its scalid rows spread along it."
+    }
+  },
+  "closest": [
+    "mouth_trunk",
+    "claws",
+    "imbricated_scale_armor"
+  ],
+  "differs": "An eversible anterior sleeve exposes several ordered rows of outward hooks around the cylindrical body surface.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1985 (eversible_scalid_introvert)",
+  "limits": [
+    "Protrusion below the default shortens the sleeve; the five-sided mouth stays at all settings."
+  ]
+}

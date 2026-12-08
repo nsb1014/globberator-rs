@@ -1,0 +1,80 @@
+{
+  "id": "latched_ventral_springfork",
+  "purpose": "A paired underside lever with a root block and two forks, held folded against the belly until released. Pick it for a spring-loaded abdominal jump. leg_jumping is a jumping hind leg; tail_segmented and crustacean_tail_fan are other tail forms.",
+  "spec_card": {
+    "reference_anatomy": "springtail-like ventral furcula: paired abdominal lever folded into a ventral catch",
+    "measurement_basis": "The catalog identifies Globular springtail (Dicyrtomina ornata) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "The basal lever lies below the abdomen at rest. Two medial shoulders engage the stationary ventral catch. The lever and prongs swing behind the catch at full release."
+    },
+    "control_invariants": [
+      "Mount to a neutral abdominal underside at release 0 and 1. Measure catch overlap in the closed pose and free travel past it in the open pose."
+    ],
+    "modeling_limits": "The catch uses solid overlap to depict engagement. This static control omits elasticity, latch force and substrate impulse.",
+    "reference_views": "research/phase_e/views/19.jpg",
+    "default_proportions": [
+      {
+        "metric": "least/greatest span",
+        "min": 0.008,
+        "max": 0.48,
+        "basis": "Functional design band for Globular springtail (Dicyrtomina ornata). The grasping, anchoring or levering elements project appreciably beyond their basal seat. The smaller crosswise dimension must fit several times within that reach, including folded or fanned members."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "A paired abdominal springfork swings from a fixed underside catch.",
+  "search_terms": "latched ventral springfork",
+  "function": "jump",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole springfork uniformly.",
+      "at_min": "A small fork, about half the default size.",
+      "at_max": "A large fork, about 1.8 times the default size, with the same proportions."
+    },
+    "release": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Swings the basal lever, paired prongs and shoulders together around the underside hinge.",
+      "at_min": "The proximal shoulders overlap the catch under the abdomen.",
+      "at_max": "The two prongs point rearward and the stationary catch sits clear of the moving assembly."
+    }
+  },
+  "closest": [
+    "leg_jumping",
+    "tail_segmented",
+    "crustacean_tail_fan"
+  ],
+  "differs": "A bifurcated abdominal lever folds forward along the underside into a ventral catch and swings backward as a single root-driven springfork.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:1433 (latched_ventral_springfork)",
+  "limits": [
+    "The catch remains attached to the host. The moving fork clears it after the initial release."
+  ]
+}

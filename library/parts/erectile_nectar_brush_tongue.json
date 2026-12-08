@@ -1,0 +1,87 @@
+{
+  "id": "erectile_nectar_brush_tongue",
+  "purpose": "Brush-tipped distal tongue with rows of fine papillae that stand out to collect nectar. Pick it over tongue or tentacle_fringe when the tip must be a brush.",
+  "spec_card": {
+    "reference_anatomy": "distal tongue with rows of erectable brush papillae",
+    "measurement_basis": "The catalog identifies Pallas's long-tongued bat (Glossophaga soricina) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side shows a cylindrical shaft ending in dense rows of projecting papillae; top confirms bilateral brush rows and front shows the bristled cross-section."
+    },
+    "control_invariants": [
+      "Fit to mouth and verify papillae extend visibly beyond shaft radius on both sides while brush occupies roughly distal 40% of tongue."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/10.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The rows of erectile papillae lie on an elongated distal tongue segment. Include their transverse reach but keep the segment at least two brush widths long. Anatomy: https://pubmed.ncbi.nlm.nih.gov/23650382/. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Distal brush with erectable filamentous papillae.",
+  "search_terms": "cylindrical distal tongue with brush papillae",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.94,
+      "theta": -90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the whole tongue tip.",
+      "at_min": "A small brush, much smaller than the default.",
+      "at_max": "A large brush, well above the default size, with longer papillae."
+    },
+    "length": {
+      "min": 0.78,
+      "max": 1.24,
+      "default": 1.0,
+      "changes": "Lengthens or shortens the tongue shaft and the brush along it.",
+      "at_min": "A shorter tongue, with the brush covering a shorter length.",
+      "at_max": "A longer tongue, with the brush spread along a longer length."
+    },
+    "erect": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.72,
+      "changes": "Sets how far the papillae stand off the tongue, from lying back to standing out.",
+      "at_min": "Papillae are short and lie close along the tongue.",
+      "at_max": "Papillae stand further out, forming a wider fringe of spines around the tongue."
+    }
+  },
+  "closest": [
+    "tongue",
+    "tentacle_fringe"
+  ],
+  "differs": "A distal brush consists of many rows of coarse papillae that lie back in the retracted pose and stand off the tongue during nectar collection.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1349 (erectile_nectar_brush_tongue)",
+  "limits": [
+    "At low erect values the papillae are short and lie close, so the brush barely shows from the front."
+  ]
+}

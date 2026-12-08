@@ -1,0 +1,108 @@
+{
+  "id": "totipalmate_hallux_swim_web",
+  "purpose": "Locomotion foot for a limb tip: a broad paddle with a web joining all four toes. Pick it over foot_webbed_long, leg_bird or foot_grasping when the web should connect every toe.",
+  "spec_card": {
+    "reference_anatomy": "A cormorant foot with all four toes attached to a single web, including the medial hallux.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7229147/"
+      }
+    ],
+    "measurement_basis": "Count four recognizable toes and inspect the full hallux web at both ends of splay.",
+    "rest_pose": {
+      "default_shape": "A cormorant foot with all four toes attached to a single web, including the medial hallux."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/39.jpg",
+    "default_proportions": [
+      {
+        "metric": "height/length",
+        "min": 0.02,
+        "max": 0.52,
+        "basis": "Functional design band for Double-crested cormorant (Nannopterum auritum). The paddling or steering surface spreads along its planform. Include the proximal seat and raised rays when limiting depth to roughly half of fore-aft reach."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 4,
+        "max": 4,
+        "basis": "The cormorant web joins all four digits, retaining one distal claw on each. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Four-toe foot with webbing joining all four toes, including the inner first toe.",
+  "search_terms": "totipalmate hallux swim web",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.018,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Overall scale of the foot.",
+      "at_min": "Small foot with short toes and a narrow web.",
+      "at_max": "Large foot with a broad web."
+    },
+    "splay": {
+      "min": 0.15,
+      "max": 1.0,
+      "default": 0.94,
+      "changes": "Spread of the outer toes and the width of the web.",
+      "at_min": "Toes lie closer together; the web is narrower and shorter.",
+      "at_max": "Hard to see in front and three-quarter views: the surface moves at most 2.7% of the part's size from the default."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0522, -0.0169, 0.0073],
+      "sole": [-0.0079, -0.0267, 0.099],
+      "toe": [0.0104, -0.0257, 0.1594]
+    }
+  },
+  "closest": [
+    "foot_webbed_long",
+    "individually_lobate_swim_toes",
+    "foot_anuran"
+  ],
+  "differs": "A rear or medial hallux joins the web extending to all three forward digits, giving the paddle a membrane anchored on both sides of the foot base. A fourth forward-fanned toe leaves out that connection.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:303 (totipalmate_hallux_swim_web)",
+  "limits": [
+    "splay gives little visible change above its default."
+  ]
+}

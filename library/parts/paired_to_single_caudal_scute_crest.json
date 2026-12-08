@@ -1,0 +1,80 @@
+{
+  "id": "paired_to_single_caudal_scute_crest",
+  "purpose": "Raised crocodile-style dorsal scutes along the tail, arranged in offset side rows and a central row. Pick it over salamander_axial_fin when the tail ridge should be separate scutes rather than one continuous fin.",
+  "spec_card": {
+    "reference_anatomy": "Separate crocodilian dorsal scutes moving from two lateral ranks into one median crest.",
+    "measurement_basis": "The catalog identifies Saltwater crocodile (Crocodylus porosus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Distinct scute rows transition from paired lateral ranks to centered median row; top/side show axial progression. Measured mesh extents (x,y,z)=[0.0905, 0.0389, 0.2413]; nonzero span on all axes confirms rendered geometry and view-dependent fit."
+    },
+    "control_invariants": [
+      "Recheck at control extrema and on intended host; verify no intersection or scale drift."
+    ],
+    "modeling_limits": "bend has a small visible effect in these renders.",
+    "reference_views": "research/phase_e/views/25.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.1,
+        "max": 0.7,
+        "basis": "Functional design band. Paired crocodilian scute rows converge into a longitudinal single rank, making the tail section longer than its basal breadth. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Separate crocodilian dorsal scutes moving from two lateral ranks into one median crest.",
+  "search_terms": "paired to single caudal scute crest",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.22,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Overall scale of the scutes; the shape stays the same.",
+      "at_min": "Small scutes, same shape.",
+      "at_max": "Large scutes, same shape."
+    },
+    "bend": {
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Sideways shift of the scute rows along the tail.",
+      "at_min": "Scutes form two offset groups; the central scute is not centered in the front view.",
+      "at_max": "Scute groups shift slightly sideways in the front view."
+    }
+  },
+  "closest": [
+    "crest_dorsal",
+    "imbricated_scale_armor",
+    "salamander_axial_fin"
+  ],
+  "differs": "Paired raised dorsal scute rows transition into a single median scute row on the swimming tail. The geometry changes seating and count over one axial transition.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:1342 (paired_to_single_caudal_scute_crest)",
+  "limits": [
+    "bend has a small visible effect in these renders."
+  ]
+}

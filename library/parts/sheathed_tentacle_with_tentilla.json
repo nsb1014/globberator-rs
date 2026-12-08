@@ -1,0 +1,80 @@
+{
+  "id": "sheathed_tentacle_with_tentilla",
+  "purpose": "A long filament that reaches out from a body-side sheath, with a row of short side branches. Pick it over tentacle_fringe when one thin filament with a row of branches is needed.",
+  "spec_card": {
+    "reference_anatomy": "Comb jelly sheath outlet supporting a fine filament with a row of tentilla.",
+    "measurement_basis": "The catalog identifies Sea gooseberry (Pleurobrachia pileus) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Sheath is a tapered cylindrical envelope with repeated tentilla visible along its length; bounds 0.0596 x 0.0264 x 0.1571."
+    },
+    "control_invariants": [
+      "Attach to a body surface and verify sheath root sinks without hiding tentilla."
+    ],
+    "modeling_limits": "At minimum extension the filament and side branches bunch into a short, crumpled strip. The side branches are very fine and read as a striped row at default size.",
+    "reference_views": "research/phase_e/views/33.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.5,
+        "basis": "Functional design target. The sheath and spreading tentilla flank a long fishing filament. Reserve more than two such lateral envelopes along the represented filament. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Comb jelly sheath outlet supporting a fine filament with a row of tentilla.",
+  "search_terms": "threadlike tentacle with lateral branches emerging from a sheath collar",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    }
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole filament and its side branches.",
+      "at_min": "Small, short filament with fine branches.",
+      "at_max": "Large filament with a long row of branches."
+    },
+    "extension": {
+      "min": 0.6,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Sets how far the filament and its row of branches reach out of the sheath.",
+      "at_min": "Short, crumpled strip with the branch row barely visible.",
+      "at_max": "Long filament with a longer, striped row of branches."
+    }
+  },
+  "closest": [
+    "tentacle_fringe",
+    "arm_hydrostatic",
+    "ctenophore_comb_tracks"
+  ],
+  "differs": "A main retractable filament with repeated side branches leaves an individual body-side sheath aperture.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:974 (sheathed_tentacle_with_tentilla)",
+  "limits": [
+    "At minimum extension the filament and side branches bunch into a short, crumpled strip.",
+    "The side branches are very fine and read as a striped row at default size."
+  ]
+}

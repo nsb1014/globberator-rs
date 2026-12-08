@@ -1,0 +1,109 @@
+{
+  "id": "nail_rim_cushion_foot",
+  "purpose": "A broad, columnar foot with a deep cushioned sole and rounded nail caps set into its perimeter rim. Pick it over foot_hoof or paw_padded when the foot should be a cushioned block with nails in the rim.",
+  "spec_card": {
+    "reference_anatomy": "An elephant-like columnar foot with a broad plantar cushion and separate nails along its anterior rim.",
+    "reference_sources": [
+      {
+        "title": "Recorded anatomical exemplar",
+        "taxon": "African savanna elephant (Loxodonta africana)",
+        "path": "research/part_records.json"
+      }
+    ],
+    "measurement_basis": "Check the underside while seated to locate the cushion perimeter, confirm the nail arrangement, and compare forefoot and hindfoot references.",
+    "rest_pose": {
+      "default_shape": "An elephant-like columnar foot with a broad plantar cushion and separate nails along its anterior rim."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "reference_views": "research/phase_e/views/22.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0.45,
+        "max": 1.6,
+        "basis": "Functional design band for African savanna elephant (Loxodonta africana). A hoof capsule or shared load-bearing sole needs substantial transverse breadth while allowing a longer toe or a broad heel. A narrow rod fails this class-level support requirement."
+      },
+      {
+        "metric": "separate terminal nails",
+        "min": 3,
+        "max": 3,
+        "basis": "The African elephant hindfoot exemplar has three exposed anterior nails. Scope is the hindfoot, which differs from the forefoot. Count disconnected terminal keratin surfaces in their dedicated region."
+      }
+    ]
+  },
+  "category": "locomotion",
+  "summary": "Columnar hindfoot with plantar cushion and perimeter nails.",
+  "search_terms": "nail rim cushion foot",
+  "function": "locomotion",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "pair",
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.038,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "capability": "foot",
+  "controls": {
+    "size": {
+      "min": 0.45,
+      "max": 2.0,
+      "default": 1.0,
+      "changes": "Scales the whole foot uniformly.",
+      "at_min": "A small foot, about 45 percent of the default size.",
+      "at_max": "A large foot, about twice the default size, with the same proportions."
+    },
+    "spread": {
+      "min": 0.9,
+      "max": 1.13,
+      "default": 1.0,
+      "changes": "Moves the nail caps apart along the front rim.",
+      "at_min": "The three nail caps sit close together in a tight row.",
+      "at_max": "The three nail caps sit farther apart, with the outer caps moved outward."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "plantigrade",
+    "contacts": {
+      "heel": [-0.0, -0.208, -0.157],
+      "sole": [0.0052, -0.243, 0.0713],
+      "toe": [-0.0015, -0.2236, 0.1459]
+    }
+  },
+  "closest": [
+    "foot_hoof",
+    "paw_padded"
+  ],
+  "differs": "A deep continuous plantar cushion supports a broad foot under a columnar limb, with discrete nails inserted into the perimeter wall. Neither a hard hoof capsule nor discrete pads captures the shared cushion-to-wall interface.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/vertebrates.py:98 (nail_rim_cushion_foot)",
+  "limits": [
+    "The nails show as rounded toe caps, not sharp claws, in these renders.",
+    "spread changes the nail spacing only slightly; the foot outline is nearly the same."
+  ]
+}

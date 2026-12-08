@@ -1,0 +1,87 @@
+{
+  "id": "distal_bill_flexure",
+  "purpose": "A long, slender probing bill whose upper tip bends and whose lower jaw opens toward the tip. Pick it over beak_hooked or jaws_toothed when a slender probe with a bending tip is needed.",
+  "spec_card": {
+    "reference_anatomy": "slender bill with independently flexed upper tip and distal gape",
+    "measurement_basis": "The catalog identifies Common snipe (Gallinago gallinago) as an anatomical exemplar.",
+    "rest_pose": {
+      "side": "Side clearly shows two long narrow jaws with a separated distal tip and slight upward upper-tip flex; front shows the paired bill end, while top confirms narrow probe proportions."
+    },
+    "control_invariants": [
+      "Fit to a head and verify bill length is at least 3x basal width and the gape is confined to the distal half."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/08.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/length",
+        "min": 0,
+        "max": 0.25,
+        "basis": "Functional design target. The snipe uses a narrow probing bill. Require an exposed longitudinal module at least four times its maximum width, including its upper-tip joint. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Slender probing bill with independent upper-tip flex and lower-jaw gape.",
+  "search_terms": "distal bill flexure",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.96,
+      "theta": 0.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.7,
+      "max": 1.45,
+      "default": 1.0,
+      "changes": "Scales the whole bill uniformly.",
+      "at_min": "A short, slender bill.",
+      "at_max": "A long bill, scaled up overall."
+    },
+    "flex": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.53,
+      "changes": "Bends the tip of the upper bill.",
+      "at_min": "The upper bill is straight to its tip and lies level with the lower jaw.",
+      "at_max": "The upper tip bends upward into a visible curl near its end."
+    },
+    "gape": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.59,
+      "changes": "Opens the lower jaw away from the upper bill toward the tip.",
+      "at_min": "The lower jaw lies close to the upper bill along its length.",
+      "at_max": "The lower jaw drops away from the upper bill, leaving a clear gap toward the tip."
+    }
+  },
+  "closest": [
+    "beak_hooked",
+    "jaws_toothed"
+  ],
+  "differs": "A long upper bill bends in its distal region and opens a local tip gape while the narrow basal bill stays nearly closed.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:1499 (distal_bill_flexure)",
+  "limits": [
+    "The flex control acts only on the distal end of the upper bill."
+  ]
+}

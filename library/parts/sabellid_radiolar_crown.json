@@ -1,0 +1,84 @@
+{
+  "id": "sabellid_radiolar_crown",
+  "purpose": "A feeding crown of two unequal fan-shaped lobes of curved, pinnulated filaments on a worm body. Use it when the crown should be two separate fans, not a ring around the mouth as in tentacle_fringe.",
+  "spec_card": {
+    "reference_anatomy": "two unequal fan-shaped lobes of pinnulated radioles",
+    "measurement_basis": "Finished central root positions place 17 radioles across 163.8 degrees at radius 0.035, and 29 across 464.4 degrees from radius 0.048 to 0.024.",
+    "rest_pose": {
+      "axial": "The long insertion row curls past a complete turn beside a short open row. Pinnules obscure the roots when viewed through the complete crown."
+    },
+    "control_invariants": [
+      "Spread changes distal reach while both insertion rows preserve their radii and angular coverage."
+    ],
+    "modeling_limits": "Thin pinnules overlap in axial projection. Tube retraction and species-level likeness are unverified.",
+    "reference_views": "research/phase_e/views/31.jpg",
+    "default_proportions": [
+      {
+        "metric": "long_lobe_turns",
+        "min": 1.0,
+        "max": 6.0,
+        "basis": "Sabella spallanzanii has two unequal branchial lobes; the large lobe coils through one or more revolutions. Count winding of the long insertion row around the axis, independently of the curvature of free pinnules. The upper bound is a practical model allowance. https://nimpis.marinepests.gov.au/species/species/70"
+      },
+      {
+        "metric": "short_lobe_turns",
+        "min": 0.4,
+        "max": 1.0,
+        "basis": "The shorter Sabella spallanzanii lobe describes a semicircle or circle. Allow two fifths of a turn at the lower end for the discrete terminal insertion rows. https://nimpis.marinepests.gov.au/species/species/70"
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "Paired fan-worm lobes with pinnulated and spirally arranged radioles.",
+  "search_terms": "two unequal lobes of curved, pinnulated radioles",
+  "function": "feed",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "radial"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole crown uniformly.",
+      "at_min": "A small, short crown, about 0.6 of the default size.",
+      "at_max": "A tall, wide crown, about 1.6 times the default size."
+    },
+    "spread": {
+      "min": 0.71,
+      "max": 1.12,
+      "default": 1.0,
+      "changes": "Widens or narrows the fan of filaments across the top of the crown.",
+      "at_min": "The top of the fan is narrower and the filaments are drawn in toward the body.",
+      "at_max": "The top of the fan is wider and the filaments splay further outward."
+    }
+  },
+  "closest": [
+    "tentacle_fringe"
+  ],
+  "differs": "A short insertion arc and a longer spiral support two unequal fans of pinnulated radioles.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:497 (sabellid_radiolar_crown)",
+  "limits": [
+    "Thin pinnules overlap in axial projection. Tube retraction and species-level likeness are unverified."
+  ]
+}

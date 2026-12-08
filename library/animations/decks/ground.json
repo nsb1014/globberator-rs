@@ -1,0 +1,1633 @@
+[
+  {
+    "archetype": "biped",
+    "action": "walk",
+    "title": "Walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.1,
+    "loop": true,
+    "notes": "Place the forward heel while the trailing foot is still in contact, then pass over the planted leg.",
+    "style": {
+      "stride": 1.0,
+      "lift": 0.75
+    },
+    "native_clip": "walk"
+  },
+  {
+    "archetype": "biped",
+    "action": "run",
+    "title": "Run",
+    "category": "locomotion",
+    "pattern": "run",
+    "seconds": 0.72,
+    "loop": true,
+    "notes": "Alternate single-foot strikes with brief flight phases and let each trailing heel lift behind the hip.",
+    "style": {
+      "stride": 1.15,
+      "lift": 1.0,
+      "pitch": 0.85
+    },
+    "native_clip": "run"
+  },
+  {
+    "archetype": "biped",
+    "action": "sprint",
+    "title": "Sprint",
+    "category": "locomotion",
+    "pattern": "run",
+    "seconds": 0.56,
+    "loop": true,
+    "notes": "Drive the swing thigh forward under a pitched torso and compress each ground contact.",
+    "style": {
+      "stride": 1.58,
+      "lift": 1.18,
+      "pitch": 1.65
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "backpedal",
+    "title": "Backpedal",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.84,
+    "loop": true,
+    "notes": "Reach back on the toes while the torso stays above the moving support foot.",
+    "style": {
+      "stride": 0.58,
+      "lift": 0.56,
+      "pitch": 0.3
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "sidestep",
+    "title": "Sidestep",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.92,
+    "loop": true,
+    "notes": "Shift the pelvis toward the leading foot and gather the trailing foot under the hips.",
+    "style": {
+      "stride": 0.66,
+      "lift": 0.62,
+      "tilt": 1.25
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "crouch_walk",
+    "title": "Crouch walk",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.24,
+    "loop": true,
+    "notes": "Keep the pelvis low while one foot reaches out and the other keeps the weight.",
+    "style": {
+      "stride": 0.56,
+      "lift": 0.38,
+      "pitch": 1.25
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "step_over",
+    "title": "Step over",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.38,
+    "loop": false,
+    "notes": "Lift the lead knee above the obstacle, plant beyond it, and clear the trailing foot separately.",
+    "style": {
+      "lift": 1.6,
+      "reach": 0.77
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "jump",
+    "title": "Standing long jump",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.94,
+    "loop": false,
+    "notes": "Load through the hips, push through both feet, and unfold into a soft two-foot catch.",
+    "style": {
+      "stride": 1.32,
+      "lift": 1.55
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "breathing",
+    "title": "Breathing stand",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 3.2,
+    "loop": true,
+    "notes": "Lift the ribs gently while the knees and feet stay settled.",
+    "style": {
+      "pitch": 0.28,
+      "tilt": 0.14
+    },
+    "native_clip": "idle"
+  },
+  {
+    "archetype": "biped",
+    "action": "shoulder_check",
+    "title": "Over-shoulder look",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.65,
+    "loop": false,
+    "notes": "Lead the look with the head and allow the chest to follow a smaller amount.",
+    "style": {
+      "pitch": 0.38,
+      "tilt": 1.45
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "weight_shift",
+    "title": "Weight shift",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.25,
+    "loop": true,
+    "notes": "Transfer onto one straightening leg while the other knee softens.",
+    "style": {
+      "pitch": 0.34,
+      "tilt": 1.6
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "kneel_rest",
+    "title": "Kneeling rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.4,
+    "loop": true,
+    "notes": "Rest low on a flexed support knee with the head held comfortably above the chest.",
+    "style": {
+      "pitch": 0.64,
+      "lift": 0.36
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "bite",
+    "title": "Hand-to-mouth bite",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.26,
+    "loop": false,
+    "notes": "Raise the hand to the mouth, hold through one bite, and lower the elbow.",
+    "style": {
+      "pitch": 0.52,
+      "reach": 0.82
+    },
+    "native_clip": "hand_feed"
+  },
+  {
+    "archetype": "biped",
+    "action": "sip",
+    "title": "Raise and sip",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.72,
+    "loop": false,
+    "notes": "Raise the hand to the lips and pause while the chin tips upward.",
+    "style": {
+      "pitch": 0.35,
+      "reach": 0.9
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "guard",
+    "title": "Guard pose",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.28,
+    "loop": true,
+    "notes": "Raise the hands and keep the weight centered over two flexed knees.",
+    "style": {
+      "pitch": 0.52,
+      "tilt": 0.42,
+      "reach": 0.62
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "heavy_swing",
+    "title": "Heavy swing",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 1.06,
+    "loop": false,
+    "notes": "Show a broad windup, an exaggerated follow-through, and a clear recovery pose.",
+    "style": {
+      "pitch": 1.23,
+      "reach": 1.63,
+      "tilt": 1.22
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "sidestep_dodge",
+    "title": "Sidestep dodge",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.64,
+    "loop": false,
+    "notes": "Lead with the outside foot and draw the torso back over it on recovery.",
+    "style": {
+      "stride": 1.2,
+      "lift": 0.72,
+      "tilt": 1.52
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "startle",
+    "title": "Startle",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.48,
+    "loop": false,
+    "notes": "Recoil through the shoulders while the feet briefly hold their base.",
+    "style": {
+      "pitch": 0.54,
+      "lift": 0.36,
+      "tilt": 0.4
+    },
+    "native_clip": "startle"
+  },
+  {
+    "archetype": "biped",
+    "action": "stumble",
+    "title": "Forward stumble",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.82,
+    "loop": false,
+    "notes": "Pitch forward and catch the weight with a hurried step below the chest.",
+    "style": {
+      "stride": 1.23,
+      "pitch": 1.3
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "fall",
+    "title": "Side fall",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.96,
+    "loop": false,
+    "notes": "Lower the hip first and allow the shoulders to settle after ground contact.",
+    "style": {
+      "tilt": 1.72,
+      "pitch": 0.62
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "brake",
+    "title": "Running brake",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.78,
+    "loop": false,
+    "notes": "Use two shrinking contacts as the hips settle back over the last planted foot.",
+    "style": {
+      "stride": 0.78,
+      "lift": 0.55,
+      "pitch": 0.75
+    }
+  },
+  {
+    "archetype": "biped",
+    "action": "landing",
+    "title": "Two-foot landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.62,
+    "loop": false,
+    "notes": "Absorb contact through ankles, knees, and hips, then rise with both feet planted.",
+    "style": {
+      "lift": 0.84,
+      "pitch": 0.89
+    },
+    "native_clip": "landing"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "walk",
+    "title": "Four-beat walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.42,
+    "loop": true,
+    "notes": "Stagger four hoof contacts and swing each thigh from its body attachment before lifting the hoof.",
+    "style": {
+      "stride": 0.91,
+      "lift": 0.66,
+      "pitch": 0.48
+    },
+    "native_clip": "walk"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "trot",
+    "title": "Diagonal trot",
+    "category": "locomotion",
+    "pattern": "trot",
+    "seconds": 0.82,
+    "loop": true,
+    "notes": "Alternate diagonal pairs while keeping the head and chest relatively level.",
+    "style": {
+      "stride": 1.08,
+      "lift": 0.86,
+      "pitch": 0.48
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "canter",
+    "title": "Lead canter",
+    "category": "locomotion",
+    "pattern": "gallop",
+    "seconds": 0.81,
+    "loop": true,
+    "notes": "Let the trailing hind lead into the diagonal contact and let the lead fore land last.",
+    "style": {
+      "stride": 1.07,
+      "lift": 0.84,
+      "pitch": 0.62
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "gallop",
+    "title": "Staggered gallop",
+    "category": "locomotion",
+    "pattern": "gallop",
+    "seconds": 0.5,
+    "loop": true,
+    "notes": "Rotate each thigh at the hip, offset the hoof contacts within each pair, and let the tail follow the body’s rise and fall.",
+    "style": {
+      "stride": 1.51,
+      "lift": 1.15,
+      "pitch": 1.04
+    },
+    "native_clip": "run"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "backstep",
+    "title": "Hoof backstep",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.36,
+    "loop": true,
+    "notes": "Tilt weight toward the hindquarters and place each hoof carefully behind its previous contact.",
+    "style": {
+      "stride": 0.49,
+      "lift": 0.51,
+      "pitch": 0.31
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "lateral_step",
+    "title": "Lateral cross-step",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.3,
+    "loop": true,
+    "notes": "Shift the chest sideways before a carefully raised hoof crosses the standing hoof.",
+    "style": {
+      "stride": 0.69,
+      "lift": 0.97,
+      "tilt": 1.06
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "step_over",
+    "title": "Step over obstacle",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.55,
+    "loop": false,
+    "notes": "Clear one fore hoof at a time and let the hind hooves follow through the same gap.",
+    "style": {
+      "lift": 1.56,
+      "reach": 0.91
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "jump",
+    "title": "Obstacle jump",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 1.15,
+    "loop": false,
+    "notes": "Fold the forelegs into the chest as the hindquarters finish pushing from the ground.",
+    "style": {
+      "stride": 1.43,
+      "lift": 1.54,
+      "pitch": 1.18
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "standing",
+    "title": "Quiet standing",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 3.4,
+    "loop": true,
+    "notes": "Keep all four hooves planted while the ribs and neck rise gently with each breath.",
+    "style": {
+      "tilt": 0.18,
+      "pitch": 0.19
+    },
+    "native_clip": "idle"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "scan",
+    "title": "Head scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 2.2,
+    "loop": true,
+    "notes": "Hold all four feet while the poll and muzzle follow a measured arc.",
+    "style": {
+      "reach": 0.8,
+      "tilt": 0.84,
+      "pitch": 0.25
+    },
+    "native_clip": "scan"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "head_shake",
+    "title": "Head shake",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 0.82,
+    "loop": false,
+    "notes": "Turn the muzzle rapidly through center and let the neck settle a moment later.",
+    "style": {
+      "reach": 1.11,
+      "tilt": 1.48,
+      "pitch": 0.38
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "couched_rest",
+    "title": "Couched rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.5,
+    "loop": true,
+    "notes": "Keep the legs folded under the barrel and carry the head just clear of the ground.",
+    "style": {
+      "lift": 0.32,
+      "pitch": 0.56
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "graze",
+    "title": "Graze",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 2.7,
+    "loop": true,
+    "notes": "Lower the neck to the ground and make short muzzle pulls without dragging the feet.",
+    "style": {
+      "reach": 1.19,
+      "pitch": 1.33
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "drink",
+    "title": "Drink",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 2.9,
+    "loop": true,
+    "notes": "Extend the neck down and hold an even stance across the drinking beat.",
+    "style": {
+      "reach": 1.37,
+      "pitch": 1.51
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "warning",
+    "title": "Warning display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.36,
+    "loop": false,
+    "notes": "Hold a tall neck, stamp one hoof, and pause with the feet square.",
+    "style": {
+      "lift": 1.06,
+      "reach": 0.72,
+      "pitch": 0.64
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "charge",
+    "title": "Charge beat",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.93,
+    "loop": false,
+    "notes": "Draw the weight back briefly, then project the shoulders forward as the lead hoof reaches.",
+    "style": {
+      "stride": 1.44,
+      "pitch": 1.18,
+      "reach": 1.34
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "evade",
+    "title": "Evasive skip",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.84,
+    "loop": false,
+    "notes": "Gather the forequarters and catch the sideways movement on an outside hoof.",
+    "style": {
+      "stride": 0.76,
+      "lift": 1.12,
+      "tilt": 1.46
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "flinch",
+    "title": "Flinch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.6,
+    "loop": false,
+    "notes": "Lift the head and recoil through the chest while the hind legs remain the support.",
+    "style": {
+      "lift": 0.68,
+      "pitch": 0.8,
+      "tilt": 0.35
+    },
+    "native_clip": "startle"
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "trip",
+    "title": "Trip and catch",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 1.02,
+    "loop": false,
+    "notes": "Dip the shoulder briefly and move the opposite foreleg ahead to arrest the dip.",
+    "style": {
+      "stride": 0.94,
+      "lift": 0.53,
+      "pitch": 1.33
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "fall",
+    "title": "Folded side fall",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 1.2,
+    "loop": false,
+    "notes": "Bend the near limbs as the shoulder and hip roll down together.",
+    "style": {
+      "tilt": 1.58,
+      "pitch": 0.85
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "brake",
+    "title": "Gallop to halt",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 1.12,
+    "loop": false,
+    "notes": "Shorten the footfall spacing through recovery and settle with the chest behind the front contacts.",
+    "style": {
+      "stride": 1.07,
+      "lift": 0.58,
+      "pitch": 0.88
+    }
+  },
+  {
+    "archetype": "hoofed_quadruped",
+    "action": "land",
+    "title": "Fore-first landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.74,
+    "loop": false,
+    "notes": "Catch the ground on the fore hooves before the hind legs swing through under the barrel.",
+    "style": {
+      "lift": 0.95,
+      "pitch": 1.22
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "walk",
+    "title": "Padded walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.15,
+    "loop": true,
+    "notes": "Place the paws in four staggered beats with a gentle weight shift across the shoulders.",
+    "style": {
+      "stride": 0.8,
+      "lift": 0.57,
+      "pitch": 0.36
+    },
+    "native_clip": "walk"
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "trot",
+    "title": "Diagonal trot",
+    "category": "locomotion",
+    "pattern": "trot",
+    "seconds": 0.7,
+    "loop": true,
+    "notes": "Let diagonal pairs alternate under a relatively level back and use little vertical travel.",
+    "style": {
+      "stride": 0.98,
+      "lift": 0.76,
+      "pitch": 0.4
+    },
+    "native_clip": "run"
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "canter",
+    "title": "Compact canter",
+    "category": "locomotion",
+    "pattern": "gallop",
+    "seconds": 0.75,
+    "loop": true,
+    "notes": "Separate trailing and leading contacts while holding a compact gathering pose.",
+    "style": {
+      "stride": 1.03,
+      "lift": 0.84,
+      "pitch": 0.72
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "gallop",
+    "title": "Rotary gallop",
+    "category": "locomotion",
+    "pattern": "gallop",
+    "seconds": 0.59,
+    "loop": true,
+    "notes": "Round the back to gather the paws, extend into a suspended reach, and stagger each landing pair.",
+    "style": {
+      "stride": 1.6,
+      "lift": 1.25,
+      "pitch": 1.25
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "prowl",
+    "title": "Low prowl",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.43,
+    "loop": true,
+    "notes": "Reach outward with one front paw at a time while keeping the shoulder line low.",
+    "style": {
+      "stride": 0.82,
+      "lift": 0.34,
+      "pitch": 0.82
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "backward_walk",
+    "title": "Backward paw walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.22,
+    "loop": true,
+    "notes": "Place the hind paws carefully behind the hips before drawing the front paws back.",
+    "style": {
+      "stride": 0.48,
+      "lift": 0.5,
+      "pitch": 0.18
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "pounce",
+    "title": "Pounce",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.83,
+    "loop": false,
+    "notes": "Gather the hindquarters, spring forward, and reach out with both forepaws before the catch.",
+    "style": {
+      "stride": 1.23,
+      "lift": 1.48,
+      "reach": 1.43
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "clamber",
+    "title": "Ledge clamber",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.48,
+    "loop": false,
+    "notes": "Hook the forepaws over the ledge and finish by driving the pelvis up with the hindlegs.",
+    "style": {
+      "lift": 1.46,
+      "pitch": 1.46,
+      "reach": 1.57
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "standing",
+    "title": "Standing breath",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 3.32,
+    "loop": true,
+    "notes": "Hold four planted feet with the head raised and just a small rise at the ribs.",
+    "style": {
+      "tilt": 0.22,
+      "pitch": 0.2
+    },
+    "native_clip": "idle"
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "sit",
+    "title": "Alert sit",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 2.5,
+    "loop": true,
+    "notes": "Settle the hindquarters on the ground and keep the front legs straight under the shoulders.",
+    "style": {
+      "pitch": 0.66,
+      "lift": 0.35
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "lie",
+    "title": "Lying rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.9,
+    "loop": true,
+    "notes": "Fold the limbs lower and extend the forepaws along the ground ahead of the chest.",
+    "style": {
+      "pitch": 0.88,
+      "lift": 0.15,
+      "reach": 0.96
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "listen",
+    "title": "Alert head turn",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.74,
+    "loop": false,
+    "notes": "Move the eyes and ears first, then sweep the muzzle through a limited arc.",
+    "style": {
+      "pitch": 0.23,
+      "tilt": 1.2,
+      "reach": 0.66
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "lap",
+    "title": "Lap from a bowl",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.34,
+    "loop": true,
+    "notes": "Hold a low neck and repeat a small forward muzzle pulse.",
+    "style": {
+      "pitch": 1.15,
+      "reach": 0.86
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "eat",
+    "title": "Chew and swallow",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.83,
+    "loop": true,
+    "notes": "Bring the head just above the ground and repeat a small jaw-led beat.",
+    "style": {
+      "pitch": 0.89,
+      "reach": 0.61
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "warning",
+    "title": "Low warning display",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.13,
+    "loop": true,
+    "notes": "Brace the forepaws while the head lowers to shoulder height.",
+    "style": {
+      "pitch": 1.08,
+      "lift": 0.47,
+      "reach": 0.85
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "lunge",
+    "title": "Lunge and recover",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.76,
+    "loop": false,
+    "notes": "Transfer from the crouched hindquarters into a brief reaching forepaw plant.",
+    "style": {
+      "stride": 1.24,
+      "reach": 1.27,
+      "pitch": 0.87
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "dodge",
+    "title": "Side dodge",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.69,
+    "loop": false,
+    "notes": "Lead the escape with a forepaw and let the hindquarters follow on a separate beat.",
+    "style": {
+      "stride": 0.9,
+      "lift": 0.84,
+      "tilt": 1.38
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "startle",
+    "title": "Ears-up startle",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.52,
+    "loop": false,
+    "notes": "Lift the head quickly while the paws stay spread and the body settles underneath.",
+    "style": {
+      "lift": 0.52,
+      "pitch": 0.46,
+      "tilt": 0.34
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "recoil",
+    "title": "Rearward recoil",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.72,
+    "loop": false,
+    "notes": "Push the chest back over a flexing hind stance and recover the head last.",
+    "style": {
+      "stride": 0.74,
+      "pitch": 1.03,
+      "tilt": 0.62
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "fall",
+    "title": "Side roll fall",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 1.0,
+    "loop": false,
+    "notes": "Fold the forelegs, roll the shoulder toward the ground, and settle through the hip.",
+    "style": {
+      "tilt": 1.46,
+      "pitch": 1.02
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "brake",
+    "title": "Trot to halt",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.86,
+    "loop": false,
+    "notes": "Place each following paw closer to the chest until all four contacts are quiet.",
+    "style": {
+      "stride": 0.64,
+      "lift": 0.38,
+      "pitch": 0.62
+    }
+  },
+  {
+    "archetype": "pawed_quadruped",
+    "action": "rise",
+    "title": "Rise from lying",
+    "category": "transition",
+    "pattern": "rise",
+    "seconds": 1.38,
+    "loop": false,
+    "notes": "Lift the chest onto straight front legs before bringing the pelvis up on the hind paws.",
+    "style": {
+      "pitch": 1.19,
+      "reach": 0.94
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "short_hops",
+    "title": "Short hops",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.82,
+    "loop": true,
+    "notes": "Compress low and repeat modest pushes with a nearly level body between contacts.",
+    "style": {
+      "stride": 0.66,
+      "lift": 0.79,
+      "pitch": 0.61
+    },
+    "native_clip": "hop"
+  },
+  {
+    "archetype": "hopper",
+    "action": "bounds",
+    "title": "Distance bounds",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 1.03,
+    "loop": true,
+    "notes": "Gather tightly, extend the hind legs through a low flight arc, and repeat after a clear catch.",
+    "style": {
+      "stride": 1.39,
+      "lift": 1.08,
+      "pitch": 0.85
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "pivot",
+    "title": "Pivot in place",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.86,
+    "loop": false,
+    "notes": "Keep one side as the pivot and reposition the other feet in a short gathering hop.",
+    "style": {
+      "stride": 0.49,
+      "lift": 0.49,
+      "tilt": 1.18
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "creep",
+    "title": "Low creep",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.36,
+    "loop": true,
+    "notes": "Advance the fore contacts individually while the folded hind legs support a low pelvis.",
+    "style": {
+      "stride": 0.51,
+      "lift": 0.29,
+      "pitch": 0.72
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "climb",
+    "title": "Short clamber",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.46,
+    "loop": false,
+    "notes": "Raise the forelimbs to the lip before unfolding the larger hind legs beneath the pelvis.",
+    "style": {
+      "lift": 1.29,
+      "pitch": 1.39,
+      "reach": 1.2
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "lateral_hop",
+    "title": "Lateral hop",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.76,
+    "loop": false,
+    "notes": "Lean to the side before both hind limbs push and regain a broad base on contact.",
+    "style": {
+      "stride": 0.78,
+      "lift": 0.98,
+      "tilt": 1.51
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "jump",
+    "title": "Single jump",
+    "category": "locomotion",
+    "pattern": "hop",
+    "seconds": 0.99,
+    "loop": false,
+    "notes": "Move from a compact crouch to a single extended flight pose and gather on landing.",
+    "style": {
+      "stride": 1.21,
+      "lift": 1.48,
+      "pitch": 1.02
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "drop",
+    "title": "Hop down",
+    "category": "locomotion",
+    "pattern": "land",
+    "seconds": 0.91,
+    "loop": false,
+    "notes": "Bring the front of the body down first and fold the hind limbs under the pelvis into the catch.",
+    "style": {
+      "stride": 0.63,
+      "lift": 1.2,
+      "pitch": 1.36
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "squat",
+    "title": "Squat breathing",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 2.8,
+    "loop": true,
+    "notes": "Keep the hind legs deeply folded and show breath through a slight chest lift.",
+    "style": {
+      "pitch": 0.36,
+      "tilt": 0.22
+    },
+    "native_clip": "idle"
+  },
+  {
+    "archetype": "hopper",
+    "action": "scan",
+    "title": "Seated alert scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.82,
+    "loop": true,
+    "notes": "Raise the eyes and follow with a gentle torso turn above the planted feet.",
+    "style": {
+      "pitch": 0.51,
+      "tilt": 1.17
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "groom",
+    "title": "One-paw grooming",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.65,
+    "loop": true,
+    "notes": "Bring one forelimb to the face while shifting support onto the opposite side.",
+    "style": {
+      "pitch": 0.74,
+      "tilt": 0.92,
+      "reach": 1.28
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "flattened_rest",
+    "title": "Flattened rest",
+    "category": "idle",
+    "pattern": "rest",
+    "seconds": 3.4,
+    "loop": true,
+    "notes": "Lower the torso between the folded limbs and keep the head just above the support surface.",
+    "style": {
+      "pitch": 0.94,
+      "lift": 0.22
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "tongue_feed",
+    "title": "Tongue snap",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 0.79,
+    "loop": false,
+    "notes": "Raise the head slightly before a quick outward mouth beat and a still swallow pose.",
+    "style": {
+      "reach": 1.57,
+      "pitch": 0.77
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "sip",
+    "title": "Edge sip",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.57,
+    "loop": true,
+    "notes": "Hold the hind feet back from the edge and lower only the front of the body.",
+    "style": {
+      "reach": 1.08,
+      "pitch": 1.13
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "warning",
+    "title": "Inflated warning",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.28,
+    "loop": true,
+    "notes": "Lift and widen the chest rhythmically while the feet stay braced.",
+    "style": {
+      "reach": 0.62,
+      "pitch": 0.73,
+      "tilt": 0.25
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "shove",
+    "title": "Forward shove",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.83,
+    "loop": false,
+    "notes": "Lead a short forward pulse with the chest and return to the same crouch.",
+    "style": {
+      "stride": 0.78,
+      "reach": 1.33,
+      "pitch": 0.9
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "dodge",
+    "title": "Dodge hop",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.62,
+    "loop": false,
+    "notes": "Tuck the body sideways through a quick low flight and catch the weight broadly.",
+    "style": {
+      "stride": 0.92,
+      "lift": 0.97,
+      "tilt": 1.48
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "startle",
+    "title": "Crouch startle",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.53,
+    "loop": false,
+    "notes": "Pull the head and front of the body back into a tighter folded squat.",
+    "style": {
+      "pitch": 0.92,
+      "lift": 0.38
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "stumble",
+    "title": "Landing stumble",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.75,
+    "loop": false,
+    "notes": "Catch on one front limb, dip that side, and re-center before straightening.",
+    "style": {
+      "pitch": 1.22,
+      "tilt": 1.13
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "topple",
+    "title": "Low topple",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.92,
+    "loop": false,
+    "notes": "Allow one hip to give way and draw the folded limbs close as the flank settles.",
+    "style": {
+      "tilt": 1.43,
+      "pitch": 0.81
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "takeoff",
+    "title": "Crouch to takeoff",
+    "category": "transition",
+    "pattern": "takeoff",
+    "seconds": 0.55,
+    "loop": false,
+    "notes": "Hold the lowest loaded pose briefly before the hind joints unfold together.",
+    "style": {
+      "lift": 1.26,
+      "pitch": 1.32
+    }
+  },
+  {
+    "archetype": "hopper",
+    "action": "land",
+    "title": "Cushioned landing",
+    "category": "transition",
+    "pattern": "land",
+    "seconds": 0.63,
+    "loop": false,
+    "notes": "Widen the front contacts and absorb the descent by folding the hind joints beneath the body.",
+    "style": {
+      "lift": 0.82,
+      "pitch": 1.25
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "tripod_walk",
+    "title": "Alternating tripod walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 0.99,
+    "loop": true,
+    "notes": "Alternate each fore-and-hind pair with the opposite middle leg and keep the trunk almost level.",
+    "style": {
+      "stride": 0.86,
+      "lift": 0.74,
+      "pitch": 0.3
+    },
+    "native_clip": "walk"
+  },
+  {
+    "archetype": "hexapod",
+    "action": "tetrapod_walk",
+    "title": "Four-contact walk",
+    "category": "locomotion",
+    "pattern": "walk",
+    "seconds": 1.24,
+    "loop": true,
+    "notes": "Stagger the swing onsets so four or more feet support most of the cycle.",
+    "style": {
+      "stride": 0.61,
+      "lift": 0.59,
+      "pitch": 0.33
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "wave_crawl",
+    "title": "One-foot wave crawl",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.57,
+    "loop": true,
+    "notes": "Pass the lifting beat along the three leg pairs and keep the remaining feet spread.",
+    "style": {
+      "stride": 0.46,
+      "lift": 0.48,
+      "pitch": 0.25
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "climb",
+    "title": "Upslope tripod climb",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.31,
+    "loop": true,
+    "notes": "Reach upward with a foreleg and keep the body close to the slope through each support exchange.",
+    "style": {
+      "stride": 0.64,
+      "lift": 0.91,
+      "pitch": 1.29,
+      "reach": 1.32
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "tripod_run",
+    "title": "Fast tripod run",
+    "category": "locomotion",
+    "pattern": "run",
+    "seconds": 0.58,
+    "loop": true,
+    "notes": "Shorten support time and increase stride while holding a steady head and abdomen.",
+    "style": {
+      "stride": 1.39,
+      "lift": 0.87,
+      "pitch": 0.34
+    },
+    "native_clip": "run"
+  },
+  {
+    "archetype": "hexapod",
+    "action": "reverse_crawl",
+    "title": "Reverse crawl",
+    "category": "locomotion",
+    "pattern": "crawl",
+    "seconds": 1.34,
+    "loop": true,
+    "notes": "Probe backward with the back pair and pass the weight forward across the remaining contacts.",
+    "style": {
+      "stride": 0.47,
+      "lift": 0.61,
+      "pitch": 0.42
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "pivot",
+    "title": "Planted pivot",
+    "category": "locomotion",
+    "pattern": "turn",
+    "seconds": 0.9,
+    "loop": false,
+    "notes": "Use short inside contacts while the outside legs step around the turning body.",
+    "style": {
+      "stride": 0.68,
+      "lift": 0.53,
+      "tilt": 1.06
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "high_step",
+    "title": "High clearance steps",
+    "category": "locomotion",
+    "pattern": "climb",
+    "seconds": 1.32,
+    "loop": true,
+    "notes": "Lift each foot higher than the trunk's usual clearance while the support legs keep the body low.",
+    "style": {
+      "stride": 0.69,
+      "lift": 1.56,
+      "reach": 1.08
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "settled",
+    "title": "Settled stance",
+    "category": "idle",
+    "pattern": "idle",
+    "seconds": 3.12,
+    "loop": true,
+    "notes": "Hold six weighted contacts with a slight abdomen movement.",
+    "style": {
+      "pitch": 0.23,
+      "tilt": 0.21
+    },
+    "native_clip": "idle"
+  },
+  {
+    "archetype": "hexapod",
+    "action": "antenna_scan",
+    "title": "Antenna scan",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.63,
+    "loop": true,
+    "notes": "Use two differing probe arcs above a quiet head and planted feet.",
+    "style": {
+      "pitch": 0.27,
+      "tilt": 0.84,
+      "reach": 1.19
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "groom",
+    "title": "Front-leg grooming",
+    "category": "idle",
+    "pattern": "look",
+    "seconds": 1.79,
+    "loop": true,
+    "notes": "Bring one foreleg inward toward the head while the other five keep a broad base.",
+    "style": {
+      "pitch": 0.58,
+      "tilt": 0.65,
+      "reach": 1.38
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "alert",
+    "title": "Raised alert stance",
+    "category": "idle",
+    "pattern": "display",
+    "seconds": 1.18,
+    "loop": false,
+    "notes": "Raise the front of the torso by extending the forelegs and hold the rear contacts.",
+    "style": {
+      "pitch": 1.1,
+      "reach": 0.55,
+      "lift": 0.54
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "nibble",
+    "title": "Ground nibble",
+    "category": "feeding",
+    "pattern": "feed",
+    "seconds": 1.4,
+    "loop": true,
+    "notes": "Move only the lowered head in short pulls before returning to the bite pose.",
+    "style": {
+      "pitch": 0.82,
+      "reach": 0.84
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "sip",
+    "title": "Substrate sip",
+    "category": "feeding",
+    "pattern": "drink",
+    "seconds": 1.88,
+    "loop": true,
+    "notes": "Brace the front legs and send a small repeated motion through the lowered mouthparts.",
+    "style": {
+      "pitch": 0.99,
+      "reach": 1.16
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "warning_spread",
+    "title": "Defensive spread",
+    "category": "combat",
+    "pattern": "display",
+    "seconds": 1.21,
+    "loop": true,
+    "notes": "Widen the front legs and lift the head while the remaining contacts hold steady.",
+    "style": {
+      "pitch": 0.79,
+      "reach": 1.33,
+      "tilt": 0.4
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "head_lunge",
+    "title": "Head lunge",
+    "category": "combat",
+    "pattern": "attack",
+    "seconds": 0.69,
+    "loop": false,
+    "notes": "Rock the trunk back, project the head a short distance, and recoil into the original stance.",
+    "style": {
+      "stride": 0.69,
+      "reach": 1.46,
+      "pitch": 1.06
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "skitter",
+    "title": "Side skitter",
+    "category": "combat",
+    "pattern": "dodge",
+    "seconds": 0.61,
+    "loop": false,
+    "notes": "Take two short sideways beats and land with the trunk over the new base.",
+    "style": {
+      "stride": 0.94,
+      "lift": 0.68,
+      "tilt": 1.26
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "startle",
+    "title": "Antennae-back startle",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.43,
+    "loop": false,
+    "notes": "Draw the head back abruptly while the legs make a small bracing motion.",
+    "style": {
+      "pitch": 0.56,
+      "lift": 0.37,
+      "tilt": 0.31
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "stagger",
+    "title": "Side stagger",
+    "category": "reaction",
+    "pattern": "hit",
+    "seconds": 0.69,
+    "loop": false,
+    "notes": "Dip one side and interrupt the regular stride with a quick outside catch.",
+    "style": {
+      "stride": 0.78,
+      "lift": 0.53,
+      "tilt": 1.2
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "topple",
+    "title": "Side topple",
+    "category": "reaction",
+    "pattern": "fall",
+    "seconds": 0.91,
+    "loop": false,
+    "notes": "Lose the middle contact first and curl the lateral legs inward as the body rolls.",
+    "style": {
+      "tilt": 1.63,
+      "pitch": 0.91
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "stop",
+    "title": "Tripod deceleration",
+    "category": "transition",
+    "pattern": "stop",
+    "seconds": 0.78,
+    "loop": false,
+    "notes": "Shorten the next swing and finish on six evenly spaced contacts.",
+    "style": {
+      "stride": 0.62,
+      "lift": 0.48,
+      "pitch": 0.37
+    }
+  },
+  {
+    "archetype": "hexapod",
+    "action": "rise",
+    "title": "Righting rise",
+    "category": "transition",
+    "pattern": "rise",
+    "seconds": 1.14,
+    "loop": false,
+    "notes": "Reach for a grounded contact with one side and unfold the remaining legs into a stable stance.",
+    "style": {
+      "pitch": 1.0,
+      "tilt": 1.62,
+      "reach": 1.37
+    }
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "id": "overhanging_pronotal_crown",
+  "purpose": "A rigid, branched crown with four stalked globes and one long trailing spine. Pick it over carapace, crest_dorsal or frill when the dorsal display is a branched stalk with separate globes.",
+  "spec_card": {
+    "reference_anatomy": "A treehopper pronotal crown holds four stalked globes and a free trailing spine.",
+    "measurement_basis": "The catalog identifies Brazilian treehopper (Bocydium globulare) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Front resolves four rounded terminals supported on narrow branches. Side shows the distinct long trailing spine."
+    },
+    "control_invariants": [
+      "Measure the trailing spine and globe spread relative to root length. On a neutral pronotum, confirm branch clearance above the head."
+    ],
+    "modeling_limits": "size is the only control; the crown's branching shape is fixed.",
+    "reference_views": "research/phase_e/views/24.jpg",
+    "default_proportions": [
+      {
+        "metric": "middle_principal_span/major_principal_span",
+        "min": 0.25,
+        "max": 1.0,
+        "basis": "Functional design band. The treehopper crown carries multiple stalked bulbs around a main posterior extension. Their spread must occupy a second dimension. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "A treehopper pronotal crown holds four stalked globes and a free trailing spine.",
+  "search_terms": "overhanging pronotal crown",
+  "function": "display",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Scales the whole crown, stalks, globes and trailing spine.",
+      "at_min": "Small crown; the globes and spine are tiny.",
+      "at_max": "Large crown with the same branching shape."
+    }
+  },
+  "closest": [
+    "carapace",
+    "crest_dorsal",
+    "frill"
+  ],
+  "differs": "A rigid stalked crown rises from a small pronotal base and branches into free rounded terminals with large open spaces around the structure.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/arthropods.py:738 (overhanging_pronotal_crown)",
+  "limits": [
+    "size is the only control; the crown's branching shape is fixed."
+  ]
+}

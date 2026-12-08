@@ -1,0 +1,123 @@
+{
+  "id": "hand_basic",
+  "purpose": "A four-fingered hand with a palm and a thumb, for grasping. Use it for a general-purpose hand on a limb tip.",
+  "spec_card": {
+    "reference_anatomy": "An adult human-style grasping hand with four fingers and a thumb, mounted on a wrist socket.",
+    "reference_sources": [
+      {
+        "title": "Anatomical comparison",
+        "url": "https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf"
+      }
+    ],
+    "measurement_basis": "Use the wrist pilot to check root fit and the hanging palm-in orientation. Measure hand and palm with the fingers extended. Evaluate knuckle support only with a suitable separate hand pose.",
+    "rest_pose": {
+      "default_shape": "An adult human-style grasping hand with four fingers and a thumb, mounted on a wrist socket."
+    },
+    "control_invariants": [
+      "Retain the target anatomy and a usable proximal seat across the part controls."
+    ],
+    "proportions": [
+      {
+        "measure": "Palm breadth divided by hand length",
+        "landmarks": "Width across the metacarpal heads excluding the thumb, divided by wrist-to-middle-fingertip length with fingers extended.",
+        "target": 0.44,
+        "tolerance": 0.04
+      }
+    ],
+    "reference_views": "research/phase_e/views/15.jpg",
+    "default_proportions": [
+      {
+        "metric": "extended palm breadth/hand length",
+        "min": 0.4,
+        "max": 0.48,
+        "basis": "ANSUR II adult anthropometric design band. Across metacarpal heads excluding the thumb, divided by wrist-to-fingertip reach with fingers extended."
+      }
+    ]
+  },
+  "category": "manipulation",
+  "summary": "Four-fingered hand with palm and thumb (humanoids, apes, minotaurs).",
+  "search_terms": "humanoid hand human hand palm thumb fingers",
+  "function": "grasp",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "socket_kinds": [
+      "hand"
+    ],
+    "reference_radius": 0.035,
+    "compatible_families": [
+      "arm_grasping",
+      "arm_hydrostatic",
+      "seahorse_grasping_tail",
+      "tail_flexible",
+      "tail_segmented"
+    ]
+  },
+  "capability": "hand",
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3.0,
+      "default": 1.0,
+      "changes": "Overall size of the hand.",
+      "at_min": "A very small hand, far smaller than the default in the same frame.",
+      "at_max": "A large hand, several times the default width in the same frame."
+    },
+    "fingers": {
+      "min": 0.5,
+      "max": 1.8,
+      "default": 1.0,
+      "changes": "Length of the four fingers relative to the palm.",
+      "at_min": "Short fingers that reach only partway along the palm's length.",
+      "at_max": "Long fingers that extend well beyond the default length."
+    },
+    "curl": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "changes": "Bend of the four fingers at their joints, toward the palm.",
+      "at_min": "Fingers are straight and extend away from the palm.",
+      "at_max": "Fingers are bent strongly at the joints, with the tips folded toward the palm."
+    },
+    "digits": {
+      "min": 4,
+      "max": 5,
+      "default": 5,
+      "whole_numbers": true,
+      "changes": "Counts the thumb and fingers.",
+      "at_min": "Omits the little finger.",
+      "at_max": "Four fingers and an opposed thumb."
+    },
+    "knuckle_walk": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "changes": "Folds the middle phalanges into a supporting row.",
+      "at_min": "Fingers follow the curl control.",
+      "at_max": "The index, middle and ring knuckles share the distal support plane."
+    }
+  },
+  "closest": [
+    "foot_grasping",
+    "suspensory_hook_manus"
+  ],
+  "differs": "Four fingers and an opposing thumb extend from a broad palm at the wrist. This is a general-purpose hand for a grasping arm.",
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/tips.py:126 (hand_basic)",
+  "limits": [
+    "The thumb retains its opposed position in the knuckle-support pose."
+  ]
+}

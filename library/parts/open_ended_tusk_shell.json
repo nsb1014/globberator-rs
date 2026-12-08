@@ -1,0 +1,80 @@
+{
+  "id": "open_ended_tusk_shell",
+  "purpose": "A rigid, curved, ribbed tube open at both ends, tapering from a wide mouth to a narrow tip. Use it for a curved tusk-like tube when both ends must be open. Use shell when one end is closed.",
+  "spec_card": {
+    "reference_anatomy": "A curved longitudinally ribbed scaphopod shell with two open ends.",
+    "measurement_basis": "The catalog identifies Elephant tusk shell (Antalis elephantina) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side and top show a narrow curved taper. The shell builder uses reversed inner rings of smaller radius to leave a continuous bore between the two end rims."
+    },
+    "control_invariants": [
+      "Measure the bore and wall thickness at both ends and verify both openings remain clear at the curvature limits."
+    ],
+    "modeling_limits": "The isolated views establish external form and leave any host-dependent behavior to the fixture check.",
+    "reference_views": "research/phase_e/views/23.jpg",
+    "default_proportions": [
+      {
+        "metric": "minor_principal_span/major_principal_span",
+        "min": 0.04,
+        "max": 0.3,
+        "basis": "Functional design band. A tusk shell is a slender gently curved tube opening at both ends. Allow its curved silhouette to exceed the aperture diameter. A species-specific interval for this ratio remains uncalibrated.",
+        "definition": "Ratio of full surface spans after projection onto the covariance principal axes. Sort the three projected spans by length, then divide the indicated span by the major span."
+      }
+    ],
+    "detail_view": "research/phase_e/views/detail-2.jpg"
+  },
+  "category": "aesthetics",
+  "summary": "A curved longitudinally ribbed scaphopod shell with two open ends.",
+  "search_terms": "curved tapering ribbed rigid tube with an open lumen",
+  "function": "protect",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90.0
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.5,
+      "default": 1.0,
+      "changes": "Scales the whole shell in length and width.",
+      "at_min": "A short, slender shell with a small mouth.",
+      "at_max": "A long, wide shell with a broad ribbed mouth."
+    },
+    "curvature": {
+      "min": 0.6,
+      "max": 1.35,
+      "default": 1.0,
+      "changes": "Bends the shell along its length.",
+      "at_min": "A nearly straight tapering shell.",
+      "at_max": "A strongly arched shell with a more pronounced bend toward the tip."
+    }
+  },
+  "closest": [
+    "shell",
+    "nautilus_coiled_shell",
+    "siphon"
+  ],
+  "differs": "A rigid curved shell forms a taper with open unequal ends and a continuous through-channel.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/invertebrates.py:1680 (open_ended_tusk_shell)",
+  "limits": []
+}

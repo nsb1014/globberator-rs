@@ -1,0 +1,88 @@
+{
+  "id": "deployable_feather_crown",
+  "purpose": "Paired long crown feathers that lie folded back at rest and lift into an upright fan. Pick it over mane, wing_feathered or crest_dorsal when the crest should raise and fold.",
+  "spec_card": {
+    "reference_anatomy": "paired long crown feathers that fold and raise",
+    "measurement_basis": "The catalog identifies Sulphur-crested cockatoo (Cacatua galerita) as an anatomical exemplar.",
+    "rest_pose": {
+      "front": "Side view shows overlapping swept-back feathers at the default deployed state; front/top show paired symmetric roots and curved fan. Bounds x ±0.0391, y -0.0072..0.1558, z -0.0773..0.0343."
+    },
+    "control_invariants": [
+      "Compare deploy 0 and 1 for clearance from skull and preserved overlap."
+    ],
+    "modeling_limits": "Between deploy 0.85 and 1 the lift changes only a little.",
+    "reference_views": "research/phase_e/views/08.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0.15,
+        "max": 0.95,
+        "basis": "Functional design band. The pair of crests at rest/deployment rises from the skull. Their combined width should fit within the crest height. A species-specific interval for this ratio remains uncalibrated."
+      }
+    ]
+  },
+  "category": "aesthetics",
+  "summary": "Paired curved crest feathers folding toward the nape.",
+  "search_terms": "folding paired crown feathers",
+  "function": "display",
+  "construction": "deformable",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.99,
+      "theta": 90
+    },
+    "symmetry": "center"
+  },
+  "controls": {
+    "size": {
+      "min": 0.65,
+      "max": 1.65,
+      "default": 1.0,
+      "changes": "Scales the feather crown.",
+      "at_min": "A small crown, about 0.65 of the default size.",
+      "at_max": "A large crown, about 1.65 times the default size."
+    },
+    "deploy": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.85,
+      "changes": "Lifts the feathers from a low, swept-back stack to a raised curved fan.",
+      "at_min": "Feathers lie low and swept back, close to the head.",
+      "at_max": "Feathers stand more upright, forming a higher fan."
+    },
+    "reach": {
+      "min": 0.75,
+      "max": 1.25,
+      "default": 1.0,
+      "changes": "Scales the feather length from the root.",
+      "at_min": "Shorter feathers, about three quarters of the default length.",
+      "at_max": "Longer feathers, about 1.25 times the default length, rising higher."
+    }
+  },
+  "closest": [
+    "mane",
+    "wing_feathered",
+    "crest_dorsal"
+  ],
+  "differs": "A row of independently seated long crown feathers changes from a nested, rear-folded stack to an elevated curved fan, preserving overlap around the skull.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/heads.py:505 (deployable_feather_crown)",
+  "limits": [
+    "Between deploy 0.85 and 1 the lift changes only a little."
+  ]
+}

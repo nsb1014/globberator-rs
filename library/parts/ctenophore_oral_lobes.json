@@ -1,0 +1,78 @@
+{
+  "id": "ctenophore_oral_lobes",
+  "purpose": "One broad cupped oral lobe per side of the mouth. Pick it over oral_arms when the feeding appendage should be a broad flat lobe, not a rope-like arm.",
+  "spec_card": {
+    "reference_anatomy": "paired broad cupped oral lobes flanking mouth",
+    "measurement_basis": "The default proportion entries identify the measured landmarks and their basis.",
+    "rest_pose": {
+      "front": "The isolated part shows a smooth broad lobe with shallow depth and rounded edges. The neutral fit still needs to establish its pairing and rim coverage."
+    },
+    "control_invariants": [
+      "Mount two mirrored lobes alongside the oral pole and measure free-edge gap and coverage."
+    ],
+    "modeling_limits": "The isolated renders show static default form. Socket seating and contact require a neutral fixture.",
+    "reference_views": "research/phase_e/views/07.jpg",
+    "default_proportions": [
+      {
+        "metric": "width/height",
+        "min": 0,
+        "max": 1,
+        "basis": "Functional design target. A single dependent lobe forms a broad oral curtain along the body. The height of the lobe must exceed its outward projection in X. The bounds are modeling tolerances for this use. Species-specific landmark measurements remain open."
+      }
+    ]
+  },
+  "category": "feeding",
+  "summary": "One broad cupped oral lobe of a lobate comb jelly.",
+  "search_terms": "cupped flat lobe",
+  "function": "feed",
+  "construction": "rigid",
+  "attach": {
+    "kind": "surface",
+    "host": "body",
+    "orient": "native",
+    "default_position": {
+      "u": 0.84,
+      "theta": 0.0
+    },
+    "symmetry": "pair"
+  },
+  "controls": {
+    "size": {
+      "min": 0.6,
+      "max": 1.6,
+      "default": 1.0,
+      "changes": "Scales the whole lobe uniformly.",
+      "at_min": "A small, slim lobe.",
+      "at_max": "A large, long lobe, scaled up overall."
+    },
+    "opening": {
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.55,
+      "changes": "Changes the curvature of the lower half of the lobe and its cupped face.",
+      "at_min": "A smooth, evenly curved crescent in front view.",
+      "at_max": "The lower half bows slightly more, and a faint inner ridge shows along the cupped face."
+    }
+  },
+  "closest": [
+    "oral_arms"
+  ],
+  "differs": "The appendages are expandable broad lobes flanking the oral region instead of hanging rope-like arms.",
+  "fit": {
+    "op": "add_part with part=ID (set_part to change)",
+    "settings": {
+      "on": "body (default), a limb uid, or a muzzle uid for nose parts",
+      "u, theta": "where it sits on its host: u runs from the rear (0) to the front (1); theta goes around the cross-section (0 is the left side, 90 the top, -90 the belly). On an upright spine, -90 faces forward and 90 faces back. pf.py surface RECIPE X Y Z finds u and theta for a point",
+      "offset": "pushes the part out from (positive) or into (negative) the surface",
+      "rot": "[x, y, z] degrees, turns the part about its mount",
+      "scale": "uniform size",
+      "params": "this part's controls (below)",
+      "snap": "true moves it to the nearest named socket"
+    },
+    "not_applied": {}
+  },
+  "source": "globberator/parts/regional/aquatic.py:306 (ctenophore_oral_lobes)",
+  "limits": [
+    "The opening control has only a small visible effect at this scale."
+  ]
+}
