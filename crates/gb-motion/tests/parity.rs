@@ -6,7 +6,9 @@ use std::path::PathBuf;
 
 fn check(name: &str) {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures").join(name);
-    let recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    let mut recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    // Parity is against the JS engine: disable features it never had.
+    recipe.0["compat"] = "globberator-3js".into();
     let theirs: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("clips.json")).unwrap()).unwrap();
     let asset = gb_rig::assemble(&recipe, &Default::default()).unwrap();
     let clips = build_clips(&asset, &recipe, None).unwrap();

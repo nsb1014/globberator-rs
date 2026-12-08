@@ -4,6 +4,7 @@ pub mod pose;
 pub mod clip;
 pub mod quadruped;
 pub mod skinning;
+pub mod dynamics;
 
 pub use pose::{Poser, align_quat, two_bone, euler_xyz};
 pub use clip::{Clip, Track, Channel};

@@ -7,6 +7,7 @@ pub mod paw;
 pub mod head;
 pub mod ear;
 pub mod blob;
+pub mod prims;
 
 use gb_clay::Prim;
 use gb_core::V3;
@@ -40,7 +41,7 @@ pub struct PartOut {
 pub const BODY_IDS: &[&str] = &["spine_body", "profile_body"];
 pub const LIMB_IDS: &[&str] = &["chain"];
 pub const TIP_IDS: &[&str] = &["paw_digitigrade"];
-pub const PART_IDS: &[&str] = &["profile_head", "drop_ear", "blob"];
+pub const PART_IDS: &[&str] = &["profile_head", "drop_ear", "blob", "prims"];
 
 pub fn implemented() -> Vec<&'static str> {
     let mut v: Vec<&str> = BODY_IDS.iter().chain(TIP_IDS).chain(PART_IDS).copied().collect();

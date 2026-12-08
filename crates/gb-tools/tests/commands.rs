@@ -12,8 +12,17 @@ fn beagle() -> Value {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/beagle/recipe.json");
     serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
 }
+/// Parts added after the JS freeze are not in the fixtures.
+const RS_ONLY: &[&str] = &["prims"];
+fn strip_new(v: Value) -> Value {
+    match v {
+        Value::Array(a) => Value::Array(a.into_iter().filter(|x| !x.as_str().map_or(false, |s| RS_ONLY.contains(&s))).map(strip_new).collect()),
+        Value::Object(o) => Value::Object(o.into_iter().filter(|(k, _)| !RS_ONLY.contains(&k.as_str())).map(|(k, x)| (k, strip_new(x))).collect()),
+        x => x,
+    }
+}
 fn same(ours: Value, theirs: Value, what: &str) {
-    let (a, b) = (normalize(ours), normalize(theirs));
+    let (a, b) = (normalize(strip_new(ours)), normalize(theirs));
     if a != b {
         let (sa, sb) = (serde_json::to_string_pretty(&a).unwrap(), serde_json::to_string_pretty(&b).unwrap());
         let line = sa.lines().zip(sb.lines()).position(|(x, y)| x != y).unwrap_or(0);

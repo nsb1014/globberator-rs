@@ -3,6 +3,7 @@
 //! (body, foot IK, tail, ears) and baked to local-rotation keyframes.
 //! Locomotion is in place; stance feet slide back at the reported speed.
 use crate::clip::{Channel, Clip, Track};
+use crate::dynamics::{Chain, DynParams};
 use crate::pose::{align_quat, two_bone, Ik, Poser};
 use anyhow::{anyhow, bail, Result};
 use gb_clay::Shape;
@@ -62,6 +63,10 @@ pub struct Rig {
     pub head: usize,
     pub trunk: Vec<usize>,
     pub neck: Vec<usize>,
+    /// Spring follow-through chains (tail, appendages).
+    pub chains: Vec<Chain>,
+    /// Reproduce globberator-3js motion exactly (no secondary motion, legacy gallop).
+    pub compat: bool,
 }
 
 pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
@@ -69,8 +74,16 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
     let bi = |n: &str| asset.bone_index.get(n).copied().ok_or_else(|| anyhow!("missing bone {n}"));
     let spine_names: Vec<String> = j::arr(recipe.get("rig"), "spine").iter().map(|s| j::s(s, "name").unwrap_or("").to_string()).collect();
     let spine_names = if spine_names.is_empty() { asset.layout.trunk.names.clone() } else { spine_names };
+    let compat = is_compat(recipe);
     let mut legs = vec![];
     let mut tail = vec![];
+    let mut chains: Vec<Chain> = vec![];
+    let motion_dyn = recipe.get("motion").get("dynamics").cloned().unwrap_or(Value::Null);
+    let chain_of = |name: &str, names: &[String], params: DynParams| -> Result<Chain> {
+        let idx: Vec<usize> = names.iter().map(|n| bi(n)).collect::<Result<_>>()?;
+        let ends = idx.windows(2).map(|w| poser.rest_local[w[1]]).collect();
+        Ok(Chain { name: name.into(), bones: idx[..idx.len() - 1].to_vec(), ends, params })
+    };
     for (key, e) in &asset.layout.limbs {
         let role = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).and_then(|l| j::s(l, "role")).unwrap_or("");
         if role == "foreleg" || role == "hindleg" {
@@ -87,8 +100,31 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
             }
             legs.push(Leg { key: key.clone(), role: role.into(), parent: bi(&e.parent_bone)?, bones, jj, r,
                 lengths: r.map(len), pole, rest_normal: norm(cross(d, pole)), contacts });
-        } else if role == "tail" {
-            tail = e.bones[..e.bones.len() - 1].iter().map(|n| bi(n)).collect::<Result<_>>()?;
+        } else {
+            let limb = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).cloned().unwrap_or(Value::Null);
+            let dynv = limb.get("dynamics").cloned().unwrap_or(Value::Null);
+            if role == "tail" {
+                tail = e.bones[..e.bones.len() - 1].iter().map(|n| bi(n)).collect::<Result<_>>()?;
+                let base = DynParams::from(DynParams::tail(), motion_dyn.get("tail").unwrap_or(&Value::Null));
+                if !compat && dynv != Value::Bool(false) && e.bones.len() >= 2 { chains.push(chain_of(key, &e.bones, DynParams::from(base, &dynv))?); }
+            } else if !compat && dynv.is_object() && e.bones.len() >= 2 {
+                chains.push(chain_of(key, &e.bones, DynParams::from(DynParams::appendage(), &dynv))?);
+            }
+        }
+    }
+    for part in recipe.parts() {
+        if compat || j::s(part, "part") != Some("prims") { continue; }
+        let params = j::obj(part, "params");
+        let Some(dynv) = params.get("dynamics").filter(|d| d.is_object()) else { continue };
+        let n = j::rows(params.get("chain").unwrap_or(&Value::Null)).len();
+        if n < 2 { continue; }
+        let uid = j::s(part, "uid").unwrap_or("");
+        let base = DynParams::from(DynParams::appendage(), motion_dyn.get("appendage").unwrap_or(&Value::Null));
+        for suffix in ["", "_L", "_R"] {
+            let names = gb_parts::prims::chain_bone_names(uid, suffix, n);
+            if names.iter().all(|nm| asset.bone_index.contains_key(nm)) {
+                chains.push(chain_of(&format!("{uid}{suffix}"), &names, DynParams::from(base.clone(), dynv))?);
+            }
         }
     }
     let mut ears = vec![];
@@ -117,6 +153,7 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
         head: bi(&spine_names[ns - 1])?,
         trunk: names(1..trunk_end)?,
         neck: names(((ci + 1).max(0) as usize).min(ns - 1)..ns - 1)?,
+        chains, compat,
         poser,
     })
 }
@@ -445,6 +482,13 @@ fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mu
         }
     }
     ear_dynamics(&mut frames, fps, &rig.ears);
+    let mut secondary = vec![];
+    if !rig.chains.is_empty() {
+        let mut quats: Vec<Vec<Quat>> = frames.iter().map(|f| f.quats.clone()).collect();
+        let root_t: Vec<V3> = frames.iter().map(|f| f.pelvis).collect();
+        secondary = crate::dynamics::simulate(&rig.poser, rig.pelvis, &mut quats, &root_t, &rig.chains, fps, speed);
+        for (f, q) in frames.iter_mut().zip(quats) { f.quats = q; }
+    }
 
     let times: Vec<f32> = (0..=n).map(|i| (i as f64 / fps) as f32).collect();
     let mut tracks = vec![];
@@ -469,9 +513,13 @@ fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mu
         legs_report.insert(leg.key.clone(), json!({"stanceError": stance_err[li], "minSole": if min_sole[li].is_finite() { json!(min_sole[li]) } else { Value::Null }, "drift": drift[li]}));
     }
     let report = json!({"name": name, "duration": n as f64 / fps, "frames": n + 1, "loop": true, "speed": speed,
-        "clamped": clamped, "maxReach": max_reach, "legs": legs_report});
+        "clamped": clamped, "maxReach": max_reach, "legs": legs_report,
+        "secondary": secondary.iter().map(|(c, d)| json!({"chain": c, "peakDeg": (d * 100.0).round() / 100.0})).collect::<Vec<_>>()});
     Clip { name: name.into(), duration: n as f64 / fps, times, tracks, report }
 }
+
+/// `\"compat\": \"globberator-3js\"` in a recipe reproduces the JavaScript motion exactly.
+pub fn is_compat(recipe: &gb_core::Recipe) -> bool { j::s(&recipe.0, "compat") == Some("globberator-3js") }
 
 /// Merge recipe.motion.clips over the defaults (shallow, per clip).
 pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {

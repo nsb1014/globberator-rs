@@ -160,6 +160,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let out = match id {
                 "profile_head" => parts::head::profile_head(origin, &bone, &params).out,
                 "blob" => parts::blob::blob(uid, side, suffix, origin, &bone, &params),
+                "prims" => parts::prims::prims(uid, side, suffix, origin, &bone, &params)?,
                 "drop_ear" => {
                     let h = host.as_ref().ok_or_else(|| anyhow!("drop_ear {uid} needs `on` a host part"))?;
                     let others: Vec<&Prim> = primitives.iter().filter(|p| p.bone_name() != Some(bone.as_str())).collect();

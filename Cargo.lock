@@ -267,6 +267,7 @@ dependencies = [
  "flate2",
  "gb-clay",
  "gb-core",
+ "gb-parts",
  "gb-rig",
  "rayon",
  "serde_json",

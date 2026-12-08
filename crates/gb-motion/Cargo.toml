@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+gb-parts.workspace = true
 gb-core.workspace = true
 gb-clay.workspace = true
 gb-rig.workspace = true
