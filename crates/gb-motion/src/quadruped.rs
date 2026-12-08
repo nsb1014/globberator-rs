@@ -1,0 +1,548 @@
+//! Procedural motion for four-legged creatures: gaits (walk, trot, gallop), a
+//! breathing idle and a planted-feet sniff. Each clip is posed frame by frame
+//! (body, foot IK, tail, ears) and baked to local-rotation keyframes.
+//! Locomotion is in place; stance feet slide back at the reported speed.
+use crate::clip::{Channel, Clip, Track};
+use crate::pose::{align_quat, two_bone, Ik, Poser};
+use anyhow::{anyhow, bail, Result};
+use gb_clay::Shape;
+use gb_core::{json as j, math::*};
+use gb_rig::Asset;
+use serde_json::{json, Map, Value};
+use std::f64::consts::{PI, TAU};
+
+const X: V3 = [1.0, 0.0, 0.0];
+const Y: V3 = [0.0, 1.0, 0.0];
+
+pub fn default_specs() -> Map<String, Value> {
+    let v = json!({
+        "idle": {"type": "idle", "duration": 4, "breath": {"period": 2, "pitch": 0.8, "lift": 0.003}, "sway": 0.008,
+                 "look": {"yaw": 9, "pitch": 3}, "tail": {"wag": 4, "rate": 1}},
+        "walk": {"type": "gait", "period": 0.6, "duty": 0.62, "stride": 0.5, "lift": 0.065,
+                 "offsets": {"hind_L": 0, "fore_L": 0.25, "hind_R": 0.5, "fore_R": 0.75},
+                 "bob": {"amp": 0.007, "harmonic": 2, "phase": 0.1}, "roll": 1.2, "yaw": 2.5,
+                 "headNod": {"amp": 2, "harmonic": 2, "phase": 0.2}, "tail": {"wag": 7, "harmonic": 1},
+                 "legs": {"foreleg": {"pastern": 85, "curl": 100, "lift": 0.1, "center": 0.05}, "hindleg": {"pastern": 30, "curl": 30, "center": 0.15}}},
+        "trot": {"type": "gait", "period": 0.4, "duty": 0.45, "stride": 0.6, "lift": 0.08,
+                 "offsets": {"hind_L": 0, "fore_R": 0, "hind_R": 0.5, "fore_L": 0.5},
+                 "bob": {"amp": 0.012, "harmonic": 2, "phase": 0.05}, "roll": 0.6, "yaw": 1.5,
+                 "headNod": {"amp": 1.5, "harmonic": 2, "phase": 0.1}, "tail": {"wag": 6, "harmonic": 1},
+                 "legs": {"foreleg": {"pastern": 95, "curl": 110, "lift": 0.12, "center": 0.03}, "hindleg": {"pastern": 40, "curl": 35, "center": 0.15}}},
+        "run": {"type": "gait", "period": 0.3, "duty": 0.28, "stride": 0.46, "lift": 0.1,
+                "offsets": {"hind_L": 0, "hind_R": 0.1, "fore_L": 0.5, "fore_R": 0.6},
+                "bob": {"amp": 0.02, "harmonic": 1, "phase": 0.25}, "pitch": {"amp": 4, "phase": 0.3},
+                "flex": {"amp": 9, "phase": 0.72}, "headNod": {"amp": 3, "harmonic": 1, "phase": 0.55},
+                "tail": {"wag": 3, "harmonic": 1, "lift": -12},
+                "legs": {"foreleg": {"pastern": 105, "curl": 120, "lift": 0.14, "center": 0.03}, "hindleg": {"pastern": 45, "curl": 40, "center": 0.18}}},
+        "sniff": {"type": "sniff", "duration": 3.6, "dips": [[0.06, 0.46], [0.54, 0.94]], "noseHeight": 0.06, "lower": 0.05,
+                  "trunkPitch": 10, "chestPitch": 12, "headPitch": 70, "maxNeck": 60, "sniffRate": 5, "sniffAmp": 2.5,
+                  "tail": {"wag": 10, "rate": 2}}
+    });
+    v.as_object().unwrap().clone()
+}
+
+fn frac(x: f64) -> f64 { x - x.floor() }
+fn cycles(rate: f64, duration: f64) -> f64 { (rate * duration).round().max(1.0) }
+fn sub_f(v: &Value, a: &str, b: &str, d: f64) -> f64 { v.get(a).map_or(d, |o| j::f(o, b, d)) }
+
+pub struct Leg {
+    pub key: String, pub role: String, pub parent: usize,
+    pub bones: [usize; 4], pub jj: [V3; 4], pub r: [V3; 3], pub lengths: [f64; 3],
+    pub pole: V3, pub rest_normal: V3, pub contacts: Vec<V3>,
+}
+pub struct Ear { pub root: usize, pub tip: usize, pub side: f64 }
+
+pub struct Rig {
+    pub poser: Poser,
+    pub legs: Vec<Leg>,
+    pub tail: Vec<usize>,
+    pub ears: Vec<Ear>,
+    pub nose: Option<V3>,
+    pub pelvis: usize,
+    pub head: usize,
+    pub trunk: Vec<usize>,
+    pub neck: Vec<usize>,
+}
+
+pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
+    let poser = Poser::new(asset);
+    let bi = |n: &str| asset.bone_index.get(n).copied().ok_or_else(|| anyhow!("missing bone {n}"));
+    let spine_names: Vec<String> = j::arr(recipe.get("rig"), "spine").iter().map(|s| j::s(s, "name").unwrap_or("").to_string()).collect();
+    let spine_names = if spine_names.is_empty() { asset.layout.trunk.names.clone() } else { spine_names };
+    let mut legs = vec![];
+    let mut tail = vec![];
+    for (key, e) in &asset.layout.limbs {
+        let role = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).and_then(|l| j::s(l, "role")).unwrap_or("");
+        if role == "foreleg" || role == "hindleg" {
+            if e.bones.len() < 4 { bail!("leg {key} needs upper, lower, pastern and paw joints"); }
+            let bones = [bi(&e.bones[0])?, bi(&e.bones[1])?, bi(&e.bones[2])?, bi(&e.bones[3])?];
+            let jj = bones.map(|b| poser.rest[b]);
+            let r = [sub(jj[1], jj[0]), sub(jj[2], jj[1]), sub(jj[3], jj[2])];
+            let dn = norm(sub(jj[2], jj[0]));
+            let pole = norm(sub(r[0], scale(dn, dot(r[0], dn))));
+            let d = sub(jj[2], jj[0]);
+            let mut contacts = vec![];
+            for c in ["heel", "toe"] {
+                if let Some((_, p)) = asset.contacts.iter().find(|(k, _)| *k == format!("{key}.{c}")) { contacts.push(*p); }
+            }
+            legs.push(Leg { key: key.clone(), role: role.into(), parent: bi(&e.parent_bone)?, bones, jj, r,
+                lengths: r.map(len), pole, rest_normal: norm(cross(d, pole)), contacts });
+        } else if role == "tail" {
+            tail = e.bones[..e.bones.len() - 1].iter().map(|n| bi(n)).collect::<Result<_>>()?;
+        }
+    }
+    let mut ears = vec![];
+    for part in recipe.parts() {
+        if j::s(part, "part") != Some("drop_ear") { continue; }
+        let uid = j::s(part, "uid").unwrap_or("");
+        for (suffix, side) in [("_L", 1.0), ("_R", -1.0)] {
+            if let (Some(&root), Some(&tip)) = (asset.bone_index.get(&format!("{uid}{suffix}")), asset.bone_index.get(&format!("{uid}_tip{suffix}"))) {
+                ears.push(Ear { root, tip, side });
+            }
+        }
+    }
+    let chest = legs.iter().find(|l| l.role == "foreleg").map(|l| asset.bones[l.parent].name.clone())
+        .unwrap_or_else(|| spine_names[spine_names.len() / 2].clone());
+    let ci = spine_names.iter().position(|n| *n == chest).map(|i| i as isize).unwrap_or(-1);
+    let nose = asset.layout.primitives.iter().find(|p| p.tag == "nose").and_then(|p| match &p.shape {
+        Shape::Ellipsoid { center, radii, .. } => Some([center[0], center[1] + asset.ground, center[2] + radii[2]]),
+        _ => None,
+    });
+    let names = |r: std::ops::Range<usize>| -> Result<Vec<usize>> { spine_names[r].iter().map(|n| bi(n)).collect() };
+    let ns = spine_names.len();
+    let trunk_end = ((ci + 1).max(1) as usize).min(ns);
+    Ok(Rig {
+        legs, tail, ears, nose,
+        pelvis: bi(&spine_names[0])?,
+        head: bi(&spine_names[ns - 1])?,
+        trunk: names(1..trunk_end)?,
+        neck: names(((ci + 1).max(0) as usize).min(ns - 1)..ns - 1)?,
+        poser,
+    })
+}
+
+struct LegState { leg: usize, stance: bool, target: V3, ik: Ik }
+
+fn solve_leg(rig: &mut Rig, li: usize, target: V3, pastern: f64, curl: f64) -> Ik {
+    let leg = &rig.legs[li];
+    let p = &mut rig.poser;
+    let parent_q = p.world_quat(leg.parent);
+    let hip = p.world_pos(leg.bones[0]);
+    let lateral = quat_rotate(parent_q, X);
+    let [l1, l2, l3] = leg.lengths;
+    let d3 = quat_rotate(quat_axis_angle(lateral, pastern * D2R), norm(leg.r[2]));
+    let hock = sub(target, scale(d3, l3));
+    let pole = quat_rotate(parent_q, leg.pole);
+    let ik = two_bone(hip, hock, l1, l2, pole);
+    let normal = norm(cross(sub(ik.end, hip), pole));
+    let q1 = align_quat(leg.r[0], leg.rest_normal, sub(ik.joint, hip), normal);
+    let q2 = align_quat(leg.r[1], leg.rest_normal, sub(ik.end, ik.joint), normal);
+    let q3 = align_quat(leg.r[2], leg.rest_normal, d3, normal);
+    let flat = norm([lateral[0], 0.0, lateral[2]]);
+    let q_paw = quat_mul(quat_axis_angle(flat, curl * D2R), align_quat(X, Y, flat, Y));
+    let b = leg.bones;
+    p.set_world(b[0], q1, parent_q);
+    p.set_world(b[1], q2, q1);
+    p.set_world(b[2], q3, q2);
+    p.set_world(b[3], q_paw, q3);
+    ik
+}
+
+fn pose_tail(rig: &mut Rig, wag: f64, lift: f64, phase: f64) {
+    let lag = 0.08;
+    let n = rig.tail.len() as f64;
+    for (i, &b) in rig.tail.iter().enumerate() {
+        let dir = match rig.tail.get(i + 1) { Some(&nx) => sub(rig.poser.rest[nx], rig.poser.rest[b]), None => Y };
+        let axis = norm(cross(dir, X));
+        let mut q = quat_axis_angle(axis, (wag * (TAU * (phase - i as f64 * lag)).sin()) * D2R / n * 1.6);
+        if lift != 0.0 { q = quat_mul(quat_axis_angle(X, (lift / n) * D2R), q); }
+        rig.poser.q[b] = q;
+    }
+}
+
+fn set_pelvis(rig: &mut Rig, offset: V3, pitch: f64, yaw: f64, roll: f64) {
+    let b = rig.pelvis;
+    rig.poser.t[b] = add(rig.poser.rest_local[b], offset);
+    rig.poser.rotate(b, pitch, yaw, roll);
+}
+
+fn spread(rig: &mut Rig, names: &[usize], pitch: f64, yaw: f64, roll: f64) {
+    if names.is_empty() { return; }
+    let n = names.len() as f64;
+    for &b in names { rig.poser.turn(b, X, pitch / n); }
+    if yaw != 0.0 { for &b in names { rig.poser.turn(b, Y, yaw / n); } }
+    if roll != 0.0 { for &b in names { rig.poser.turn(b, [0.0, 0.0, 1.0], roll / n); } }
+}
+
+fn gait_pose(rig: &mut Rig, spec: &Value, drop: f64, u: f64) -> (Vec<LegState>, f64) {
+    rig.poser.reset();
+    let (period, duty, stride, lift) = (j::f(spec, "period", 0.6), j::f(spec, "duty", 0.6), j::f(spec, "stride", 0.5), j::f(spec, "lift", 0.06));
+    let speed = stride / (duty * period);
+    let wave = |key: &str, harmonic: bool, sin: bool| -> f64 {
+        match spec.get(key) {
+            Some(o) if !o.is_null() => {
+                let h = if harmonic { j::f(o, "harmonic", 1.0) } else { 1.0 };
+                let a = TAU * (h * u - j::f(o, "phase", 0.0));
+                j::f(o, "amp", 0.0) * if sin { a.sin() } else { a.cos() }
+            }
+            _ => 0.0,
+        }
+    };
+    let bob = -wave("bob", true, false);
+    let pitch = wave("pitch", false, true);
+    let flex = wave("flex", false, false);
+    let roll = j::f_or(spec, "roll", 0.0) * (TAU * u).sin();
+    let yaw = j::f_or(spec, "yaw", 0.0) * (TAU * u).sin();
+    set_pelvis(rig, [0.0, bob - drop, 0.0], pitch - flex / 2.0, yaw * 0.5, roll);
+    let trunk = rig.trunk.clone();
+    spread(rig, &trunk, flex, -yaw, -roll * 0.6);
+    let nod = wave("headNod", true, true);
+    let neck = rig.neck.clone();
+    spread(rig, &neck, -(pitch + flex / 2.0) * 0.8 + nod * 0.5, 0.0, 0.0);
+    let head = rig.head;
+    rig.poser.rotate(head, nod * 0.5, 0.0, 0.0);
+
+    let mut states = vec![];
+    for li in 0..rig.legs.len() {
+        let (key, role, rest, contacts) = { let l = &rig.legs[li]; (l.key.clone(), l.role.clone(), l.jj[3], l.contacts.clone()) };
+        let offset = spec.get("offsets").and_then(|o| o.get(&key)).and_then(Value::as_f64).unwrap_or(0.0);
+        let p = frac(u + offset);
+        let params = spec.get("legs").and_then(|l| l.get(&role)).cloned().unwrap_or(Value::Null);
+        let (mut dy, mut pastern, mut curl) = (0.0, 0.0, 0.0);
+        let (dz, stance);
+        if p < duty {
+            stance = true;
+            dz = stride / 2.0 - stride * (p / duty);
+        } else {
+            stance = false;
+            let s = (p - duty) / (1.0 - duty);
+            let m = -stride * (1.0 - duty) / duty;
+            let (s2, s3) = (s * s, s * s * s);
+            let h00 = 2.0 * s3 - 3.0 * s2 + 1.0;
+            let h10 = s3 - 2.0 * s2 + s;
+            let h01 = -2.0 * s3 + 3.0 * s2;
+            let h11 = s3 - s2;
+            dz = h00 * (-stride / 2.0) + h10 * m + h01 * (stride / 2.0) + h11 * m;
+            dy = j::f(&params, "lift", lift) * (PI * s).sin();
+            let fold_end = j::f(&params, "foldEnd", 0.8);
+            let fold = (s / fold_end).min(1.0);
+            pastern = j::f_or(&params, "pastern", 0.0) * (PI * (s / 0.85).min(1.0)).sin();
+            curl = j::f_or(&params, "curl", 0.0) * (PI * fold).sin().powi(2);
+            if s > fold_end {
+                let r = (s - fold_end) / (1.0 - fold_end);
+                curl -= j::f(&params, "reach", 8.0) * (PI * r).sin();
+            }
+            for c in &contacts {
+                let o = quat_rotate(quat_axis_angle(X, curl * D2R), sub(*c, rest));
+                dy = dy.max(c[1] - rest[1] - o[1] + 0.004 * (PI * s).sin());
+            }
+        }
+        let target = [rest[0], rest[1] + dy, rest[2] + dz + j::f_or(&params, "center", 0.0)];
+        let ik = solve_leg(rig, li, target, pastern, curl);
+        states.push(LegState { leg: li, stance, target, ik });
+    }
+    let tail = spec.get("tail").cloned().unwrap_or(Value::Null);
+    pose_tail(rig, j::f_or(&tail, "wag", 0.0), j::f_or(&tail, "lift", 0.0), j::f(&tail, "harmonic", 1.0) * u);
+    (states, speed)
+}
+
+fn planted_legs(rig: &mut Rig) -> Vec<LegState> {
+    (0..rig.legs.len()).map(|li| {
+        let t = rig.legs[li].jj[3];
+        let ik = solve_leg(rig, li, t, 0.0, 0.0);
+        LegState { leg: li, stance: true, target: t, ik }
+    }).collect()
+}
+
+fn idle_pose(rig: &mut Rig, spec: &Value, u: f64) -> Vec<LegState> {
+    rig.poser.reset();
+    let dur = j::f(spec, "duration", 4.0);
+    let breath = (TAU * cycles(1.0 / sub_f(spec, "breath", "period", 2.0), dur) * u).sin();
+    let sway = j::f(spec, "sway", 0.0) * (TAU * u).sin();
+    set_pelvis(rig, [sway, sub_f(spec, "breath", "lift", 0.0) * breath, 0.0], 0.0, 0.0, -sway * 40.0);
+    let trunk = rig.trunk.clone();
+    spread(rig, &trunk, sub_f(spec, "breath", "pitch", 0.0) * breath, 0.0, 0.0);
+    let s6 = (TAU * u + 0.6).sin();
+    let look_yaw = sub_f(spec, "look", "yaw", 0.0) * s6 * smoothstep(0.0, 0.3, s6.abs());
+    let lp = sub_f(spec, "look", "pitch", 0.0);
+    let neck = rig.neck.clone();
+    spread(rig, &neck, lp * (TAU * 2.0 * u).sin(), look_yaw * 0.7, 0.0);
+    let head = rig.head;
+    rig.poser.rotate(head, -lp * 0.5 * (TAU * 2.0 * u).sin(), look_yaw * 0.3, -look_yaw * 0.2);
+    let legs = planted_legs(rig);
+    pose_tail(rig, sub_f(spec, "tail", "wag", 0.0), 0.0, cycles(sub_f(spec, "tail", "rate", 1.0), dur) * u);
+    legs
+}
+
+fn dips(spec: &Value) -> Vec<(f64, f64)> {
+    j::rows(spec.get("dips").unwrap_or(&Value::Null)).into_iter().map(|d| (d[0], d[1])).collect()
+}
+
+fn dip_amount(spec: &Value, u: f64) -> f64 {
+    let mut d = 0f64;
+    for (a, b) in dips(spec) {
+        let w = (b - a) * 0.3;
+        d = d.max(smoothstep(a, a + w, u) * (1.0 - smoothstep(b - w, b, u)));
+    }
+    d
+}
+
+fn head_pitch_deg(p: &Poser, head: usize) -> f64 {
+    let f = quat_rotate(p.world_quat(head), [0.0, 0.0, 1.0]);
+    (-f[1]).atan2(hypot2(f[0], f[2])) / D2R
+}
+
+fn sniff_pose(rig: &mut Rig, spec: &Value, u: f64, reach_neck: f64) -> Vec<LegState> {
+    rig.poser.reset();
+    let d = dip_amount(spec, u);
+    set_pelvis(rig, [0.0, -j::f(spec, "lower", 0.0) * d, -0.01 * d], 0.0, 0.0, 0.0);
+    let neck_deg = reach_neck * d;
+    let trunk: Vec<usize> = rig.trunk[..rig.trunk.len().saturating_sub(1)].to_vec();
+    let chest = rig.trunk.last().copied();
+    spread(rig, &trunk, j::f(spec, "trunkPitch", 6.0) * d, 0.0, 0.0);
+    if let Some(c) = chest { rig.poser.turn(c, X, j::f(spec, "chestPitch", 14.0) * d); }
+    let neck = rig.neck.clone();
+    spread(rig, &neck, neck_deg, 0.0, 0.0);
+    let dur = j::f(spec, "duration", 3.6);
+    let sniff = if d > 0.6 { j::f(spec, "sniffAmp", 0.0) * (TAU * cycles(j::f(spec, "sniffRate", 5.0), dur) * u).sin() * smoothstep(0.6, 1.0, d) } else { 0.0 };
+    let ref_bone = rig.neck.last().copied().or(chest).unwrap_or(rig.pelvis);
+    let inherited = head_pitch_deg(&rig.poser, ref_bone);
+    let head = rig.head;
+    rig.poser.rotate(head, j::f(spec, "headPitch", 60.0) * d - inherited + sniff, 0.0, 0.0);
+    let legs = planted_legs(rig);
+    pose_tail(rig, sub_f(spec, "tail", "wag", 0.0), 0.0, cycles(sub_f(spec, "tail", "rate", 1.0), dur) * u);
+    legs
+}
+
+fn solve_sniff_reach(rig: &mut Rig, spec: &Value) -> f64 {
+    let Some(nose) = rig.nose else { return 55.0 };
+    let (a, b) = dips(spec)[0];
+    let mid_u = (a + b) / 2.0;
+    let target = j::f(spec, "noseHeight", 0.06);
+    let mut nose_y = |neck: f64| { sniff_pose(rig, spec, mid_u, neck); rig.poser.carried(rig.head, nose)[1] };
+    let (mut lo, mut hi) = (0.0, j::f(spec, "maxNeck", 80.0));
+    if nose_y(hi) > target { return hi; }
+    for _ in 0..30 {
+        let mid = (lo + hi) / 2.0;
+        if nose_y(mid) > target { lo = mid } else { hi = mid }
+    }
+    (lo + hi) / 2.0
+}
+
+struct Frame { quats: Vec<Quat>, pelvis: V3, ear_pivot: Vec<V3>, head_pitch: f64 }
+
+fn ear_dynamics(frames: &mut [Frame], fps: f64, ears: &[Ear]) {
+    let n = frames.len() - 1;
+    if ears.is_empty() || n < 2 { return; }
+    let dt = 1.0 / fps;
+    for (ei, ear) in ears.iter().enumerate() {
+        let pos: Vec<V3> = frames.iter().map(|f| f.ear_pivot[ei]).collect();
+        let mut target = vec![];
+        for i in 0..n {
+            let (a, b, c) = (pos[(i + n - 1) % n], pos[i], pos[(i + 1) % n]);
+            let ay = (c[1] - 2.0 * b[1] + a[1]) / (dt * dt);
+            let az = (c[2] - 2.0 * b[2] + a[2]) / (dt * dt);
+            target.push([-0.85 * frames[i].head_pitch + clamp(-1.2 * az, -8.0, 8.0), 2.5 * (-ay - 1.0).max(0.0).powf(0.8)]);
+        }
+        let sim = |key: usize, freq: f64, zeta: f64, gain: f64| {
+            let mut x = target[0][key] * gain;
+            let mut v = 0.0;
+            let w = TAU * freq;
+            let mut out = vec![0.0; n];
+            for _ in 0..4 {
+                for i in 0..n {
+                    for _ in 0..4 {
+                        let h = dt / 4.0;
+                        v += (w * w * (target[i][key] * gain - x) - 2.0 * zeta * w * v) * h;
+                        x += v * h;
+                    }
+                    out[i] = x;
+                }
+            }
+            out
+        };
+        let swing = sim(0, 2.4, 0.35, 1.0);
+        let splay = sim(1, 2.0, 0.4, 1.0);
+        let tip_swing = sim(0, 1.8, 0.3, 0.35);
+        let tip_splay = sim(1, 1.6, 0.35, 0.8);
+        for (i, f) in frames.iter_mut().enumerate() {
+            let k = i % n;
+            f.quats[ear.root] = crate::pose::euler_xyz(swing[k] * D2R, 0.0, ear.side * clamp(splay[k], 0.0, 8.0) * D2R);
+            f.quats[ear.tip] = crate::pose::euler_xyz(tip_swing[k] * D2R, 0.0, ear.side * clamp(tip_splay[k], 0.0, 7.0) * D2R);
+        }
+    }
+}
+
+fn auto_drop(rig: &mut Rig, spec: &Value, fps: f64, margin: f64) -> f64 {
+    let n = ((j::f(spec, "period", 0.6) * fps).round() as usize).max(8);
+    let hip = rig.legs.iter().map(|l| l.jj[0][1]).fold(f64::INFINITY, f64::min);
+    let mut worst = |drop: f64| {
+        let mut reach = 0f64;
+        for i in 0..n {
+            let (legs, _) = gait_pose(rig, spec, drop, i as f64 / n as f64);
+            for l in legs { reach = reach.max(l.ik.reach); }
+        }
+        reach
+    };
+    if worst(0.0) <= margin { return 0.0; }
+    let (mut lo, mut hi) = (0.0, 0.15 * hip);
+    for _ in 0..16 {
+        let mid = (lo + hi) / 2.0;
+        if worst(mid) > margin { lo = mid } else { hi = mid }
+    }
+    hi
+}
+
+/// Footfall events: touchdown at local phase 0, lift-off at duty, shifted by
+/// each foot's offset. Default gaits put left-hind touchdown at t = 0.
+pub fn gait_events(spec: &Value, duration: f64) -> Vec<Value> {
+    let duty = j::f(spec, "duty", 0.6);
+    let r = |x: f64| (x * 1e6).round() / 1e6;
+    let mut ev: Vec<(f64, f64, &str, String)> = vec![];
+    if let Some(o) = spec.get("offsets").and_then(Value::as_object) {
+        for (foot, off) in o {
+            let off = off.as_f64().unwrap_or(0.0);
+            let down = frac(-off);
+            let up = frac(duty - off);
+            ev.push((r(down * duration), r(down), "footdown", foot.clone()));
+            ev.push((r(up * duration), r(up), "footup", foot.clone()));
+        }
+    }
+    ev.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap().then_with(|| a.3.cmp(&b.3)));
+    ev.into_iter().map(|(t, p, ty, f)| json!({"time": t, "phase": p, "type": ty, "foot": f})).collect()
+}
+
+fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mut pose_at: impl FnMut(&mut Rig, f64) -> (Vec<LegState>, f64)) -> Clip {
+    let n = ((duration * fps).round() as usize).max(2);
+    let mut frames: Vec<Frame> = vec![];
+    let nl = rig.legs.len();
+    let (mut clamped, mut max_reach) = (0usize, 0f64);
+    let mut stance_err = vec![0f64; nl];
+    let mut min_sole = vec![f64::INFINITY; nl];
+    let mut drift = vec![0f64; nl];
+    let mut speed = 0.0;
+    for i in 0..=n {
+        let u = (i % n) as f64 / n as f64;
+        let (legs, sp) = pose_at(rig, u);
+        speed = sp;
+        let p = &rig.poser;
+        frames.push(Frame {
+            quats: p.q.clone(), pelvis: p.t[rig.pelvis],
+            ear_pivot: rig.ears.iter().map(|e| p.world_pos(e.root)).collect(),
+            head_pitch: head_pitch_deg(p, rig.head),
+        });
+        for ls in &legs {
+            let leg = &rig.legs[ls.leg];
+            if ls.ik.clamped { clamped += 1; }
+            max_reach = max_reach.max(ls.ik.reach);
+            let paw = p.world_pos(leg.bones[3]);
+            if ls.stance { stance_err[ls.leg] = stance_err[ls.leg].max(len(sub(paw, ls.target))); }
+            for c in &leg.contacts {
+                let q = p.carried(leg.bones[3], *c);
+                min_sole[ls.leg] = min_sole[ls.leg].min(q[1] - c[1]);
+                if speed == 0.0 { drift[ls.leg] = drift[ls.leg].max(len(sub(q, *c))); }
+            }
+        }
+    }
+    ear_dynamics(&mut frames, fps, &rig.ears);
+
+    let times: Vec<f32> = (0..=n).map(|i| (i as f64 / fps) as f32).collect();
+    let mut tracks = vec![];
+    for (b, bname) in bones.iter().enumerate() {
+        if bname == "root" { continue; }
+        let mut vals: Vec<[f32; 4]> = Vec::with_capacity(n + 1);
+        let mut moving = false;
+        for f in &frames {
+            let mut q = f.quats[b];
+            if let Some(pv) = vals.last() {
+                let d = pv[0] as f64 * q[0] + pv[1] as f64 * q[1] + pv[2] as f64 * q[2] + pv[3] as f64 * q[3];
+                if d < 0.0 { q = [-q[0], -q[1], -q[2], -q[3]]; }
+            }
+            vals.push(q.map(|x| x as f32));
+            if q[3].abs() < 0.999999 { moving = true; }
+        }
+        if moving { tracks.push(Track { bone: b, channel: Channel::Rotation(vals) }); }
+    }
+    tracks.push(Track { bone: rig.pelvis, channel: Channel::Translation(frames.iter().map(|f| f.pelvis.map(|x| x as f32)).collect()) });
+    let mut legs_report = Map::new();
+    for (li, leg) in rig.legs.iter().enumerate() {
+        legs_report.insert(leg.key.clone(), json!({"stanceError": stance_err[li], "minSole": if min_sole[li].is_finite() { json!(min_sole[li]) } else { Value::Null }, "drift": drift[li]}));
+    }
+    let report = json!({"name": name, "duration": n as f64 / fps, "frames": n + 1, "loop": true, "speed": speed,
+        "clamped": clamped, "maxReach": max_reach, "legs": legs_report});
+    Clip { name: name.into(), duration: n as f64 / fps, times, tracks, report }
+}
+
+/// Merge recipe.motion.clips over the defaults (shallow, per clip).
+pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
+    let mut specs = default_specs();
+    if let Some(m) = recipe.get("motion").get("clips").and_then(Value::as_object) {
+        for (k, v) in m {
+            let mut base = specs.get(k).and_then(Value::as_object).cloned().unwrap_or_default();
+            if let Some(o) = v.as_object() { for (kk, vv) in o { base.insert(kk.clone(), vv.clone()); } }
+            specs.insert(k.clone(), Value::Object(base));
+        }
+    }
+    specs
+}
+
+/// Build clips for an assembled creature (quadrupeds; others get none).
+pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
+    let roles: Vec<&str> = recipe.limbs().iter().filter_map(|l| j::s(l, "role")).collect();
+    if !(roles.contains(&"foreleg") && roles.contains(&"hindleg")) { return Ok(vec![]); }
+    let mut rig = describe_rig(asset, recipe)?;
+    let motion = recipe.get("motion");
+    let fps = j::f_or(motion, "fps", 30.0);
+    let specs = clip_specs(recipe);
+    let names: Vec<String> = match only {
+        Some(o) => o.to_vec(),
+        None => match motion.get("include").and_then(Value::as_array) {
+            Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
+            None => specs.keys().cloned().collect(),
+        },
+    };
+    let bones: Vec<String> = asset.bones.iter().map(|b| b.name.clone()).collect();
+    let mut clips = vec![];
+    for name in &names {
+        let spec = specs.get(name).ok_or_else(|| anyhow!("no motion spec for clip {name}"))?.clone();
+        let ty = j::s(&spec, "type").unwrap_or("");
+        let mut clip = match ty {
+            "gait" => {
+                let drop = match j::fo(&spec, "drop") { Some(d) => d, None => auto_drop(&mut rig, &spec, fps, 0.985) };
+                let mut c = bake(&mut rig, name, j::f(&spec, "period", 0.6), fps, &bones, |r, u| gait_pose(r, &spec, drop, u));
+                let rep = c.report.as_object_mut().unwrap();
+                rep.insert("drop".into(), json!(drop));
+                rep.insert("type".into(), json!("locomotion"));
+                rep.insert("gait".into(), json!({"period": spec["period"], "duty": spec["duty"], "offsets": spec["offsets"], "stride": spec["stride"]}));
+                rep.insert("events".into(), json!(gait_events(&spec, c.duration)));
+                c
+            }
+            "idle" => {
+                let mut c = bake(&mut rig, name, j::f(&spec, "duration", 4.0), fps, &bones, |r, u| (idle_pose(r, &spec, u), 0.0));
+                let rep = c.report.as_object_mut().unwrap();
+                rep.insert("type".into(), json!("idle"));
+                rep.insert("events".into(), json!([]));
+                c
+            }
+            "sniff" => {
+                let reach = solve_sniff_reach(&mut rig, &spec);
+                let dur = j::f(&spec, "duration", 3.6);
+                let mut c = bake(&mut rig, name, dur, fps, &bones, |r, u| (sniff_pose(r, &spec, u, reach), 0.0));
+                let (a, b) = dips(&spec)[0];
+                sniff_pose(&mut rig, &spec, (a + b) / 2.0, reach);
+                let nose_h = rig.nose.map(|n| rig.poser.carried(rig.head, n)[1]);
+                let rep = c.report.as_object_mut().unwrap();
+                rep.insert("neckReach".into(), json!(reach));
+                rep.insert("type".into(), json!("action"));
+                rep.insert("events".into(), json!(dips(&spec).iter().map(|(a, b)| json!({"time": (a + b) / 2.0 * dur, "phase": (a + b) / 2.0, "type": "sniff"})).collect::<Vec<_>>()));
+                rep.insert("noseHeight".into(), json!(nose_h));
+                c
+            }
+            other => bail!("unknown clip type {other}"),
+        };
+        clip.name = name.clone();
+        clips.push(clip);
+    }
+    rig.poser.reset();
+    Ok(clips)
+}

@@ -1,1 +1,11 @@
-//! TODO
+//! Procedural motion: posing, IK, quadruped gaits, idle, sniff, ear springs,
+//! baking to keyframes, clip sampling and skinning.
+pub mod pose;
+pub mod clip;
+pub mod quadruped;
+pub mod skinning;
+
+pub use pose::{Poser, align_quat, two_bone, euler_xyz};
+pub use clip::{Clip, Track, Channel};
+pub use quadruped::{build_clips, describe_rig, default_specs, gait_events, Rig};
+pub use skinning::{skin_vertices, pose_at};

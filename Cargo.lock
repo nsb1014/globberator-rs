@@ -127,6 +127,15 @@ dependencies = [
 [[package]]
 name = "gb-motion"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "gb-clay",
+ "gb-core",
+ "gb-rig",
+ "rayon",
+ "serde_json",
+]
 
 [[package]]
 name = "gb-parts"
