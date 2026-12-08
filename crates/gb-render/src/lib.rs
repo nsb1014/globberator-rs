@@ -1,1 +1,1 @@
-//! TODO
+//! CPU renderer (phase 2).

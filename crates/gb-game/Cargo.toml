@@ -5,3 +5,14 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+gb-core.workspace = true
+gb-clay.workspace = true
+gb-rig.workspace = true
+gb-motion.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+rayon.workspace = true
+png.workspace = true
+meshopt.workspace = true
+xatlas-rs-v2.workspace = true
+mikktspace.workspace = true
