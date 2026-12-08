@@ -1,0 +1,244 @@
+//! Command dispatcher shared by the CLI and the MCP server: argv in, JSON out.
+use crate::render::{render_video, render_views, RenderArgs, Source};
+use crate::{ops, run, BuildOptions};
+use anyhow::{anyhow, bail, Context, Result};
+use gb_core::Recipe;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+pub const USAGE: &str = "usage: globberator <command> [args]
+
+  new --out RECIPE.json [--name NAME] [--template quadruped|blank]
+  search TERM [--category C] [--host H] [--limit N]
+  describe --part ID | --generators | RECIPE.json
+  surface RECIPE.json X Y Z
+  attach RECIPE.json SHAPE.json --out NEXT.json [--uid UID]
+         [--u U --theta DEG --depth D | --bind A,B,T --theta DEG --depth D | --on PART_UID | --on-limb LIMB_UID]
+  apply RECIPE.json OPS.json --out NEXT.json
+  build RECIPE.json --out DIR [--name N] [--no-anim] [--clips a,b] [--root-motion] [--dense]
+        [--lods 20000,8000,3000] [--texture 1024] [--voxel V] [--smoothing N] [--textures] [--check]
+  check RECIPE.json [--out DIR]        build, then the five hard gates + diagnostics
+  render RECIPE.json --out DIR [--views side,front,...] [--size 1200x800] [--clip NAME --frames 8]
+         [--bone NAME (weight heat map)] [--wire] [--voxel V]
+  render --glb FILE.glb --out DIR [--lod N] [...]
+  video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
+  run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]...
+  run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
+  run accept DIR [--id N] [--note TEXT]  |  run reject DIR [--id N] [--note TEXT]
+  run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
+  mcp                                  MCP server over stdio
+
+views: side front three_quarter top rear head paw paw_side low_side";
+
+#[derive(Default, Debug)]
+pub struct Args { pub pos: Vec<String>, pub kv: BTreeMap<String, Vec<String>>, pub flags: Vec<String> }
+
+impl Args {
+    pub fn parse(argv: &[String]) -> Self {
+        let mut a = Args::default();
+        let mut i = 0;
+        while i < argv.len() {
+            let s = &argv[i];
+            if let Some(k) = s.strip_prefix("--") {
+                // A following token is a value unless it is another flag (negative numbers are values).
+                match argv.get(i + 1) {
+                    Some(n) if !n.starts_with("--") => { a.kv.entry(k.into()).or_default().push(n.clone()); i += 2; }
+                    _ => { a.flags.push(k.into()); i += 1; }
+                }
+            } else { a.pos.push(s.clone()); i += 1; }
+        }
+        a
+    }
+    pub fn get(&self, k: &str) -> Option<&str> { self.kv.get(k).and_then(|v| v.last()).map(String::as_str) }
+    pub fn all(&self, k: &str) -> Vec<String> { self.kv.get(k).cloned().unwrap_or_default() }
+    pub fn flag(&self, k: &str) -> bool { self.flags.iter().any(|f| f == k) }
+    pub fn num(&self, k: &str) -> Result<Option<f64>> { self.get(k).map(|v| v.parse::<f64>().map_err(|_| anyhow!("--{k} needs a number, got {v}"))).transpose() }
+    pub fn list(&self, k: &str) -> Option<Vec<String>> { self.get(k).map(|v| v.split(',').filter(|s| !s.is_empty()).map(String::from).collect()) }
+    fn size(&self, d: (usize, usize)) -> Result<(usize, usize)> {
+        match self.get("size") {
+            Some(s) => { let p: Vec<&str> = s.split('x').collect(); if p.len() != 2 { bail!("--size WxH"); } Ok((p[0].parse()?, p[1].parse()?)) }
+            None => Ok(d),
+        }
+    }
+}
+
+fn need(cond: bool, msg: &str) -> Result<()> { if cond { Ok(()) } else { bail!("{msg}") } }
+fn read_json(p: &str) -> Result<Value> { Ok(serde_json::from_str(&std::fs::read_to_string(p).with_context(|| p.to_string())?).with_context(|| format!("{p} is not valid JSON"))?) }
+fn write_recipe(p: &str, v: &Value) -> Result<()> {
+    if let Some(d) = Path::new(p).parent() { if !d.as_os_str().is_empty() { std::fs::create_dir_all(d)?; } }
+    std::fs::write(p, crate::jsfmt::pretty(v) + "\n")?;
+    Ok(())
+}
+
+pub fn build_options(a: &Args) -> Result<BuildOptions> {
+    let mut o = BuildOptions::default();
+    o.anim = !a.flag("no-anim");
+    o.dense = a.flag("dense");
+    o.root_motion = a.flag("root-motion");
+    o.voxel = a.num("voxel")?;
+    o.smoothing = a.num("smoothing")?.map(|v| v as usize);
+    o.clips = a.list("clips");
+    if let Some(l) = a.list("lods") { o.triangles = l.iter().map(|s| s.parse()).collect::<Result<_, _>>()?; }
+    if let Some(t) = a.num("texture")? { o.texture = t as usize; }
+    if let Some(r) = a.num("ao-rays")? { o.ao_rays = r as usize; }
+    Ok(o)
+}
+
+pub fn base_name(recipe: &Recipe) -> String {
+    let mut s = String::new();
+    let mut us = false;
+    for c in recipe.name().to_lowercase().chars() {
+        if c.is_ascii_alphanumeric() { s.push(c); us = false; } else if !us { s.push('_'); us = true; }
+    }
+    s
+}
+
+/// Build and write GLB + sidecar + report (+ textures); optionally run the gates.
+pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Option<&str>, check: bool, textures: bool) -> Result<Value> {
+    let res = crate::build_asset(recipe, opts)?;
+    let base = name.map(String::from).unwrap_or_else(|| base_name(recipe));
+    std::fs::create_dir_all(out)?;
+    let glb_path = out.join(format!("{base}.glb"));
+    std::fs::write(&glb_path, &res.glb)?;
+    std::fs::write(out.join(format!("{base}.asset.json")), crate::jsfmt::pretty(&res.sidecar) + "\n")?;
+    let mut report = res.report.clone();
+    report["glb"] = json!(format!("{base}.glb"));
+    let mut summary = json!({
+        "glb": glb_path.display().to_string(),
+        "lods": res.sidecar["lods"].as_array().unwrap().iter().map(|l| l["triangles"].clone()).collect::<Vec<_>>(),
+        "bones": res.sidecar["skeleton"]["bones"],
+        "clips": res.sidecar["clips"].as_object().unwrap().iter().map(|(k, v)| (k.clone(), v["speed"].clone())).collect::<serde_json::Map<_, _>>(),
+        "metersPerUnit": res.sidecar["metersPerUnit"],
+        "validation": {"errors": res.report["validation"]["errors"], "warnings": res.report["validation"]["warnings"]},
+        "missingClips": res.report["exportChecks"]["missingClips"],
+        "seconds": res.report["timings"]["build"].as_f64().unwrap_or(0.0) / 1000.0,
+    });
+    if check {
+        let again = crate::build_asset(recipe, opts)?;
+        let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
+        let diag = crate::gates::diagnostics(&res.report);
+        report["gates"] = gates.clone();
+        report["diagnostics"] = diag;
+        summary["gates"] = json!({"pass": gates["pass"], "failed": gates["gates"].as_array().unwrap().iter().filter(|g| g["pass"] != true).map(|g| g["gate"].clone()).collect::<Vec<_>>()});
+    }
+    std::fs::write(out.join(format!("{base}.report.json")), crate::jsfmt::pretty(&report) + "\n")?;
+    if textures {
+        for (n, png) in &res.textures { std::fs::write(out.join(n), png)?; }
+        summary["textures"] = json!(res.textures.keys().collect::<Vec<_>>());
+    }
+    summary["report"] = json!(out.join(format!("{base}.report.json")).display().to_string());
+    Ok(summary)
+}
+
+fn source(a: &Args, with_clips: bool) -> Result<Source> {
+    match a.get("glb") {
+        Some(g) => Source::from_glb(Path::new(g), a.num("lod")?.unwrap_or(0.0) as usize),
+        None => {
+            need(a.pos.len() == 1, "needs RECIPE.json or --glb FILE.glb")?;
+            Source::from_recipe(&Recipe::load(Path::new(&a.pos[0]))?, a.num("voxel")?, with_clips)
+        }
+    }
+}
+
+pub fn dispatch(argv: &[String]) -> Result<Value> {
+    let (cmd, rest) = argv.split_first().ok_or_else(|| anyhow!("{USAGE}"))?;
+    let a = Args::parse(rest);
+    match cmd.as_str() {
+        "new" => {
+            let out = a.get("out").ok_or_else(|| anyhow!("new needs --out RECIPE.json"))?;
+            let t = a.get("template").unwrap_or("quadruped");
+            let r = ops::new_recipe(a.get("name").unwrap_or("Creature"), t)?;
+            write_recipe(out, &r)?;
+            let uids: Vec<Value> = r["limbs"].as_array().unwrap().iter().chain(r["parts"].as_array().unwrap()).map(|x| x["uid"].clone()).collect();
+            Ok(json!({"recipe": out, "template": t, "uids": uids}))
+        }
+        "search" => {
+            need(!a.pos.is_empty(), "search needs a TERM")?;
+            ops::search_parts(&a.pos.join(" "), a.get("category"), a.get("host"), a.num("limit")?.map(|v| v as usize).unwrap_or(15))
+        }
+        "describe" => {
+            if a.flag("generators") { return Ok(ops::generator_list()); }
+            if let Some(p) = a.get("part") { return ops::describe_part(p); }
+            need(a.pos.len() == 1, "describe needs --part ID, --generators or RECIPE.json")?;
+            ops::describe_recipe(&Recipe::from_value(read_json(&a.pos[0])?)?)
+        }
+        "surface" => {
+            need(a.pos.len() == 4, "surface needs RECIPE.json X Y Z")?;
+            let p: Vec<f64> = a.pos[1..].iter().map(|s| s.parse::<f64>()).collect::<Result<_, _>>()?;
+            ops::surface_point(&Recipe::from_value(read_json(&a.pos[0])?)?, [p[0], p[1], p[2]])
+        }
+        "attach" => {
+            need(a.pos.len() == 2 && a.get("out").is_some(), "attach needs RECIPE.json SHAPE.json --out NEXT.json")?;
+            let bind = a.get("bind").map(|b| { let p: Vec<&str> = b.split(',').collect(); json!([p[0], p.get(1).copied().unwrap_or(""), p.get(2).and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0)]) });
+            let w = ops::Where { uid: a.get("uid").map(String::from), u: a.num("u")?, theta: a.num("theta")?, depth: a.num("depth")?, bind, on: a.get("on").map(String::from), on_limb: a.get("on-limb").map(String::from) };
+            let (r, change) = ops::attach_item(&read_json(&a.pos[0])?, &read_json(&a.pos[1])?, &w)?;
+            let out = a.get("out").unwrap();
+            write_recipe(out, &r)?;
+            let mut v = json!({"recipe": out});
+            for (k, x) in change.as_object().unwrap() { v[k] = x.clone(); }
+            Ok(v)
+        }
+        "apply" => {
+            need(a.pos.len() == 2 && a.get("out").is_some(), "apply needs RECIPE.json OPS.json --out NEXT.json")?;
+            let ops_v = read_json(&a.pos[1])?;
+            let list = match &ops_v { Value::Array(x) => x.clone(), o => o["ops"].as_array().cloned().unwrap_or_default() };
+            let (r, changes) = ops::apply_ops(&read_json(&a.pos[0])?, &list)?;
+            let out = a.get("out").unwrap();
+            write_recipe(out, &r)?;
+            Ok(json!({"recipe": out, "changes": changes}))
+        }
+        "build" | "check" => {
+            need(a.pos.len() == 1, &format!("{cmd} needs RECIPE.json"))?;
+            let out = match (cmd.as_str(), a.get("out")) { (_, Some(o)) => PathBuf::from(o), ("check", None) => std::env::temp_dir().join("globberator-check"), _ => bail!("build needs --out DIR") };
+            let recipe = Recipe::load(Path::new(&a.pos[0]))?;
+            let opts = build_options(&a)?;
+            let v = write_build(&recipe, &opts, &out, a.get("name"), cmd == "check" || a.flag("check"), a.flag("textures"))?;
+            if cmd == "check" {
+                let report: Value = read_json(v["report"].as_str().unwrap())?;
+                return Ok(json!({"pass": report["gates"]["pass"], "gates": report["gates"]["gates"], "diagnostics": report["diagnostics"], "glb": v["glb"]}));
+            }
+            Ok(v)
+        }
+        "render" => {
+            let out = a.get("out").ok_or_else(|| anyhow!("render needs --out DIR"))?;
+            let src = source(&a, a.get("clip").is_some())?;
+            let (w, h) = a.size((1200, 800))?;
+            let mut ra = RenderArgs { width: w, height: h, clip: a.get("clip").map(String::from), heat_bone: a.get("bone").map(String::from), wire: a.flag("wire"), ..Default::default() };
+            if let Some(v) = a.list("views") { ra.views = v; }
+            if let Some(f) = a.num("frames")? { ra.frames = f as usize; }
+            let prefix = a.get("lod").map(|l| format!("lod{l}_")).unwrap_or_default();
+            render_views(&src, Path::new(out), &ra, &prefix)
+        }
+        "video" => {
+            let out = a.get("out").ok_or_else(|| anyhow!("video needs --out FILE.mp4"))?;
+            let src = source(&a, true)?;
+            let clips = a.list("clips").unwrap_or_else(|| src.clip_names());
+            if clips.is_empty() { bail!("no clips to record"); }
+            let (w, h) = a.size((960, 540))?;
+            render_video(&src, Path::new(out), &clips, a.get("view").unwrap_or("side"), a.num("seconds")?.unwrap_or(3.0), a.num("fps")?.unwrap_or(30.0), w, h, !a.flag("no-label"))
+        }
+        "run" => {
+            need(a.pos.len() >= 2, "run needs init|candidate|accept|reject|status|finish DIR")?;
+            let dir = Path::new(&a.pos[1]);
+            match a.pos[0].as_str() {
+                "init" => run::init(dir, Path::new(a.get("recipe").ok_or_else(|| anyhow!("run init needs --recipe RECIPE.json"))?), a.get("brief"), &a.all("reference")),
+                "candidate" => {
+                    need(a.pos.len() == 3, "run candidate needs DIR RECIPE.json --note TEXT")?;
+                    let note = a.get("note").ok_or_else(|| anyhow!("run candidate needs --note \"what changed and why\""))?;
+                    run::candidate(dir, Path::new(&a.pos[2]), &run::CandidateArgs {
+                        note, views: a.list("views").unwrap_or_else(|| ["side", "front", "three_quarter", "head", "paw"].map(String::from).to_vec()),
+                        clips: a.list("clips").unwrap_or_default(), ref_view: a.get("ref-view").map(String::from),
+                    })
+                }
+                "accept" => run::accept(dir, a.get("id"), a.get("note")),
+                "reject" => run::reject(dir, a.get("id"), a.get("note")),
+                "status" => run::status(dir),
+                "finish" => run::finish(dir, &build_options(&a)?, a.num("seconds")?.unwrap_or(3.0)),
+                other => bail!("unknown run step {other}"),
+            }
+        }
+        "help" | "--help" => Ok(json!({"usage": USAGE})),
+        other => bail!("unknown command \"{other}\"\n\n{USAGE}"),
+    }
+}

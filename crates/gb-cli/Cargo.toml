@@ -9,8 +9,7 @@ name = "globberator"
 path = "src/main.rs"
 
 [dependencies]
+gb-tools.workspace = true
 gb-core.workspace = true
-gb-rig.workspace = true
-gb-gltf.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true

@@ -1,0 +1,13 @@
+{
+  "recipe": "/tmp/claude-0/s/335687352551/scratchpad/new.json",
+  "template": "quadruped",
+  "uids": [
+    "fore",
+    "hind",
+    "tail",
+    "head",
+    "snout",
+    "nose",
+    "eye"
+  ]
+}

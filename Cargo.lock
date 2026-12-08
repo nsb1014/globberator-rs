@@ -221,8 +221,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "gb-core",
- "gb-gltf",
- "gb-rig",
+ "gb-tools",
  "serde_json",
 ]
 
@@ -289,6 +288,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "gb-core",
+ "gb-gltf",
  "gb-motion",
  "gb-rig",
  "png",

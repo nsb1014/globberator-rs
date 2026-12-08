@@ -1,0 +1,314 @@
+{
+  "name": "Beagle",
+  "scale": {
+    "measure": "withers",
+    "meters": 0.37
+  },
+  "spine": [
+    {
+      "id": "r0",
+      "y": 0.7417,
+      "z": -0.7847,
+      "w": 0.12,
+      "h": 0.17,
+      "u": 0
+    },
+    {
+      "id": "r1",
+      "y": 0.7381,
+      "z": -0.7291,
+      "w": 0.189,
+      "h": 0.209,
+      "u": 0.0423
+    },
+    {
+      "id": "r2",
+      "y": 0.7429,
+      "z": -0.6117,
+      "w": 0.193,
+      "h": 0.212,
+      "u": 0.1316
+    },
+    {
+      "id": "r3",
+      "y": 0.7284,
+      "z": -0.4819,
+      "w": 0.165,
+      "h": 0.21,
+      "u": 0.2308
+    },
+    {
+      "id": "r4",
+      "y": 0.7114,
+      "z": -0.3151,
+      "w": 0.175,
+      "h": 0.231,
+      "u": 0.3582
+    },
+    {
+      "id": "r5",
+      "y": 0.7118,
+      "z": -0.1297,
+      "w": 0.192,
+      "h": 0.253,
+      "u": 0.4991
+    },
+    {
+      "id": "r6",
+      "y": 0.7272,
+      "z": 0.0154,
+      "w": 0.206,
+      "h": 0.27,
+      "u": 0.6099
+    },
+    {
+      "id": "r7",
+      "y": 0.7667,
+      "z": 0.1205,
+      "w": 0.199,
+      "h": 0.274,
+      "u": 0.6952
+    },
+    {
+      "id": "r8",
+      "y": 0.8581,
+      "z": 0.1884,
+      "w": 0.171,
+      "h": 0.21,
+      "u": 0.7817
+    },
+    {
+      "id": "r9",
+      "y": 0.9795,
+      "z": 0.2224,
+      "w": 0.148,
+      "h": 0.155,
+      "u": 0.8775
+    },
+    {
+      "id": "r10",
+      "y": 1.0895,
+      "z": 0.241,
+      "w": 0.13,
+      "h": 0.134,
+      "u": 0.9623
+    },
+    {
+      "id": "r11",
+      "y": 1.1383,
+      "z": 0.2502,
+      "w": 0.115,
+      "h": 0.113,
+      "u": 1
+    }
+  ],
+  "rig": [
+    {
+      "name": "pelvis",
+      "station": "r1"
+    },
+    {
+      "name": "spine1",
+      "station": "r3"
+    },
+    {
+      "name": "spine2",
+      "station": "r5"
+    },
+    {
+      "name": "chest",
+      "station": "r7"
+    },
+    {
+      "name": "neck1",
+      "station": "r8"
+    },
+    {
+      "name": "neck2",
+      "station": "r10"
+    },
+    {
+      "name": "head",
+      "station": "r11"
+    }
+  ],
+  "body": "profile_body",
+  "items": [
+    {
+      "uid": "fore",
+      "kind": "limb",
+      "role": "foreleg",
+      "mirror": true,
+      "mount": {
+        "bind": [
+          "r7",
+          "r8",
+          0.4441571
+        ],
+        "theta": -42,
+        "depth": 0.8
+      },
+      "u": 0.7336,
+      "tip": "paw_digitigrade",
+      "bones": [
+        "fore_upper_L",
+        "fore_lower_L",
+        "fore_pastern_L",
+        "fore_paw_L",
+        "fore_upper_R",
+        "fore_lower_R",
+        "fore_pastern_R",
+        "fore_paw_R"
+      ]
+    },
+    {
+      "uid": "hind",
+      "kind": "limb",
+      "role": "hindleg",
+      "mirror": true,
+      "mount": {
+        "bind": [
+          "r1",
+          "r2",
+          0.111409475
+        ],
+        "theta": 10,
+        "depth": 0.53
+      },
+      "u": 0.0523,
+      "tip": "paw_digitigrade",
+      "bones": [
+        "hind_upper_L",
+        "hind_lower_L",
+        "hind_pastern_L",
+        "hind_paw_L",
+        "hind_upper_R",
+        "hind_lower_R",
+        "hind_pastern_R",
+        "hind_paw_R"
+      ]
+    },
+    {
+      "uid": "tail",
+      "kind": "limb",
+      "role": "tail",
+      "mirror": false,
+      "mount": {
+        "bind": [
+          "r0",
+          "r1",
+          0.555123108
+        ],
+        "theta": 90,
+        "depth": 0.8
+      },
+      "u": 0.0235,
+      "tip": null,
+      "bones": [
+        "tail_0",
+        "tail_1",
+        "tail_2",
+        "tail_3",
+        "tail_4",
+        "tail_tip"
+      ]
+    },
+    {
+      "uid": "head",
+      "kind": "part",
+      "part": "profile_head",
+      "on": null,
+      "mount": {
+        "bind": [
+          "r11",
+          "@front",
+          1
+        ],
+        "theta": -90,
+        "depth": 0
+      },
+      "u": 1,
+      "origin": [
+        0,
+        1.214,
+        0.2749
+      ],
+      "bone": "head"
+    },
+    {
+      "uid": "ear",
+      "kind": "part",
+      "part": "drop_ear",
+      "on": "head",
+      "mount": null,
+      "u": null,
+      "origin": [
+        0,
+        1.214,
+        0.2749
+      ],
+      "bone": "head"
+    }
+  ],
+  "bones": [
+    "root",
+    "pelvis",
+    "spine1",
+    "spine2",
+    "chest",
+    "neck1",
+    "neck2",
+    "head",
+    "fore_upper_L",
+    "fore_lower_L",
+    "fore_pastern_L",
+    "fore_paw_L",
+    "fore_upper_R",
+    "fore_lower_R",
+    "fore_pastern_R",
+    "fore_paw_R",
+    "hind_upper_L",
+    "hind_lower_L",
+    "hind_pastern_L",
+    "hind_paw_L",
+    "hind_upper_R",
+    "hind_lower_R",
+    "hind_pastern_R",
+    "hind_paw_R",
+    "tail_0",
+    "tail_1",
+    "tail_2",
+    "tail_3",
+    "tail_4",
+    "tail_tip",
+    "ear_L",
+    "ear_tip_L",
+    "ear_R",
+    "ear_tip_R"
+  ],
+  "primitives": 78,
+  "clips": [
+    "idle",
+    "walk",
+    "trot",
+    "run",
+    "sniff"
+  ],
+  "generators": {
+    "body": [
+      "profile_body",
+      "spine_body"
+    ],
+    "limb": [
+      "chain"
+    ],
+    "tip": [
+      "paw_digitigrade"
+    ],
+    "part": [
+      "blob",
+      "drop_ear",
+      "profile_head"
+    ]
+  }
+}

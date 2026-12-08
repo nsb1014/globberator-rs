@@ -1,0 +1,91 @@
+{
+  "id": "paw_digitigrade",
+  "generator": "implemented",
+  "summary": "Four-toed padded paw with an optional medial dewclaw.",
+  "purpose": "Four-toed padded paw with an optional medial dewclaw. Mount at the distal foot socket.",
+  "category": "locomotion",
+  "function": "support",
+  "construction": "rigid",
+  "attach": {
+    "kind": "tip",
+    "host": "limb_end",
+    "orient": "socket",
+    "default_position": {
+      "u": 0.5,
+      "theta": 90
+    },
+    "socket_kinds": [
+      "foot"
+    ],
+    "reference_radius": 0.039,
+    "compatible_families": [
+      "leg_arthropod",
+      "leg_bird",
+      "leg_digitigrade",
+      "leg_jumping",
+      "leg_plantigrade",
+      "leg_sprawling"
+    ]
+  },
+  "controls": {
+    "size": {
+      "min": 0.4,
+      "max": 3,
+      "default": 1,
+      "changes": "Adjusts overall tip size relative to the socket."
+    },
+    "dewclaw": {
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "changes": "Adds the raised medial digit."
+    }
+  },
+  "motion": {
+    "role": "foot",
+    "stance": "digitigrade",
+    "contacts": {
+      "heel": [
+        0,
+        -0.0687,
+        -0.0124
+      ],
+      "sole": [
+        0,
+        -0.08,
+        0.1195
+      ],
+      "toe": [
+        0.024,
+        -0.0661,
+        0.1863
+      ]
+    }
+  },
+  "hinges": null,
+  "chain": null,
+  "fit": {
+    "op": "tip=ID and tip_params on an add_limb or set_limb",
+    "settings": {
+      "tip_params": "this part's controls (below)",
+      "scale (of the limb)": "scales the tip together with its limb"
+    },
+    "not_applied": {}
+  },
+  "closest": [
+    "paw_padded"
+  ],
+  "differs": "A compact distal pad and four rounded toe pads fit the raised metatarsals, with an optional raised medial dewclaw.",
+  "limits": [],
+  "rest_pose": {
+    "default_shape": "The two middle toes project forward. The optional medial dewclaw sits proximal to the load-bearing toes."
+  },
+  "proportions": [
+    {
+      "metric": "pad height spread/paw length",
+      "min": 0,
+      "max": 0.02,
+      "basis": "Phase B canine support-plane design band. Compare the central pad and both middle digital pads on a level sole and divide their vertical spread by paw length."
+    }
+  ]
+}

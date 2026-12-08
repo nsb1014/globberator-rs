@@ -2,5 +2,12 @@
 //! and the MCP server share one implementation.
 pub mod pipeline;
 pub mod validate;
+pub mod library;
+pub mod jsfmt;
+pub mod ops;
+pub mod render;
+pub mod gates;
+pub mod run;
+pub mod cmd;
 
 pub use pipeline::{build_asset, BuildOptions, BuildResult};

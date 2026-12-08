@@ -1,17 +1,23 @@
-use anyhow::Result;
-fn main() -> Result<()> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let recipe = gb_core::Recipe::load(std::path::Path::new(&args[0]))?;
-    let a = gb_rig::assemble(&recipe, &Default::default())?;
-    let doc = gb_gltf::Document {
-        scene_name: a.name.clone(),
-        joints: a.bones.iter().map(|b| gb_gltf::Joint { name: b.name.clone(), parent: b.parent, rest: b.rest }).collect(),
-        meshes: vec![gb_gltf::MeshData { name: a.name.clone(), positions: a.positions.clone(), normals: a.normals.clone(), colors: Some(a.colors.clone()),
-            joints: a.skin_index.clone(), weights: a.skin_weight.clone(), indices: a.indices.clone(), ..Default::default() }],
-        material: gb_gltf::Material::Clay { name: "Globberator Clay".into(), roughness: 0.85 },
-        animations: vec![], scene_extras: None,
-    };
-    std::fs::write(&args[1], doc.to_glb()?)?;
-    println!("{}", a.report);
-    Ok(())
+//! `globberator`: every command prints JSON on stdout; errors print
+//! {"error": ...} on stderr and exit non-zero. `globberator mcp` serves the
+//! same commands as MCP tools over stdio.
+mod mcp;
+
+fn main() {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    if argv.is_empty() || argv[0] == "--help" || argv[0] == "help" {
+        println!("{}", gb_tools::cmd::USAGE);
+        std::process::exit(if argv.is_empty() { 2 } else { 0 });
+    }
+    if argv[0] == "mcp" {
+        if let Err(e) = mcp::serve() { eprintln!("{}", serde_json::json!({"error": e.to_string()})); std::process::exit(1); }
+        return;
+    }
+    match gb_tools::cmd::dispatch(&argv) {
+        Ok(v) => println!("{}", gb_tools::jsfmt::pretty(&v)),
+        Err(e) => {
+            eprintln!("{}", serde_json::json!({"error": format!("{e:#}")}));
+            std::process::exit(1);
+        }
+    }
 }

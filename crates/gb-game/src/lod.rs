@@ -48,7 +48,10 @@ fn gather<T: Copy>(src: &[T], remap: &[u32], size: usize) -> Vec<T> {
 }
 
 /// Smooth normals accumulated per weld group so both sides of a UV seam match.
-pub fn welded_normals(positions: &[f32], indices: &[u32], group: &[u32]) -> Vec<f32> {
+/// Area-weighted normals shared across UV seams (by `group`). A vertex whose
+/// faces cancel (or that has none) keeps its `fallback` normal: a zero normal
+/// is invalid glTF.
+pub fn welded_normals(positions: &[f32], indices: &[u32], group: &[u32], fallback: &[f32]) -> Vec<f32> {
     let groups = group.iter().copied().max().unwrap_or(0) as usize + 1;
     let mut acc = vec![0f64; groups * 3];
     for t in indices.chunks_exact(3) {
@@ -59,9 +62,10 @@ pub fn welded_normals(positions: &[f32], indices: &[u32], group: &[u32]) -> Vec<
         let n = gb_core::cross(u, v);
         for &vi in t { let g = group[vi as usize] as usize; for k in 0..3 { acc[3 * g + k] += n[k]; } }
     }
-    group.iter().flat_map(|&g| {
+    group.iter().enumerate().flat_map(|(v, &g)| {
         let g = g as usize;
-        let n = gb_core::norm([acc[3 * g], acc[3 * g + 1], acc[3 * g + 2]]);
+        let a = [acc[3 * g], acc[3 * g + 1], acc[3 * g + 2]];
+        let n = if gb_core::len(a) > 1e-30 { gb_core::norm(a) } else { gb_core::norm([fallback[3 * v] as f64, fallback[3 * v + 1] as f64, fallback[3 * v + 2] as f64]) };
         [n[0] as f32, n[1] as f32, n[2] as f32]
     }).collect()
 }
@@ -98,7 +102,7 @@ pub fn build_lods(dense: &Dense, targets: &[usize], resolution: u32) -> Result<(
 
     let source: Vec<u32> = xref.iter().map(|&b| base_remap[b as usize]).collect();
     let positions = gather(dense.positions, &source, 3);
-    let normals = welded_normals(&positions, &uv_idx, &xref);
+    let normals = welded_normals(&positions, &uv_idx, &xref, &gather(dense.normals, &source, 3));
     let full = Lod {
         skin_index: gather(dense.skin_index, &source, 4), skin_weight: gather(dense.skin_weight, &source, 4),
         positions, normals, uvs, indices: uv_idx, source, group: xref, tangents: vec![],
@@ -109,7 +113,7 @@ pub fn build_lods(dense: &Dense, targets: &[usize], resolution: u32) -> Result<(
         let (ci, remap) = compact(&idx);
         let positions = gather(&full.positions, &remap, 3);
         let group = gather(&full.group, &remap, 1);
-        let normals = welded_normals(&positions, &ci, &group);
+        let normals = welded_normals(&positions, &ci, &group, &gather(&full.normals, &remap, 3));
         lods.push(Lod {
             uvs: gather(&full.uvs, &remap, 2), skin_index: gather(&full.skin_index, &remap, 4),
             skin_weight: gather(&full.skin_weight, &remap, 4), source: gather(&full.source, &remap, 1),

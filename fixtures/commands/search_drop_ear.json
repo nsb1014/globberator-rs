@@ -1,0 +1,51 @@
+{
+  "term": "drop ear",
+  "count": 9,
+  "results": [
+    {
+      "id": "ear_pinna",
+      "score": 12,
+      "summary": "External ear flap: tall pointed cone (fox, cat) or flat rounded ear close to the head (ape).",
+      "category": "sensory",
+      "function": "sense",
+      "attach": "surface on body",
+      "generator": "pending"
+    },
+    {
+      "id": "pendulous_folded_pinna",
+      "score": 7,
+      "summary": "A low ear root rolls outward into a close-hanging, rounded cartilage flap.",
+      "category": "sensory",
+      "function": "sense",
+      "attach": "surface on body",
+      "generator": "pending"
+    },
+    {
+      "id": "horn_curl",
+      "score": 2,
+      "summary": "Ram horn spiraling back, down and forward around the ear.",
+      "category": "aesthetics",
+      "function": "protect",
+      "attach": "surface on body",
+      "generator": "pending"
+    },
+    {
+      "id": "tympanum",
+      "score": 1.5,
+      "summary": "Rounded eardrum behind the eye, set in a raised rim (frogs, iguanas).",
+      "category": "sensory",
+      "function": "sense",
+      "attach": "surface on body",
+      "generator": "pending"
+    },
+    {
+      "id": "jaws_toothed",
+      "score": 1,
+      "summary": "Upper jaw and hinged lower jaw with teeth: carnassials (fox, cat), serrated rows (shark, iguana), large canines (ape).",
+      "category": "feeding",
+      "function": "feed",
+      "attach": "surface on body",
+      "generator": "pending"
+    }
+  ]
+}

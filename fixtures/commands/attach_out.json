@@ -1,0 +1,15 @@
+{
+  "recipe": "/tmp/claude-0/s/335687352551/scratchpad/att.json",
+  "op": "attach",
+  "uid": "hump",
+  "mount": {
+    "bind": [
+      "r4",
+      "r5",
+      0.2967
+    ],
+    "theta": 90,
+    "depth": 0.9
+  },
+  "on": null
+}

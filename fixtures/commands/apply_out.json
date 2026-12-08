@@ -1,0 +1,47 @@
+{
+  "recipe": "/tmp/claude-0/s/335687352551/scratchpad/applied.json",
+  "changes": [
+    {
+      "op": "set",
+      "uid": "fore",
+      "path": "mount.theta",
+      "before": -42,
+      "after": -40
+    },
+    {
+      "op": "scale",
+      "uid": "hind",
+      "path": "radii",
+      "before": [
+        0.135,
+        0.105,
+        0.049,
+        0.039
+      ],
+      "after": [
+        0.1485,
+        0.1155,
+        0.0539,
+        0.0429
+      ]
+    },
+    {
+      "op": "set",
+      "uid": null,
+      "path": "scale.meters",
+      "before": 0.37,
+      "after": 0.4
+    },
+    {
+      "op": "add",
+      "to": "parts",
+      "uid": "cheek",
+      "index": 2
+    },
+    {
+      "op": "rename",
+      "uid": "cheek",
+      "to": "cheeks"
+    }
+  ]
+}

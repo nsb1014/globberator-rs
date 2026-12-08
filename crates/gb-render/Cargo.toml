@@ -12,3 +12,4 @@ serde_json.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
 png.workspace = true
+gb-gltf.workspace = true

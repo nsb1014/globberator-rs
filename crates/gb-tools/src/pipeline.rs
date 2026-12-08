@@ -140,7 +140,7 @@ pub fn build_asset(recipe: &Recipe, opts: &BuildOptions) -> Result<BuildResult> 
                "normalConvention": "glTF / OpenGL (+Y green)", "ormChannels": "R occlusion, G roughness, B metalness"})
     };
     let sidecar = json!({
-        "format": "globberator.asset", "version": 1, "name": recipe.name(),
+        "format": "globberator3js.asset", "version": 1, "name": recipe.name(),
         "units": "meters", "up": "+Y", "forward": "+Z",
         "metersPerUnit": r(s, 6), "scaleSource": scale.source,
         "lods": lods_summary, "material": material_info,

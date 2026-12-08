@@ -487,6 +487,9 @@ pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
 }
 
 /// Build clips for an assembled creature (quadrupeds; others get none).
+/// Minimum keys per locomotion cycle.
+pub const MIN_CYCLE_KEYS: f64 = 24.0;
+
 pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
     let roles: Vec<&str> = recipe.limbs().iter().filter_map(|l| j::s(l, "role")).collect();
     if !(roles.contains(&"foreleg") && roles.contains(&"hindleg")) { return Ok(vec![]); }
@@ -509,7 +512,12 @@ pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[Strin
         let mut clip = match ty {
             "gait" => {
                 let drop = match j::fo(&spec, "drop") { Some(d) => d, None => auto_drop(&mut rig, &spec, fps, 0.985) };
-                let mut c = bake(&mut rig, name, j::f(&spec, "period", 0.6), fps, &bones, |r, u| gait_pose(r, &spec, drop, u));
+                // Short cycles get an integer multiple of the recipe fps (every
+                // original key stays a key) so linear playback between keys
+                // doesn't dip or skate the planted paws: at least 24 keys a cycle.
+                let period = j::f(&spec, "period", 0.6);
+                let mult = (MIN_CYCLE_KEYS / (period * fps)).ceil().max(1.0);
+                let mut c = bake(&mut rig, name, period, fps * mult, &bones, |r, u| gait_pose(r, &spec, drop, u));
                 let rep = c.report.as_object_mut().unwrap();
                 rep.insert("drop".into(), json!(drop));
                 rep.insert("type".into(), json!("locomotion"));
