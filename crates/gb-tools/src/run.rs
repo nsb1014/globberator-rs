@@ -16,7 +16,9 @@ fn load(dir: &Path) -> Result<Value> {
 }
 fn save(dir: &Path, v: &Value) -> Result<()> { std::fs::write(state_path(dir), crate::jsfmt::pretty(v) + "\n")?; Ok(()) }
 
-pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String]) -> Result<Value> {
+/// `ratios`: optional JSON file {name: ratio} of spans measured on the reference
+/// (same names as `proportions` in a candidate report).
+pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String], ratios: Option<&Path>) -> Result<Value> {
     if state_path(dir).exists() { bail!("{} already holds a run", dir.display()); }
     std::fs::create_dir_all(dir.join("candidates"))?;
     Recipe::load(recipe)?;
@@ -28,7 +30,8 @@ pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String
         std::fs::copy(src, &dst).with_context(|| format!("copy reference {r}"))?;
         refs.push(dst.display().to_string());
     }
-    let state = json!({"format": "globberator.run", "version": 1, "brief": brief, "references": refs, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
+    let ratios: Value = match ratios { Some(p) => serde_json::from_str(&std::fs::read_to_string(p).with_context(|| p.display().to_string())?)?, None => Value::Null };
+    let state = json!({"format": "globberator.run", "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
     save(dir, &state)?;
     Ok(json!({"run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
 }
@@ -83,10 +86,15 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     }
     let describe = crate::ops::describe_recipe(&recipe)?;
     let clip_report: Vec<Value> = match &src { Source::Asset { clips, .. } => clips.iter().map(|c| c.report.clone()).collect(), _ => vec![] };
-    let report = json!({"describe": describe, "clips": clip_report});
+    let (proportions, vs_reference) = match &src {
+        Source::Asset { asset, .. } => { let p = crate::diag::proportions(asset); let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]); (p, c) }
+        _ => (Value::Null, Value::Null),
+    };
+    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
     let entry = json!({"id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
-        "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"]});
+        "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
+        "proportionsVsReference": vs_reference, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
     save(dir, &state)?;
     Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison and strips. Name each finding by view or frame, then accept or reject."}))

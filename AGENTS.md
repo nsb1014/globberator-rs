@@ -1,0 +1,104 @@
+# Build and animate with Globberator
+
+Turn a brief and a reference into an animated, game-ready neutral-clay asset.
+You work alone until the final gate: the person sees only the finished MP4,
+contact sheet and GLB, and approves or sends it back.
+
+`globberator` is the binary from this repository (`cargo build --release`,
+then `target/release/globberator`). Every command prints JSON. `globberator mcp`
+serves the same commands as MCP tools over stdio; renders also return their
+contact sheet as an image. Run `globberator help` for every option.
+
+## The loop
+
+1. **Read the brief and the reference.** Name the reference view (side, front,
+   three-quarter) and list what defines the creature: proportions, head and ear
+   shape, paws, tail, how it stands. Flag anything you must infer. Measure a few
+   spans on the reference as ratios to body length (`withers_height`,
+   `head_length`, `foreleg_height`, `tail_length`, `ear_length` and so on; the
+   names match `proportions` in a candidate report) and save them as
+   `ratios.json`: `{"head_length": 0.42, ...}`. Treat hidden spans as estimates.
+2. **Start.** `globberator new --out work/recipe.json --name NAME` (the quadruped
+   template builds and animates as is), then
+   `globberator run init RUN --recipe work/recipe.json --brief "..." --reference ref.png --ratios ratios.json`.
+3. **Change one thing at a time.** Find parts with `search` and `describe --part`;
+   find mounts with `surface RECIPE X Y Z`; edit with `apply RECIPE OPS.json --out NEXT.json`
+   (`set`/`scale`/`add`/`remove`/`rename`) and `attach RECIPE SHAPE.json --out NEXT.json`.
+   Keep instance uids when revising a part so its children keep their host.
+4. **Look.** `globberator run candidate RUN NEXT.json --note "what changed and why" --ref-view side --clips walk`.
+   Open the contact sheet, the reference comparison, the close-ups (head, paw)
+   and the clip strips. Write each finding against a view or frame
+   ("side: muzzle too short against the reference"; "walk 0.30 s, rear: web between hind legs").
+5. **Decide.** `run accept RUN --note "..."` if it is better, `run reject RUN --note "..."`
+   to roll back to the last accepted candidate. Repeat from step 3.
+6. **Independent review** before finishing (see below). Fix what it finds.
+7. **Finish.** `globberator run finish RUN` builds the GLB (LOD0/1/2, baked
+   textures, clips, sockets, collision), runs the hard gates and diagnostics,
+   and writes `final/review.mp4`, `final/contact_sheet.png` and `summary.json`.
+   All five gates must pass. Then hand the MP4, contact sheet and GLB to the
+   person, with any unresolved findings stated plainly.
+
+Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
+(or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
+`build RECIPE --out DIR`, `check RECIPE` (build plus gates and diagnostics).
+Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side.
+
+## Hard gates: the only pass/fail checks
+
+1. The GLB is valid (Khronos validator, no errors) and imports.
+2. The requested clips exist and loop.
+3. Planted feet neither slide nor sink.
+4. No detached or missing geometry.
+5. The same recipe builds byte-identical output.
+
+These describe a working file, not a likeness. Passing them never means the
+asset is finished.
+
+## Diagnostics: no thresholds
+
+`check` and `run finish` report, under `diagnostics`: body drop, reach and IK
+clamping per clip; stretch and pinch on the deformed mesh; interpenetration
+(vertices that move inside the surface during a clip, with the bones involved
+and a depth estimate); LOD silhouette difference against LOD0; bake and atlas
+statistics; and proportion ratios. Each candidate reports its proportions next
+to your `ratios.json`.
+
+Use diagnostics to locate a problem you have seen in a render, or to decide
+where to look. Never tune a parameter until a number looks good, and never
+call something finished because the numbers are quiet.
+
+## Review: the picture wins
+
+- **Every iteration:** compare the reference-matched view with the reference,
+  check the complementary view, the head and paw close-ups and strips of any
+  clip you changed.
+- **Look for anatomy, not checkboxes.** For a dog or fox: compact paws standing
+  on their pads, wrists folding back in swing, ears hanging or standing clear of
+  the head, a smooth neck-to-chest taper, a tail that continues the spine.
+- **Before finishing:** give an independent vision reviewer (a subagent with no
+  access to your notes) only the brief, the reference and the current renders
+  and strips. Do not show it check results or criteria. Ask: "What looks wrong
+  compared with the reference? Name the view or frame for each point." Fix
+  significant findings and rerender.
+- **When a number and the picture disagree, the picture wins.** Fix what looks
+  wrong, then correct the check if it misled you.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `crates/gb-core` | Maths, recipe access, spine frames and mounts |
+| `crates/gb-clay` | SDF primitives, field sampling, surface nets, smoothing |
+| `crates/gb-parts` | Part generators |
+| `crates/gb-rig` | Layout, bones, skin weights, assembly |
+| `crates/gb-motion` | Poses, IK, gaits, idle, sniff, ear springs, baking, skinning |
+| `crates/gb-game` | Metres, LODs (meshopt), UVs (xatlas), tangents, bake, sockets, collision |
+| `crates/gb-gltf` | GLB writer and reader |
+| `crates/gb-render` | CPU renderer, contact sheets, MP4 |
+| `crates/gb-tools` | Commands, gates, diagnostics, run workflow |
+| `crates/gb-cli` | `globberator` binary and MCP server |
+| `library/`, `examples/` | Part library and example recipes (same format as globberator-3js) |
+| `fixtures/` | Reference outputs from globberator-3js for parity tests |
+
+Recipes use the globberator-3js format unchanged. `ffmpeg` is needed for MP4;
+`tools/` holds the Khronos validator (`cd tools && npm install`), used by gate 1.

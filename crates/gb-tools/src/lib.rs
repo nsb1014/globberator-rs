@@ -9,5 +9,6 @@ pub mod render;
 pub mod gates;
 pub mod run;
 pub mod cmd;
+pub mod diag;
 
 pub use pipeline::{build_asset, BuildOptions, BuildResult};

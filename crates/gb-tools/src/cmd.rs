@@ -23,7 +23,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
          [--bone NAME (weight heat map)] [--wire] [--voxel V]
   render --glb FILE.glb --out DIR [--lod N] [...]
   video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
-  run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]...
+  run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json]
   run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
   run accept DIR [--id N] [--note TEXT]  |  run reject DIR [--id N] [--note TEXT]
   run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
@@ -117,7 +117,12 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
     if check {
         let again = crate::build_asset(recipe, opts)?;
         let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
-        let diag = crate::gates::diagnostics(&res.report);
+        let mut diag = crate::gates::diagnostics(&res.report);
+        let t = std::time::Instant::now();
+        diag["deformation"] = crate::diag::deformation(&res.asset, &res.clips, 6);
+        diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
+        diag["proportions"] = crate::diag::proportions(&res.asset);
+        diag["seconds"] = json!(gb_core::math::round_dp(t.elapsed().as_secs_f64(), 2));
         report["gates"] = gates.clone();
         report["diagnostics"] = diag;
         summary["gates"] = json!({"pass": gates["pass"], "failed": gates["gates"].as_array().unwrap().iter().filter(|g| g["pass"] != true).map(|g| g["gate"].clone()).collect::<Vec<_>>()});
@@ -222,7 +227,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             need(a.pos.len() >= 2, "run needs init|candidate|accept|reject|status|finish DIR")?;
             let dir = Path::new(&a.pos[1]);
             match a.pos[0].as_str() {
-                "init" => run::init(dir, Path::new(a.get("recipe").ok_or_else(|| anyhow!("run init needs --recipe RECIPE.json"))?), a.get("brief"), &a.all("reference")),
+                "init" => run::init(dir, Path::new(a.get("recipe").ok_or_else(|| anyhow!("run init needs --recipe RECIPE.json"))?), a.get("brief"), &a.all("reference"), a.get("ratios").map(Path::new)),
                 "candidate" => {
                     need(a.pos.len() == 3, "run candidate needs DIR RECIPE.json --note TEXT")?;
                     let note = a.get("note").ok_or_else(|| anyhow!("run candidate needs --note \"what changed and why\""))?;
