@@ -13,6 +13,7 @@ const EDGES: [[usize; 2]; 12] = [
 
 /// Positions (f32 xyz) and CCW-from-outside quads.
 pub fn surface_nets(grid: &Grid) -> (Vec<f32>, Vec<u32>) {
+    if let Some(bricks) = &grid.bricks { return brick_nets(grid, bricks); }
     let [nx, ny, nz] = grid.dims;
     let (cx, cy) = (nx - 1, ny - 1);
     let values = &grid.values;
@@ -30,20 +31,8 @@ pub fn surface_nets(grid: &Grid) -> (Vec<f32>, Vec<u32>) {
                     if f[i] < 0.0 { mask |= 1 << i; }
                 }
                 if mask == 0 || mask == 255 { continue; }
-                let (mut sx, mut sy, mut sz, mut count) = (0.0, 0.0, 0.0, 0.0);
-                for [i, j] in EDGES {
-                    if (mask >> i) & 1 == (mask >> j) & 1 { continue; }
-                    let t = f[i] / (f[i] - f[j]);
-                    let (a, b) = (CORNERS[i], CORNERS[j]);
-                    sx += a[0] as f64 + (b[0] as f64 - a[0] as f64) * t;
-                    sy += a[1] as f64 + (b[1] as f64 - a[1] as f64) * t;
-                    sz += a[2] as f64 + (b[2] as f64 - a[2] as f64) * t;
-                    count += 1.0;
-                }
                 cell_vertex[x + cx * (y + cy * z)] = (positions.len() / 3) as u32;
-                positions.push((grid.origin[0] + (x as f64 + sx / count) * grid.voxel) as f32);
-                positions.push((grid.origin[1] + (y as f64 + sy / count) * grid.voxel) as f32);
-                positions.push((grid.origin[2] + (z as f64 + sz / count) * grid.voxel) as f32);
+                positions.extend(vertex(grid, x, y, z, mask, &f));
             }
         }
     }
@@ -70,6 +59,88 @@ pub fn surface_nets(grid: &Grid) -> (Vec<f32>, Vec<u32>) {
         }
     }
     (positions, quads)
+}
+
+#[inline]
+fn vertex(grid: &Grid, x: usize, y: usize, z: usize, mask: u32, f: &[f64; 8]) -> [f32; 3] {
+    let (mut sx, mut sy, mut sz, mut count) = (0.0, 0.0, 0.0, 0.0);
+    for [i, j] in EDGES {
+        if (mask >> i) & 1 == (mask >> j) & 1 {
+            continue;
+        }
+        let t = f[i] / (f[i] - f[j]);
+        let (a, b) = (CORNERS[i], CORNERS[j]);
+        sx += a[0] as f64 + (b[0] as f64 - a[0] as f64) * t;
+        sy += a[1] as f64 + (b[1] as f64 - a[1] as f64) * t;
+        sz += a[2] as f64 + (b[2] as f64 - a[2] as f64) * t;
+        count += 1.0;
+    }
+    [
+        (grid.origin[0] + (x as f64 + sx / count) * grid.voxel) as f32,
+        (grid.origin[1] + (y as f64 + sy / count) * grid.voxel) as f32,
+        (grid.origin[2] + (z as f64 + sz / count) * grid.voxel) as f32,
+    ]
+}
+
+// Cell and quad order match the dense traversal. Only the preceding and
+// current z slice of vertex IDs can participate in the next three quads.
+fn brick_nets(grid: &Grid, bricks: &crate::sparse::Bricks) -> (Vec<f32>, Vec<u32>) {
+    use crate::sparse::{B, W};
+    if bricks.values.is_empty() {
+        return (Vec::new(), Vec::new());
+    }
+    let [nx, ny, nz] = grid.dims;
+    let [bx, by, _] = bricks.dims;
+    let cx = nx - 1;
+    let mut old = vec![u32::MAX; cx * (ny - 1)];
+    let mut row = old.clone();
+    let mut pos = Vec::new();
+    let mut quads = Vec::new();
+    let offsets = CORNERS.map(|c| c[0] + W * (c[1] + W * c[2]));
+    for z in 0..nz - 1 {
+        for y in 0..ny - 1 {
+            let span = ((z / B) * by + y / B) * bx;
+            for (col, brick) in bricks.values[span..span + bx].iter().enumerate() {
+                let Some(v) = brick else {
+                    continue;
+                };
+                let start = col * B;
+                for x in start..(start + B).min(cx) {
+                    let base = x - start + W * (y % B + W * (z % B));
+                    let f = offsets.map(|off| v[base + off] as f64);
+                    let mut mask = 0u32;
+                    for (i, &s) in f.iter().enumerate() {
+                        if s < 0. {
+                            mask |= 1 << i;
+                        }
+                    }
+                    if mask == 0 || mask == 255 {
+                        continue;
+                    }
+                    let j = y * cx + x;
+                    row[j] = (pos.len() / 3) as u32;
+                    pos.extend(vertex(grid, x, y, z, mask, &f));
+                    if x == 0 || y == 0 || z == 0 {
+                        continue;
+                    }
+                    let inside = mask & 1 != 0;
+                    let mut emit =
+                        |a, b, c, d| quads.extend(if inside { [a, b, c, d] } else { [a, d, c, b] });
+                    if inside != (mask & 2 != 0) {
+                        emit(old[j - cx], old[j], row[j], row[j - cx]);
+                    }
+                    if inside != (mask & 4 != 0) {
+                        emit(old[j - 1], row[j - 1], row[j], old[j]);
+                    }
+                    if inside != (mask & 16 != 0) {
+                        emit(row[j - 1 - cx], row[j - cx], row[j], row[j - 1]);
+                    }
+                }
+            }
+        }
+        std::mem::swap(&mut row, &mut old);
+    }
+    (pos, quads)
 }
 
 /// Deduplicated vertex adjacency (CSR) from quads, neighbour order as first seen.

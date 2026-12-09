@@ -67,7 +67,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let lay = layout(recipe)?;
     let bone_index: HashMap<String, usize> = lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect();
     let mut grid = Grid::new(primitive_bounds(&lay.primitives, voxel), voxel)?;
-    grid.sample(&lay.primitives);
+    grid.sample(&lay.primitives)?;
     let t1 = t0.elapsed();
     let clay_mesh = mesh_field(&grid, smoothing);
     let t2 = t0.elapsed();

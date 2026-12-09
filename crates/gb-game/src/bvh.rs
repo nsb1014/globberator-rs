@@ -141,5 +141,75 @@ impl Bvh {
         }
         best.map(|f| Hit { t: best_t, face: f, point: add(origin, scale(d, best_t)) })
     }
+    /// Transfer near a silhouette where neither normal ray hits. Search for an
+    /// actual surface point within the same world-space cage; reject triangles
+    /// facing >60 degrees away from the low normal, including opposite shells.
+    pub(crate) fn closest_facing(&self, p: V3, normal: V3, radius: f64) -> Option<Hit> {
+        if self.tris.is_empty() { return None; }
+        let mut limit = radius * radius;
+        let mut best: Option<Hit> = None;
+        let mut stack = vec![0usize];
+        while let Some(i) = stack.pop() {
+            let node = &self.nodes[i];
+            let mut bound = 0.;
+            for k in 0..3 {
+                let delta = ((node.lo[k] as f64)-p[k]).max(p[k]-(node.hi[k] as f64)).max(0.);
+                bound += delta*delta;
+            }
+            if bound > limit { continue; }
+            if node.count == 0 {
+                stack.push(node.left as usize + 1);
+                stack.push(node.left as usize);
+                continue;
+            }
+            for &id in &self.tris[node.left as usize..(node.left+node.count) as usize] {
+                let face = id as usize;
+                let [a,b,c] = self.face(face).map(|v| self.v[v as usize].map(f64::from));
+                let cross_n = cross(sub(b,a),sub(c,a));
+                let n2 = dot(cross_n,cross_n);
+                if n2 == 0. || dot(cross_n,normal) < 0.5*n2.sqrt() { continue; }
+                // Project to the plane. The closest point is that projection
+                // if it lies inside; otherwise it must lie on one of the edges.
+                let projected = sub(p, scale(cross_n, dot(sub(p,a),cross_n)/n2));
+                let edges = [(a,b),(b,c),(c,a)];
+                let point = if edges.iter().all(|&(u,v)| dot(cross(sub(v,u),sub(projected,u)),cross_n) >= 0.) {
+                    projected
+                } else {
+                    let on_segment = |(u,v)| {
+                        let e = sub(v,u);
+                        add(u,scale(e,(dot(sub(p,u),e)/dot(e,e)).clamp(0.,1.)))
+                    };
+                    let squared = |q| { let d = sub(q,p); dot(d,d) };
+                    edges.map(on_segment).into_iter()
+                        .min_by(|&a,&b| squared(a).total_cmp(&squared(b))).unwrap()
+                };
+                let delta = sub(point,p);
+                let distance = dot(delta,delta);
+                if distance < limit || (distance == limit && best.as_ref().is_none_or(|hit| face < hit.face)) {
+                    limit = distance;
+                    best = Some(Hit { t: distance.sqrt(), face, point });
+                }
+            }
+        }
+        best
+    }
     pub fn face(&self, f: usize) -> [u32; 3] { [self.idx[3 * f], self.idx[3 * f + 1], self.idx[3 * f + 2]] }
+}
+
+#[cfg(test)]
+mod projection_tests {
+    use super::*;
+    #[test]
+    fn silhouette_transfer_uses_real_triangle_point_inside_the_cage() {
+        let bvh = Bvh::new(&[0.,0.,0., 1.,0.,0., 0.,1.,0.], &[0,1,2]);
+        let p = [-0.02,0.3,0.01];
+        let n = [0.,0.,1.];
+        assert!(bvh.raycast(p,n,0.,0.1).is_none());
+        assert!(bvh.raycast(p,scale(n,-1.),0.,0.1).is_none());
+        let hit = bvh.closest_facing(p,n,0.1).unwrap();
+        assert_eq!(hit.face,0);
+        assert!(len(sub(hit.point,[0.,0.3,0.])) < 1e-12);
+        assert!(bvh.closest_facing(p,n,0.01).is_none());
+        assert!(bvh.closest_facing(p,scale(n,-1.),0.1).is_none());
+    }
 }

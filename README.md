@@ -21,4 +21,10 @@ Crates: `gb-core` (math, recipe, spine), `gb-clay` (SDF, field, surface nets),
 sockets, collision), `gb-gltf` (GLB I/O), `gb-render` (CPU rasterizer,
 sheets, MP4), `gb-tools` (commands), `gb-cli` (`globberator` binary).
 
-The glTF validator check needs Node: `cd tools && npm install`.
+Game mesh simplification and UV atlas generation run in Rust without a C++
+toolchain. The glTF validator check needs Node: `cd tools && npm install`.
+
+Bakes default to 1K. Use `--texture 2048` or `--texture 4096` for an
+asset that benefits from a larger atlas. Use `--voxel 0.004` for visibly
+voxel-limited details; judge the textured GLB, not just the dense clay.
+Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).

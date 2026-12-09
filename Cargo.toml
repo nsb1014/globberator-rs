@@ -17,8 +17,6 @@ anyhow = "1"
 flate2 = "1"
 sha2 = "0.10"
 png = "0.17"
-meshopt = "0.7"
-xatlas-rs-v2 = "0.1.4"
 mikktspace = "0.3"
 gb-core = { path = "crates/gb-core" }
 gb-clay = { path = "crates/gb-clay" }

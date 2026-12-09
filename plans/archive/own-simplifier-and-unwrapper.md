@@ -1,5 +1,39 @@
 # Our own simplifier and UV unwrapper
 
+## Status
+
+Implemented in Rust and removed the meshoptimizer and xatlas bindings.
+The endpoint quadric simplifier keeps original skin weights, protects
+open boundaries and the last face of an island, and collapses compatible
+UV seam wedges together. The atlas grows connected charts, checks
+conformal flattening for foldover and overlap, and does deterministic
+padded packing on one page. No symmetry sharing or per-part texture
+budgets were needed. MikkTSpace is unchanged.
+
+Pinned baseline: `d0c9f86`. Same showcase recipes, release build, eight
+Rayon threads. Here coverage is the fraction of the actual baked
+texture covered by chart rasterization. Unwrap time excludes simplification
+and baking. A missed normal ray can transfer from a nearby, similarly
+facing point on an actual dense triangle within the original cage. The
+report distinguishes first-pass ray misses, recovered pixels, and
+unmapped pixels.
+
+| Showcase (1K) | Charts | Coverage | Unmapped texels | Unwrap seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Beagle | 179 → 249 | 52.02% → 52.70% | 0 → 0 | 5.77 → 0.28 |
+| Moth | 802 → 484 | 12.17% → 54.40% | 0 → 0 | 2.28 → 0.62 |
+| Ray | 155 → 230 | 46.21% → 57.04% | 0 → 0 | 10.22 → 0.20 |
+
+Beagle 4K at its default clay voxel: 6.21 s → 0.23 s to unwrap and
+21.67 s → 4.21 s for one build. Atlas coverage was
+53.79% → 52.69% in this 4K case.
+Compared the three matched views for each lower LOD and examined textured
+close-ups; the 18 default silhouette comparisons all improved. The new lower
+LODs hit 8,000 and 3,000 triangles on the showcases; the previous moth LOD2
+stopped at 4,192. Budgets remain targets rather than
+permission to destroy topology. Atlas coverage can vary with resolution; the
+beagle 4K comparison above uses the same clay voxel on both builds.
+
 ## Why
 
 LOD simplification and the UV unwrap are the only stages we don't own.

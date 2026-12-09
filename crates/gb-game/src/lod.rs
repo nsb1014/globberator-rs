@@ -1,8 +1,9 @@
-//! dense clay ─simplify→ LOD0 ─xatlas→ LOD0 (UV) ─simplify→ LOD1, LOD2.
-//! LOD0 vertices are dense vertices (exact skin weights). Smaller LODs keep
-//! UV seams because meshopt treats co-located vertices as attribute seams.
+//! Dense clay → LOD0 → chart and pack → simplify while preserving UV seams.
+//! Retained vertices keep their original positions and skin weights.
 use anyhow::{bail, Result};
+use crate::{simplify::simplify, unwrap::unwrap};
 use serde_json::{json, Value};
+use std::time::Instant;
 
 #[derive(Clone, Debug)]
 pub struct Lod {
@@ -17,18 +18,9 @@ pub struct Lod {
     pub tangents: Vec<f32>,
 }
 
-pub struct Atlas { pub info: Value }
+pub struct Atlas { pub info: Value, pub unwrap_ms: u64 }
 
 pub struct Dense<'a> { pub positions: &'a [f32], pub normals: &'a [f32], pub indices: &'a [u32], pub skin_index: &'a [u16], pub skin_weight: &'a [f32] }
-
-fn simplify(indices: &[u32], positions: &[f32], normals: &[f32], target_tris: usize) -> Vec<u32> {
-    if indices.len() / 3 <= target_tris { return indices.to_vec(); }
-    let bytes: &[u8] = unsafe { std::slice::from_raw_parts(positions.as_ptr() as *const u8, positions.len() * 4) };
-    let adapter = meshopt::VertexDataAdapter::new(bytes, 12, 0).expect("vertex adapter");
-    let locks = vec![false; positions.len() / 3];
-    meshopt::simplify_with_attributes_and_locks(indices, &adapter, normals, &[0.25, 0.25, 0.25], 12, &locks,
-        target_tris * 3, 1.0, meshopt::SimplifyOptions::empty(), None)
-}
 
 fn compact(indices: &[u32]) -> (Vec<u32>, Vec<u32>) {
     let max = indices.iter().copied().max().unwrap_or(0) as usize;
@@ -72,33 +64,34 @@ pub fn welded_normals(positions: &[f32], indices: &[u32], group: &[u32], fallbac
 
 pub fn build_lods(dense: &Dense, targets: &[usize], resolution: u32) -> Result<(Vec<Lod>, Atlas)> {
     let padding = (resolution as f64 / 256.0).round().max(2.0) as u32;
-    let lod0 = simplify(dense.indices, dense.positions, dense.normals, targets[0]);
+    let Some((&base_target, lower_targets)) = targets.split_first() else {
+        bail!("at least one LOD target is required");
+    };
+    if base_target == 0 || lower_targets.contains(&0) {
+        bail!("LOD triangle targets must be positive");
+    }
+    let lod0 = simplify(dense.indices, dense.positions, dense.normals, base_target,
+        None, Some((dense.skin_index, dense.skin_weight)));
     let (base_idx, base_remap) = compact(&lod0);
     let base_pos = gather(dense.positions, &base_remap, 3);
     let base_nrm = gather(dense.normals, &base_remap, 3);
 
-    let decl = xatlas_rs_v2::MeshDecl {
-        vertex_position_data: xatlas_rs_v2::MeshData::Contiguous(&base_pos),
-        vertex_normal_data: Some(xatlas_rs_v2::MeshData::Contiguous(&base_nrm)),
-        index_data: Some(xatlas_rs_v2::IndexData::U32(&base_idx)),
-        face_count: (base_idx.len() / 3) as u32,
-        ..Default::default()
-    };
-    let mut atlas = xatlas_rs_v2::Xatlas::new();
-    if let Err(e) = atlas.add_mesh(&decl) { bail!("xatlas addMesh failed ({e:?})"); }
-    atlas.generate(&xatlas_rs_v2::ChartOptions::default(), &xatlas_rs_v2::PackOptions {
-        resolution, padding, bilinear: true, block_align: false, brute_force: false, ..Default::default()
-    });
-    let (w, h, atlases, charts) = (atlas.width(), atlas.height(), atlas.atlas_count(), atlas.chart_count());
-    let size = w.max(h).max(1) as f32;
-    let meshes = atlas.meshes();
-    let m = &meshes[0];
-    let xref: Vec<u32> = m.vertex_array.iter().map(|v| v.xref).collect();
-    let uvs: Vec<f32> = m.vertex_array.iter().flat_map(|v| [v.uv[0] / size, v.uv[1] / size]).collect();
-    let uv_idx = m.index_array.to_vec();
-    drop(meshes);
-    if atlases > 1 { bail!("UV atlas overflowed into {atlases} pages; raise the texture resolution"); }
-    let info = json!({"width": w, "height": h, "charts": charts, "atlases": atlases, "resolution": resolution, "padding": padding});
+    let regions = base_remap.iter().map(|&v| {
+        let first = 4 * v as usize;
+        let mut dominant = first;
+        for i in first + 1..first + 4 {
+            if dense.skin_weight[i] > dense.skin_weight[dominant] {
+                dominant = i;
+            }
+        }
+        dense.skin_index[dominant]
+    }).collect::<Vec<_>>();
+    let unwrap_start = Instant::now();
+    let atlas = unwrap(&base_pos, &base_nrm, &base_idx, resolution, padding, Some(&regions))?;
+    let unwrap_ms = unwrap_start.elapsed().as_millis() as u64;
+    let info = json!({"width": atlas.width, "height": atlas.height, "charts": atlas.charts,
+        "atlases": 1, "resolution": resolution, "padding": padding});
+    let (xref, uvs, uv_idx) = (atlas.xref, atlas.uvs, atlas.indices);
 
     let source: Vec<u32> = xref.iter().map(|&b| base_remap[b as usize]).collect();
     let positions = gather(dense.positions, &source, 3);
@@ -108,8 +101,9 @@ pub fn build_lods(dense: &Dense, targets: &[usize], resolution: u32) -> Result<(
         positions, normals, uvs, indices: uv_idx, source, group: xref, tangents: vec![],
     };
     let mut lods = vec![full.clone()];
-    for &t in &targets[1..] {
-        let idx = simplify(&full.indices, &full.positions, &full.normals, t);
+    for &t in lower_targets {
+        let idx = simplify(&full.indices, &full.positions, &full.normals, t,
+            Some((&full.uvs, &full.group)), Some((&full.skin_index, &full.skin_weight)));
         let (ci, remap) = compact(&idx);
         let positions = gather(&full.positions, &remap, 3);
         let group = gather(&full.group, &remap, 1);
@@ -120,5 +114,5 @@ pub fn build_lods(dense: &Dense, targets: &[usize], resolution: u32) -> Result<(
             positions, normals, indices: ci, group, tangents: vec![],
         });
     }
-    Ok((lods, Atlas { info }))
+    Ok((lods, Atlas { info, unwrap_ms }))
 }
