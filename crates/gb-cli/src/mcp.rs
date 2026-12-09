@@ -19,7 +19,8 @@ pub fn tools() -> Vec<Value> {
     vec![
         tool("new", "Start a recipe from a template (quadruped builds and animates as is).", json!({"out": s("recipe path to write"), "name": s("creature name"), "template": s("quadruped | blank")}), &["out"]),
         tool("search", "Rank library parts for a term.", json!({"term": s("shape, function or host"), "category": s("filter"), "host": s("filter"), "limit": n("max results")}), &["term"]),
-        tool("describe", "Describe a recipe (uids, mounts, bones), a library part, or the implemented generators.", json!({"recipe": s("recipe path"), "part": s("part id"), "generators": b("list generators")}), &[]),
+        tool("describe", "Describe a recipe (uids, mounts, bones), a library part, the implemented generators, or (motion) the animator's view of a recipe: clips it can play, gait numbers, limb roles and stances, dynamics chains.", json!({"recipe": s("recipe path"), "part": s("part id"), "generators": b("list generators"), "motion": s("recipe path for the motion view")}), &[]),
+        tool("animations", "Motion library (348 studies, 15 body plans): list the studies that fit a rig with ready/reference_only/incompatible status and pose-sheet paths, or bake selected ready entries into a checked GLB.", json!({"action": s("list | bake"), "recipe": s("recipe path"), "type": s("body plan to inspect (list)"), "entry": arr("entry ids to bake, e.g. pawed_quadruped.walk"), "out": s("output dir (bake)")}), &["action", "recipe"]),
         tool("surface", "Spine mount (u, bind, theta, depth) and nearest clay for a recipe-space point.", json!({"recipe": s("recipe path"), "x": n("x"), "y": n("y"), "z": n("z")}), &["recipe", "x", "y", "z"]),
         tool("attach", "Mount a shape (part or limb JSON file) on the spine, a part, or a limb tip.", json!({"recipe": s("recipe path"), "shape": s("shape JSON path"), "out": s("output recipe path"), "uid": s("uid"), "u": n("arc fraction 0..1"), "theta": n("degrees"), "depth": n("fraction of radius"), "bind": s("A,B,T"), "on": s("host part uid"), "on_limb": s("limb uid for a tip")}), &["recipe", "shape", "out"]),
         tool("apply", "Edit a recipe with set/scale/add/remove/rename ops (JSON file of ops).", json!({"recipe": s("recipe path"), "ops": s("ops JSON path"), "out": s("output recipe path")}), &["recipe", "ops", "out"]),
@@ -53,6 +54,7 @@ pub fn to_argv(name: &str, args: &Value) -> Vec<String> {
         "surface" => { argv.push(g("recipe").unwrap_or_default()); for k in ["x", "y", "z"] { argv.push(args.get(k).map(|v| v.to_string()).unwrap_or_default()); } used.extend(["recipe", "x", "y", "z"]); }
         "attach" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("shape").unwrap_or_default()); used.extend(["recipe", "shape"]); }
         "apply" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("ops").unwrap_or_default()); used.extend(["recipe", "ops"]); }
+        "animations" => { argv.push(g("action").unwrap_or_default()); argv.push(g("recipe").unwrap_or_default()); used.extend(["action", "recipe"]); }
         "run" => {
             let step = g("step").unwrap_or_default();
             argv.push(step.clone());
@@ -149,6 +151,7 @@ mod tests {
         assert_eq!(to_argv("run", &json!({"step": "candidate", "dir": "d", "recipe": "r.json", "note": "n", "ref_view": "side"})),
                    ["run", "candidate", "d", "r.json", "--note", "n", "--ref-view", "side"]);
         assert_eq!(to_argv("build", &json!({"recipe": "r", "out": "o", "no_anim": true, "dense": false})), ["build", "r", "--out", "o", "--no-anim"]);
+        assert_eq!(to_argv("animations", &json!({"action": "bake", "recipe": "r", "entry": ["a.walk", "a.run"], "out": "o"})), ["animations", "bake", "r", "--entry", "a.walk", "--entry", "a.run", "--out", "o"]);
     }
     #[test]
     fn base64() { assert_eq!(b64(b"Man"), "TWFu"); assert_eq!(b64(b"Ma"), "TWE="); assert_eq!(b64(b"M"), "TQ=="); }

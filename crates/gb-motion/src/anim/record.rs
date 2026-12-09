@@ -32,10 +32,20 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         ty = "idle";
     } else if GROUND_CLIPS.contains(&name) || variant {
         an.play(name);
-        let cyc = if !an.legs.is_empty() || name == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
+        // One whole stride at the rate the legs actually step: directional and
+        // turning variants step faster or slower than the natural cycle (the
+        // Python baker used the natural cycle, so those loops popped at the seam).
+        let cyc = if !an.legs.is_empty() { 1.0 / an.gait_freq.max(1e-6) }
+            else if name == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
         frames = MIN_CYCLE_KEYS.max((cyc * fps).round() as usize);
         dt = cyc / frames as f64;
         for _ in 0..frames * 3 { an.step(dt); }
+        // A turn or sidestep eases the step rate in during warm-up: measure the
+        // stride once it is steady and settle one more cycle at that length.
+        let cyc = if !an.legs.is_empty() { 1.0 / an.gait_freq.max(1e-6) } else { cyc };
+        frames = MIN_CYCLE_KEYS.max((cyc * fps).round() as usize);
+        dt = cyc / frames as f64;
+        for _ in 0..frames { an.step(dt); }
         length = cyc;
         ty = "locomotion";
     } else if is_free(name) {
@@ -163,7 +173,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     let report = json!({
         "name": name, "duration": duration, "frames": frames + 1, "loop": looped, "speed": speed, "type": ty,
         "engine": "animator", "events": events, "grounded": !is_free(name), "drop": an.walk_settle, "clamped": 0, "maxReach": Value::Null,
-        "travel": if looped && ty == "locomotion" { Value::Null } else { json!(travel.iter().map(|t| t.map(|x| round_dp(x, 6))).collect::<Vec<_>>()) },
+        "travel": if looped && ty == "locomotion" && !variant { Value::Null } else { json!(travel.iter().map(|t| t.map(|x| round_dp(x, 6))).collect::<Vec<_>>()) },
         "gait": {"walkSpeed": an.walk_speed, "runSpeed": an.run_speed, "duty": an.duty, "legs": an.legs.len(), "humanoid": an.humanoid},
         "secondary": secondary.iter().map(|(c, d)| json!({"chain": c, "peakDeg": (d * 100.0).round() / 100.0})).collect::<Vec<_>>(),
     });
@@ -194,7 +204,11 @@ pub fn debug_frames(rig: &AnimRig, name: &str, fps: f64) -> Vec<Vec<[f64; 12]>> 
     let dt;
     if GROUND_CLIPS.contains(&name) {
         an.play(name);
-        let cyc = if !an.legs.is_empty() || name == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
+        // One whole stride at the rate the legs actually step: directional and
+        // turning variants step faster or slower than the natural cycle (the
+        // Python baker used the natural cycle, so those loops popped at the seam).
+        let cyc = if !an.legs.is_empty() { 1.0 / an.gait_freq.max(1e-6) }
+            else if name == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
         frames = MIN_CYCLE_KEYS.max((cyc * fps).round() as usize);
         dt = cyc / frames as f64;
         for _ in 0..frames * 3 { an.step(dt); }

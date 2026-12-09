@@ -92,12 +92,13 @@ fn feet_gate(glb: &GlbAsset, tol_slide: f64, tol_sink: f64) -> Result<Value> {
                 if !down { continue; }
                 let next_up = if looping { (1..=marks.len()).map(|k| marks[(i + k) % marks.len()]).find(|m| !m.1).map(|m| m.0) }
                     else { marks[i + 1..].iter().find(|m| !m.1).map(|m| m.0) };
-                windows.push(match next_up { Some(up) => (ph + 0.02, up - 0.02), None if looping => (ph + 0.02, ph - 0.02), None => (ph + 0.02, 1.0) });
+                // Unwrapped: a lift-off before the touchdown is in the next cycle.
+                windows.push(match next_up { Some(up) => (ph + 0.02, if up <= ph { up + 1.0 } else { up } - 0.02), None if looping => (ph + 0.02, ph + 0.98), None => (ph + 0.02, 1.0) });
             }
             if !looping { if let Some(first) = marks.first() { if !first.1 { windows.push((0.0, first.0 - 0.02)); } } }
             let window_of = |ph: f64| -> Option<usize> {
                 if !has_events { return Some(0); }
-                windows.iter().position(|&(a, b)| if a <= b { ph >= a && ph <= b } else { looping && (ph >= a || ph <= b) })
+                windows.iter().position(|&(a, b)| (ph >= a && ph <= b) || (looping && ph + 1.0 >= a && ph + 1.0 <= b))
             };
             let markers = [format!("contact_{key}_heel"), format!("contact_{key}_toe")];
             let rolling = markers.iter().all(|m| samples[0].contains_key(m));

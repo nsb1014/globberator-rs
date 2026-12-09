@@ -11,7 +11,9 @@ pub const USAGE: &str = "usage: globberator <command> [args]
 
   new --out RECIPE.json [--name NAME] [--template quadruped|blank]
   search TERM [--category C] [--host H] [--limit N]
-  describe --part ID | --generators | RECIPE.json
+  describe --part ID | --generators | --motion RECIPE.json | RECIPE.json
+  animations list RECIPE.json [--type BODY_PLAN]     library studies that fit this rig, with status
+  animations bake RECIPE.json --entry ID [--entry ID...] --out DIR
   surface RECIPE.json X Y Z
   attach RECIPE.json SHAPE.json --out NEXT.json [--uid UID]
          [--u U --theta DEG --depth D | --bind A,B,T --theta DEG --depth D | --on PART_UID | --on-limb LIMB_UID]
@@ -189,6 +191,19 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             }
             need(a.pos.len() == 1, "describe needs --part ID, --generators or RECIPE.json")?;
             ops::describe_recipe(&Recipe::from_value(read_json(&a.pos[0])?)?)
+        }
+        "animations" => {
+            let sub = a.pos.first().map(String::as_str).unwrap_or("");
+            need(a.pos.len() == 2, "animations needs list|bake RECIPE.json")?;
+            let recipe = Recipe::load(Path::new(&a.pos[1]))?;
+            match sub {
+                "list" => crate::animations::list(&recipe, a.get("type")),
+                "bake" => {
+                    let out = a.get("out").ok_or_else(|| anyhow!("animations bake needs --out DIR"))?;
+                    crate::animations::bake(&recipe, &a.all("entry"), Path::new(out))
+                }
+                _ => bail!("animations needs list or bake"),
+            }
         }
         "surface" => {
             need(a.pos.len() == 4, "surface needs RECIPE.json X Y Z")?;

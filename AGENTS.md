@@ -135,6 +135,22 @@ takeoff, coil ...) are offered only when the anatomy supports them.
   bake at 64 keys a cycle, foot contacts come from the built foot mesh, and the
   root is the ground origin.
 
+## Motion library
+
+`library/animations` holds 348 studies across 15 body plans (decks, eight-frame
+pose sheets, manifest), ported from globberator with its selection logic.
+
+- `animations list RECIPE [--type BODY_PLAN]` infers the body plans that fit
+  the rig and marks each study `ready` (a clip binds to it and the rig can
+  play it), `reference_only` (a pose sheet to author from), or `incompatible`
+  (with the reason). Each entry names its clip, binding (`native` from the
+  Python decks, `rust` for studies the Rust engines add: backward and sidestep
+  walks, trot, canter and gallop, planted turns) and pose-sheet PNG.
+- `animations bake RECIPE --entry ID [--entry ID...] --out DIR` bakes the
+  selected ready entries' clips (each once), builds and gate-checks the GLB,
+  and writes `NAME.animated.animation-report.json`.
+- Look at a study's sheet before using it, and at the baked strips after.
+
 ## Anatomy bench
 
 `bench/make.py` writes deliberately varied blockouts (elephant, lizard, beetle,
