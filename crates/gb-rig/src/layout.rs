@@ -335,15 +335,16 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             }
             continue;
         }
-        let side_list = if on.is_some() { sides(part) } else { vec![(1.0, "")] };
+        // Host-mounted parts mirror by default; spine-mounted ones only with an explicit `"mirror": true`.
+        let side_list = if on.is_some() || part.get("mirror") == Some(&Value::Bool(true)) { sides(part) } else { vec![(1.0, "")] };
         for (side, suffix) in side_list {
             let (origin, bone, host) = if let Some(on) = on {
                 let h = part_entries.iter().find(|p| p.uid == on).cloned()
                     .ok_or_else(|| anyhow!("part {uid} is mounted on unknown part {on}"))?;
                 (h.origin, h.bone.clone(), Some(h))
             } else {
-                let mut o = spine.mount_point(part.get("mount").unwrap_or(&Value::Null), 1.0)?.point;
-                if let Some(off) = json::v3k(part, "offset") { o = add(o, off); }
+                let mut o = spine.mount_point(part.get("mount").unwrap_or(&Value::Null), side)?.point;
+                if let Some(off) = json::v3k(part, "offset") { o = add(o, [off[0] * side, off[1], off[2]]); }
                 let b = json::s(part, "bone").map(str::to_string).unwrap_or_else(|| trunk.bone_at(spine.project(o)).to_string());
                 (o, b, None)
             };

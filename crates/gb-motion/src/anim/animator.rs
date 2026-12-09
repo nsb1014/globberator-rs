@@ -670,8 +670,9 @@ impl Animator {
         match self.clip.as_str() {
             "rim_retract" => 0.73,
             "bell_pulse" => 1.6,
-            c if is_swim(c) => water_motion(self.locomotion.as_deref().unwrap_or("")).map(|w| w.0).unwrap_or(1.0) * if c == "swim_turn" { 2.0 } else { 1.0 },
-            "fly" | "glide" => air_motion(&self.clip).0,
+            // Authored style.frequency slows or quickens free strokes (1 = the runtime's period).
+            c if is_swim(c) => water_motion(self.locomotion.as_deref().unwrap_or("")).map(|w| w.0).unwrap_or(1.0) * if c == "swim_turn" { 2.0 } else { 1.0 } / self.rig.style.frequency,
+            "fly" | "glide" => air_motion(&self.clip).0 / self.rig.style.frequency,
             c if air_transition(c).is_some() => AIR_TRANSITION_LENGTH,
             c if GROUND_CLIPS.contains(&c) && self.legs.is_empty() => 1.0 / self.slither_rate().max(0.05),
             _ => 1.0 / self.freq(&self.profile.clone()).max(0.01),

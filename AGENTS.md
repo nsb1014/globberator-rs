@@ -91,7 +91,9 @@ call something finished because the numbers are quiet.
   `uid_end`, weighted smoothly along the chain), ground `contacts` and
   secondary `dynamics`. `describe --part prims` and the doc comment in
   `crates/gb-parts/src/prims.rs` give the format. Unknown keys and malformed
-  vectors are errors, never silently ignored.
+  vectors are errors, never silently ignored. Parts mounted `on` a host part
+  mirror by default; a spine-mounted part (eyes, antennae) needs
+  `"mirror": true` for a pair.
 - **Limb tips:** `paw_digitigrade`, `prims` (your own shapes and contacts), or a
   preset sized from the limb's end radius: `cap`, `hoof`, `foot`, `pad`, `claw`,
   `bird_foot` (`{"part": "hoof", "params": {"size": 1.2}}`).
@@ -215,13 +217,19 @@ reported under `diagnostics.motionFit.missing`.
   fix. Take the note seriously: author the clip rather than shipping the stock
   one.
 
-## Anatomy bench
+## Examples
 
-`bench/make.py` writes deliberately varied blockouts (elephant, lizard, beetle,
-spider, centipede, bird, humanoid, kangaroo, fish, snake, jellyfish, walrus);
-`bench/run.sh OUT` checks and renders them all. Run it after any change to
-parts, rigging or motion, and look at the renders: a change that only works for
-dog-like bodies is not done.
+Three showcases, one per locomotion family, matching the other repos:
+
+| Recipe | Body plan | Expected clips |
+| --- | --- | --- |
+| `examples/beagle` | Quadruped on land | idle, walk, trot, run, sniff |
+| `examples/moth` | Winged flyer | `wingbeat` (authored on `fly`) |
+| `examples/ray` | Finned swimmer | `pelagic_cruise` (authored on `swim`) |
+
+`globberator check examples/NAME/recipe.json --out OUT` builds, gates and
+renders one. Re-run all three after any change to parts, rigging or motion, and
+look at the renders: a change that only works for one body plan is not done.
 
 ## Layout
 

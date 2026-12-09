@@ -304,8 +304,9 @@ impl Animator {
             Some((s, t)) => (s, t, self.motion_time - AIR_TRANSITION_LENGTH, smooth(clamp(self.motion_time / AIR_TRANSITION_LENGTH, 0.0, 1.0))),
             None => { let m: &'static str = if self.clip == "glide" { "glide" } else { "fly" }; (m, m, self.motion_time, 0.0) }
         };
-        let pa = TAU * (self.motion_time / air_motion(source).0).rem_euclid(1.0);
-        let pb = TAU * (target_time / air_motion(target).0).rem_euclid(1.0);
+        let k = self.rig.style.frequency;
+        let pa = TAU * (self.motion_time / (air_motion(source).0 / k)).rem_euclid(1.0);
+        let pb = TAU * (target_time / (air_motion(target).0 / k)).rem_euclid(1.0);
         ((source, pa), (target, pb), weight)
     }
 
@@ -331,7 +332,7 @@ impl Animator {
         let swim = is_swim(&self.clip);
         let loco = self.locomotion.clone().unwrap_or_default();
         let (air_a, air_b, air_weight) = if swim { (("fly", 0.0), ("fly", 0.0), 0.0) } else { self.air_modes() };
-        let phase = if swim { TAU * (self.motion_time / water_motion(&loco).map(|w| w.0).unwrap_or(1.0)).rem_euclid(1.0) } else { air_a.1 };
+        let phase = if swim { TAU * (self.motion_time / (water_motion(&loco).map(|w| w.0).unwrap_or(1.0) / self.rig.style.frequency)).rem_euclid(1.0) } else { air_a.1 };
         let axial = swim && loco != "paddling";
         let lateral = loco == "axial_lateral";
         let axis = if lateral { UPV } else { RIGHTV };

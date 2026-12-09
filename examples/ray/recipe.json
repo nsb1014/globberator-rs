@@ -1,0 +1,347 @@
+{
+ "format": "globberator3js.recipe",
+ "version": 1,
+ "name": "Vesper Ray",
+ "notes": "Showcase (swim). Rebuilt in Rust from the Vesper ray of the Python globberator examples: the same spine, pectoral fins in five sections giving a span of about 2.25 body lengths (Fong, Hoffmann and Pate 2022, Figure 1a, CC BY 4.0, gives about 2.17), cephalic lobes and a whip tail. One in-place cruise stroke of about four seconds with a travelling bend across each fin.",
+ "clay": {
+  "voxel": 0.012,
+  "smoothing": 3,
+  "weightFalloff": 0.012
+ },
+ "scale": {
+  "measure": "length",
+  "meters": 3.5
+ },
+ "spine": [
+  {
+   "h": 0.05,
+   "id": "r0",
+   "w": 0.08,
+   "y": 0.65,
+   "z": -1.02
+  },
+  {
+   "h": 0.14,
+   "id": "r1",
+   "w": 0.26,
+   "y": 0.65,
+   "z": -0.56
+  },
+  {
+   "h": 0.17,
+   "id": "r2",
+   "w": 0.49,
+   "y": 0.65,
+   "z": 0.0
+  },
+  {
+   "h": 0.17,
+   "id": "r3",
+   "w": 0.45,
+   "y": 0.65,
+   "z": 0.5
+  },
+  {
+   "h": 0.1,
+   "id": "r4",
+   "w": 0.34,
+   "y": 0.65,
+   "z": 0.92
+  }
+ ],
+ "rig": {
+  "spine": [
+   {
+    "name": "pelvis",
+    "station": "r1"
+   },
+   {
+    "name": "chest",
+    "station": "r2"
+   },
+   {
+    "name": "neck1",
+    "station": "r3"
+   },
+   {
+    "name": "head",
+    "station": "r4"
+   }
+  ]
+ },
+ "body": {
+  "part": "spine_body",
+  "params": {
+   "samples": 64,
+   "blend": 0.06
+  }
+ },
+ "limbs": [
+  {
+   "uid": "pectoral",
+   "role": "fin",
+   "motionCap": "paddle",
+   "mount": {
+    "bind": [
+     "r2",
+     "r2",
+     0
+    ],
+    "theta": 0,
+    "depth": 0.85
+   },
+   "terminal": "tip",
+   "segments": [
+    [
+     0.35,
+     0.0,
+     -0.05
+    ],
+    [
+     0.35,
+     -0.01,
+     -0.06
+    ],
+    [
+     0.35,
+     -0.01,
+     -0.07
+    ],
+    [
+     0.35,
+     0.0,
+     -0.08
+    ],
+    [
+     0.33,
+     0.01,
+     -0.08
+    ]
+   ],
+   "radii": [
+    0.1,
+    0.08,
+    0.06,
+    0.045,
+    0.03,
+    0.015
+   ],
+   "rootBlend": 0.08,
+   "shapes": [
+    {
+     "type": "loft",
+     "across": [
+      0,
+      0,
+      1
+     ],
+     "rings": [
+      [
+       0.0,
+       0,
+       -0.02,
+       0.6,
+       0.12
+      ],
+      [
+       0.35,
+       0,
+       -0.08,
+       0.5,
+       0.09
+      ],
+      [
+       0.7,
+       -0.01,
+       -0.15,
+       0.4,
+       0.065
+      ],
+      [
+       1.05,
+       -0.02,
+       -0.22,
+       0.29,
+       0.045
+      ],
+      [
+       1.4,
+       -0.02,
+       -0.3,
+       0.17,
+       0.03
+      ],
+      [
+       1.73,
+       -0.01,
+       -0.37,
+       0.03,
+       0.018
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "tail",
+   "role": "tail",
+   "mirror": false,
+   "mount": {
+    "bind": [
+     "r0",
+     "r0",
+     0
+    ],
+    "theta": 0,
+    "depth": 0
+   },
+   "terminal": "tip",
+   "segments": [
+    [
+     0,
+     0,
+     -0.35
+    ],
+    [
+     0,
+     0,
+     -0.35
+    ],
+    [
+     0,
+     0,
+     -0.35
+    ]
+   ],
+   "radii": [
+    0.04,
+    0.03,
+    0.018,
+    0.008
+   ],
+   "rootBlend": 0.03
+  }
+ ],
+ "parts": [
+  {
+   "uid": "lobe",
+   "part": "prims",
+   "mount": {
+    "bind": [
+     "r4",
+     "r4",
+     0
+    ],
+    "theta": 0,
+    "depth": 0.85
+   },
+   "bone": "head",
+   "params": {
+    "blend": 0.03,
+    "yaw": -10,
+    "shapes": [
+     {
+      "type": "loft",
+      "across": [
+       1,
+       0,
+       0
+      ],
+      "rings": [
+       [
+        0,
+        0,
+        0,
+        0.06,
+        0.04
+       ],
+       [
+        0.02,
+        -0.02,
+        0.18,
+        0.045,
+        0.03
+       ],
+       [
+        0.0,
+        -0.05,
+        0.32,
+        0.03,
+        0.025
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "eye",
+   "part": "prims",
+   "mount": {
+    "bind": [
+     "r3",
+     "r4",
+     0.75
+    ],
+    "theta": 5,
+    "depth": 0.95
+   },
+   "bone": "head",
+   "params": {
+    "blend": 0.01,
+    "shapes": [
+     {
+      "type": "ellipsoid",
+      "center": [
+       0,
+       0,
+       0
+      ],
+      "radii": [
+       0.035,
+       0.035,
+       0.035
+      ],
+      "tone": 0.15
+     }
+    ]
+   }
+  }
+ ],
+ "expectations": {
+  "clips": [
+   "pelagic_cruise"
+  ]
+ },
+ "motion": {
+  "fps": 30,
+  "locomotion": "paddling",
+  "include": [
+   "pelagic_cruise"
+  ],
+  "clips": {
+   "pelagic_cruise": {
+    "base": "swim",
+    "style": {
+     "frequency": 0.29
+    },
+    "overlay": {
+     "body_pitch": [
+      [
+       0,
+       0
+      ],
+      [
+       0.5,
+       2
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ }
+}
