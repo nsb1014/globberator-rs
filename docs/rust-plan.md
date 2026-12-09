@@ -10,6 +10,22 @@ three.js, Node or a headless browser.
 The product is still the agent loop: an agent turns a brief and a reference
 into an animated game asset, and a person sees only the finished result.
 
+## Status (first build)
+
+Phases 0–6 are done; globberator-3js is frozen.
+
+- **Open decisions:** settled as recommended: a separate `globberator-rs`
+  repository, xatlas bound, MCP over stdio.
+- **Phase 6:** the fox was built end to end from a reference. The repository
+  now keeps three showcases instead, one per locomotion family, matching the
+  other repos: `examples/beagle` (land), `examples/moth` (flight) and
+  `examples/ray` (swimming).
+- **Beyond the plan:** the Python Globberator's animator (any leg count,
+  slither, swim, flight, authored clips), its animation library
+  (`animations list|bake`) and its part library (opt-in, with auto-fit) are
+  ported. See AGENTS.md.
+- **Testing:** kept deliberately small; see "Testing" below.
+
 ## Decisions already made
 
 | Topic | Decision |
@@ -245,16 +261,19 @@ reason to call something finished.
 
 ## Testing
 
-- **Parity tests** against the golden fixtures while porting; deleted once the
-  JavaScript reference is retired.
-- **Unit tests** per crate: SDF exactness, meshing closure and winding, IK,
-  loop closure, the GLB round trip.
-- **Golden tests** on the deliverable: the hard gates, plus the normal-map
-  reconstruction test.
-- **Benchmarks** per stage (field sampling, meshing, bake, render) so
-  optimisation work has numbers.
-- The Khronos validator is not Rust. It runs as a CI step through Node or its
-  release binary; the pipeline itself needs no Node.
+Kept small on purpose. `cargo test` runs:
+
+- **Parity** with the JS reference outputs in `fixtures/` (rest mesh and rig,
+  clip keyframes, command output) for recipes built with
+  `"compat": "globberator-3js"`.
+- **The hard gates and a render** on the beagle, and the game export.
+- **The library lock:** `library/LOCK.json` hashes every finalised part and
+  animation file, so an accidental change fails. See `library/README.md`.
+
+The Khronos validator runs through Node (`tools/`); the pipeline itself needs
+no Node. Per-stage timings are in each build's `.report.json` (`timings`).
+`tools/anim_parity.py` compares the animator with the Python one by hand; it
+needs the Python repo and is not part of `cargo test`.
 
 ## Risks
 

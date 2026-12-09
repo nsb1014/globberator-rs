@@ -15,6 +15,7 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 rayon = "1.10"
 anyhow = "1"
 flate2 = "1"
+sha2 = "0.10"
 png = "0.17"
 meshopt = "0.7"
 xatlas-rs-v2 = "0.1.4"

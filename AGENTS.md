@@ -182,6 +182,12 @@ Placement and size are solved, not guessed:
 - These numbers locate a problem; the close-up and the reference decide. A
   part that is right in every number can still be the wrong part.
 
+**The library is locked.** `library/LOCK.json` hashes every part and animation
+file, and `cargo test` fails on any change. Adapt a part in your recipe
+(controls, `scale`, `tip.fit`, or a `prims` shape) instead of editing the
+library. Change library files only when asked, then regenerate the lock (see
+`library/README.md`).
+
 ## Shaping limbs and authoring motion
 
 Build the anatomy the animal has, then the motion it uses. Declare the clips
