@@ -2,6 +2,7 @@
 //! Taubin smoothing and triangulation.
 pub mod prim;
 pub mod field;
+mod sparse;
 pub mod mesh;
 pub mod mesh_sdf;
 

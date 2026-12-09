@@ -10,3 +10,6 @@ pub use meta::{measure, resolve_scale, scale_asset, add_sockets, collision_shape
 pub use lod::{build_lods, Lod, Atlas};
 pub use tangents::mikk_tangents;
 pub use bake::{bake_maps, Maps, encode_png};
+
+mod simplify;
+mod unwrap;

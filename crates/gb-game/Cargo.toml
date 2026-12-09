@@ -13,6 +13,4 @@ serde_json.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
 png.workspace = true
-meshopt.workspace = true
-xatlas-rs-v2.workspace = true
 mikktspace.workspace = true

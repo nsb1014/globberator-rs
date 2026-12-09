@@ -104,8 +104,13 @@ call something finished because the numbers are quiet.
   peak deflection under `secondary`.
 - **Scale measure:** `withers` needs a foreleg; use `height` or `length` for
   other body plans.
-- **Thin features:** `diagnostics.thinFeatures` lists shapes thinner than about
-  2.5 voxels (stair-stepped or broken). Thicken them or lower `clay.voxel`.
+- **Thin features:** `diagnostics.thinFeatures` compares shape thickness to
+  the active clay voxel size. If a reference-matched GLB close-up shows a
+  stair-stepped or broken feature near 2.5 voxels, thicken it if the reference
+  allows, or compare a finer export (`--voxel 0.004`). Higher-resolution
+  bakes (`--texture 2048` or `4096`) can retain this detail when it is visible.
+  Keep the default 1K unless the finer game GLB reads better. The asset
+  sidecar records `material.textureSize`.
 
 ## Motion
 

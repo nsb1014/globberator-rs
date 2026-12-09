@@ -1,5 +1,37 @@
 # Finer clay and 2K–4K textures
 
+## Status
+
+Implemented conservative surface bricks and sparse surface-net traversal.
+Small grids still use the dense path; larger grids only retain bricks that
+can cross the surface, with exact halo samples and bounded allocation.
+Baking now rasterizes and shades tiles in parallel and fills empty pixels
+from a wavefront rather than copying the whole atlas for every pass. AO still
+takes 32 rays per dense vertex, not per texel. The 1K default and embedded
+PNG export remain; the sidecar now records the selected texture size.
+
+Compared textured LOD0 close-ups: the beagle eye edge is cleaner and moth
+antenna and forewing edges are smoother. The beagle paw and broad ray fin
+show little benefit, so per-part resolution was not added. Separate maps
+per LOD and changing the GLB packaging were unnecessary.
+
+Release build timing in seconds, eight Rayon threads, pinned
+`d0c9f86` baseline and this implementation in the same cloud environment.
+The timing is for one build including GLB validation, not the entire
+`check` command, which rebuilds for determinism.
+
+| Showcase | Recipe voxel / 1K build | Fine .004 / 4K build | Fine clay | Fine bake |
+| --- | ---: | ---: | ---: | ---: |
+| Beagle | 1.97 | 9.54 | 0.43 | 5.53 |
+| Moth | 2.78 | 14.24 | 0.71 | 5.72 |
+| Ray | 1.76 | 14.82 | 1.27 | 6.60 |
+
+The fine beagle build took 9.54 s. On the old mesh/atlas path
+the sparse and tiled implementation reproduced the dense .004 / 4K GLBs
+byte-for-byte on all three; the dense references for moth and ray required
+raising the old grid guard in a temporary checkout. Final new-path checks
+keep the showcase recipes unchanged.
+
 ## Why
 
 Small features (claws, eyelids, antennae, whiskers) are limited by the clay

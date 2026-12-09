@@ -33,18 +33,32 @@ pub struct Grid {
     pub dims: [usize; 3],
     pub voxel: f64,
     pub values: Vec<f32>,
+    pub(crate) bricks: Option<crate::sparse::Bricks>,
 }
 
 impl Grid {
     pub fn new(bounds: Bounds, voxel: f64) -> Result<Self> {
-        let origin = [bounds.min[0] - voxel, bounds.min[1] - voxel, bounds.min[2] - voxel];
-        let dims = [0, 1, 2].map(|k| ((bounds.max[k] - bounds.min[k]) / voxel).ceil() as usize + 3);
-        let count = dims[0] * dims[1] * dims[2];
-        if count as f64 > 6e7 { bail!("grid of {}×{}×{} is too large; raise the voxel size", dims[0], dims[1], dims[2]); }
-        Ok(Grid { origin, dims, voxel, values: vec![OUTSIDE; count] })
+        if !voxel.is_finite() || voxel <= 0. { bail!("voxel size must be finite and positive"); }
+        let origin = [0, 1, 2].map(|k| bounds.min[k] - voxel);
+        let ext = [0, 1, 2].map(|k| (bounds.max[k] - bounds.min[k]) / voxel);
+        if ext.iter().any(|n| !n.is_finite() || *n < 0. || *n > 1_000_000.) { bail!("invalid or unreasonably large grid bounds"); }
+        let dims = ext.map(|n| n.ceil() as usize + 3);
+        let count = dims.iter().try_fold(1usize, |n, d| n.checked_mul(*d));
+        let Some(count) = count else { bail!("grid dimensions overflow"); };
+        if count > 1_000_000_000 || dims[0] * dims[1] > 16_000_000 {
+            bail!("grid of {}×{}×{} is too large; raise the voxel size", dims[0], dims[1], dims[2]);
+        }
+        // The small dense path is faster for coarse previews.
+        let sparse = count > 8_000_000;
+        Ok(Grid { origin, dims, voxel,
+            values: if sparse { Vec::new() } else { vec![OUTSIDE; count] },
+            bricks: sparse.then(|| crate::sparse::Bricks::new(dims)) })
     }
 
-    pub fn sample(&mut self, prims: &[Prim]) {
+    pub fn sample(&mut self, prims: &[Prim]) -> Result<()> {
+        if let Some(bricks) = &mut self.bricks {
+            return bricks.sample(prims, self.origin, self.dims, self.voxel);
+        }
         let [nx, ny, _] = self.dims;
         let (origin, voxel, dims) = (self.origin, self.voxel, self.dims);
         let plane = nx * ny;
@@ -72,5 +86,6 @@ impl Grid {
                 }
             });
         }
+        Ok(())
     }
 }
