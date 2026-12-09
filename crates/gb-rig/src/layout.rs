@@ -126,7 +126,19 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let lo = parts::limb::chain(limb, side, suffix, point, &parent_bone);
             bones.extend(lo.out.bones.iter().cloned());
             let limb_prims_start = primitives.len();
-            primitives.extend(lo.out.primitives.iter().cloned());
+            // `shapes`: the limb's clay authored along its chain (a flipper blade, a
+            // wing, a fin) in the limb frame (x outward, y up, z forward from the
+            // mount), weighted along its own bones; replaces the round tubes.
+            if let Some(shapes) = limb.get("shapes").filter(|v| v.is_array()) {
+                let joints_local: Vec<Value> = lo.joints.iter().map(|jt| { let d = sub(*jt, point); serde_json::json!([d[0] * side, d[1], d[2]]) }).collect();
+                let mut params = serde_json::json!({"shapes": shapes, "chain": joints_local, "_bones": lo.out.bones.iter().map(|b| b.name.clone()).collect::<Vec<_>>(),
+                    "blend": json::f(limb, "shapeBlend", 0.02)});
+                if let Some(t) = limb.get("tone") { params["tone"] = t.clone(); }
+                let out = parts::prims::prims(&format!("{uid}{suffix}"), side, suffix, point, &parent_bone, &params)?;
+                primitives.extend(out.primitives);
+            } else {
+                primitives.extend(lo.out.primitives.iter().cloned());
+            }
             let mut entry = LimbEntry {
                 uid: uid.into(), role: json::s(limb, "role").unwrap_or("").into(), side, suffix: suffix.into(),
                 joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone, contacts: vec![],
@@ -281,7 +293,12 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                 // The real host surface along the normal, and the host's thickness there
                 // (solved once: the mirrored copy reuses it rather than finding its twin).
                 let host_sdf = |p: V3| primitives.iter().filter(|q| !q.subtract).map(|q| q.sdf(p)).fold(f64::INFINITY, f64::min);
-                let found = match &first_fit { Some(f) => *f, None => { let f = surface_along(&host_sdf, approx, n); first_fit = Some(f); f } };
+                // Thickness through the host itself (a part's own clay, not the body behind it).
+                let host_only = |p: V3| primitives.iter().filter(|q| !q.subtract && (on.is_none() && part.get("onLimb").is_none() || q.bone_name() == Some(bone.as_str()))).map(|q| q.sdf(p)).fold(f64::INFINITY, f64::min);
+                let found = match &first_fit { Some(f) => *f, None => {
+                    let f = surface_along(&host_sdf, approx, n).map(|(sp, t)| (sp, thickness_along(&host_only, sp, n).unwrap_or(t)));
+                    first_fit = Some(f); f
+                } };
                 let (surface, thickness) = found.unwrap_or((approx, 0.0));
                 // Size: given, or `span` (greatest span as a multiple of the host thickness), or 1.
                 let mut params = params.clone();
@@ -391,4 +408,13 @@ fn surface_along(sdf: &dyn Fn(V3) -> f64, origin: V3, n: V3) -> Option<(V3, f64)
     let h = 0.004;
     while depth < 2.0 * reach { depth += h; if sdf(sub(surface, scale(n, depth))) >= 0.0 { break; } }
     Some((surface, depth))
+}
+
+/// Depth of the host below a surface point along -n (None if not inside it).
+fn thickness_along(sdf: &dyn Fn(V3) -> f64, surface: V3, n: V3) -> Option<f64> {
+    let h = 0.002;
+    let mut depth = h;
+    if sdf(sub(surface, scale(n, depth))) >= 0.0 { return None; }
+    while depth < 1.2 { depth += h; if sdf(sub(surface, scale(n, depth))) >= 0.0 { return Some(depth); } }
+    Some(depth)
 }

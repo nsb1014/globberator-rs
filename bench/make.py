@@ -30,6 +30,8 @@ def leg(uid, role, a, b, t, theta, depth, segs, radii, tip="paw", size=1.0, **kw
     d = {"uid": uid, "role": role, "mount": {"bind": [f"r{a}", f"r{b}", t], "theta": theta, "depth": depth},
          "joints": ["upper", "lower", "pastern"][: len(segs)], "terminal": "paw",
          "segments": segs, "radii": radii, "rootBlend": radii[0] * 0.9}
+    if "flip" in kw:
+        d["tip"] = kw.pop("flip")
     if tip == "paw":
         d["tip"] = {"part": "paw_digitigrade", "params": {"size": size}, "forward": [0, 0, 1], "up": [0, 1, 0]}
     elif tip:
@@ -234,6 +236,41 @@ B["jellyfish"] = recipe("Jellyfish", "No legs, floating: body pulse drives trail
                                              {"type": "ellipsoid", "center": [0, -0.06, 0], "radii": [0.17, 0.11, 0.17], "subtract": True}]},
            mount={"bind": ["r1", "r1", 0], "theta": 0, "depth": 0}, bone="spine1", mirror=False)] + tent,
     ["idle", "bell_pulse"], voxel=0.006, motion={"locomotion": "pulse"})
+
+
+# Walrus: heavy low body on fore flippers. The flipper is the limb: upper arm
+# and forearm sit inside the body wall, and a broad flat blade on the wrist
+# bone plants palm-down; the hind flippers trail as flat blades. Stock
+# strides read as walking on flippers, so the land gait is authored.
+def blade(start, mid, tip, width, thick, bone=None):
+    shape = {"type": "loft", "across": [1, 0, 0], "rings": [[*start, width * 0.6, thick], [*mid, width * 0.95, thick * 0.65], [*tip, width, thick * 0.35]]}
+    if bone is not None:
+        shape["bone"] = bone
+    return shape
+B["walrus"] = recipe("Walrus", "Pinniped: levers its weight over broad fore flippers with an authored gallumph; paddles in water.",
+    spine([(-0.8, 0.26, 0.16, 0.15), (-0.6, 0.31, 0.28, 0.24), (-0.25, 0.38, 0.38, 0.31), (0.15, 0.41, 0.4, 0.33),
+           (0.45, 0.40, 0.33, 0.29), (0.65, 0.39, 0.2, 0.19), (0.8, 0.38, 0.15, 0.15)]),
+    rig([("pelvis", 1), ("spine1", 2), ("chest", 3), ("neck1", 5), ("head", 6)]),
+    [{"uid": "fore", "role": "foreleg", "motionCap": "paddle", "mount": {"bind": ["r4", "r4", 0], "theta": -55, "depth": 0.62},
+      "joints": ["upper", "lower"], "terminal": "wrist", "segments": [[0.07, -0.1, 0.02], [0.06, -0.08, 0.06]], "radii": [0.08, 0.07, 0.06],
+      "rootBlend": 0.06, "stance": "plantigrade",
+      "shapes": [{"type": "loft", "across": [1, 0, 0], "rings": [[0, 0, 0, 0.085, 0.08], [0.07, -0.1, 0.02, 0.075, 0.07], [0.13, -0.18, 0.08, 0.07, 0.05]]},
+                 blade([0.13, -0.185, 0.08], [0.19, -0.2, 0.2], [0.26, -0.205, 0.33], 0.13, 0.04, bone=2)]},
+     {"uid": "hindflip", "role": "flipper", "mount": {"bind": ["r0", "r1", 0.6], "theta": -25, "depth": 0.7}, "terminal": "tip",
+      "segments": [[0.05, -0.05, -0.1], [0.03, -0.02, -0.1]], "radii": [0.08, 0.06, 0.05], "rootBlend": 0.05,
+      "shapes": [{"type": "loft", "across": [1, 0, 0], "rings": [[0, 0, 0, 0.08, 0.07], [0.05, -0.05, -0.1, 0.07, 0.05], [0.08, -0.07, -0.2, 0.06, 0.035]]},
+                 blade([0.08, -0.07, -0.2], [0.12, -0.08, -0.31], [0.17, -0.085, -0.42], 0.15, 0.035, bone=2)],
+      "dynamics": {"freq": 1.5, "maxDeg": 12}}],
+    head("r5", "r6", [0.14, 0.13, 0.15], [0, 0.0, 0.05], [0.11, 0.06, 0.12], 0.018,
+         snout={"radii": [0.15, 0.1, 0.1], "offset": [0, -0.04, 0.16]},
+         extra=[prims("tusk", {"offset": [0.06, -0.1, 0.2], "blend": 0.01, "shapes": [{"type": "cone", "a": [0, 0, 0], "b": [0.01, -0.3, 0.04], "r": [0.025, 0.008]}]}, on="head"),
+                {"uid": "whiskers", "part": "whiskers", "on": "head", "offset": [0.0, -0.05, 0.25], "span": 0.6, "params": {}}]),
+    ["idle", "gallumph", "swim", "bark"], voxel=0.012,
+    motion={"locomotion": "paddling", "include": ["idle", "walk", "gallumph", "swim", "bark"], "clips": {
+        "gallumph": {"base": "walk", "style": {"offsets": {"fore": 0.0}, "duty": {"walk": 0.6}, "stride": 0.8, "lift": 0.5, "frequency": 0.7, "bob": 1.5},
+                     "overlay": {"spine_arch": [[0, 0], [0.3, 18], [0.6, -5], [1, 0]], "body_pitch": [[0, 0], [0.3, -6], [0.65, 4], [1, 0]]}},
+        "bark": {"tracks": {"head_pitch": [[0, 0], [0.4, -28], [1.1, -32], [1.6, 0]],
+                            "spine_arch": [[0, 0], [0.4, -8], [1.2, -8], [1.6, 0]], "body_lift": [[0, 0], [0.4, 0.05], [1.2, 0.05], [1.6, 0]]}, "length": 1.6}}})
 
 if __name__ == "__main__":
     only = sys.argv[1:]

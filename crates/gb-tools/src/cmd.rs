@@ -126,6 +126,7 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         diag["proportions"] = crate::diag::proportions(&res.asset);
         diag["thinFeatures"] = res.asset.report["thinFeatures"].clone();
         diag["partFits"] = res.asset.report["partFits"].clone();
+        diag["motionFit"] = crate::diag::motion_fit(&res.asset, recipe, &res.clips);
         diag["seconds"] = json!(gb_core::math::round_dp(t.elapsed().as_secs_f64(), 2));
         report["gates"] = gates.clone();
         report["diagnostics"] = diag;

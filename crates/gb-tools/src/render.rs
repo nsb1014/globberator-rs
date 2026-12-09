@@ -55,7 +55,8 @@ fn frame_for(src: &Source, view: &str, w: usize, h: usize) -> Result<gb_render::
     // `part:UID`: a close-up of one part (its own bone; a library tip is UID_tip),
     // seen from outside the body, a quarter of the body size across.
     if let Some(uid) = view.strip_prefix("part:") {
-        let p = [uid.to_string(), format!("{uid}_L"), format!("{uid}_tip_L"), format!("{uid}_tip")].iter().find_map(|n| rest.joint(n))
+        let limb_end = rest.joint_names().into_iter().filter(|n| n.starts_with(&format!("{uid}_")) && (n.ends_with("_L") || !n.ends_with("_R"))).last();
+        let p = [uid.to_string(), format!("{uid}_L"), format!("{uid}_tip_L"), format!("{uid}_tip")].iter().cloned().chain(limb_end).find_map(|n| rest.joint(&n))
             .ok_or_else(|| anyhow!("no part {uid} to frame (use a part or limb uid)"))?;
         let center = gb_core::lerp3(lo, hi, 0.5);
         let mut out = gb_core::norm(gb_core::add(gb_core::norm(gb_core::sub(p, center)), [0.35, 0.3, 0.45]));

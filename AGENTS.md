@@ -180,10 +180,45 @@ Placement and size are solved, not guessed:
 - These numbers locate a problem; the close-up and the reference decide. A
   part that is right in every number can still be the wrong part.
 
+## Shaping limbs and authoring motion
+
+Build the anatomy the animal has, then the motion it uses. Declare the clips
+you need up front in `expectations.clips`; anything the rig can't play is
+reported under `diagnostics.motionFit.missing`.
+
+- **Limb shapes.** A limb's clay can be authored along its chain with
+  `shapes` (the prims shape list, in the limb frame: x outward, y up, z
+  forward from the mount), instead of round tubes. Shapes without `bone` are
+  weighted along the chain; `"bone": N` binds one rigidly to the Nth bone (the
+  last is the terminal: a foot, hand or blade that plants flat). A flipper is
+  a short chain buried in the body wall with a broad flat blade on the
+  terminal bone, not a leg with a paddle on the end.
+- **Gait style** (`motion.style`, or per clip): `stride`, `lift`, `frequency`,
+  `bob` (multipliers), `settle` (extra crouch, leg lengths), `duty`
+  (`{walk, run}`), and `offsets` per limb uid or key (`{"fore": 0}` puts both
+  fore limbs in phase).
+- **Authored clips** (`motion.clips.NAME`):
+  - `{"base": "walk", "style": {...}, "overlay": {TRACK: [[phase, value], ...]}}`
+    restyles a loop; overlay tracks run over each stride (phase 0..1).
+  - `{"tracks": {TRACK: [[seconds, value], ...]}, "length": 1.6, "loop": false, "from": "idle"}`
+    is a new action (`from` a gait plays it over the running gait).
+  - Tracks: `body_pitch`, `body_roll` (degrees), `body_lift` (leg lengths),
+    `spine_arch` (a hump, degrees), `spine_bend` (a C curve, degrees),
+    `tail_lift` (degrees), plus the built-ins `crouch`, `jump`, `head_pitch`,
+    `head_yaw`, `head_tilt`, `mouth`, `arms_up`, `flap`, `wave`, `reach`,
+    `shake`, `coil`.
+  - Authored clips are baked, gated and checked like native ones. Planted feet
+    that slide in an authored clip usually mean the overlay lifts or tilts the
+    body further than the legs reach.
+- **`diagnostics.motionFit`** flags stock strides on paddle-tipped legs, long
+  bodies on very short legs and two-legged gaits on forelimbs alone, with the
+  fix. Take the note seriously: author the clip rather than shipping the stock
+  one.
+
 ## Anatomy bench
 
 `bench/make.py` writes deliberately varied blockouts (elephant, lizard, beetle,
-spider, centipede, bird, humanoid, kangaroo, fish, snake, jellyfish);
+spider, centipede, bird, humanoid, kangaroo, fish, snake, jellyfish, walrus);
 `bench/run.sh OUT` checks and renders them all. Run it after any change to
 parts, rigging or motion, and look at the renders: a change that only works for
 dog-like bodies is not done.

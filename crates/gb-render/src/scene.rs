@@ -22,6 +22,7 @@ impl Scene {
         (lo, hi)
     }
     pub fn joint(&self, name: &str) -> Option<V3> { self.joints.iter().find(|(n, _)| n == name).map(|j| j.1) }
+    pub fn joint_names(&self) -> Vec<String> { self.joints.iter().map(|(n, _)| n.clone()).collect() }
 }
 
 /// Asset at time t of a clip (None = rest), optionally as a weight heat map of one bone.

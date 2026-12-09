@@ -565,11 +565,15 @@ pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[Strin
     let probe = crate::anim::Animator::new(rig.clone());
     let motion = recipe.get("motion");
     let fps = j::f_or(motion, "fps", 30.0);
+    // Authored clips: motion.clips entries with a base clip to restyle or tracks for a new action.
+    let authored: Map<String, Value> = motion.get("clips").and_then(Value::as_object).map(|o| o.iter()
+        .filter(|(_, v)| v.get("base").is_some() || v.get("tracks").is_some()).map(|(k, v)| (k.clone(), v.clone())).collect()).unwrap_or_default();
     let names: Vec<String> = match only {
         Some(o) => o.to_vec(),
         None => match motion.get("include").and_then(Value::as_array) {
             Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
-            None => probe.clips.iter().filter(|c| !matches!(c.as_str(), "regrip" | "hand_feed")).cloned().collect(),
+            None => probe.clips.iter().filter(|c| !matches!(c.as_str(), "regrip" | "hand_feed")).cloned()
+                .chain(authored.keys().filter(|k| !probe.clips.contains(k)).cloned()).collect(),
         },
     };
     let poser = Poser::new(asset);
@@ -579,8 +583,8 @@ pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[Strin
     let quadruped = roles.contains(&"foreleg") && roles.contains(&"hindleg");
     let mut clips = vec![];
     for name in &names {
-        if probe.can_play(name) {
-            let mut c = crate::anim::record::record(&rig, name, fps, &parents, &poser, &chains)?.clip;
+        if authored.contains_key(name) || probe.can_play(name) {
+            let mut c = crate::anim::record::record(&rig, name, fps, &parents, &poser, &chains, authored.get(name))?.clip;
             c.name = name.clone();
             clips.push(c);
         } else if quadruped && matches!(name.as_str(), "trot" | "gallop" | "sniff") {

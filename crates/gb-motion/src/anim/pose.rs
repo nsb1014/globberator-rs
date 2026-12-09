@@ -544,6 +544,10 @@ impl Animator {
         }
         off[1] += 0.012 * self.rig.body_h * self.osc(2.0, 0.0) * idle_w;
         off[1] += -crouch + jump;
+        // Authored body tracks (custom actions and loop overlays).
+        pitch += self.track("body_pitch").to_radians();
+        roll += self.track("body_roll").to_radians();
+        off[1] += self.track("body_lift") * self.leg_len.max(self.rig.body_h);
         let hb = euler(pitch, (0.25 * self.track("head_yaw")).to_radians(), roll);
         let pivot = self.rest[hub_bone];
         if !legs.is_empty() {
@@ -575,6 +579,10 @@ impl Animator {
         let shake = 14f64.to_radians() * self.track("shake") * (self.time * 18.0).sin();
         let tilt = self.track("head_tilt").to_radians();
         let fm = front.max(1) as f64;
+        // Spine arch (a hump, degrees in total) and lateral bend (a C curve), spread over the spine.
+        let per = 1.0 / (ns.max(2) - 1) as f64;
+        let (arch, bend) = (self.track("spine_arch").to_radians() * per, self.track("spine_bend").to_radians() * per);
+        let shape = |front: bool| -> M3 { let sg = if front { 1.0 } else { -1.0 }; rot(UPV, sg * bend).mul(&rot(RIGHTV, sg * arch)) };
         let look_weights: Vec<f64> = (hub + 1..ns).map(|i| ((i - hub) as f64 / fm).powi(3)).collect();
         let look_total = { let t: f64 = look_weights.iter().sum(); if t == 0.0 { 1.0 } else { t } };
         for i in hub + 1..ns {
@@ -582,15 +590,15 @@ impl Animator {
             let lag = (i - hub) as f64 / fm;
             let look_share = look_weights[i - hub - 1] / look_total;
             let walk_yaw = if !legs.is_empty() { -0.03 * (TAU * self.gait_clock).sin() * moving * lag } else { 0.0 };
-            let mut q = euler(head_pitch * share, (look_yaw + shake) * look_share + walk_yaw, tilt * share);
+            let mut q = shape(true).mul(&euler(head_pitch * share, (look_yaw + shake) * look_share + walk_yaw, tilt * share));
             if let Some(c) = &curve { let x = self.carry_curve(spine[i], c, Some(q)); self.set(spine[i], x); continue; }
             if self.clip == "crawl" { q = rot(UPV, self.crawl_bend(i)).mul(&q); }
             let x = self.carry(spine[i], Some(q));
             self.set(spine[i], x);
         }
         for i in (0..hub).rev() {
-            if let Some(c) = &curve { let x = self.carry_curve(spine[i], c, None); self.set(spine[i], x); continue; }
-            let q = rot(UPV, if self.clip == "crawl" { self.crawl_bend(i) } else { 0.0 });
+            if let Some(c) = &curve { let x = self.carry_curve(spine[i], c, Some(shape(false))); self.set(spine[i], x); continue; }
+            let q = rot(UPV, if self.clip == "crawl" { self.crawl_bend(i) } else { 0.0 }).mul(&shape(false));
             let x = self.carry(spine[i], Some(q));
             self.set(spine[i], x);
         }
@@ -616,10 +624,11 @@ impl Animator {
             let role = self.limb(si).role.clone();
             if role == "tail" {
                 let bones = self.st[si].bones.clone();
+                let lift = self.track("tail_lift").to_radians() / bones.len().max(1) as f64;
                 for (k, &bone) in bones.iter().enumerate() {
                     let phase = TAU * self.tail_clock - k as f64 * 0.65;
                     let wag = phase.sin() * (0.11 + 0.09 * moving);
-                    let x = self.carry(bone, Some(euler(0.035 * phase.cos(), wag, 0.0)));
+                    let x = self.carry(bone, Some(rot(RIGHTV, lift).mul(&euler(0.035 * phase.cos(), wag, 0.0))));
                     self.set(bone, x);
                 }
                 continue;

@@ -68,8 +68,45 @@ pub struct PartInfo {
     pub stows: Vec<String>,
 }
 
+/// Authored gait style (recipe motion.style, or a custom clip's style):
+/// multipliers on the planned gait and phase offsets per limb.
+#[derive(Clone, Debug)]
+pub struct Style {
+    pub stride: f64, pub lift: f64, pub frequency: f64, pub bob: f64, pub settle: f64,
+    pub duty_walk: Option<f64>, pub duty_run: Option<f64>,
+    /// Phase offsets by limb key (fore_L) or uid (both sides): (walk, run).
+    pub offsets: HashMap<String, (Option<f64>, Option<f64>)>,
+}
+impl Default for Style {
+    fn default() -> Self { Style { stride: 1.0, lift: 1.0, frequency: 1.0, bob: 1.0, settle: 0.0, duty_walk: None, duty_run: None, offsets: HashMap::new() } }
+}
+impl Style {
+    /// Overlay a JSON style ({stride, lift, frequency, bob, settle, duty: {walk, run}, offsets: {limb: phase | {walk, run}}}).
+    pub fn with(mut self, v: &Value) -> Style {
+        if !v.is_object() { return self; }
+        self.stride = j::f(v, "stride", self.stride);
+        self.lift = j::f(v, "lift", self.lift);
+        self.frequency = j::f(v, "frequency", self.frequency);
+        self.bob = j::f(v, "bob", self.bob);
+        self.settle = j::f(v, "settle", self.settle);
+        if let Some(d) = v.get("duty") {
+            if let Some(x) = d.as_f64() { self.duty_walk = Some(x); self.duty_run = Some(x); }
+            if let Some(x) = j::fo(d, "walk") { self.duty_walk = Some(x); }
+            if let Some(x) = j::fo(d, "run") { self.duty_run = Some(x); }
+        }
+        if let Some(o) = v.get("offsets").and_then(Value::as_object) {
+            for (k, x) in o {
+                let e = if let Some(p) = x.as_f64() { (Some(p), Some(p)) } else { (j::fo(x, "walk"), j::fo(x, "run")) };
+                self.offsets.insert(k.clone(), e);
+            }
+        }
+        self
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct AnimRig {
+    pub style: Style,
     pub rest: Vec<V3>,
     /// Animator hierarchy: the spine radiates from the hub (-1 = none).
     pub parents: Vec<isize>,
@@ -298,6 +335,7 @@ impl AnimRig {
         let loco = j::s(motion, "locomotion").or_else(|| j::s(&recipe.0, "locomotion")).map(str::to_string);
         let bell = loco.as_deref() == Some("pulse") || motion.get("bell").is_some();
         Ok(AnimRig {
+            style: Style::default().with(motion.get("style").unwrap_or(&Value::Null)),
             rest, parents, names, hub, parts, leg_len, body_len, body_w,
             body_h: spine_radii.get(hub).map(|r| r.1).unwrap_or(0.1),
             spine_radii, spine,

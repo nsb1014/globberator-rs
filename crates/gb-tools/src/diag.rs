@@ -237,3 +237,41 @@ pub fn compare_proportions(asset: &Value, reference: &Value) -> Value {
     }
     Value::Object(rows)
 }
+
+/// Motion against anatomy: clips that a body plan can't plausibly carry
+/// (stock strides on flippers, long bodies on very short legs, a two-legged
+/// gait on forelimbs alone) and expected clips the rig lacks, each with the
+/// fix. No thresholds on pass/fail: notes for the agent to judge.
+pub fn motion_fit(asset: &gb_rig::Asset, recipe: &gb_core::Recipe, clips: &[Clip]) -> serde_json::Value {
+    use serde_json::json;
+    let Ok(rig) = gb_motion::anim::AnimRig::from_asset(asset, recipe) else { return json!(null) };
+    let limb_spec = |uid: &str| recipe.limbs().iter().find(|l| gb_core::json::s(l, "uid") == Some(uid)).cloned().unwrap_or(serde_json::Value::Null);
+    let legs: Vec<&gb_motion::anim::rig::LimbInfo> = rig.limbs.iter().filter(|l| l.role == "leg").collect();
+    let paddle_words = ["flipper", "fin", "paddle", "swim", "web"];
+    let paddled: Vec<String> = legs.iter().filter(|l| {
+        let spec = limb_spec(&l.uid);
+        let tip = spec.get("tip").cloned().unwrap_or(serde_json::Value::Null);
+        let id = gb_core::json::s(&tip, "part").unwrap_or("");
+        l.motion_cap.as_deref() == Some("paddle") || paddle_words.iter().any(|w| id.contains(w) || l.uid.contains(w))
+            || gb_core::json::s(&tip["params"], "cap") == Some("paddle")
+    }).map(|l| l.key.clone()).collect();
+    let short = rig.leg_len > 0.0 && rig.leg_len < 0.25 * rig.body_len;
+    let roles: Vec<String> = recipe.limbs().iter().filter_map(|l| gb_core::json::s(l, "role").map(str::to_string)).collect();
+    let fore_only = !legs.is_empty() && roles.iter().any(|r| r == "foreleg") && !roles.iter().any(|r| r == "hindleg" || r == "leg" || r == "midleg");
+    let mut per = serde_json::Map::new();
+    for c in clips {
+        let base = c.report["base"].as_str().unwrap_or(&c.name).to_string();
+        let gait = matches!(base.split('_').next().unwrap_or(""), "walk" | "run" | "trot" | "gallop");
+        let authored = c.report["authored"].as_bool() == Some(true);
+        let mut notes: Vec<String> = vec![];
+        if gait && !authored {
+            if !paddled.is_empty() { notes.push(format!("{} end in paddles: a stock stride reads as walking on flippers. Author how this animal moves on land (motion.clips.NAME with base {base:?}, style and overlay), or use swim", paddled.join(", "))); }
+            if short { notes.push(format!("legs are {:.0}% of the body length: a stock stride barely moves this body. Author a heavier gait (style: stride, bob; overlay: spine_arch) or use crawl", 100.0 * rig.leg_len / rig.body_len)); }
+            if fore_only { notes.push("only forelimbs touch the ground: the two-legged gait steps on them like a biped. Author a gait that drags or humps the body (offsets in phase, overlay spine_arch, body_pitch)".into()); }
+        }
+        if !notes.is_empty() { per.insert(c.name.clone(), json!(notes)); }
+    }
+    let have: Vec<&str> = clips.iter().map(|c| c.name.as_str()).collect();
+    let missing: Vec<String> = gb_core::json::arr(recipe.get("expectations"), "clips").iter().filter_map(|v| v.as_str()).filter(|n| !have.contains(n)).map(|n| format!("{n}: not playable by this rig; declare it in motion.clips (base + style/overlay, or tracks)")).collect();
+    json!({"clips": per, "missing": missing, "anatomy": {"legs": legs.len(), "paddleLegs": paddled, "legOfBody": if rig.body_len > 0.0 { round_dp(rig.leg_len / rig.body_len, 3) } else { 0.0 }, "forelimbsOnly": fore_only}})
+}

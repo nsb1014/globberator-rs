@@ -4,6 +4,7 @@
 use super::animator::*;
 use super::m3::*;
 use super::rig::AnimRig;
+use gb_core::json as j;
 use crate::clip::{Channel, Clip, Track};
 use crate::dynamics::{simulate_frames, Chain};
 use crate::pose::Poser;
@@ -16,27 +17,71 @@ pub const MIN_CYCLE_KEYS: usize = 64;
 pub struct Recorded { pub clip: Clip, pub travel: Vec<[f64; 4]> }
 
 /// Bake one clip. `parents` is the asset hierarchy the tracks are written against.
-pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], poser: &Poser, chains: &[Chain]) -> anyhow::Result<Recorded> {
-    let mut an = Animator::new(rig.clone());
-    if !an.can_play(name) { anyhow::bail!("clip {name:?} is unavailable for this rig; available: {}", an.clips.join(", ")); }
-    let variant = matches!(an.ground_variant(name), Some(Variant::Direction(..) | Variant::Curve(..)));
+/// A recipe-authored clip (motion.clips.NAME): either a loop on a base clip
+/// with its own style and overlay tracks, or a new action from tracks.
+fn parse_keys(v: &Value) -> Vec<(f64, f64)> { j::rows(v).iter().filter(|r| r.len() >= 2).map(|r| (r[0], r[1])).collect() }
+fn parse_tracks(v: &Value) -> std::collections::HashMap<String, Vec<(f64, f64)>> {
+    v.as_object().map(|o| o.iter().map(|(k, x)| (k.clone(), parse_keys(x))).collect()).unwrap_or_default()
+}
+
+/// Bake one clip. `parents` is the asset hierarchy the tracks are written against.
+/// `custom` is the clip's recipe spec when it is authored (motion.clips.NAME).
+pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], poser: &Poser, chains: &[Chain], custom: Option<&Value>) -> anyhow::Result<Recorded> {
+    let mut rig2 = rig.clone();
+    let mut base = name.to_string();
+    let mut authored: Option<(Action, bool, String)> = None;
+    if let Some(spec) = custom {
+        rig2.style = rig2.style.clone().with(spec.get("style").unwrap_or(&Value::Null));
+        if let Some(b) = j::s(spec, "base") { base = b.to_string(); }
+        else if spec.get("tracks").is_some() {
+            let tracks = parse_tracks(&spec["tracks"]);
+            let last = tracks.values().flat_map(|k| k.iter().map(|x| x.0)).fold(0.0, f64::max);
+            let length = j::f(spec, "length", last.max(0.1));
+            authored = Some((Action { length, tracks }, spec["loop"].as_bool() == Some(true), j::s(spec, "from").unwrap_or("idle").to_string()));
+        } else { anyhow::bail!("motion.clips.{name}: give \"base\" (a clip to restyle) or \"tracks\" (a new action)"); }
+    }
+    let mut an = Animator::new(rig2);
+    if let Some(o) = custom.and_then(|c| c.get("overlay")) { an.overlay = Some(parse_tracks(o)); }
+    let bname: &str = &base;
+    let mut action_spec: Option<(bool, String)> = None;
+    if let Some((act, lp, from)) = authored.take() {
+        an.custom.insert(name.to_string(), act);
+        an.clips.push(name.to_string());
+        action_spec = Some((lp, from));
+    }
+    if action_spec.is_none() && !an.can_play(bname) { anyhow::bail!("clip {bname:?} is unavailable for this rig; available: {}", an.clips.join(", ")); }
+    let variant = matches!(an.ground_variant(bname), Some(Variant::Direction(..) | Variant::Curve(..)));
     let mut looped = true;
     let mut frames = 0usize;
     let mut dt = 1.0 / fps;
     let length;
     let ty;
-    if name == "idle" {
+    if let Some((lp, from)) = &action_spec {
+        // An authored action, from a settled idle or over a running gait.
+        if matches!(from.as_str(), "walk" | "run" | "crawl") && an.can_play(from) {
+            an.play(from);
+            let c = an.cycle_length();
+            an.advance_to(3.0 * c, 1.0 / fps);
+        } else {
+            an.play("idle");
+            an.advance_to(IDLE_LOOP, 1.0 / fps);
+        }
+        an.play(name);
+        length = an.action_def(name).length;
+        looped = *lp;
+        ty = if *lp { "locomotion" } else { "action" };
+    } else if bname == "idle" {
         an.play("idle");
         an.advance_to(IDLE_LOOP, 1.0 / fps);
         length = IDLE_LOOP;
         ty = "idle";
-    } else if GROUND_CLIPS.contains(&name) || variant {
-        an.play(name);
+    } else if GROUND_CLIPS.contains(&bname) || variant {
+        an.play(bname);
         // One whole stride at the rate the legs actually step: directional and
         // turning variants step faster or slower than the natural cycle (the
         // Python baker used the natural cycle, so those loops popped at the seam).
         let cyc = if !an.legs.is_empty() { 1.0 / an.gait_freq.max(1e-6) }
-            else if name == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
+            else if bname == "crawl" { an.cycle_length() } else { 1.0 / an.slither_rate().max(0.05) };
         frames = MIN_CYCLE_KEYS.max((cyc * fps).round() as usize);
         dt = cyc / frames as f64;
         for _ in 0..frames * 3 { an.step(dt); }
@@ -48,34 +93,34 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         for _ in 0..frames { an.step(dt); }
         length = cyc;
         ty = "locomotion";
-    } else if is_free(name) {
-        an.play(name);
+    } else if is_free(bname) {
+        an.play(bname);
         length = an.cycle_length();
-        looped = FREE_LOOPS.contains(&name);
+        looped = FREE_LOOPS.contains(&bname);
         ty = if looped { "locomotion" } else { "action" };
-    } else if name == "walk_halt" {
+    } else if bname == "walk_halt" {
         an.play("walk");
         let c = an.cycle_length();
         an.advance_to(2.0 * c, 1.0 / fps);
-        an.play(name);
-        length = actions()[name].length;
+        an.play(bname);
+        length = an.action_def(bname).length;
         looped = false;
         ty = "action";
-    } else if let Some(Variant::Turn(_)) = an.ground_variant(name) {
-        an.play(name);
+    } else if let Some(Variant::Turn(_)) = an.ground_variant(bname) {
+        an.play(bname);
         length = 0.0;
         looped = false;
         ty = "action";
     } else {
         an.play("idle");
         an.advance_to(IDLE_LOOP, 1.0 / fps);
-        an.play(name);
-        length = actions()[name].length;
+        an.play(bname);
+        length = an.action_def(bname).length;
         looped = false;
         ty = "action";
     }
     // A turn in place runs until it settles (capped), like the Python bake_turn.
-    let turning = matches!(an.ground_variant(name), Some(Variant::Turn(_)));
+    let turning = matches!(an.ground_variant(bname), Some(Variant::Turn(_)));
     if frames == 0 && !turning {
         frames = ((length * fps).round() as usize).max(2);
         dt = length / frames as f64;
@@ -117,7 +162,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         stance[frames] = stance[0].clone();
     }
     let duration = if turning { frames as f64 / fps } else { length };
-    let speed = if ty == "locomotion" && !is_free(name) { an.speed } else if is_free(name) { an.speed } else { 0.0 };
+    let speed = if ty == "locomotion" || is_free(bname) { an.speed } else { 0.0 };
     // Secondary follow-through on looping clips (frames wrap).
     let mut secondary = vec![];
     if looped && !chains.is_empty() {
@@ -172,7 +217,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     events.sort_by(|a, b| a["time"].as_f64().partial_cmp(&b["time"].as_f64()).unwrap().then_with(|| a["foot"].as_str().cmp(&b["foot"].as_str())));
     let report = json!({
         "name": name, "duration": duration, "frames": frames + 1, "loop": looped, "speed": speed, "type": ty,
-        "engine": "animator", "events": events, "grounded": !is_free(name), "drop": an.walk_settle, "clamped": 0, "maxReach": Value::Null,
+        "engine": "animator", "events": events, "grounded": !is_free(bname), "base": bname, "authored": custom.is_some(), "drop": an.walk_settle, "clamped": 0, "maxReach": Value::Null,
         "travel": if looped && ty == "locomotion" && !variant { Value::Null } else { json!(travel.iter().map(|t| t.map(|x| round_dp(x, 6))).collect::<Vec<_>>()) },
         "gait": {"walkSpeed": an.walk_speed, "runSpeed": an.run_speed, "duty": an.duty, "legs": an.legs.len(), "humanoid": an.humanoid},
         "secondary": secondary.iter().map(|(c, d)| json!({"chain": c, "peakDeg": (d * 100.0).round() / 100.0})).collect::<Vec<_>>(),

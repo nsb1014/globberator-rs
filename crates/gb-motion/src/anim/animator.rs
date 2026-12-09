@@ -41,14 +41,14 @@ pub fn air_transition(clip: &str) -> Option<(&'static str, &'static str)> {
 pub fn is_free(clip: &str) -> bool { FREE_CLIPS.contains(&clip) }
 pub fn is_swim(clip: &str) -> bool { SWIM_CLIPS.contains(&clip) }
 
-pub struct Action { pub length: f64, pub tracks: HashMap<&'static str, Vec<(f64, f64)>> }
+pub struct Action { pub length: f64, pub tracks: HashMap<String, Vec<(f64, f64)>> }
 
 pub fn actions() -> &'static HashMap<&'static str, Action> {
     static A: OnceLock<HashMap<&'static str, Action>> = OnceLock::new();
     A.get_or_init(|| {
         let mut m = HashMap::new();
         let mut add = |name: &'static str, length: f64, tracks: &[(&'static str, &[(f64, f64)])]| {
-            m.insert(name, Action { length, tracks: tracks.iter().map(|(k, v)| (*k, v.to_vec())).collect() });
+            m.insert(name, Action { length, tracks: tracks.iter().map(|(k, v)| (k.to_string(), v.to_vec())).collect() });
         };
         add("roar", 2.4, &[("head_pitch", &[(0.0, 0.0), (0.5, -26.0), (1.8, -30.0), (2.4, 0.0)]), ("mouth", &[(0.0, 0.0), (0.45, 1.0), (1.9, 1.0), (2.3, 0.0)]),
             ("crouch", &[(0.0, 0.0), (0.35, 0.07), (0.6, -0.03), (1.9, -0.03), (2.4, 0.0)]), ("arms_up", &[(0.0, 0.0), (0.5, 1.0), (1.8, 1.0), (2.4, 0.0)]),
@@ -241,6 +241,10 @@ pub struct Animator {
     pub ground_pitch: f64,
     pub ground_roll: f64,
     pub setup_done: bool,
+    /// Recipe-authored actions (motion.clips with tracks).
+    pub custom: HashMap<String, Action>,
+    /// Tracks added over each loop cycle (phase 0..1) by a custom clip's overlay.
+    pub overlay: Option<HashMap<String, Vec<(f64, f64)>>>,
 }
 
 fn signed_bend_correction(incoming: V3, outgoing: V3, reference: Option<V3>, minimum: f64, maximum: f64) -> Option<M3> {
@@ -294,7 +298,7 @@ impl Animator {
             bob_vel: 0.0, prev_bob: 0.0, air_height: None, humanoid: false, walk_speed: 0.0, run_speed: 0.0, step_boost: 1.0,
             walk_settle: 0.0, run_settle: 0.0, move_dir: BACKV, turn_goal: None, turned: 0.0, variant: String::new(), path: None,
             path_index: 0, path_speed: 0.0, path_done: false, motion_time: 0.0, motion_basis: I3, reach_target: None, reach_arm: None,
-            grip_pose: vec![], ground_pitch: 0.0, ground_roll: 0.0, setup_done: false,
+            grip_pose: vec![], ground_pitch: 0.0, ground_roll: 0.0, setup_done: false, custom: HashMap::new(), overlay: None,
             rest, parents, clips, rig,
         };
         a.spine_progress = a.compute_spine_progress();
@@ -346,8 +350,9 @@ impl Animator {
                 k(x).partial_cmp(&k(y)).unwrap()
             });
         }
-        a.walk_settle = a.standing_clearance("walk");
-        a.run_settle = a.standing_clearance("run");
+        let extra = a.rig.style.settle * a.leg_len;
+        a.walk_settle = a.standing_clearance("walk") + extra;
+        a.run_settle = a.standing_clearance("run") + extra;
         a.setup_done = true;
         a.reset();
         a
@@ -495,6 +500,14 @@ impl Animator {
                 self.st[si].run_offset = if p == 2 { ((if left { 0.0 } else { 0.5 }) + if gi == 1 { 0.5 } else { 0.0 }) % 1.0 } else { off };
             }
         }
+        // Authored phase offsets (style.offsets by limb key, then uid).
+        for &si in &self.legs.clone() {
+            let (key, uid) = (self.limb(si).key.clone(), self.limb(si).uid.clone());
+            if let Some(&(w, r)) = self.rig.style.offsets.get(&key).or_else(|| self.rig.style.offsets.get(&uid)) {
+                if let Some(w) = w { self.st[si].walk_offset = w.rem_euclid(1.0); self.st[si].offset = self.st[si].walk_offset; }
+                if let Some(r) = r { self.st[si].run_offset = r.rem_euclid(1.0); }
+            }
+        }
         let l = self.leg_len;
         let mut cap = self.stride_cap();
         self.step_boost = 1.0;
@@ -517,7 +530,8 @@ impl Animator {
             cap = sweep;
         }
         cap = cap.min(point_cap);
-        let mut strides: [(&str, f64); 2] = [("walk", (0.6 * l).min(cap)), ("run", (0.95 * l).min(cap))];
+        let ks = self.rig.style.stride;
+        let mut strides: [(&str, f64); 2] = [("walk", (0.6 * l * ks).min(cap)), ("run", (0.95 * l * ks).min(cap))];
         if self.humanoid {
             for &si in &self.legs.clone() {
                 if self.st[si].knuckle_level.is_some() { continue; }
@@ -635,14 +649,17 @@ impl Animator {
 
     pub fn duty_of(&self, p: &str) -> f64 {
         if p == "crawl" { return 0.75f64.max(self.duty_of("walk")); }
+        match p { "walk" => if let Some(d) = self.rig.style.duty_walk { return d; }, "run" => if let Some(d) = self.rig.style.duty_run { return d; }, _ => {} }
         let n = self.legs.len();
         if n == 1 { return if p == "walk" { 0.45 } else { 0.35 }; }
         if p == "run" { return if n == 2 { 0.38 } else if n <= 4 { 0.42 } else { 0.45 }; }
         if n == 2 { 0.6 } else if n == 4 { 0.75 } else if n <= 4 { 0.65 } else { 0.55 }
     }
 
-    pub fn freq(&self, p: &str) -> f64 {
-        if p == "crawl" { return 0.67 * self.freq("walk"); }
+    pub fn freq(&self, p: &str) -> f64 { self.natural_freq(p) * self.rig.style.frequency }
+
+    fn natural_freq(&self, p: &str) -> f64 {
+        if p == "crawl" { return 0.67 * self.natural_freq("walk"); }
         if self.humanoid { return 1.0 / ((if p == "run" { 0.77 } else { 1.1 }) * self.leg_len.sqrt()); }
         let mut s = (if p == "walk" { 1.1 } else { 1.75 }) * self.step_boost;
         if self.legs.len() == 1 { s *= 0.9; }
@@ -738,7 +755,7 @@ impl Animator {
             self.action_t = 0.0;
             return true;
         }
-        if actions().contains_key(name) {
+        if actions().contains_key(name) || self.custom.contains_key(name) {
             if is_free(&self.clip) { self.play("idle"); }
             self.hop_from_plant = name == "hop" && self.legs.len() == 1 && !self.moving() && !self.st[self.legs[0]].swinging;
             if name == "regrip" {
@@ -820,7 +837,8 @@ impl Animator {
             else if self.humanoid { self.leg_len * if self.profile == "walk" { 0.11 } else { 0.15 } }
             else { self.leg_len * if self.profile == "walk" { 0.16 } else { 0.18 } };
         let hips: Vec<f64> = self.legs.iter().map(|&si| { let s = &self.st[si]; s.rest_j[0][1] - add(*s.rest_j.last().unwrap(), s.sole_local)[1] }).collect();
-        if hips.is_empty() { lift } else { lift.min(0.35 * hips.iter().copied().fold(f64::INFINITY, f64::min)) }
+        let lift = if hips.is_empty() { lift } else { lift.min(0.35 * hips.iter().copied().fold(f64::INFINITY, f64::min)) };
+        lift * self.rig.style.lift
     }
 
     fn gait_reference(&self) -> (f64, f64) {
@@ -931,7 +949,7 @@ impl Animator {
         self.world.o = add(self.world.o, scale(self.world.b.mv(self.move_dir), self.speed * dt));
         if !self.action.is_empty() {
             self.action_t += dt;
-            if self.action_t > actions()[self.action.as_str()].length + 1e-8 {
+            if self.action_t > self.action_def(&self.action.clone()).length + 1e-8 {
                 if self.action == "takeoff" { self.play("fly"); return; }
                 self.action.clear();
             }
@@ -1137,11 +1155,12 @@ impl Animator {
             if !planted.is_empty() { return -0.05 * l * planted.iter().sum::<f64>().min(1.0); }
             0.05 * l * self.legs.iter().map(|&si| (PI * clamp(self.st[si].swing_t, 0.0, 1.0)).sin()).fold(f64::INFINITY, f64::min)
         };
+        let k = self.rig.style.bob;
         if self.run_progress > 0.0 && self.run_progress < 1.0 {
             let w = self.run_weight();
-            return (1.0 - w) * bob(self.duty_of("walk")) + w * bob(self.duty_of("run"));
+            return k * ((1.0 - w) * bob(self.duty_of("walk")) + w * bob(self.duty_of("run")));
         }
-        bob(self.duty)
+        k * bob(self.duty)
     }
 
     fn neighbor_swinging(&self, si: usize) -> bool {
@@ -1197,10 +1216,24 @@ impl Animator {
 
     // -------------------------------------------------------------- tracks
     pub fn track(&self, name: &str) -> f64 {
-        if self.action.is_empty() { return 0.0; }
-        let Some(keys) = actions()[self.action.as_str()].tracks.get(name) else { return 0.0 };
+        let overlay = self.overlay.as_ref().and_then(|o| o.get(name)).map(|k| Self::eval_keys(k, self.cycle_phase())).unwrap_or(0.0);
+        if self.action.is_empty() { return overlay; }
+        let Some(keys) = self.action_def(&self.action).tracks.get(name) else { return overlay };
+        overlay + Self::eval_keys(keys, self.action_t)
+    }
+
+    /// The action named (a recipe-authored action first, then the built-ins).
+    pub fn action_def(&self, name: &str) -> &Action { self.custom.get(name).unwrap_or_else(|| &actions()[name]) }
+
+    /// Phase 0..1 through the current loop (gait stride, slither wave or free cycle).
+    pub fn cycle_phase(&self) -> f64 {
+        if is_free(&self.clip) { return (self.motion_time / self.cycle_length()).rem_euclid(1.0); }
+        if self.legs.is_empty() { return self.slither_phase.rem_euclid(1.0); }
+        self.gait_clock.rem_euclid(1.0)
+    }
+
+    fn eval_keys(keys: &[(f64, f64)], t: f64) -> f64 {
         if keys.is_empty() { return 0.0; }
-        let t = self.action_t;
         if t <= keys[0].0 { return keys[0].1; }
         for i in 1..keys.len() {
             if t <= keys[i].0 {

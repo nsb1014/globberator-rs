@@ -46,7 +46,7 @@ fn seg_dist(p: V3, a: V3, b: V3) -> f64 {
     len(sub(p, add(a, scale(ab, t))))
 }
 
-const PARAM_KEYS: &[&str] = &["offset", "pitch", "yaw", "roll", "blend", "tone", "tag", "chain", "shapes", "dynamics", "contacts", "size", "cap"];
+const PARAM_KEYS: &[&str] = &["offset", "pitch", "yaw", "roll", "blend", "tone", "tag", "chain", "shapes", "dynamics", "contacts", "size", "cap", "_bones"];
 const SHAPE_KEYS: &[&str] = &["type", "center", "radii", "pitch", "yaw", "roll", "a", "b", "r", "rings", "across", "blend", "tone", "subtract", "bone"];
 
 /// Reject misspelt keys and malformed vectors instead of silently using defaults.
@@ -110,9 +110,11 @@ pub fn prims(uid: &str, side: f64, suffix: &str, origin: V3, host_bone: &str, pa
 
     let chain: Vec<V3> = json::rows(params.get("chain").unwrap_or(&Value::Null)).iter().map(|r| world([r[0], r[1], r[2]])).collect();
     if chain.len() == 1 { anyhow::bail!("part {uid}: a chain needs at least two joints (the last is the leaf)"); }
-    let names = chain_bone_names(uid, suffix, chain.len());
+    // `_bones` (internal): weight along an existing chain (a limb's own bones) and add none.
+    let given: Option<Vec<String>> = params.get("_bones").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect());
+    let names = given.clone().unwrap_or_else(|| chain_bone_names(uid, suffix, chain.len()));
     let mut out = PartOut::default();
-    for (k, p) in chain.iter().enumerate() {
+    for (k, p) in chain.iter().enumerate().filter(|_| given.is_none()) {
         let parent = if k == 0 { host_bone.to_string() } else { names[k - 1].clone() };
         let mut b = BoneSpec::new(&names[k], Some(&parent), *p);
         b.leaf = k + 1 == chain.len();
