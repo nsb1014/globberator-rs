@@ -2,7 +2,7 @@ use gb_core::math::*;
 use serde_json::Value;
 
 #[derive(Clone, Debug)]
-pub enum Channel { Rotation(Vec<[f32; 4]>), Translation(Vec<[f32; 3]>) }
+pub enum Channel { Rotation(Vec<[f32; 4]>), Translation(Vec<[f32; 3]>), Scale(Vec<[f32; 3]>) }
 
 #[derive(Clone, Debug)]
 pub struct Track { pub bone: usize, pub channel: Channel }
@@ -13,7 +13,7 @@ pub struct Clip { pub name: String, pub duration: f64, pub times: Vec<f32>, pub 
 
 impl Clip {
     /// Linear sample of every track at time t (clamped), slerp for rotations.
-    pub fn sample(&self, t: f64, q: &mut [Quat], p: &mut [V3]) {
+    pub fn sample(&self, t: f64, q: &mut [Quat], p: &mut [V3], sc: &mut [V3]) {
         let n = self.times.len();
         let t = clamp(t, 0.0, self.times[n - 1] as f64);
         let mut i = 0;
@@ -32,6 +32,11 @@ impl Clip {
                     let pa = v[i].map(|x| x as f64);
                     let pb = v[j].map(|x| x as f64);
                     p[tr.bone] = lerp3(pa, pb, s);
+                }
+                Channel::Scale(v) => {
+                    let pa = v[i].map(|x| x as f64);
+                    let pb = v[j].map(|x| x as f64);
+                    sc[tr.bone] = lerp3(pa, pb, s);
                 }
             }
         }

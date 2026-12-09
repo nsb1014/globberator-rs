@@ -48,7 +48,7 @@ pub fn gl_animations(asset: &Asset, clips: &[Clip], meta: &Map<String, Value>) -
         tracks: c.tracks.iter().map(|t| gl::Track {
             joint: t.bone,
             times: c.times.clone(),
-            channel: match &t.channel { Channel::Rotation(q) => gl::Channel::Rotation(q.clone()), Channel::Translation(p) => gl::Channel::Translation(p.clone()) },
+            channel: match &t.channel { Channel::Rotation(q) => gl::Channel::Rotation(q.clone()), Channel::Translation(p) => gl::Channel::Translation(p.clone()), Channel::Scale(p) => gl::Channel::Scale(p.clone()) },
         }).collect(),
     }).filter(|_| !asset.bones.is_empty()).collect()
 }
@@ -84,7 +84,11 @@ pub fn build_asset(recipe: &Recipe, opts: &BuildOptions) -> Result<BuildResult> 
             "rootMotion": root_motion,
             "events": rp.get("events").cloned().unwrap_or(json!([])),
         });
-        if let Some(g) = rp.get("gait") {
+        if rp.get("grounded") == Some(&Value::Bool(false)) { m["grounded"] = json!(false); }
+        if let Some(t) = rp.get("travel").and_then(Value::as_array) {
+            m["travel"] = json!(t.iter().map(|row| { let v = j::nums(row); json!([r(v[0] * s, 6), r(v[1] * s, 6), r(v[2] * s, 6), v[3]]) }).collect::<Vec<_>>());
+        }
+        if let Some(g) = rp.get("gait").filter(|g| g.get("stride").is_some()) {
             let mut g = g.clone();
             g["stride"] = json!(r(j::f(&g, "stride", 0.0) * s, 4));
             m["gait"] = g;

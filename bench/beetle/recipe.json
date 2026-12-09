@@ -421,7 +421,7 @@
   "clips": [
    "idle",
    "walk",
-   "trot"
+   "run"
   ]
  }
 }

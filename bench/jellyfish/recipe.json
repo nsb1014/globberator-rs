@@ -669,12 +669,13 @@
   }
  ],
  "motion": {
-  "fps": 30
+  "fps": 30,
+  "locomotion": "pulse"
  },
  "expectations": {
   "clips": [
    "idle",
-   "swim"
+   "bell_pulse"
   ]
  }
 }

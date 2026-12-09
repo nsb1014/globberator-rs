@@ -107,6 +107,34 @@ call something finished because the numbers are quiet.
 - **`"compat": "globberator-3js"`** reproduces the JavaScript output exactly
   (no end caps, no secondary motion). Only the parity tests use it.
 
+## Motion
+
+Clips come from the procedural animator ported from globberator's Blender
+`animator.py` (`crates/gb-motion/src/anim/`). It works from the rig, for any
+body plan: legs (any limb whose role contains "leg", any count, sprawling or
+upright) plan footprints and swing between them; arms counter-swing; legless
+bodies slither (`motion.locomotion: "crawl"`); swimmers (`"axial_lateral"`,
+`"axial_vertical"`, `"paddling"`) and fliers (`"flight"`, with wing limbs or
+prims parts with `"cap": "flap"`) use their own profiles; `"pulse"` gives a
+bell pulse. Parts animate by capability (`params.cap`: look, flop, flap, sway,
+paddle). Actions (roar, wave, hop, reach, landing, startle, scan, walk_halt,
+takeoff, coil ...) are offered only when the anatomy supports them.
+
+- `describe --motion RECIPE`: the clips this rig can play, gait numbers, each
+  limb's role, stance, phase offsets and reach, and the dynamics chains.
+- `motion.include` picks clips; default is every clip the rig supports.
+  Directional and turning variants (`walk_left`, `run_back_right`,
+  `walk_turn_left`, `turn_left_90`) can be requested by name. `trot`, `gallop`
+  and `sniff` come from the older quadruped engine on fore+hind bodies.
+- Limb `stance` (plantigrade, digitigrade, unguligrade, point) sets the foot
+  roll; tips set it by default. `bendLimits` per inner joint, or a library
+  `family`, limit joints.
+- `tools/anim_parity.py PY_GLOBBERATOR RECIPE CLIP...` checks the port against
+  the original Python animator (needs `pip install mathutils`, no Blender).
+  Deliberate differences: the deceleration floor scales with leg length, loops
+  bake at 64 keys a cycle, foot contacts come from the built foot mesh, and the
+  root is the ground origin.
+
 ## Anatomy bench
 
 `bench/make.py` writes deliberately varied blockouts (elephant, lizard, beetle,

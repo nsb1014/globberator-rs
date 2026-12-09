@@ -69,6 +69,46 @@ pub struct Rig {
     pub compat: bool,
 }
 
+/// Spring follow-through chains: tails by default, and any limb or chained
+/// prims part with a `dynamics` object (`dynamics: false` turns one off).
+pub fn dynamic_chains(asset: &Asset, recipe: &gb_core::Recipe, poser: &Poser) -> Result<Vec<Chain>> {
+    let bi = |n: &str| asset.bone_index.get(n).copied().ok_or_else(|| anyhow!("missing bone {n}"));
+    let motion_dyn = recipe.get("motion").get("dynamics").cloned().unwrap_or(Value::Null);
+    let chain_of = |name: &str, names: &[String], params: DynParams| -> Result<Chain> {
+        let idx: Vec<usize> = names.iter().map(|n| bi(n)).collect::<Result<_>>()?;
+        let ends = idx.windows(2).map(|w| poser.rest_local[w[1]]).collect();
+        Ok(Chain { name: name.into(), bones: idx[..idx.len() - 1].to_vec(), ends, params })
+    };
+    let mut chains = vec![];
+    for (key, e) in &asset.layout.limbs {
+        let limb = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).cloned().unwrap_or(Value::Null);
+        let dynv = limb.get("dynamics").cloned().unwrap_or(Value::Null);
+        if e.bones.len() < 2 { continue; }
+        if e.role == "tail" {
+            let base = DynParams::from(DynParams::tail(), motion_dyn.get("tail").unwrap_or(&Value::Null));
+            if dynv != Value::Bool(false) { chains.push(chain_of(key, &e.bones, DynParams::from(base, &dynv))?); }
+        } else if dynv.is_object() {
+            chains.push(chain_of(key, &e.bones, DynParams::from(DynParams::appendage(), &dynv))?);
+        }
+    }
+    for part in recipe.parts() {
+        if j::s(part, "part") != Some("prims") { continue; }
+        let params = j::obj(part, "params");
+        let Some(dynv) = params.get("dynamics").filter(|d| d.is_object()) else { continue };
+        let n = j::rows(params.get("chain").unwrap_or(&Value::Null)).len();
+        if n < 2 { continue; }
+        let uid = j::s(part, "uid").unwrap_or("");
+        let base = DynParams::from(DynParams::appendage(), motion_dyn.get("appendage").unwrap_or(&Value::Null));
+        for suffix in ["", "_L", "_R"] {
+            let names = gb_parts::prims::chain_bone_names(uid, suffix, n);
+            if names.iter().all(|nm| asset.bone_index.contains_key(nm)) {
+                chains.push(chain_of(&format!("{uid}{suffix}"), &names, DynParams::from(base.clone(), dynv))?);
+            }
+        }
+    }
+    Ok(chains)
+}
+
 pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
     let poser = Poser::new(asset);
     let bi = |n: &str| asset.bone_index.get(n).copied().ok_or_else(|| anyhow!("missing bone {n}"));
@@ -78,12 +118,6 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
     let mut legs = vec![];
     let mut tail = vec![];
     let mut chains: Vec<Chain> = vec![];
-    let motion_dyn = recipe.get("motion").get("dynamics").cloned().unwrap_or(Value::Null);
-    let chain_of = |name: &str, names: &[String], params: DynParams| -> Result<Chain> {
-        let idx: Vec<usize> = names.iter().map(|n| bi(n)).collect::<Result<_>>()?;
-        let ends = idx.windows(2).map(|w| poser.rest_local[w[1]]).collect();
-        Ok(Chain { name: name.into(), bones: idx[..idx.len() - 1].to_vec(), ends, params })
-    };
     for (key, e) in &asset.layout.limbs {
         let role = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).and_then(|l| j::s(l, "role")).unwrap_or("");
         if role == "foreleg" || role == "hindleg" {
@@ -103,30 +137,13 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
         } else {
             let limb = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).cloned().unwrap_or(Value::Null);
             let dynv = limb.get("dynamics").cloned().unwrap_or(Value::Null);
+            let _ = (&limb, &dynv);
             if role == "tail" {
                 tail = e.bones[..e.bones.len() - 1].iter().map(|n| bi(n)).collect::<Result<_>>()?;
-                let base = DynParams::from(DynParams::tail(), motion_dyn.get("tail").unwrap_or(&Value::Null));
-                if !compat && dynv != Value::Bool(false) && e.bones.len() >= 2 { chains.push(chain_of(key, &e.bones, DynParams::from(base, &dynv))?); }
-            } else if !compat && dynv.is_object() && e.bones.len() >= 2 {
-                chains.push(chain_of(key, &e.bones, DynParams::from(DynParams::appendage(), &dynv))?);
             }
         }
     }
-    for part in recipe.parts() {
-        if compat || j::s(part, "part") != Some("prims") { continue; }
-        let params = j::obj(part, "params");
-        let Some(dynv) = params.get("dynamics").filter(|d| d.is_object()) else { continue };
-        let n = j::rows(params.get("chain").unwrap_or(&Value::Null)).len();
-        if n < 2 { continue; }
-        let uid = j::s(part, "uid").unwrap_or("");
-        let base = DynParams::from(DynParams::appendage(), motion_dyn.get("appendage").unwrap_or(&Value::Null));
-        for suffix in ["", "_L", "_R"] {
-            let names = gb_parts::prims::chain_bone_names(uid, suffix, n);
-            if names.iter().all(|nm| asset.bone_index.contains_key(nm)) {
-                chains.push(chain_of(&format!("{uid}{suffix}"), &names, DynParams::from(base.clone(), dynv))?);
-            }
-        }
-    }
+    if !compat { chains = dynamic_chains(asset, recipe, &poser)?; }
     let mut ears = vec![];
     for part in recipe.parts() {
         if j::s(part, "part") != Some("drop_ear") { continue; }
@@ -538,7 +555,49 @@ pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
 /// Minimum keys per locomotion cycle.
 pub const MIN_CYCLE_KEYS: f64 = 24.0;
 
+/// Build clips for an assembled creature. Recipes run through the ported
+/// procedural animator (any body plan); `compat: "globberator-3js"` keeps the
+/// JavaScript quadruped engine. Names the animator can't play (trot, gallop,
+/// sniff) fall back to the quadruped engine when the body has fore and hind legs.
 pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
+    if is_compat(recipe) { return build_quadruped_clips(asset, recipe, only); }
+    let rig = crate::anim::AnimRig::from_asset(asset, recipe)?;
+    let probe = crate::anim::Animator::new(rig.clone());
+    let motion = recipe.get("motion");
+    let fps = j::f_or(motion, "fps", 30.0);
+    let names: Vec<String> = match only {
+        Some(o) => o.to_vec(),
+        None => match motion.get("include").and_then(Value::as_array) {
+            Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
+            None => probe.clips.iter().filter(|c| !matches!(c.as_str(), "regrip" | "hand_feed")).cloned().collect(),
+        },
+    };
+    let poser = Poser::new(asset);
+    let chains = dynamic_chains(asset, recipe, &poser)?;
+    let parents: Vec<Option<usize>> = asset.bones.iter().map(|b| b.parent).collect();
+    let roles: Vec<&str> = recipe.limbs().iter().filter_map(|l| j::s(l, "role")).collect();
+    let quadruped = roles.contains(&"foreleg") && roles.contains(&"hindleg");
+    let mut clips = vec![];
+    for name in &names {
+        if probe.can_play(name) {
+            let mut c = crate::anim::record::record(&rig, name, fps, &parents, &poser, &chains)?.clip;
+            c.name = name.clone();
+            clips.push(c);
+        } else if quadruped && matches!(name.as_str(), "trot" | "gallop" | "sniff") {
+            let legacy = if name == "gallop" { "run".to_string() } else { name.clone() };
+            let mut c = build_quadruped_clips(asset, recipe, Some(&[legacy]))?.remove(0);
+            c.name = name.clone();
+            c.report["name"] = json!(name);
+            c.report["engine"] = json!("quadruped");
+            clips.push(c);
+        } else {
+            bail!("no clip {name:?} for this rig; available: {}", probe.clips.join(", "));
+        }
+    }
+    Ok(clips)
+}
+
+fn build_quadruped_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
     let roles: Vec<&str> = recipe.limbs().iter().filter_map(|l| j::s(l, "role")).collect();
     if !(roles.contains(&"foreleg") && roles.contains(&"hindleg")) { return Ok(vec![]); }
     let mut rig = describe_rig(asset, recipe)?;

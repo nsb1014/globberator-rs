@@ -10,19 +10,25 @@ use std::collections::HashMap;
 
 fn gate(name: &str, pass: bool, detail: Value) -> Value { json!({"gate": name, "pass": pass, "detail": detail}) }
 
+/// Body size for tolerances: the height, or half the longest horizontal
+/// extent for low, long bodies (a centipede is barely taller than its legs).
 fn height(glb: &GlbAsset) -> Result<f64> {
     let s = glb.scene(0, None, 0.0, false)?;
     let (lo, hi) = s.bounds();
-    Ok((hi[1] - lo[1]).max(1e-6))
+    Ok((hi[1] - lo[1]).max(0.5 * (hi[0] - lo[0]).max(hi[2] - lo[2])).max(1e-6))
 }
 
-/// Gate 2: expected clips present; first and last frames match (relative to root).
+/// Gate 2: expected clips present; looping clips end where they start (relative to root).
 fn clips_gate(glb: &GlbAsset, expected: &[String], tol: f64) -> Result<Value> {
     let names = glb.animation_names();
     let missing: Vec<&String> = expected.iter().filter(|n| !names.contains(n)).collect();
     let mut loops = serde_json::Map::new();
     let mut ok = missing.is_empty();
+    let anims = glb.glb.json["animations"].as_array().cloned().unwrap_or_default();
     for n in &names {
+        // One-shot actions (extras loop: false) need not close.
+        let looping = anims.iter().find(|a| a["name"].as_str() == Some(n)).map_or(true, |a| a["extras"]["globberator"]["loop"].as_bool() != Some(false));
+        if !looping { loops.insert(n.clone(), json!({"loop": false, "pass": true})); continue; }
         let d = glb.animation_duration(n).unwrap_or(0.0);
         let a = glb.joint_positions(Some(n), 0.0)?;
         let b = glb.joint_positions(Some(n), d)?;
@@ -36,8 +42,10 @@ fn clips_gate(glb: &GlbAsset, expected: &[String], tol: f64) -> Result<Value> {
     Ok(gate("clips exist and loop", ok, json!({"expected": expected, "missing": missing, "clips": loops, "tolerance": tol})))
 }
 
-/// Gate 3: socket_<leg> joints (sole points) during stance stay put in the
-/// moving ground frame and never go below the ground.
+/// Gate 3: during stance a foot stays put in the moving ground frame and
+/// never goes below the ground. A foot with heel and toe markers counts as
+/// planted while either one holds the place it had at mid-stance (feet roll
+/// heel to toe); without markers its sole socket must hold still.
 fn feet_gate(glb: &GlbAsset, tol_slide: f64, tol_sink: f64) -> Result<Value> {
     let anims = glb.glb.json["animations"].as_array().cloned().unwrap_or_default();
     let mut ok = true;
@@ -52,43 +60,70 @@ fn feet_gate(glb: &GlbAsset, tol_slide: f64, tol_sink: f64) -> Result<Value> {
         let speed = j::f(meta, "speed", 0.0);
         let root_motion = meta["rootMotion"].as_bool().unwrap_or(false);
         let events = meta["events"].as_array().cloned().unwrap_or_default();
+        // Recorded travel (x, y, z, yaw) for clips whose speed changes; else steady `speed`.
+        let travel: Vec<[f64; 4]> = meta["travel"].as_array().map(|t| t.iter().filter_map(|r| { let v = j::nums(r); (v.len() == 4).then(|| [v[0], v[1], v[2], v[3]]) }).collect()).unwrap_or_default();
         let n = ((d * 60.0).round() as usize).max(8);
         let samples: Vec<HashMap<String, V3>> = (0..=n).map(|i| glb.joint_positions(Some(&name), d * i as f64 / n as f64).map(|v| v.into_iter().collect())).collect::<Result<_>>()?;
+        let ground = |p: V3, t: f64| -> V3 {
+            if root_motion { return p; }
+            if travel.len() >= 2 {
+                let x = clamp(t / d.max(1e-9), 0.0, 1.0) * (travel.len() - 1) as f64;
+                let i = (x.floor() as usize).min(travel.len() - 2);
+                let f = x - i as f64;
+                let r: Vec<f64> = (0..4).map(|k| travel[i][k] + (travel[i + 1][k] - travel[i][k]) * f).collect();
+                let (s, c) = r[3].to_radians().sin_cos();
+                return [c * p[0] + s * p[2] + r[0], p[1] + r[1], -s * p[0] + c * p[2] + r[2]];
+            }
+            add(p, [0.0, 0.0, speed * t])
+        };
         let mut clip = serde_json::Map::new();
+        if meta["grounded"].as_bool() == Some(false) { per.insert(name, json!({"grounded": false})); continue; }
         for foot in &feet {
             let key = foot.trim_start_matches("socket_");
-            // Stance windows from footdown/footup events; none = planted throughout.
-            let downs: Vec<f64> = events.iter().filter(|e| e["foot"] == key && e["type"] == "footdown").filter_map(|e| e["phase"].as_f64()).collect();
-            let ups: Vec<f64> = events.iter().filter(|e| e["foot"] == key && e["type"] == "footup").filter_map(|e| e["phase"].as_f64()).collect();
             let has_events = events.iter().any(|e| e["type"] == "footdown" || e["type"] == "footup");
-            if has_events && downs.is_empty() { continue; }
-            let in_stance = |ph: f64| -> bool {
-                if !has_events { return true; }
-                let (dn, up) = (downs[0], ups.first().copied().unwrap_or(downs[0]));
-                // Shrink the window a little at each end: contact begins and ends there.
-                let m = 0.02;
-                let (a, b) = (dn + m, up - m);
-                if a <= b { ph >= a && ph <= b } else { ph >= a || ph <= b }
+            let mut marks: Vec<(f64, bool)> = events.iter().filter(|e| e["foot"] == key).filter_map(|e| Some((e["phase"].as_f64()?, e["type"] == "footdown"))).collect();
+            marks.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+            let looping = meta["loop"].as_bool() != Some(false);
+            // Stance windows from footdown to the next footup, shrunk a little at each
+            // end. Loops wrap; one-shot clips run from the start or to the end.
+            let mut windows: Vec<(f64, f64)> = vec![];
+            if marks.is_empty() { windows.push((0.0, 1.0)); }
+            for (i, &(ph, down)) in marks.iter().enumerate() {
+                if !down { continue; }
+                let next_up = if looping { (1..=marks.len()).map(|k| marks[(i + k) % marks.len()]).find(|m| !m.1).map(|m| m.0) }
+                    else { marks[i + 1..].iter().find(|m| !m.1).map(|m| m.0) };
+                windows.push(match next_up { Some(up) => (ph + 0.02, up - 0.02), None if looping => (ph + 0.02, ph - 0.02), None => (ph + 0.02, 1.0) });
+            }
+            if !looping { if let Some(first) = marks.first() { if !first.1 { windows.push((0.0, first.0 - 0.02)); } } }
+            let window_of = |ph: f64| -> Option<usize> {
+                if !has_events { return Some(0); }
+                windows.iter().position(|&(a, b)| if a <= b { ph >= a && ph <= b } else { looping && (ph >= a || ph <= b) })
             };
+            let markers = [format!("contact_{key}_heel"), format!("contact_{key}_toe")];
+            let rolling = markers.iter().all(|m| samples[0].contains_key(m));
+            let points: Vec<String> = if rolling { markers.to_vec() } else { vec![foot.clone()] };
             let (mut slide, mut sink) = (0f64, 0f64);
-            let mut anchor: Option<V3> = None;
-            let mut prev_in = false;
-            for (i, s) in samples.iter().enumerate() {
+            // Group samples by window, anchor each point at the window's middle sample.
+            let mut groups: Vec<(usize, Vec<usize>)> = vec![];
+            for i in 0..=n {
                 let ph = i as f64 / n as f64;
-                let t = d * ph;
-                let Some(p) = s.get(foot) else { continue };
-                sink = sink.min(p[1]);
-                let st = in_stance(ph);
-                if st {
-                    // In place: ground moves back at `speed`; with root motion the world is fixed.
-                    let g = if root_motion { *p } else { add(*p, [0.0, 0.0, speed * t]) };
-                    match anchor { Some(a0) if prev_in => slide = slide.max(len(sub(g, a0))), _ => anchor = Some(g) }
+                if let Some(p) = samples[i].get(foot) { sink = sink.min(p[1]); }
+                for m in &points { if let Some(p) = samples[i].get(m) { sink = sink.min(p[1]); } }
+                let Some(w) = window_of(ph) else { continue };
+                match groups.last_mut() { Some(g) if g.0 == w && *g.1.last().unwrap() + 1 == i => g.1.push(i), _ => groups.push((w, vec![i])) }
+            }
+            for (_, idx) in &groups {
+                let mid = idx[idx.len() / 2];
+                let anchors: Vec<Option<V3>> = points.iter().map(|m| samples[mid].get(m).map(|p| ground(*p, d * mid as f64 / n as f64))).collect();
+                for &i in idx {
+                    let t = d * i as f64 / n as f64;
+                    let s = points.iter().zip(&anchors).filter_map(|(m, a)| Some(len(sub(ground(*samples[i].get(m)?, t), (*a)?)))).fold(f64::INFINITY, f64::min);
+                    if s.is_finite() { slide = slide.max(s); }
                 }
-                prev_in = st;
             }
             let pass = slide <= tol_slide && -sink <= tol_sink;
             ok &= pass;
-            clip.insert(key.to_string(), json!({"slide": round_dp(slide, 5), "sink": round_dp(-sink, 5), "pass": pass}));
+            clip.insert(key.to_string(), json!({"slide": round_dp(slide, 5), "sink": round_dp(-sink, 5), "pass": pass, "rolling": rolling}));
         }
         per.insert(name, Value::Object(clip));
     }

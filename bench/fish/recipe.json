@@ -305,7 +305,8 @@
   }
  ],
  "motion": {
-  "fps": 30
+  "fps": 30,
+  "locomotion": "axial_lateral"
  },
  "expectations": {
   "clips": [

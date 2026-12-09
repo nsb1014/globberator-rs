@@ -104,7 +104,7 @@ B["lizard"] = recipe("Lizard", "Sprawling posture: humerus/femur point sideways,
      tail(0, 1, [[0, -0.03, -0.1], [0, -0.03, -0.12], [0, -0.01, -0.12], [0, 0.0, -0.11], [0, 0.0, -0.09]], [0.04, 0.032, 0.025, 0.017, 0.01, 0.005], theta=0, depth=0)],
     head("r4", "r5", [0.045, 0.032, 0.06], [0, 0.0, 0.03], [0.032, 0.015, 0.05], 0.008,
          snout={"radii": [0.03, 0.02, 0.05], "offset": [0, -0.008, 0.07]}),
-    ["idle", "walk", "trot", "run"])
+    ["idle", "walk", "run"])
 
 # Beetle: six legs (fore, mid, hind), domed elytra over the abdomen, small head, antennae.
 B["beetle"] = recipe("Beetle", "Hexapod: three leg pairs, alternating tripod gait, rigid shell.",
@@ -122,7 +122,7 @@ B["beetle"] = recipe("Beetle", "Hexapod: three leg pairs, alternating tripod gai
                 prims("antenna", {"offset": [0.01, 0.01, 0.015], "yaw": 25, "pitch": -40, "blend": 0.002,
                       "chain": [[0, 0, 0], [0, 0.02, 0], [0, 0.04, 0], [0, 0.06, 0]],
                       "shapes": [{"type": "cone", "a": [0, 0, 0], "b": [0, 0.06, 0], "r": [0.003, 0.002]}], "dynamics": {"freq": 6}}, on="head")]),
-    ["idle", "walk", "trot"], voxel=0.0015)
+    ["idle", "walk", "run"], voxel=0.0015)
 
 # Spider: eight legs from the cephalothorax, knees high, narrow waist to the abdomen.
 spider_legs = []
@@ -164,12 +164,12 @@ B["bird"] = recipe("Bird", "Biped: two legs carry a horizontal body; wings folde
          extra=[prims("wing", {"offset": [0.07, 0.02, 0.02], "yaw": 6, "blend": 0.008,
                       "chain": [[0, 0, 0], [0, 0, -0.07], [0, 0, -0.14]],
                       "shapes": [{"type": "loft", "across": [0, 1, 0], "rings": [[0, 0, 0.0, 0.035, 0.012], [0.005, -0.005, -0.07, 0.04, 0.01], [0, -0.01, -0.14, 0.015, 0.005]]}],
-                      "dynamics": {"freq": 3, "maxDeg": 8}}, mount={"bind": ["r2", "r2", 0], "theta": 0, "depth": 0}, bone="spine1"),
+                      "cap": "flap", "dynamics": {"freq": 3, "maxDeg": 8}}, mount={"bind": ["r2", "r2", 0], "theta": 0, "depth": 0}, bone="spine1"),
                 prims("tailfan", {"offset": [0, 0.01, 0], "pitch": 8, "blend": 0.006,
                       "chain": [[0, 0, 0], [0, 0, -0.06], [0, 0, -0.11]],
                       "shapes": [{"type": "loft", "across": [1, 0, 0], "rings": [[0, 0, 0, 0.02, 0.008], [0, 0, -0.06, 0.035, 0.005], [0, 0, -0.11, 0.045, 0.004]]}],
                       "dynamics": {"freq": 3}}, mount={"bind": ["r0", "r0", 0], "theta": 0, "depth": 0}, bone="pelvis", mirror=False)]),
-    ["idle", "walk", "run"], voxel=0.002)
+    ["idle", "walk", "run", "fly", "glide", "takeoff"], voxel=0.002, motion={"locomotion": "flight"})
 
 # Kangaroo: big hindlegs with long feet, small arms, heavy tail.
 B["kangaroo"] = recipe("Kangaroo", "Biped hopper: both hindlegs in phase, small forelimbs off the ground, heavy tail.",
@@ -184,8 +184,7 @@ B["kangaroo"] = recipe("Kangaroo", "Biped hopper: both hindlegs in phase, small 
          snout={"radii": [0.035, 0.035, 0.07], "offset": [0, -0.02, 0.09]},
          extra=[prims("ear", {"offset": [0.03, 0.05, -0.02], "roll": -15, "blend": 0.015, "chain": [[0, 0, 0], [0, 0.05, 0], [0, 0.1, 0]],
                       "shapes": [{"type": "loft", "across": [1, 0, 0], "rings": [[0, 0, 0, 0.035, 0.01], [0, 0.05, 0, 0.03, 0.008], [0, 0.1, 0, 0.004, 0.004]]}], "dynamics": {}}, on="head")]),
-    ["idle", "hop"],
-    motion={"clips": {"hop": {"type": "gait", "period": 0.5, "duty": 0.3, "stride": 0.6, "lift": 0.08, "offsets": {"hind_L": 0, "hind_R": 0}}}})
+    ["idle", "walk", "run", "hop"])
 
 # Humanoid: upright biped, vertical spine, shoulders wider than hips, plantigrade feet.
 B["humanoid"] = recipe("Humanoid", "Upright biped: vertical spine, plantigrade feet, counter-swinging arms.",
@@ -213,14 +212,14 @@ B["fish"] = recipe("Fish", "Swims by a travelling body wave ending in the caudal
            mount={"bind": ["r2", "r3", 0.5], "theta": 90, "depth": 0.85}, bone="chest", mirror=False),
      {"uid": "eye", "part": "blob", "mount": {"bind": ["r4", "r5", 0.6], "theta": 20, "depth": 0.85}, "bone": "head",
       "params": {"radii": [0.01, 0.012, 0.012], "blend": 0.003, "tone": 0.1}}],
-    ["idle", "swim"], voxel=0.003, measure="length")
+    ["idle", "swim"], voxel=0.003, measure="length", motion={"locomotion": "axial_lateral"})
 
 # Snake: limbless; the body must carry the motion.
 B["snake"] = recipe("Snake", "Limbless: lateral undulation along the spine; no feet to plant.",
     spine([(-0.8 + 0.12 * i, 0.03, 0.012 + 0.018 * min(i, 10 - i) ** 0.4, 0.012 + 0.015 * min(i, 10 - i) ** 0.4) for i in range(11)]),
     rig([("pelvis", 1)] + [(f"spine{i}", i) for i in range(2, 10)] + [("head", 10)]), [],
     head("r9", "r10", [0.04, 0.026, 0.055], [0, 0.0, 0.03], [0.028, 0.012, 0.05], 0.007),
-    ["idle", "slither"], voxel=0.005, measure="length")
+    ["idle", "crawl", "coil"], voxel=0.005, measure="length", motion={"locomotion": "crawl"})
 
 # Jellyfish: domed bell (hollow underneath), eight trailing tentacles on dynamic chains.
 tent = [prims(f"tent{k}", {"offset": [0.15 * math.cos(math.radians(k * 45)), -0.04, 0.15 * math.sin(math.radians(k * 45))], "blend": 0.02,
@@ -234,7 +233,7 @@ B["jellyfish"] = recipe("Jellyfish", "No legs, floating: body pulse drives trail
     [prims("bell", {"blend": 0.02, "shapes": [{"type": "ellipsoid", "center": [0, 0.02, 0], "radii": [0.2, 0.14, 0.2]},
                                              {"type": "ellipsoid", "center": [0, -0.06, 0], "radii": [0.17, 0.11, 0.17], "subtract": True}]},
            mount={"bind": ["r1", "r1", 0], "theta": 0, "depth": 0}, bone="spine1", mirror=False)] + tent,
-    ["idle", "swim"], voxel=0.006)
+    ["idle", "bell_pulse"], voxel=0.006, motion={"locomotion": "pulse"})
 
 if __name__ == "__main__":
     only = sys.argv[1:]

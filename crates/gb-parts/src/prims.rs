@@ -46,7 +46,7 @@ fn seg_dist(p: V3, a: V3, b: V3) -> f64 {
     len(sub(p, add(a, scale(ab, t))))
 }
 
-const PARAM_KEYS: &[&str] = &["offset", "pitch", "yaw", "roll", "blend", "tone", "tag", "chain", "shapes", "dynamics", "contacts", "size"];
+const PARAM_KEYS: &[&str] = &["offset", "pitch", "yaw", "roll", "blend", "tone", "tag", "chain", "shapes", "dynamics", "contacts", "size", "cap"];
 const SHAPE_KEYS: &[&str] = &["type", "center", "radii", "pitch", "yaw", "roll", "a", "b", "r", "rings", "across", "blend", "tone", "subtract", "bone"];
 
 /// Reject misspelt keys and malformed vectors instead of silently using defaults.
@@ -87,7 +87,7 @@ pub fn tip_preset(id: &str, u: f64) -> Option<Value> {
         "hoof" => (vec![c([0.0, 0.2, 0.0], [0.0, -0.9, 0.25], [1.0, 1.25])], k([0.0, -2.0, -0.35], [0.0, -2.0, 0.85])),
         "foot" => (vec![e([0.0, -0.6, -0.3], [0.9, 0.6, 0.9]), e([0.0, -0.6, 1.2], [1.0, 0.6, 2.2])], k([0.0, -1.2, -0.3], [0.0, -1.2, 2.8])),
         "pad" => (vec![e([0.0, -0.4, 0.15], [1.15, 0.55, 1.2]), e([0.55, -0.6, 1.05], [0.3, 0.25, 0.25]), e([-0.55, -0.6, 1.05], [0.3, 0.25, 0.25]), e([0.0, -0.6, 1.25], [0.3, 0.25, 0.25])],
-                  k([0.0, -0.88, -0.45], [0.0, -0.88, 0.75])),
+                  k([0.0, -0.88, -0.45], [0.0, -0.84, 1.2])),
         "claw" => (vec![c([0.0, 0.0, 0.0], [0.0, -1.4, 0.9], [0.75, 0.12])], k([0.0, -1.45, 0.75], [0.0, -1.5, 1.0])),
         "bird_foot" => (vec![c([0.0, 0.0, 0.0], [-1.3, -0.8, 3.0], [0.5, 0.2]), c([0.0, 0.0, 0.0], [0.0, -0.8, 3.4], [0.5, 0.2]),
                              c([0.0, 0.0, 0.0], [1.3, -0.8, 3.0], [0.5, 0.2]), c([0.0, 0.0, 0.0], [0.0, -0.8, -1.6], [0.45, 0.2])],

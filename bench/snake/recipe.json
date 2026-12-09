@@ -192,12 +192,14 @@
   }
  ],
  "motion": {
-  "fps": 30
+  "fps": 30,
+  "locomotion": "crawl"
  },
  "expectations": {
   "clips": [
    "idle",
-   "slither"
+   "crawl",
+   "coil"
   ]
  }
 }

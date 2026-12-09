@@ -2,7 +2,7 @@
 use crate::render::{render_video, render_views, RenderArgs, Source};
 use crate::{ops, run, BuildOptions};
 use anyhow::{anyhow, bail, Context, Result};
-use gb_core::Recipe;
+use gb_core::{json, math::round_dp, Recipe};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -166,6 +166,27 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
         "describe" => {
             if a.flag("generators") { return Ok(ops::generator_list()); }
             if let Some(p) = a.get("part") { return ops::describe_part(p); }
+            if let Some(r) = a.get("motion") {
+                // The animator's view: body plan, gait numbers and the clips this rig can play.
+                let recipe = Recipe::load(Path::new(r))?;
+                let asset = gb_rig::assemble(&recipe, &Default::default())?;
+                let rig = gb_motion::anim::AnimRig::from_asset(&asset, &recipe)?;
+                if let Some(clip) = a.get("debug-clip") {
+                    let fps = json::f_or(recipe.get("motion"), "fps", 30.0);
+                    return Ok(json!({"rig": rig.to_python(), "frames": gb_motion::anim::record::debug_frames(&rig, clip, fps)}));
+                }
+                let an = gb_motion::anim::Animator::new(rig.clone());
+                let limbs: Vec<Value> = an.st.iter().map(|st| { let l = &rig.limbs[st.l]; json!({"limb": l.key, "role": l.role, "side": l.side, "u": round_dp(l.u, 3),
+                    "length": round_dp(st.length, 4), "stance": l.stance, "walkOffset": st.walk_offset, "runOffset": st.run_offset, "reach": round_dp(st.reach, 4),
+                    "sprawls": gb_motion::anim::animator::sprawls(&st.rest_j, st.side, st.length, gb_motion::anim::animator::SPRAWL_LIMIT)}) }).collect();
+                return Ok(json!({"engine": if gb_motion::is_compat(&recipe) { "quadruped (compat)" } else { "animator" },
+                    "clips": an.clips, "variants": ["walk_back", "walk_left", "walk_right", "walk_turn_left", "turn_left_90", "..."],
+                    "legs": an.legs.len(), "arms": an.arms.len(), "humanoid": an.humanoid, "locomotion": rig.locomotion,
+                    "hub": rig.names[rig.spine[rig.hub]], "legLength": round_dp(an.leg_len, 4), "bodyLength": round_dp(rig.body_len, 4),
+                    "walk": {"speed": round_dp(an.walk_speed, 4), "frequency": round_dp(an.freq("walk"), 4), "duty": an.duty_of("walk"), "settle": round_dp(an.walk_settle, 4)},
+                    "run": {"speed": round_dp(an.run_speed, 4), "frequency": round_dp(an.freq("run"), 4), "duty": an.duty_of("run"), "settle": round_dp(an.run_settle, 4)},
+                    "limbs": limbs, "dynamics": gb_motion::dynamic_chains(&asset, &recipe, &gb_motion::Poser::new(&asset))?.iter().map(|c| json!({"chain": c.name, "params": c.params.to_json()})).collect::<Vec<_>>()}));
+            }
             need(a.pos.len() == 1, "describe needs --part ID, --generators or RECIPE.json")?;
             ops::describe_recipe(&Recipe::from_value(read_json(&a.pos[0])?)?)
         }

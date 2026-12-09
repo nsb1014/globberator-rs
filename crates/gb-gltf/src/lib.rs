@@ -29,7 +29,7 @@ pub enum Material {
     Textured { name: String, base_color: (String, Vec<u8>), normal: (String, Vec<u8>), orm: (String, Vec<u8>) },
 }
 
-pub enum Channel { Rotation(Vec<[f32; 4]>), Translation(Vec<[f32; 3]>) }
+pub enum Channel { Rotation(Vec<[f32; 4]>), Translation(Vec<[f32; 3]>), Scale(Vec<[f32; 3]>) }
 pub struct Track { pub joint: usize, pub times: Vec<f32>, pub channel: Channel }
 pub struct Animation { pub name: String, pub tracks: Vec<Track>, pub extras: Option<Value> }
 
@@ -159,6 +159,7 @@ impl Document {
                 let (output, path) = match &t.channel {
                     Channel::Rotation(q) => (b.accessor_f32(&q.iter().flatten().copied().collect::<Vec<_>>(), 4, "VEC4", None, false), "rotation"),
                     Channel::Translation(p) => (b.accessor_f32(&p.iter().flatten().copied().collect::<Vec<_>>(), 3, "VEC3", None, false), "translation"),
+                    Channel::Scale(p) => (b.accessor_f32(&p.iter().flatten().copied().collect::<Vec<_>>(), 3, "VEC3", None, false), "scale"),
                 };
                 samplers.push(json!({"input": input, "output": output, "interpolation": "LINEAR"}));
                 channels.push(json!({"sampler": samplers.len() - 1, "target": {"node": t.joint, "path": path}}));

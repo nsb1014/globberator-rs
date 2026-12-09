@@ -18,7 +18,9 @@ fn same(a: &Value, b: &Value) -> bool {
 #[test]
 fn beagle_game_export() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/beagle");
-    let recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    let mut recipe = Recipe::load(&dir.join("recipe.json")).unwrap();
+    // Parity is against the JS engine: disable features it never had.
+    recipe.0["compat"] = "globberator-3js".into();
     let js: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("game.json")).unwrap()).unwrap();
     let res = build_asset(&recipe, &BuildOptions { texture: 512, ..Default::default() }).unwrap();
     let (a, b) = (&res.sidecar, &js["sidecar"]);

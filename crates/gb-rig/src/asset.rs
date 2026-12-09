@@ -102,11 +102,39 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let ground = -(min_y as f64);
     for v in positions.chunks_exact_mut(3) { v[1] = (v[1] as f64 + ground) as f32; }
     let lift = |p: V3| [p[0], p[1] + ground, p[2]];
+    let compat = json::s(&recipe.0, "compat") == Some("globberator-3js");
 
     let bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
-        name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]), rest: lift(b.position), leaf: b.leaf,
+        name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]),
+        // The root is the ground origin (the JS engine left it at the lifted recipe origin).
+        rest: if b.parent.is_none() && !compat { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
     }).collect();
-    let contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
+    let mut contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
+    if !compat {
+        // Feet as built: heel, sole and toe from the vertices the foot bone carries
+        // (the Python underside_contacts), so the motion plants the real sole.
+        for (key, limb) in &lay.limbs {
+            if !limb.role.to_ascii_lowercase().contains("leg") { continue; }
+            let Some(&terminal) = limb.bones.last().and_then(|b| bone_index.get(b)) else { continue };
+            let pts: Vec<V3> = (0..positions.len() / 3).filter(|&v| {
+                let (mut best, mut w) = (usize::MAX, 0f32);
+                for k in 0..4 { if skin_weight[4 * v + k] > w { w = skin_weight[4 * v + k]; best = skin_index[4 * v + k] as usize; } }
+                best == terminal && w > 0.5
+            }).map(|v| [positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64]).collect();
+            if pts.len() < 3 { continue; }
+            let low = pts.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+            let high = pts.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
+            let band: Vec<&V3> = pts.iter().filter(|p| p[1] <= low + 0.15 * (high - low)).collect();
+            let nb = band.len() as f64;
+            let sole = [band.iter().map(|p| p[0]).sum::<f64>() / nb, low, band.iter().map(|p| p[2]).sum::<f64>() / nb];
+            let heel = **band.iter().min_by(|a, b| a[2].partial_cmp(&b[2]).unwrap()).unwrap();
+            let toe = **band.iter().max_by(|a, b| a[2].partial_cmp(&b[2]).unwrap()).unwrap();
+            for (name, p) in [("heel", heel), ("sole", sole), ("toe", toe)] {
+                let k = format!("{key}.{name}");
+                match contacts.iter_mut().find(|c| c.0 == k) { Some(c) => c.1 = p, None => contacts.push((k, p)) }
+            }
+        }
+    }
     let normals = vertex_normals(&positions, &indices);
     let (lo, hi) = bounds_of(&positions);
     let report = json!({

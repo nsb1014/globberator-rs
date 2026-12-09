@@ -348,24 +348,13 @@
   }
  ],
  "motion": {
-  "fps": 30,
-  "clips": {
-   "hop": {
-    "type": "gait",
-    "period": 0.5,
-    "duty": 0.3,
-    "stride": 0.6,
-    "lift": 0.08,
-    "offsets": {
-     "hind_L": 0,
-     "hind_R": 0
-    }
-   }
-  }
+  "fps": 30
  },
  "expectations": {
   "clips": [
    "idle",
+   "walk",
+   "run",
    "hop"
   ]
  }

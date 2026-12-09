@@ -4,7 +4,7 @@
  "name": "Bird",
  "notes": "Biped: two legs carry a horizontal body; wings folded; head bob when walking.",
  "clay": {
-  "voxel": 0.004,
+  "voxel": 0.002,
   "smoothing": 3,
   "weightFalloff": 0.012
  },
@@ -266,6 +266,7 @@
       ]
      }
     ],
+    "cap": "flap",
     "dynamics": {
      "freq": 3,
      "maxDeg": 8
@@ -361,13 +362,17 @@
   }
  ],
  "motion": {
-  "fps": 30
+  "fps": 30,
+  "locomotion": "flight"
  },
  "expectations": {
   "clips": [
    "idle",
    "walk",
-   "run"
+   "run",
+   "fly",
+   "glide",
+   "takeoff"
   ]
  }
 }

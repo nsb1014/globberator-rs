@@ -40,6 +40,7 @@ fn check(name: &str) {
                 Channel::Translation(p) => for (i, pp) in p.iter().step_by(mult).enumerate() {
                     for j in 0..3 { worst_p = worst_p.max((pp[j] as f64 - v[3 * i + j]).abs()); }
                 },
+                Channel::Scale(_) => panic!("JS clips have no scale tracks"),
             }
         }
         let rr = &c.report;

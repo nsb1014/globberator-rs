@@ -52,6 +52,12 @@ pub struct Chain { pub name: String, pub bones: Vec<usize>, pub ends: Vec<V3>, p
 /// the root bone's translation; frame n duplicates frame 0). `travel` is the
 /// creature's forward speed (+z), for drag. Returns per-chain peak deviation (deg).
 pub fn simulate(poser: &Poser, root: usize, quats: &mut [Vec<Quat>], root_t: &[V3], chains: &[Chain], fps: f64, travel: f64) -> Vec<(String, f64)> {
+    let trans: Vec<Vec<V3>> = root_t.iter().map(|t| { let mut v = poser.rest_local.clone(); v[root] = *t; v }).collect();
+    simulate_frames(poser, quats, &trans, chains, fps, travel)
+}
+
+/// As `simulate`, with every bone's local translation given per frame.
+pub fn simulate_frames(poser: &Poser, quats: &mut [Vec<Quat>], trans: &[Vec<V3>], chains: &[Chain], fps: f64, travel: f64) -> Vec<(String, f64)> {
     let n = quats.len() - 1;
     let mut peaks = vec![];
     if n < 2 { return peaks; }
@@ -59,8 +65,7 @@ pub fn simulate(poser: &Poser, root: usize, quats: &mut [Vec<Quat>], root_t: &[V
     let mut p = poser.clone();
     let mut world = |quats: &[Vec<Quat>], i: usize| -> (Vec<Quat>, Vec<V3>) {
         p.q.clone_from(&quats[i]);
-        p.t.clone_from(&poser.rest_local);
-        p.t[root] = root_t[i];
+        p.t.clone_from(&trans[i]);
         p.world_all()
     };
     for ch in chains {
