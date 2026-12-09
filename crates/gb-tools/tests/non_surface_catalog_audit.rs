@@ -213,6 +213,16 @@ fn non_surface_catalog_native_audit() {
             let mut r = fixture("foot_hoof", "foot", json!({}));
             if kind == "core" { r.0["body"]["part"] = json!(id); }
             else { r.0["limbs"][0]["generator"] = json!(id); }
+            if kind == "limb" {
+                let chain = &card["chain"];
+                let segs = chain["segments"].as_array().expect("limb card needs a default chain");
+                let radii = chain["radii"].as_array().expect("limb card needs default radii");
+                assert!(!segs.is_empty() && radii.len() == segs.len() + 1, "{id}");
+                assert!(segs.iter().all(|s| gb_core::json::v3(s).is_some_and(|p| len(p) > 0.0)), "{id}");
+                assert!(radii.iter().all(|s| s.as_f64().is_some_and(|v| v > 0.0 && v.is_finite())), "{id}");
+                // A card's default segments alone cannot remap its sampled sculpture.
+                assert!(data["variants"].as_array().unwrap().iter().all(|v| v["segments"].is_null()), "{id}");
+            }
             let e = gb_rig::layout(&r).err().expect("advertised slot now supported; extend audit");
             assert!(e.to_string().contains(id), "{id}: {e}");
             vec![json!({"unsupportedAs":kind,"reason":e.to_string()})]
@@ -297,4 +307,188 @@ fn legacy_paw_accepts_both_published_and_boolean_dewclaw() {
     assert_eq!(without, paw_primitives(json!(false)));
     assert_eq!(without + 1, paw_primitives(json!(1)));
     assert_eq!(without + 1, paw_primitives(json!(true)));
+}
+
+#[test]
+fn every_catalog_foot_contact_card_uses_the_placed_tip_landmarks() {
+    let root = library::root();
+    let mut generic_cards = 0;
+    for file in std::fs::read_dir(root.join("parts")).unwrap() {
+        let path = file.unwrap().path();
+        if path.extension().and_then(|s| s.to_str()) != Some("json") { continue; }
+        let id = path.file_stem().unwrap().to_str().unwrap();
+        let card = library::spec(id);
+        if card["attach"]["kind"] != "tip" || !card["motion"]["contacts"].is_object() { continue; }
+        let mut r = fixture(id, "foot", json!({"size": 1.3}));
+        r.0["limbs"][0]["tip"]["contactMode"] = json!("anatomical");
+        r.0["limbs"][0]["tip"]["rot"] = json!([0, 0, 27]);
+        r.0["limbs"][0]["tip"]["fit"] = json!({"length": 0.30});
+        if id == "paw_digitigrade" {
+            let err = gb_rig::layout(&r).err().expect("legacy paw is not a library instance");
+            assert!(err.to_string().contains("tip.contactMode"));
+            continue;
+        }
+        generic_cards += 1;
+        let lay = gb_rig::layout(&r).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let left = &lay.limbs[0].1;
+        let right = &lay.limbs[1].1;
+        assert_eq!(left.tip_contacts, gb_rig::TipContacts::Anatomical);
+        assert_eq!(right.tip_contacts, gb_rig::TipContacts::Anatomical);
+        assert_eq!(lay.fits[0]["contactMode"], "anatomical");
+        let radius = library::load(id).unwrap()["mount"]["radius"].as_f64().unwrap();
+        let limb_len: f64 = left.joints.windows(2).map(|w| len(sub(w[1], w[0]))).sum();
+        let baked_extent = library::measure_sized(id, &json!({"size":1.3}), Some(radius), true).unwrap().extents[2];
+        let fit_scale = 0.30 * limb_len / baked_extent;
+        for (i, name) in ["heel", "sole", "toe"].into_iter().enumerate() {
+            let source = gb_core::json::v3(&card["motion"]["contacts"][name]).unwrap();
+            let d = len(source);
+            let factor = if d <= radius { 1.0 } else { (radius + (d - radius) * (1.3 - 0.3 * radius / d)) / d };
+            let [x, y, z] = scale(source, factor * fit_scale);
+            let (sin, cos) = 27f64.to_radians().sin_cos();
+            let expected = add(*left.joints.last().unwrap(), [cos*x - sin*y, sin*x + cos*y, z]);
+            assert_eq!(left.contacts[i].0, name);
+            assert!(len(sub(left.contacts[i].1, expected)) < 1e-9, "{id}: {name} does not use applied fit and rotation");
+            assert!(len(sub(right.contacts[i].1, [-expected[0], expected[1], expected[2]])) < 1e-9, "{id}: {name} not reflected");
+        }
+    }
+    assert_eq!(generic_cards, 24);
+}
+
+#[test]
+fn anatomical_contacts_reach_animator_and_exported_foot_sockets() {
+    use gb_motion::anim::AnimRig;
+    use gb_tools::pipeline::{build_asset, BuildOptions};
+    let mut r = fixture("foot_hoof", "foot", json!({}));
+    r.0["scale"] = json!({"metersPerUnit": 1.8});
+    let opts = BuildOptions { voxel: Some(0.012), dense: true, clips: Some(vec!["walk".into()]), ..Default::default() };
+    let legacy = build_asset(&r, &opts).unwrap();
+    r.0["limbs"][0]["tip"]["contactMode"] = json!("anatomical");
+    let result = build_asset(&r, &opts).unwrap();
+    let (_, terminal) = &result.asset.layout.limbs[0];
+    let rig_asset = gb_rig::assemble(&r, &gb_rig::AssembleOptions { voxel: opts.voxel, ..Default::default() }).unwrap();
+    let rig = AnimRig::from_asset(&rig_asset, &r).unwrap();
+    let contact = rig.limbs[0].contacts.as_ref().unwrap();
+    let read = gb_render::scene::GlbAsset::load(&result.glb).unwrap();
+    let rest = read.joint_positions(None, 0.0).unwrap();
+    let socket = |id: &str| rest.iter().find(|(n, _)| n == id).unwrap().1;
+    for (key, marker, local) in [("heel", "contact_fixture_L_heel", contact.heel),
+        ("sole", "socket_fixture_L", contact.sole), ("toe", "contact_fixture_L_toe", contact.toe)] {
+        let source = terminal.contacts.iter().find(|(n, _)| n == key).unwrap().1;
+        let source = [source[0], source[1] + rig_asset.ground, source[2]];
+        assert!(len(sub(socket(marker), scale(source, 1.8))) < 1e-8);
+        assert!(len(sub(add(*rig.limbs[0].joints.last().unwrap(), local), source)) < 1e-9);
+    }
+    assert!(legacy.asset.contacts.iter().all(|(n, _)| n != "fixture_L.sole"),
+        "fixture must show why sampling the old terminal-only mesh can miss the entire tip");
+    assert!(read.joint_positions(Some("walk"), 0.25).is_ok());
+}
+
+#[test]
+fn invalid_anatomical_contact_requests_do_not_silently_fall_back() {
+    for (id, kind, mode) in [("foot_hoof", "foot", "unknown"), ("claws", "hand", "anatomical"),
+        ("hand_pincer", "hand", "anatomical"), ("paw_digitigrade", "foot", "anatomical"),
+        ("hoof", "foot", "anatomical")] {
+        let mut r = fixture(id, kind, json!({}));
+        r.0["limbs"][0]["tip"]["contactMode"] = json!(mode);
+        let e = gb_rig::layout(&r).err().expect("bad contact request silently accepted");
+        assert!(e.to_string().contains("tip.contactMode"), "{id}: {e}");
+    }
+    for (id, name) in [("arm_grasping", "limb family"), ("bell_radial", "core"), ("jaws_toothed", "surface")] {
+        let r = fixture(id, "hand", json!({}));
+        let e = gb_rig::layout(&r).err().expect("non-tip family accepted as a tip");
+        assert!(e.to_string().contains("is not a tip"), "{name}: {e}");
+    }
+}
+
+#[test]
+fn catalog_pincer_hinges_have_mirrored_motion_and_weights_in_exported_glb() {
+    use gb_motion::anim::{available_clips, AnimRig};
+    use gb_tools::pipeline::{build_asset, BuildOptions};
+    let control = fixture("hand_basic", "hand", json!({}));
+    let assemble = |r: &Recipe| gb_rig::assemble(r, &gb_rig::AssembleOptions { voxel: Some(0.012), ..Default::default() }).unwrap();
+    assert!(!available_clips(&AnimRig::from_asset(&assemble(&control), &control).unwrap()).contains(&"grasp".into()));
+    for id in ["hand_pincer", "pincer_crescent"] {
+        let mut r = fixture(id, "hand", json!({}));
+        r.0["limbs"][0]["tip"]["rot"] = json!([15, 29, 36]);
+        let opts = BuildOptions { voxel: Some(0.012), dense: true, clips: Some(vec!["grasp".into(),"regrip".into()]), ..Default::default() };
+        let result = build_asset(&r, &opts).unwrap();
+        let glb = gb_gltf::Glb::parse(&result.glb).unwrap();
+        let j = &glb.json;
+        let node = |name: &str| {
+            j["nodes"].as_array().unwrap().iter().position(|v| v["name"] == name).unwrap()
+        };
+        let attrs = &j["meshes"][0]["primitives"][0]["attributes"];
+        let read_accessor = |v: &Value| glb.read(v.as_u64().unwrap() as usize).unwrap().0;
+        let joint_ids = read_accessor(&attrs["JOINTS_0"]);
+        let weights = read_accessor(&attrs["WEIGHTS_0"]);
+        let rotation_values = |clip: &Value, idx: usize| {
+            let channel = clip["channels"].as_array().unwrap().iter()
+                .find(|c| c["target"]["node"] == idx && c["target"]["path"] == "rotation").expect("no hinge rotation in exported clip");
+            read_accessor(&clip["samplers"][channel["sampler"].as_u64().unwrap() as usize]["output"])
+        };
+        let grasp = j["animations"].as_array().unwrap().iter().find(|v| v["name"] == "grasp").unwrap();
+        let regrip = j["animations"].as_array().unwrap().iter().find(|v| v["name"] == "regrip").unwrap();
+        let mut per_side = Vec::new();
+        for (i, suffix) in ["L", "R"].into_iter().enumerate() {
+            let tip = node(&format!("fixture_tip_{suffix}"));
+            let hinge = node(&format!("fixture_tip_jaw_{suffix}"));
+            assert!(j["nodes"][tip]["children"].as_array().unwrap().contains(&json!(hinge)));
+            assert!(joint_ids.iter().zip(&weights).any(|(&joint, &weight)| joint == hinge as f64 && weight > 0.5));
+            assert!(!grasp["channels"].as_array().unwrap().iter()
+                .any(|c| c["target"]["node"] == hinge && c["target"]["path"] == "translation"), "pivot wandered");
+            let samples = rotation_values(grasp, hinge);
+            let max = samples.chunks_exact(4).max_by(|x,y|
+                len([x[0],x[1],x[2]]).total_cmp(&len([y[0],y[1],y[2]]))).unwrap();
+            let mag = len([max[0],max[1],max[2]]);
+            assert!(mag > 0.20, "{id} {suffix}: only trivial jaw motion");
+            // Q vector is an axial vector. Reflection flips its Y and Z, not X.
+            let frame = &result.asset.layout.limbs[i].1.tip_anim.as_ref().unwrap()["frame"];
+            let basis_y = gb_core::json::v3(&frame[1]).unwrap();
+            let measured = norm([max[0],max[1],max[2]]);
+            assert!(dot(measured, basis_y).abs() > 0.999, "{id} {suffix}: not rotating about the placed hinge");
+            per_side.push(measured);
+        }
+        assert!(len(sub(per_side[1], [per_side[0][0],-per_side[0][1],-per_side[0][2]])) < 1e-6);
+        let release = rotation_values(regrip, node("fixture_tip_jaw_L"));
+        assert!(release.chunks_exact(4).any(|q| len([q[0],q[1],q[2]]) > 0.19));
+    }
+}
+
+#[test]
+fn tip_mesh_contacts_use_the_real_meshed_tip_not_the_chain_end() {
+    use gb_tools::pipeline::{build_asset, BuildOptions};
+    let mut r = fixture("foot_hoof", "foot", json!({"size":1.2}));
+    r.0["limbs"][0]["tip"]["contactMode"] = json!("tipMesh");
+    let opts = BuildOptions { voxel: Some(0.012), dense: true, clips: Some(vec!["walk".into()]), ..Default::default() };
+    let result = build_asset(&r, &opts).unwrap();
+    assert_eq!(result.asset.layout.fits[0]["contactMode"], "tipMesh");
+    let read = gb_render::scene::GlbAsset::load(&result.glb).unwrap();
+    let rest = read.joint_positions(None, 0.0).unwrap();
+    let get = |key: &str| rest.iter().find(|(name, _)| name == key).unwrap().1;
+    for (key, limb) in &result.asset.layout.limbs {
+        let tip = result.asset.bone_index[limb.tip_bone.as_ref().unwrap()];
+        let a = &result.asset;
+        let tips: Vec<V3> = a.positions.chunks_exact(3).enumerate().filter(|(i, _)| {
+            (0..4).any(|k| a.skin_index[4*i+k] as usize == tip && a.skin_weight[4*i+k] > 0.5)
+        }).map(|(_, p)| [p[0] as f64,p[1] as f64,p[2] as f64]).collect();
+        assert!(tips.len() > 20);
+        let min_y = tips.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+        let sole = get(&format!("socket_{key}"));
+        assert!((sole[1] - min_y).abs() < 1e-8);
+        let heel = get(&format!("contact_{key}_heel"));
+        let toe = get(&format!("contact_{key}_toe"));
+        assert!(toe[2] - heel[2] > 0.03);
+        for marker in [heel, toe] { assert!(tips.iter().any(|p| len(sub(marker, *p)) < 1e-8)); }
+        assert!(len(sub(sole, get(limb.bones.last().unwrap()))) > 0.02);
+        let joints = &read.glb.json["nodes"];
+        let end = joints.as_array().unwrap().iter().find(|n| &n["name"] == limb.bones.last().unwrap()).unwrap();
+        assert!(end["children"].as_array().unwrap().iter()
+            .any(|idx| joints[idx.as_u64().unwrap() as usize]["name"] == format!("socket_{key}")));
+    }
+    assert!(read.joint_positions(Some("walk"), 0.25).is_ok());
+    // A very small buried tip can emit no dominant vertices. Don't generate contact
+    // at the chain end while claiming this mode measured exposed foot geometry.
+    r.0["limbs"][0]["tip"]["fit"] = json!({"length":0.0001});
+    let err = build_asset(&r, &opts).err().expect("buried tip unexpectedly provided foot mesh support");
+    assert!(err.to_string().contains("vertices dominated by the tip subtree"), "{err}");
 }

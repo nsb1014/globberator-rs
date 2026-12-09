@@ -177,7 +177,10 @@ Placement and size are solved, not guessed:
   socket matches the limb end as built. State the anatomy you want with
   `tip.fit: {"length": 0.2, "width": 1.15}` (fractions of the limb's length and
   its end's width) and the scale is solved; the socket may then differ from the
-  limb end and the report says by how much.
+  limb end and the report says by how much. For library feet, opt into
+  `tip.contactMode: "tipMesh"` to sample the exposed tip's rest clay, or
+  `"anatomical"` to use a card's default heel, sole, and toe. See
+  [native tip rigging](docs/native-tip-rig.md) for limits and supported slots.
 - `diagnostics.partFits` reports each part: size and where it came from, span
   and root relative to the host, seat shift, tip width/length relative to the
   limb, the family's shape ratios against its design ranges, and notes with

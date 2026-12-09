@@ -199,6 +199,15 @@ pub fn place(id: &str, pl: &Placement, params: &Value, rot: Option<V3>, inst_sca
     let origin_w = to_world([0.0; 3]);
     out.bones.push(BoneSpec::new(&own, Some(pl.host_bone), origin_w));
     let spec = spec(id);
+    // Contact landmarks are in the same canonical frame as the geometry.
+    // Apply the same seat-preserving size, placement, rotation and reflection.
+    if data["attach"] == "tip" {
+        for name in ["heel", "sole", "toe"] {
+            if let Some(point) = json::v3(&spec["motion"]["contacts"][name]) {
+                out.contacts.push((name.into(), to_world(point)));
+            }
+        }
+    }
     let hinge_roles = spec["motion"]["hinges"].clone();
     let mut hinges = vec![];
     for bone in data["bones"].as_array().into_iter().flatten() {

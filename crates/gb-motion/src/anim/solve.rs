@@ -448,16 +448,6 @@ impl Animator {
         }
         self.set(bones[n - 1], X::new(end_b, j[n - 1]));
         self.pose_joint_support(si);
-        let grasping = self.action == "grasp" && grasps(self.limb(si));
-        let f = self.st[si].tip_frame;
-        let jaws = self.limb(si).jaws.clone();
-        let mv = if self.moving() { 1.0 } else { 0.0 };
-        for jw in jaws {
-            let open = self.hinge_open(&jw.role, mv, 1.0 - mv, side, grasping);
-            let r = f.mul(&rot(jw.axis, jw.angle.to_radians() * open)).mul(&f.inv());
-            let x = self.carry(jw.bone, Some(r));
-            self.set(jw.bone, x);
-        }
     }
 
     pub fn foot_basis(&self, si: usize, pitch: f64) -> M3 {

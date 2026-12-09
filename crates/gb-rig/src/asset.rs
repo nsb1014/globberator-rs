@@ -1,6 +1,6 @@
 use crate::layout::{layout, Layout};
 use crate::skin::{skin_clay, write_influences};
-use crate::CLAY_TONE;
+use crate::{TipContacts, CLAY_TONE};
 use anyhow::Result;
 use gb_clay::{mesh_field, primitive_bounds, Grid};
 use gb_core::{json, math::*, Recipe};
@@ -56,6 +56,17 @@ pub fn vertex_normals(positions: &[f32], indices: &[u32]) -> Vec<f32> {
 
 #[derive(Clone, Debug, Default)]
 pub struct AssembleOptions { pub voxel: Option<f64>, pub smoothing: Option<usize>, pub falloff: Option<f64> }
+
+/// Joint indices in the placed catalog tip's subtree, in skin order.
+/// The arm/leg terminal is deliberately not part of the tip subtree.
+pub fn tip_bones(limb: &crate::LimbEntry, bones: &[Bone], index: &HashMap<String, usize>) -> Vec<usize> {
+    let Some(root) = limb.tip_bone.as_ref().and_then(|n| index.get(n)).copied() else { return vec![] };
+    let mut indices = vec![root];
+    for (i, bone) in bones.iter().enumerate().skip(root + 1) {
+        if bone.parent.is_some_and(|p| indices.contains(&p)) { indices.push(i); }
+    }
+    indices
+}
 
 pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let t0 = std::time::Instant::now();
@@ -113,14 +124,24 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         // Feet as built: heel, sole and toe from the vertices the foot bone carries
         // (the Python underside_contacts), so the motion plants the real sole.
         for (key, limb) in &lay.limbs {
-            if !limb.role.to_ascii_lowercase().contains("leg") { continue; }
-            let Some(&terminal) = limb.bones.last().and_then(|b| bone_index.get(b)) else { continue };
+            if !limb.role.to_ascii_lowercase().contains("leg") || limb.tip_contacts == TipContacts::Anatomical { continue; }
+            let sampled_bones = if limb.tip_contacts == TipContacts::TipMesh {
+                tip_bones(limb, &bones, &bone_index)
+            } else {
+                let Some(&terminal) = limb.bones.last().and_then(|b| bone_index.get(b)) else { continue };
+                vec![terminal]
+            };
             let pts: Vec<V3> = (0..positions.len() / 3).filter(|&v| {
                 let (mut best, mut w) = (usize::MAX, 0f32);
                 for k in 0..4 { if skin_weight[4 * v + k] > w { w = skin_weight[4 * v + k]; best = skin_index[4 * v + k] as usize; } }
-                best == terminal && w > 0.5
+                sampled_bones.contains(&best) && w > 0.5
             }).map(|v| [positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64]).collect();
-            if pts.len() < 3 { continue; }
+            if pts.len() < 3 {
+                if limb.tip_contacts == TipContacts::TipMesh {
+                    anyhow::bail!("limb {key}: tip.contactMode tipMesh needs at least 3 vertices dominated by the tip subtree; check tip exposure or use a finer voxel");
+                }
+                continue;
+            }
             let low = pts.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
             let high = pts.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
             let band: Vec<&V3> = pts.iter().filter(|p| p[1] <= low + 0.15 * (high - low)).collect();

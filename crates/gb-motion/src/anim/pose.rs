@@ -459,7 +459,21 @@ impl Animator {
     }
 
     pub fn carry_unposed(&mut self) {
-        for i in 0..self.rest.len() { if !self.flag[i] { let x = self.carry(i, None); self.set(i, x); } }
+        // The tip root is an extra child of the terminal. Carry it before
+        // posing its hinge, in skeleton order, after the limb has been solved.
+        let moving = if self.moving() { 1.0 } else { 0.0 };
+        let mut tip_rotations = HashMap::new();
+        for limb in &self.rig.limbs {
+            let grasping = self.action == "grasp" && grasps(limb);
+            let f = limb.tip_hinge_frame;
+            for h in &limb.jaws {
+                let amount = self.hinge_open(&h.role, moving, 1.0 - moving, limb.side, grasping);
+                tip_rotations.insert(h.bone, f.mul(&rot(h.axis, h.angle.to_radians() * amount)).mul(&f.inv()));
+            }
+        }
+        for i in 0..self.rest.len() {
+            if !self.flag[i] { let x = self.carry(i, tip_rotations.get(&i).copied()); self.set(i, x); }
+        }
     }
 
     fn pose_regrip(&mut self) {
@@ -472,7 +486,7 @@ impl Animator {
             if !grasps(l) { continue; }
             let opening = if self.st[si].side > 0.0 { release } else { 0.0 };
             if self.st[si].side > 0.0 { shoulders.insert(self.st[si].bones[0], rot(BACKV, 0.14 * lift)); }
-            let f = self.st[si].tip_frame;
+            let f = l.tip_hinge_frame;
             for h in &l.jaws {
                 let amount = if h.role == "digit" { 1.0 - opening } else { opening };
                 hinges.insert(h.bone, f.mul(&rot(h.axis, h.angle.to_radians() * amount)).mul(&f.inv()));

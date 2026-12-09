@@ -55,6 +55,9 @@ fn spine_rig(spine: &Arc<Spine>, rig: &Value) -> Result<Trunk> {
     Ok(Trunk { bones, weights, arcs, names })
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TipContacts { TerminalMesh, Anatomical, TipMesh }
+
 #[derive(Clone, Debug)]
 pub struct LimbEntry {
     pub uid: String,
@@ -65,6 +68,10 @@ pub struct LimbEntry {
     pub bones: Vec<String>,
     pub parent_bone: String,
     pub contacts: Vec<(String, V3)>,
+    pub tip_contacts: TipContacts,
+    pub tip_bone: Option<String>,
+    /// The actual placed tip frame and hinge channels, separate from the foot-roll frame.
+    pub tip_anim: Option<Value>,
 }
 
 #[derive(Clone, Debug)]
@@ -139,11 +146,21 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             }
             let mut entry = LimbEntry {
                 uid: uid.into(), role: json::s(limb, "role").unwrap_or("").into(), side, suffix: suffix.into(),
-                joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone, contacts: vec![],
+                joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone,
+                contacts: vec![], tip_contacts: TipContacts::TerminalMesh, tip_bone: None, tip_anim: None,
             };
             let tip = limb.get("tip").unwrap_or(&Value::Null);
             if !tip.is_null() {
                 let id = json::s(tip, "part").unwrap_or("");
+                let contacts_mode = match tip.get("contactMode") {
+                    None => TipContacts::TerminalMesh,
+                    Some(v) if v == "anatomical" => TipContacts::Anatomical,
+                    Some(v) if v == "tipMesh" => TipContacts::TipMesh,
+                    Some(_) => bail!("limb {uid}: tip.contactMode must be anatomical or tipMesh (or omitted for the default)"),
+                };
+                if contacts_mode != TipContacts::TerminalMesh && (id == "paw_digitigrade" || !parts::library::exists(id)) {
+                    bail!("limb {uid}: tip.contactMode {} requires a library foot tip", tip["contactMode"]);
+                }
                 if id == "prims" || parts::prims::TIP_PRESETS.contains(&id) {
                     // Stock presets are sized from the limb's end radius; "prims" takes explicit shapes.
                     let mut params = json::obj(tip, "params");
@@ -167,6 +184,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                 if id != "paw_digitigrade" && parts::library::exists(id) {
                     // A library tip, seated on the chain end like the Python place_tips.
                     let data = parts::library::load(id)?;
+                    if data["attach"] != "tip" { bail!("limb {uid}: library part {id} is not a tip"); }
                     let mount = data["mount"].clone();
                     let kinds = mount["kinds"].as_array();
                     let compatible = |kind: &str| kinds.is_some_and(|ks| ks.iter().any(|k| k.as_str() == Some(kind)));
@@ -220,6 +238,19 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     }
                     let pl = parts::library::Placement { uid: &format!("{uid}_tip"), suffix, side, origin, basis, host_bone: &lo.terminal, cell, seated: Some(radius) };
                     let t = parts::library::place(id, &pl, &params, json::v3k(tip, "rot"), tip_scale)?;
+                    if contacts_mode != TipContacts::TerminalMesh && (kind != "foot" || !role.contains("leg")) {
+                        bail!("limb {uid}: tip.contactMode {} requires a leg with a foot socket ({id})", tip["contactMode"]);
+                    }
+                    if contacts_mode == TipContacts::Anatomical {
+                        if t.contacts.len() != 3 {
+                            bail!("limb {uid}: tip.contactMode anatomical requires heel, sole, and toe landmarks ({id})");
+                        }
+                        for (k, p) in &t.contacts { contacts.push((format!("{uid}{suffix}.{k}"), *p)); }
+                        entry.contacts = t.contacts;
+                    }
+                    entry.tip_contacts = contacts_mode;
+                    entry.tip_bone = t.bones.first().map(|b| b.name.clone());
+                    entry.tip_anim = t.anim;
                     if side > 0.0 {
                         let m = parts::library::measure(id, &params)?;
                         let (w0, l0) = ratios(&params)?;
@@ -231,6 +262,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                             "socketKind": kind, "socketRadius": {"measured": round_dp(measured.max(0.0), 4), "authored": round_dp(authored, 4), "used": round_dp(rlast, 4)},
                             "widthOfLimbEnd": round_dp(wr, 3), "lengthOfLimb": round_dp(lr, 3), "socketOfLimbEnd": round_dp(tip_scale / sc, 3),
                             "shape": parts::library::shape_checks(id, &m), "notes": notes}));
+                        if contacts_mode != TipContacts::TerminalMesh { fits.last_mut().unwrap()["contactMode"] = tip["contactMode"].clone(); }
                     }
                     bones.extend(t.bones);
                     primitives.extend(t.primitives);
