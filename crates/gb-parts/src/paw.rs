@@ -52,7 +52,12 @@ pub fn paw_digitigrade(ctx: &TipCtx, params: &Value) -> PartOut {
         out.primitives.push(Prim::ellipsoid(w([x, SOLE + 0.01, reach - 0.01]), axes, [0.016 * size, 0.01 * size, 0.017 * size])
             .bone(bone).blend(0.008 * size).tag(&tag).tone(Some(PAD_TONE)));
     }
-    if json::b(params, "dewclaw") == Some(true) {
+    // The library card publishes the toggle as a whole-number control,
+    // while existing recipes may use a boolean.
+    let dewclaw = params.get("dewclaw").and_then(|value| {
+        value.as_bool().or_else(|| value.as_f64().map(|n| n >= 0.5))
+    }).unwrap_or(false);
+    if dewclaw {
         out.primitives.push(Prim::round_cone(w([-0.04, 0.03, 0.0]), w([-0.048, 0.006, 0.026]), 0.013 * size, 0.01 * size).bone(bone).blend(0.01 * size).tag(&tag));
     }
     out.contacts.push(("heel".into(), w([0.0, SOLE, 0.036])));

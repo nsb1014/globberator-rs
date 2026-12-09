@@ -28,3 +28,5 @@ Bakes default to 1K. Use `--texture 2048` or `--texture 4096` for an
 asset that benefits from a larger atlas. Use `--voxel 0.004` for visibly
 voxel-limited details; judge the textured GLB, not just the dense clay.
 Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
+
+See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.

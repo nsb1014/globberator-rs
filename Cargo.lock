@@ -223,6 +223,7 @@ dependencies = [
  "flate2",
  "gb-clay",
  "gb-core",
+ "nalgebra",
  "serde_json",
 ]
 

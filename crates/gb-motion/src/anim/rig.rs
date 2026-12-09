@@ -246,8 +246,10 @@ impl AnimRig {
                 }
             }
             let root_range = fm.get("root").and_then(|r| limit_pair(&r["range_deg"]));
+            let tip_motion = if role == "leg" && !tip.is_empty() { library_motion(tip) } else { Value::Null };
             let stance = j::s(&limb, "stance").map(str::to_string)
                 .or_else(|| tip_stance(tip).map(str::to_string))
+                .or_else(|| j::s(&tip_motion, "stance").map(str::to_string))
                 .or_else(|| j::s(&fm, "stance").map(str::to_string));
             let mirror = side < 0.0;
             let tip_frame = if mirror { M3::diag(-1.0, 1.0, 1.0) } else { I3 };

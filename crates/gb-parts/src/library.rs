@@ -228,7 +228,27 @@ pub fn place(id: &str, pl: &Placement, params: &Value, rot: Option<V3>, inst_sca
 /// Size-1 measurements of a part for its controls, in its own frame
 /// (y along the mount normal): bounding extents (x, y, z), the greatest
 /// span, and the radius of its root footprint where it meets the host.
-pub struct Measure { pub extents: V3, pub greatest: f64, pub root_radius: f64, pub min: V3, pub max: V3 }
+pub struct Measure { pub principal_spans: V3, pub extents: V3, pub greatest: f64, pub root_radius: f64, pub min: V3, pub max: V3 }
+
+/// Full bounding spans projected onto covariance eigenvectors (not eigenvalues,
+/// and not the three part-frame dimensions). Translation and tilt do not matter.
+fn principal_spans(points: &[V3]) -> V3 {
+    use nalgebra::{Matrix3, Vector3};
+    let mean = points.iter().fold(Vector3::zeros(), |sum, p| sum + Vector3::from(*p)) / points.len() as f64;
+    let cov = points.iter().fold(Matrix3::zeros(), |sum, p| {
+        let d = Vector3::from(*p) - mean;
+        sum + d * d.transpose()
+    });
+    let axes = cov.symmetric_eigen().eigenvectors.transpose();
+    let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+    for p in points {
+        let q = axes * (Vector3::from(*p) - mean);
+        for k in 0..3 { lo[k] = lo[k].min(q[k]); hi[k] = hi[k].max(q[k]); }
+    }
+    let mut spans = sub(hi, lo);
+    spans.sort_by(f64::total_cmp);
+    spans
+}
 
 pub fn measure(id: &str, params: &Value) -> Result<Measure> { measure_sized(id, params, None, false) }
 
@@ -261,7 +281,7 @@ pub fn measure_sized(id: &str, params: &Value, seated: Option<f64>, sized: bool)
     let mut radial: Vec<f64> = pts.iter().filter(|v| v[1] <= band).map(|v| hypot2(v[0], v[2])).collect();
     radial.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let root_radius = radial.get((radial.len() as f64 * 0.8) as usize).copied().unwrap_or(0.25 * ext[0].max(ext[2]));
-    Ok(Measure { extents: ext, greatest: ext[0].max(ext[1]).max(ext[2]), root_radius, min: lo, max: hi })
+    Ok(Measure { principal_spans: principal_spans(&pts), extents: ext, greatest: ext[0].max(ext[1]).max(ext[2]), root_radius, min: lo, max: hi })
 }
 
 /// Shape ratios from the spec card that geometry can measure directly,
@@ -276,8 +296,10 @@ pub fn shape_checks(id: &str, m: &Measure) -> Vec<Value> {
             "width/length" => w / l.max(1e-9),
             "width/height" => w / h.max(1e-9),
             "height/length" => h / l.max(1e-9),
-            "least/greatest span" | "minor_principal_span/major_principal_span" => spans[0] / spans[2].max(1e-9),
-            "middle/greatest span" | "middle_principal_span/major_principal_span" => spans[1] / spans[2].max(1e-9),
+            "least/greatest span" => spans[0] / spans[2].max(1e-9),
+            "middle/greatest span" => spans[1] / spans[2].max(1e-9),
+            "minor_principal_span/major_principal_span" => m.principal_spans[0] / m.principal_spans[2].max(1e-9),
+            "middle_principal_span/major_principal_span" => m.principal_spans[1] / m.principal_spans[2].max(1e-9),
             _ => return None,
         })
     };
@@ -287,4 +309,20 @@ pub fn shape_checks(id: &str, m: &Measure) -> Vec<Value> {
         let (lo, hi) = (json::f(r, "min", f64::NEG_INFINITY), json::f(r, "max", f64::INFINITY));
         Some(j!({"metric": name, "value": (v * 1000.0).round() / 1000.0, "range": [lo, hi], "inRange": v >= lo && v <= hi}))
     }).collect()
+}
+
+#[cfg(test)]
+mod metric_tests {
+    use super::*;
+
+    #[test]
+    fn projected_spans_of_translated_tilted_box() {
+        let mut points = vec![];
+        let (s, c) = 0.73_f64.sin_cos();
+        for x in [-2., 2.] { for y in [-1., 1.] { for z in [-0.25, 0.25] {
+            points.push([10. + c*x - s*y, -3. + s*x + c*y, z]);
+        } } }
+        let got = principal_spans(&points);
+        assert!(len(sub(got, [0.5, 2., 4.])) < 1e-8, "{got:?}");
+    }
 }

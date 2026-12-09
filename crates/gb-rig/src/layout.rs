@@ -168,7 +168,16 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     // A library tip, seated on the chain end like the Python place_tips.
                     let data = parts::library::load(id)?;
                     let mount = data["mount"].clone();
-                    let kind = mount["kinds"].as_array().and_then(|k| k.first()).and_then(Value::as_str).unwrap_or("hand").to_string();
+                    let kinds = mount["kinds"].as_array();
+                    let compatible = |kind: &str| kinds.is_some_and(|ks| ks.iter().any(|k| k.as_str() == Some(kind)));
+                    let family = json::s(limb, "family").and_then(|f| parts::library::load(f).ok());
+                    let family_kind = family.as_ref().and_then(|f| json::s(&f["socket"], "kind")).filter(|k| compatible(k));
+                    let role = json::s(limb, "role").unwrap_or("").to_ascii_lowercase();
+                    let role_kind = if role.contains("leg") { Some("foot") }
+                        else if role.contains("arm") || role.contains("tail") || role == "hand" { Some("hand") }
+                        else { None };
+                    let kind = family_kind.or_else(|| role_kind.filter(|k| compatible(k)))
+                        .or_else(|| kinds.and_then(|ks| ks.first()).and_then(Value::as_str)).unwrap_or("hand");
                     let radius = json::f(&mount, "radius", 0.05);
                     let authored = json::nums(limb.get("radii").unwrap_or(&Value::Null)).last().copied().unwrap_or(0.03) * json::fo(limb, "scale").unwrap_or(1.0);
                     let n = lo.joints.len();
@@ -180,10 +189,10 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     if side < 0.0 { seg[0] = -seg[0]; }
                     let end = lo.joints[n - 1];
                     let origin = if side < 0.0 { [-end[0], end[1], end[2]] } else { end };
-                    let basis = parts::library::tip_frame(&kind, seg);
+                    let basis = parts::library::tip_frame(kind, seg);
                     let params = json::obj(tip, "params");
-                    // Auto size (no `size` given): keep the tip between 0.9 and 2 limb-end
-                    // widths and at most half the limb long; the seat stays matched to the socket.
+                    // By default match the socket to the built limb end. Proportion
+                    // extremes are reported below, not silently resized.
                     let limb_len: f64 = lo.joints.windows(2).map(|w| len(sub(w[1], w[0]))).sum();
                     let mut size_from = if params.get("size").is_some() { "params" } else { "socket" };
                     // Measured on the seated geometry at a trial size, scaled into the limb.
@@ -200,8 +209,13 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     if let Some(fit) = tip.get("fit").filter(|f| f.is_object()) {
                         let (w1, l1) = ratios(&params)?;
                         let mut logs = vec![];
-                        if let Some(l) = json::fo(fit, "length") { logs.push((l / l1.max(1e-9)).ln()); }
-                        if let Some(w) = json::fo(fit, "width") { logs.push((w / w1.max(1e-9)).ln()); }
+                        for (key, measured) in [("length", l1), ("width", w1)] {
+                            if let Some(value) = fit.get(key) {
+                                let ratio = value.as_f64().filter(|v| v.is_finite() && *v > 0.0)
+                                    .ok_or_else(|| anyhow!("limb {uid}: tip.fit.{key} must be a positive number"))?;
+                                logs.push(ratio.ln() - measured.max(1e-9).ln());
+                            }
+                        }
                         if !logs.is_empty() { tip_scale = sc * (logs.iter().sum::<f64>() / logs.len() as f64).exp(); size_from = "fit"; }
                     }
                     let pl = parts::library::Placement { uid: &format!("{uid}_tip"), suffix, side, origin, basis, host_bone: &lo.terminal, cell, seated: Some(radius) };
@@ -214,7 +228,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                         if lr > 0.5 { notes.push(format!("the tip is {lr:.2} of its limb long; set tip.fit {{\"length\": ...}} to the anatomy you want")); }
                         if wr > 3.0 || wr < 0.6 { notes.push(format!("the tip is {wr:.2} limb-end widths wide; set tip.fit {{\"width\": ...}} if that is not intended")); }
                         fits.push(serde_json::json!({"uid": format!("{uid}.tip"), "part": id, "mount": "tip", "size": params["size"], "sizeFrom": size_from,
-                            "socketRadius": {"measured": round_dp(measured.max(0.0), 4), "authored": round_dp(authored, 4), "used": round_dp(rlast, 4)},
+                            "socketKind": kind, "socketRadius": {"measured": round_dp(measured.max(0.0), 4), "authored": round_dp(authored, 4), "used": round_dp(rlast, 4)},
                             "widthOfLimbEnd": round_dp(wr, 3), "lengthOfLimb": round_dp(lr, 3), "socketOfLimbEnd": round_dp(tip_scale / sc, 3),
                             "shape": parts::library::shape_checks(id, &m), "notes": notes}));
                     }
@@ -248,12 +262,34 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             // midline) or on a host part, oriented by its family's orient mode.
             let data = parts::library::load(id)?;
             let orient = json::s(&data, "orient").unwrap_or("surface").to_string();
-            let mount = part.get("mount").cloned().unwrap_or(Value::Null);
-            let theta = json::f(&mount, "theta", 90.0).to_radians();
-            let single = part.get("mirror") == Some(&Value::Bool(false)) || (on.is_none() && theta.cos().abs() < 1e-3);
-            let side_list = if single { vec![(1.0, "")] } else { vec![(1.0, "_L"), (-1.0, "_R")] };
             let spec = parts::library::spec(id);
-            let inset = spec["attach"]["sinks_in"]["fraction_of_root_radius"].as_f64().unwrap_or_else(|| json::f(&data, "root_inset", 0.5));
+            let attach = &spec["attach"];
+            let nominal = &attach["default_position"];
+            let on_limb = json::s(part, "onLimb");
+            let auto_mount = part.get("mount").is_none() && on.is_none() && on_limb.is_none() && attach["kind"] == "surface";
+            let mount = if auto_mount {
+                if attach["host"] == "limb" { bail!("part {uid}: {id} needs onLimb (or an explicit alternative mount)"); }
+                serde_json::json!({"bind": spine.bind_for_u(json::f(nominal, "u", 0.5)),
+                    "theta": json::f(nominal, "theta", 0.0), "depth": 1.0})
+            } else { part.get("mount").cloned().unwrap_or(Value::Null) };
+            let theta = json::f(&mount, "theta", 0.0).to_radians();
+            let paired_limb = on_limb.is_some_and(|lu| limbs.iter().any(|(_, e)| e.uid == lu && e.side < 0.0));
+            let pair = if on_limb.is_some() {
+                paired_limb && part.get("mirror") != Some(&Value::Bool(false))
+            } else {
+                part.get("mirror").and_then(Value::as_bool).unwrap_or_else(|| {
+                    if auto_mount && matches!(attach["symmetry"].as_str(), Some("center" | "centre")) { return false; }
+                    // A midline spine site is one site; do not duplicate a whole
+                    // pair/radial motif in place merely because its card says "pair".
+                    on.is_some() || theta.cos().abs() >= 1e-3
+                })
+            };
+            let side_list = if pair { vec![(1.0, "_L"), (-1.0, "_R")] } else { vec![(1.0, "")] };
+            let family_inset = attach["sinks_in"]["fraction_of_root_radius"].as_f64().unwrap_or_else(|| json::f(&data, "root_inset", 0.5));
+            let inset = match part.get("inset") {
+                Some(value) => value.as_f64().ok_or_else(|| anyhow!("part {uid}: inset must be a number in root radii"))?,
+                None => family_inset,
+            };
             let inst_scale = json::f(part, "scale", 1.0);
             let mut first_fit: Option<Option<(V3, f64)>> = None;
             for (side, suffix) in side_list {
@@ -268,7 +304,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     let entry = limbs.iter().find(|(k, e)| e.uid == lu && (k.ends_with("_L") || e.suffix.is_empty())).map(|x| x.1.clone())
                         .ok_or_else(|| anyhow!("part {uid}: no limb {lu}"))?;
                     let jn = &entry.joints;
-                    let at = clamp(json::f(part, "at", 0.5), 0.0, 1.0) * (jn.len() - 1) as f64;
+                    let at = clamp(json::f(part, "at", json::f(nominal, "u", 0.5)), 0.0, 1.0) * (jn.len() - 1) as f64;
                     let k = (at.floor() as usize).min(jn.len() - 2);
                     let (pa, pb) = (jn[k], jn[k + 1]);
                     let d = norm(sub(pb, pa));
@@ -276,7 +312,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     if len(e90) < 0.2 { e90 = sub([0.0, 0.0, 1.0], scale(d, d[2])); }
                     let e90 = norm(e90);
                     let e0 = norm(cross(e90, d));
-                    let th = json::f(part, "theta", 0.0).to_radians();
+                    let th = json::f(part, "theta", json::f(nominal, "theta", 0.0)).to_radians();
                     let n = norm(add(scale(e0, th.cos()), scale(e90, th.sin())));
                     (lerp3(pa, pb, at - k as f64), n, d, entry.bones[k].clone())
                 } else {
@@ -309,7 +345,13 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                 // Seat: sink the root into the surface by the family's inset (in root radii).
                 let origin = sub(surface, scale(n, inset * m0.root_radius * size));
                 let basis = parts::library::orient_basis(json::s(part, "orient").unwrap_or(&orient), n, t);
-                let pl = parts::library::Placement { uid, suffix, side, origin, basis, host_bone: &bone, cell, seated: None };
+                // Probe in the canonical (+X) frame, but bind the reflected copy
+                // to the corresponding physical bone, not to the other limb.
+                let right_parent = if side < 0.0 && (on_limb.is_some() || on.is_some()) {
+                    bone.strip_suffix("_L").map(|prefix| format!("{prefix}_R"))
+                        .filter(|name| bones.iter().any(|b| b.name == *name))
+                } else { None };
+                let pl = parts::library::Placement { uid, suffix, side, origin, basis, host_bone: right_parent.as_deref().unwrap_or(&bone), cell, seated: None };
                 let out = parts::library::place(id, &pl, &params, json::v3k(part, "rot"), inst_scale)?;
                 if side > 0.0 {
                     let mut notes = vec![];
@@ -320,7 +362,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                         "size": round_dp(json::f(&params, "size", 1.0), 4), "sizeFrom": size_from,
                         "spanOfHost": if thickness > 0.0 { serde_json::json!(round_dp(m0.greatest * size / thickness, 3)) } else { Value::Null },
                         "rootOfHost": if thickness > 0.0 { serde_json::json!(round_dp(2.0 * m0.root_radius * size / thickness, 3)) } else { Value::Null },
-                        "hostThickness": round_dp(thickness, 4), "seatShift": round_dp(len(sub(surface, approx)), 4), "inset": inset,
+                        "hostThickness": round_dp(thickness, 4), "seatShift": round_dp(len(sub(surface, approx)), 4), "inset": inset, "insetFrom": if part.get("inset").is_some() { "instance" } else { "family" },
                         "shape": parts::library::shape_checks(id, &m0), "snapped": out.anim.as_ref().map(|a| a["snapped"].clone()), "notes": notes}));
                 }
                 bones.extend(out.bones);

@@ -89,6 +89,15 @@ impl Spine {
     }
     pub fn length(&self) -> f64 { *self.arc.last().unwrap() }
 
+    /// Station pair and interpolation fraction at a normalized arc length.
+    pub fn bind_for_u(&self, u: f64) -> Value {
+        let s = clamp(u, 0.0, 1.0) * self.length();
+        let mut i = 0;
+        while i < self.arc.len() - 2 && self.arc[i + 1] < s { i += 1; }
+        let (a, b) = (self.arc[i], self.arc[i + 1]);
+        serde_json::json!([self.stations[i].id, self.stations[i+1].id,
+            round_dp(if b > a { (s-a)/(b-a) } else { 0.0 }, 4)])
+    }
     pub fn station(&self, id: &str) -> Result<usize> {
         match id {
             "@front" => Ok(self.stations.len() - 1),

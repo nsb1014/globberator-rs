@@ -7,7 +7,17 @@ use gb_parts::{BODY_IDS, LIMB_IDS, PART_IDS, TIP_IDS};
 use gb_rig::layout;
 use serde_json::{json, Map, Value};
 
-fn generated() -> Vec<&'static str> { BODY_IDS.iter().chain(TIP_IDS).chain(PART_IDS).copied().collect() }
+// Status means "usable in the card's advertised recipe slot", not merely
+// "has evaluable geometry". The 19 core/limb sculpts aren't body/chain constructors.
+fn catalog_generator(spec: &Value) -> &'static str {
+    let id = j::s(spec, "id").unwrap_or("");
+    match j::s(&spec["attach"], "kind") {
+        Some("surface" | "tip") if gb_parts::library::exists(id) => "implemented",
+        Some("core") if BODY_IDS.contains(&id) => "implemented",
+        Some("limb") if LIMB_IDS.contains(&id) => "implemented",
+        _ => "pending",
+    }
+}
 
 fn sorted(ids: &[&str]) -> Vec<String> { let mut v: Vec<String> = ids.iter().map(|s| s.to_string()).collect(); v.sort(); v }
 
@@ -28,7 +38,6 @@ fn locale_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 pub fn search_parts(term: &str, category: Option<&str>, host: Option<&str>, limit: usize) -> Result<Value> {
     let specs = load_specs()?;
     let q = words(&json!(term));
-    let gen = generated();
     let mut hits: Vec<(f64, String, Value)> = vec![];
     for s in &specs {
         if category.is_some() && j::s(s, "category") != category { continue; }
@@ -54,7 +63,7 @@ pub fn search_parts(term: &str, category: Option<&str>, host: Option<&str>, limi
             hits.push((score, id.clone(), json!({
                 "id": id, "score": score, "summary": s.get("summary").cloned().unwrap_or(Value::Null), "category": s.get("category").cloned().unwrap_or(Value::Null),
                 "function": s.get("function").cloned().unwrap_or(Value::Null), "attach": att,
-                "generator": if gen.contains(&id.as_str()) { "implemented" } else { "pending" },
+                "generator": catalog_generator(s),
             })));
         }
     }
@@ -81,7 +90,7 @@ pub fn describe_part(id: &str) -> Result<Value> {
     let card = g("spec_card");
     Ok(json!({
         "id": id,
-        "generator": if generated().contains(&id) { "implemented" } else { "pending (build a local blockout with blob/chain, or add a generator)" },
+        "generator": catalog_generator(s),
         "summary": g("summary"), "purpose": g("purpose"), "category": g("category"), "function": g("function"),
         "construction": g("construction"), "attach": g("attach"), "controls": controls,
         "motion": g("motion"), "hinges": g("hinges"), "chain": g("chain"),
@@ -266,12 +275,7 @@ pub fn apply_ops(recipe: &Value, ops: &[Value]) -> Result<(Value, Vec<Value>)> {
 }
 
 pub fn bind_for_u(recipe: &Recipe, u: f64) -> Result<Value> {
-    let spine = recipe.spine()?;
-    let s = clamp(u, 0.0, 1.0) * spine.length();
-    let mut i = 0;
-    while i < spine.arc.len() - 2 && spine.arc[i + 1] < s { i += 1; }
-    let (a, b) = (spine.arc[i], spine.arc[i + 1]);
-    Ok(json!([spine.stations[i].id, spine.stations[i + 1].id, r4(if b > a { (s - a) / (b - a) } else { 0.0 })]))
+    Ok(recipe.spine()?.bind_for_u(u))
 }
 
 #[derive(Default, Clone, Debug)]
@@ -281,13 +285,27 @@ pub fn attach_item(recipe: &Value, shape: &Value, w: &Where) -> Result<(Value, V
     let mut item = shape.clone();
     if let Some(u) = &w.uid { item["uid"] = json!(u); }
     if let Some(limb_uid) = &w.on_limb {
-        let mut next = recipe.clone();
-        let part = item.get("part").cloned().ok_or_else(|| anyhow!("a limb tip needs a \"part\""))?;
-        let limb = next.get_mut("limbs").and_then(Value::as_array_mut).and_then(|a| a.iter_mut().find(|l| j::s(l, "uid") == Some(limb_uid.as_str()))).ok_or_else(|| anyhow!("no limb {limb_uid}"))?;
-        limb["tip"] = json!({"part": part, "params": item.get("params").cloned().unwrap_or(json!({})), "forward": item.get("forward").cloned().unwrap_or(json!([0, 0, 1])), "up": item.get("up").cloned().unwrap_or(json!([0, 1, 0]))});
-        let r = Recipe::from_value(next.clone())?;
-        layout(&r)?;
-        return Ok((next, json!({"op": "attach", "tip": part, "on": limb_uid})));
+        let surface = item.get("part").and_then(Value::as_str).is_some_and(|id|
+            gb_parts::library::spec(id)["attach"]["kind"] == "surface");
+        if surface {
+            item["onLimb"] = json!(limb_uid);
+            item.as_object_mut().unwrap().remove("on");
+            item.as_object_mut().unwrap().remove("mount");
+            if let Some(u) = w.u { item["at"] = json!(u); }
+            if let Some(t) = w.theta { item["theta"] = json!(t); }
+        } else {
+            let mut next = recipe.clone();
+            let part = item.get("part").cloned().ok_or_else(|| anyhow!("a limb tip needs a \"part\""))?;
+            let limb = next.get_mut("limbs").and_then(Value::as_array_mut).and_then(|a| a.iter_mut().find(|l| j::s(l, "uid") == Some(limb_uid.as_str()))).ok_or_else(|| anyhow!("no limb {limb_uid}"))?;
+            let mut tip = json!({"part": part});
+            for key in ["params", "forward", "up", "fit", "rot"] {
+                if let Some(value) = item.get(key) { tip[key] = value.clone(); }
+            }
+            limb["tip"] = tip;
+            let r = Recipe::from_value(next.clone())?;
+            layout(&r)?;
+            return Ok((next, json!({"op": "attach", "tip": part, "on": limb_uid})));
+        }
     }
     let uid = j::s(&item, "uid").ok_or_else(|| anyhow!("shape needs a uid (or pass --uid)"))?.to_string();
     let is_limb = item.get("segments").is_some_and(Value::is_array);
@@ -295,14 +313,16 @@ pub fn attach_item(recipe: &Value, shape: &Value, w: &Where) -> Result<(Value, V
     if let Some(on) = &w.on {
         if is_limb { bail!("limbs mount on the spine, not on parts"); }
         obj.insert("on".into(), json!(on));
+        obj.remove("onLimb");
         obj.remove("mount");
-    } else if w.bind.is_some() || w.u.is_some() || w.theta.is_some() || w.depth.is_some() {
+    } else if w.on_limb.is_none() && (w.bind.is_some() || w.u.is_some() || w.theta.is_some() || w.depth.is_some()) {
         let prev = obj.get("mount").cloned().unwrap_or(json!({}));
         let r = Recipe(recipe.clone());
         let bind = match (&w.bind, w.u) { (Some(b), _) => b.clone(), (None, Some(u)) => bind_for_u(&r, u)?, _ => prev.get("bind").cloned().unwrap_or(Value::Null) };
         if bind.is_null() { bail!("give --u or --bind"); }
         obj.insert("mount".into(), json!({"bind": bind, "theta": w.theta.or(j::fo(&prev, "theta")).unwrap_or(0.0), "depth": w.depth.or(j::fo(&prev, "depth")).unwrap_or(1.0)}));
         obj.remove("on");
+        obj.remove("onLimb");
     }
     let key = if is_limb { "limbs" } else { "parts" };
     let mount = item.get("mount").cloned().unwrap_or(Value::Null);
