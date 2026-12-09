@@ -52,6 +52,19 @@ fn frame_for(src: &Source, view: &str, w: usize, h: usize) -> Result<gb_render::
     let (lo, hi) = rest.bounds();
     // Pad for motion (legs swing, head dips).
     let pad = gb_core::scale(gb_core::sub(hi, lo), 0.06);
+    // `part:UID`: a close-up of one part (its own bone; a library tip is UID_tip),
+    // seen from outside the body, a quarter of the body size across.
+    if let Some(uid) = view.strip_prefix("part:") {
+        let p = [uid.to_string(), format!("{uid}_L"), format!("{uid}_tip_L"), format!("{uid}_tip")].iter().find_map(|n| rest.joint(n))
+            .ok_or_else(|| anyhow!("no part {uid} to frame (use a part or limb uid)"))?;
+        let center = gb_core::lerp3(lo, hi, 0.5);
+        let mut out = gb_core::norm(gb_core::add(gb_core::norm(gb_core::sub(p, center)), [0.35, 0.3, 0.45]));
+        out[1] = out[1].max(0.3); // never from below the ground
+        let out = gb_core::norm(out);
+        let d = gb_core::len(gb_core::sub(hi, lo)) * 0.42;
+        let eye = gb_core::add(p, gb_core::scale(out, d));
+        return Ok(gb_render::Camera { eye, target: p, fov_deg: 30.0, near: d / 100.0, far: d * 10.0 });
+    }
     Ok(camera_for(view, gb_core::sub(lo, pad), gb_core::add(hi, pad), rest.joint("head"), rest.joint("fore_paw_L"), w as f64 / h as f64))
 }
 

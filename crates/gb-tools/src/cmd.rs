@@ -125,6 +125,7 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);
         diag["thinFeatures"] = res.asset.report["thinFeatures"].clone();
+        diag["partFits"] = res.asset.report["partFits"].clone();
         diag["seconds"] = json!(gb_core::math::round_dp(t.elapsed().as_secs_f64(), 2));
         report["gates"] = gates.clone();
         report["diagnostics"] = diag;

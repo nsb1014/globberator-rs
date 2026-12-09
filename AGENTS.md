@@ -41,7 +41,7 @@ contact sheet as an image. Run `globberator help` for every option.
 Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
 (or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
 `build RECIPE --out DIR`, `check RECIPE` (build plus gates and diagnostics).
-Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side.
+Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID.
 
 ## Hard gates: the only pass/fail checks
 
@@ -150,6 +150,35 @@ pose sheets, manifest), ported from globberator with its selection logic.
   selected ready entries' clips (each once), builds and gate-checks the GLB,
   and writes `NAME.animated.animation-report.json`.
 - Look at a study's sheet before using it, and at the baked strips after.
+
+## Library parts
+
+`library/parts_geometry` holds the 328 sculpted part families of globberator's
+library (ears, eyes, jaws, horns, hands, feet, hooves, fins, shells ...),
+exported from the Python builders by `tools/export_parts.py`. Name one by id
+in a recipe part or limb tip; `search` and `describe --part ID` find them.
+They animate by capability (eyes blink, jaws open for `bite` and `peck`,
+hinged pieces move by role).
+
+Placement and size are solved, not guessed:
+
+- **Surface parts** are seated on the real clay surface along their mount
+  normal, sunk in by their family's root depth. Mount on the spine (`mount`),
+  on a part (`on` + `offset`, whose direction is the normal), or on a limb
+  (`onLimb` + `at` 0..1 along the chain + `theta`). Size with `params.size`, or
+  with `span`: the part's greatest span as a multiple of the host's thickness
+  there (`"span": 0.9` = an ear 0.9 of the head's depth).
+- **Tips** (`tip: {"part": "foot_hoof"}`) seat on the chain end. By default the
+  socket matches the limb end as built. State the anatomy you want with
+  `tip.fit: {"length": 0.2, "width": 1.15}` (fractions of the limb's length and
+  its end's width) and the scale is solved; the socket may then differ from the
+  limb end and the report says by how much.
+- `diagnostics.partFits` reports each part: size and where it came from, span
+  and root relative to the host, seat shift, tip width/length relative to the
+  limb, the family's shape ratios against its design ranges, and notes with
+  the fix when a ratio is extreme. `render --views part:UID` frames one part.
+- These numbers locate a problem; the close-up and the reference decide. A
+  part that is right in every number can still be the wrong part.
 
 ## Anatomy bench
 

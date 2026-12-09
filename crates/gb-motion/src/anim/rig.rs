@@ -278,6 +278,23 @@ impl AnimRig {
                 });
             }
         }
+        // Library parts: their own bone, part frame, capability and hinged pieces.
+        for e in &lay.parts {
+            let Some(a) = &e.anim else { continue };
+            let Some(&bone) = asset.bone_index.get(&e.bone) else { continue };
+            let cols: Vec<V3> = a["frame"].as_array().map(|c| c.iter().filter_map(j::v3).collect()).unwrap_or_default();
+            let frame = if cols.len() == 3 { M3::from_cols(cols[0], cols[1], cols[2]) } else { I3 };
+            let jaws: Vec<Jaw> = a["hinges"].as_array().into_iter().flatten().filter_map(|h| {
+                let b = *asset.bone_index.get(j::s(h, "bone")?)?;
+                Some(Jaw { bone: b, axis: j::v3k(h, "axis").unwrap_or(RIGHTV), angle: j::f(h, "angle", 0.0), role: j::s(h, "role").unwrap_or("jaw").to_string() })
+            }).collect();
+            let p = rest[bone];
+            parts.push(PartInfo {
+                uid: e.uid.clone(), part: j::s(a, "part").unwrap_or("").into(), cap: j::s(a, "cap").unwrap_or("").into(), bone,
+                parent: asset.bones[bone].parent.unwrap_or(0), frame, frame_inv: frame.inv(), mirrored: a["mirrored"].as_bool() == Some(true),
+                jaws, u: sp.project([0.0, p[1] - ground, p[2]]) / body_len.max(1e-9), span: None, stows: vec![],
+            });
+        }
         let loco = j::s(motion, "locomotion").or_else(|| j::s(&recipe.0, "locomotion")).map(str::to_string);
         let bell = loco.as_deref() == Some("pulse") || motion.get("bell").is_some();
         Ok(AnimRig {
@@ -325,7 +342,8 @@ impl AnimRig {
             v
         }).collect();
         let parts: Vec<Value> = self.parts.iter().map(|p| json!({"uid": p.uid, "part": p.part, "cap": p.cap, "bone": p.bone, "parent": p.parent,
-            "frame": m(&p.frame), "mirrored": p.mirrored, "jaws": [], "u": p.u})).collect();
+            "frame": m(&p.frame), "mirrored": p.mirrored, "u": p.u,
+            "jaws": p.jaws.iter().map(|jw| json!({"bone": jw.bone, "axis": jw.axis, "angle": jw.angle, "role": jw.role})).collect::<Vec<_>>()})).collect();
         let mut v = json!({"rest": self.rest, "parents": self.parents, "names": self.names, "spine": self.spine, "hub": self.hub,
             "parts": parts, "limbs": limbs, "leg_len": self.leg_len, "body_len": self.body_len, "body_h": self.body_h, "body_w": self.body_w,
             "spine_radii": self.spine_radii.iter().map(|r| json!([r.0, r.1])).collect::<Vec<_>>()});

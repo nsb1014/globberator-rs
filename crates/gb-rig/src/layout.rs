@@ -68,7 +68,7 @@ pub struct LimbEntry {
 }
 
 #[derive(Clone, Debug)]
-pub struct PartEntry { pub uid: String, pub part: String, pub origin: V3, pub bone: String, pub size: f64, pub pitch: f64 }
+pub struct PartEntry { pub uid: String, pub part: String, pub origin: V3, pub bone: String, pub size: f64, pub pitch: f64, pub anim: Option<Value> }
 
 pub struct Layout {
     pub spine: Arc<Spine>,
@@ -79,6 +79,8 @@ pub struct Layout {
     pub contacts: Vec<(String, V3)>,
     pub limbs: Vec<(String, LimbEntry)>,
     pub parts: Vec<PartEntry>,
+    /// Fit report of library parts (seat, size, host-relative and shape ratios).
+    pub fits: Vec<Value>,
 }
 
 fn sides(item: &Value) -> Vec<(f64, &'static str)> {
@@ -95,6 +97,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
     let mut contacts = vec![];
     let mut limbs = vec![];
     let mut part_entries: Vec<PartEntry> = vec![];
+    let mut fits: Vec<Value> = vec![];
 
     let body = recipe.get("body");
     if !body.is_null() {
@@ -112,6 +115,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         primitives.push(p);
     }
 
+    let cell = json::f(recipe.get("clay"), "voxel", 0.008) * 0.75;
     for limb in recipe.limbs() {
         let gen = json::s(limb, "generator").unwrap_or("chain");
         if gen != "chain" { return Err(parts::missing("limb", gen, parts::LIMB_IDS)); }
@@ -121,7 +125,8 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let parent_bone = trunk.bone_at(spine.project(point)).to_string();
             let lo = parts::limb::chain(limb, side, suffix, point, &parent_bone);
             bones.extend(lo.out.bones.iter().cloned());
-            primitives.extend(lo.out.primitives);
+            let limb_prims_start = primitives.len();
+            primitives.extend(lo.out.primitives.iter().cloned());
             let mut entry = LimbEntry {
                 uid: uid.into(), role: json::s(limb, "role").unwrap_or("").into(), side, suffix: suffix.into(),
                 joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone, contacts: vec![],
@@ -149,7 +154,66 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                     limbs.push((format!("{uid}{suffix}"), entry));
                     continue;
                 }
-                if id != "paw_digitigrade" { return Err(parts::missing("tip", id, &[parts::TIP_IDS, parts::prims::TIP_PRESETS, &["prims"]].concat())); }
+                if id != "paw_digitigrade" && parts::library::exists(id) {
+                    // A library tip, seated on the chain end like the Python place_tips.
+                    let data = parts::library::load(id)?;
+                    let mount = data["mount"].clone();
+                    let kind = mount["kinds"].as_array().and_then(|k| k.first()).and_then(Value::as_str).unwrap_or("hand").to_string();
+                    let radius = json::f(&mount, "radius", 0.05);
+                    let authored = json::nums(limb.get("radii").unwrap_or(&Value::Null)).last().copied().unwrap_or(0.03) * json::fo(limb, "scale").unwrap_or(1.0);
+                    let n = lo.joints.len();
+                    // The socket matches the limb end as built (the clay), not the authored radius.
+                    let end_j = lo.joints[n - 1];
+                    let measured = -primitives[limb_prims_start..].iter().filter(|q| !q.subtract).map(|q| q.sdf(end_j)).fold(f64::INFINITY, f64::min);
+                    let rlast = if measured > 1e-6 { measured } else { authored };
+                    let mut seg = sub(lo.joints[n - 1], lo.joints[n - 2]);
+                    if side < 0.0 { seg[0] = -seg[0]; }
+                    let end = lo.joints[n - 1];
+                    let origin = if side < 0.0 { [-end[0], end[1], end[2]] } else { end };
+                    let basis = parts::library::tip_frame(&kind, seg);
+                    let params = json::obj(tip, "params");
+                    // Auto size (no `size` given): keep the tip between 0.9 and 2 limb-end
+                    // widths and at most half the limb long; the seat stays matched to the socket.
+                    let limb_len: f64 = lo.joints.windows(2).map(|w| len(sub(w[1], w[0]))).sum();
+                    let mut size_from = if params.get("size").is_some() { "params" } else { "socket" };
+                    // Measured on the seated geometry at a trial size, scaled into the limb.
+                    let sc = rlast / radius;
+                    let ratios = |params: &Value| -> Result<(f64, f64)> {
+                        let m = parts::library::measure_sized(id, params, Some(radius), true)?;
+                        Ok((m.extents[0] * sc / (2.0 * rlast).max(1e-9), m.extents[2] * sc / limb_len.max(1e-9)))
+                    };
+                    // `fit: {length, width}` (fractions of the limb's length and its end's
+                    // width): solve the tip's uniform scale for the anatomy the agent wants,
+                    // letting the socket differ from the limb end. Without it, the socket
+                    // matches the limb end (the Python rule) and the report flags extremes.
+                    let mut tip_scale = sc;
+                    if let Some(fit) = tip.get("fit").filter(|f| f.is_object()) {
+                        let (w1, l1) = ratios(&params)?;
+                        let mut logs = vec![];
+                        if let Some(l) = json::fo(fit, "length") { logs.push((l / l1.max(1e-9)).ln()); }
+                        if let Some(w) = json::fo(fit, "width") { logs.push((w / w1.max(1e-9)).ln()); }
+                        if !logs.is_empty() { tip_scale = sc * (logs.iter().sum::<f64>() / logs.len() as f64).exp(); size_from = "fit"; }
+                    }
+                    let pl = parts::library::Placement { uid: &format!("{uid}_tip"), suffix, side, origin, basis, host_bone: &lo.terminal, cell, seated: Some(radius) };
+                    let t = parts::library::place(id, &pl, &params, json::v3k(tip, "rot"), tip_scale)?;
+                    if side > 0.0 {
+                        let m = parts::library::measure(id, &params)?;
+                        let (w0, l0) = ratios(&params)?;
+                        let (wr, lr) = (w0 * tip_scale / sc, l0 * tip_scale / sc);
+                        let mut notes: Vec<String> = vec![];
+                        if lr > 0.5 { notes.push(format!("the tip is {lr:.2} of its limb long; set tip.fit {{\"length\": ...}} to the anatomy you want")); }
+                        if wr > 3.0 || wr < 0.6 { notes.push(format!("the tip is {wr:.2} limb-end widths wide; set tip.fit {{\"width\": ...}} if that is not intended")); }
+                        fits.push(serde_json::json!({"uid": format!("{uid}.tip"), "part": id, "mount": "tip", "size": params["size"], "sizeFrom": size_from,
+                            "socketRadius": {"measured": round_dp(measured.max(0.0), 4), "authored": round_dp(authored, 4), "used": round_dp(rlast, 4)},
+                            "widthOfLimbEnd": round_dp(wr, 3), "lengthOfLimb": round_dp(lr, 3), "socketOfLimbEnd": round_dp(tip_scale / sc, 3),
+                            "shape": parts::library::shape_checks(id, &m), "notes": notes}));
+                    }
+                    bones.extend(t.bones);
+                    primitives.extend(t.primitives);
+                    limbs.push((format!("{uid}{suffix}"), entry));
+                    continue;
+                }
+                if id != "paw_digitigrade" { return Err(parts::missing("tip", id, &[parts::TIP_IDS, parts::prims::TIP_PRESETS, &["prims", "(any library part with a socket)"]].concat())); }
                 let ctx = parts::paw::TipCtx {
                     side, suffix, origin: *lo.joints.last().unwrap(), bone: &lo.terminal,
                     forward: json::v3k(tip, "forward"), up: json::v3k(tip, "up"), scale: json::fo(limb, "scale"),
@@ -169,6 +233,91 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let uid = json::s(part, "uid").unwrap();
         let on = json::s(part, "on");
         let params = json::obj(part, "params");
+        if !matches!(id, "profile_head" | "blob" | "prims" | "drop_ear") && parts::library::exists(id) {
+            // A library part: mounted on the spine surface (mirrored off the
+            // midline) or on a host part, oriented by its family's orient mode.
+            let data = parts::library::load(id)?;
+            let orient = json::s(&data, "orient").unwrap_or("surface").to_string();
+            let mount = part.get("mount").cloned().unwrap_or(Value::Null);
+            let theta = json::f(&mount, "theta", 90.0).to_radians();
+            let single = part.get("mirror") == Some(&Value::Bool(false)) || (on.is_none() && theta.cos().abs() < 1e-3);
+            let side_list = if single { vec![(1.0, "")] } else { vec![(1.0, "_L"), (-1.0, "_R")] };
+            let spec = parts::library::spec(id);
+            let inset = spec["attach"]["sinks_in"]["fraction_of_root_radius"].as_f64().unwrap_or_else(|| json::f(&data, "root_inset", 0.5));
+            let inst_scale = json::f(part, "scale", 1.0);
+            let mut first_fit: Option<Option<(V3, f64)>> = None;
+            for (side, suffix) in side_list {
+                // Approximate mount point, outward normal, body tangent and host bone (side +1; mirrored on placement).
+                let (approx, n, t, bone) = if let Some(on) = on {
+                    let h = part_entries.iter().find(|p| p.uid == on).cloned().ok_or_else(|| anyhow!("part {uid} is mounted on unknown part {on}"))?;
+                    let off = json::v3k(part, "offset").or_else(|| json::v3k(&params, "offset")).unwrap_or([0.0; 3]);
+                    let n = json::v3k(part, "normal").unwrap_or_else(|| if len(off) > 1e-9 { norm(off) } else { [0.0, 0.0, 1.0] });
+                    (add(h.origin, off), n, [0.0, 0.0, 1.0], h.bone.clone())
+                } else if let Some(lu) = json::s(part, "onLimb") {
+                    // On a limb: a point `at` (0 root .. 1 end) along the chain, `theta` around it.
+                    let entry = limbs.iter().find(|(k, e)| e.uid == lu && (k.ends_with("_L") || e.suffix.is_empty())).map(|x| x.1.clone())
+                        .ok_or_else(|| anyhow!("part {uid}: no limb {lu}"))?;
+                    let jn = &entry.joints;
+                    let at = clamp(json::f(part, "at", 0.5), 0.0, 1.0) * (jn.len() - 1) as f64;
+                    let k = (at.floor() as usize).min(jn.len() - 2);
+                    let (pa, pb) = (jn[k], jn[k + 1]);
+                    let d = norm(sub(pb, pa));
+                    let mut e90 = sub([0.0, 1.0, 0.0], scale(d, d[1]));
+                    if len(e90) < 0.2 { e90 = sub([0.0, 0.0, 1.0], scale(d, d[2])); }
+                    let e90 = norm(e90);
+                    let e0 = norm(cross(e90, d));
+                    let th = json::f(part, "theta", 0.0).to_radians();
+                    let n = norm(add(scale(e0, th.cos()), scale(e90, th.sin())));
+                    (lerp3(pa, pb, at - k as f64), n, d, entry.bones[k].clone())
+                } else {
+                    let mp = spine.mount_point(&mount, 1.0)?;
+                    let f = &mp.frame;
+                    let n = norm(add(scale(f.lateral, theta.cos() / f.w.max(1e-9)), scale(f.up, theta.sin() / f.h.max(1e-9))));
+                    let mut o = mp.point;
+                    if let Some(off) = json::v3k(part, "offset") { o = add(o, off); }
+                    let b = json::s(part, "bone").map(str::to_string).unwrap_or_else(|| trunk.bone_at(spine.project(o)).to_string());
+                    (o, n, f.tangent, b)
+                };
+                // The real host surface along the normal, and the host's thickness there
+                // (solved once: the mirrored copy reuses it rather than finding its twin).
+                let host_sdf = |p: V3| primitives.iter().filter(|q| !q.subtract).map(|q| q.sdf(p)).fold(f64::INFINITY, f64::min);
+                let found = match &first_fit { Some(f) => *f, None => { let f = surface_along(&host_sdf, approx, n); first_fit = Some(f); f } };
+                let (surface, thickness) = found.unwrap_or((approx, 0.0));
+                // Size: given, or `span` (greatest span as a multiple of the host thickness), or 1.
+                let mut params = params.clone();
+                let m0 = parts::library::measure(id, &params)?;
+                let size_from = if params.get("size").is_some() { "params" } else if let (Some(span), true) = (json::fo(part, "span"), thickness > 0.0) {
+                    params["size"] = serde_json::json!(span * thickness / (m0.greatest * inst_scale).max(1e-9));
+                    "span"
+                } else { "default" };
+                let size = json::f(&params, "size", 1.0) * inst_scale;
+                // Seat: sink the root into the surface by the family's inset (in root radii).
+                let origin = sub(surface, scale(n, inset * m0.root_radius * size));
+                let basis = parts::library::orient_basis(json::s(part, "orient").unwrap_or(&orient), n, t);
+                let pl = parts::library::Placement { uid, suffix, side, origin, basis, host_bone: &bone, cell, seated: None };
+                let out = parts::library::place(id, &pl, &params, json::v3k(part, "rot"), inst_scale)?;
+                if side > 0.0 {
+                    let mut notes = vec![];
+                    if found.is_none() { notes.push("no host surface along the mount normal: placed at the authored point".to_string()); }
+                    let r = json::nums(&data["params"]["size"]);
+                    if r.len() == 3 && (json::f(&params, "size", 1.0) < r[0] || json::f(&params, "size", 1.0) > r[1]) { notes.push(format!("size outside the family's control range [{}, {}]", r[0], r[1])); }
+                    fits.push(serde_json::json!({"uid": uid, "part": id, "mount": if on.is_some() { "part" } else if part.get("onLimb").is_some() { "limb" } else { "spine" },
+                        "size": round_dp(json::f(&params, "size", 1.0), 4), "sizeFrom": size_from,
+                        "spanOfHost": if thickness > 0.0 { serde_json::json!(round_dp(m0.greatest * size / thickness, 3)) } else { Value::Null },
+                        "rootOfHost": if thickness > 0.0 { serde_json::json!(round_dp(2.0 * m0.root_radius * size / thickness, 3)) } else { Value::Null },
+                        "hostThickness": round_dp(thickness, 4), "seatShift": round_dp(len(sub(surface, approx)), 4), "inset": inset,
+                        "shape": parts::library::shape_checks(id, &m0), "snapped": out.anim.as_ref().map(|a| a["snapped"].clone()), "notes": notes}));
+                }
+                bones.extend(out.bones);
+                primitives.extend(out.primitives);
+                let o = if side < 0.0 { [-origin[0], origin[1], origin[2]] } else { origin };
+                part_entries.push(PartEntry { uid: format!("{uid}{suffix}"), part: id.into(), origin: o, bone: format!("{uid}{suffix}"), size, pitch: 0.0, anim: out.anim });
+                if suffix != "_R" && part_entries.iter().all(|p| p.uid != uid) {
+                    part_entries.push(PartEntry { uid: uid.into(), part: id.into(), origin: o, bone: format!("{uid}{suffix}"), size, pitch: 0.0, anim: None });
+                }
+            }
+            continue;
+        }
         let side_list = if on.is_some() { sides(part) } else { vec![(1.0, "")] };
         for (side, suffix) in side_list {
             let (origin, bone, host) = if let Some(on) = on {
@@ -202,7 +351,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             primitives.extend(out.primitives);
             meshes.extend(out.meshes);
             part_entries.retain(|p| p.uid != uid);
-            part_entries.push(PartEntry { uid: uid.into(), part: id.into(), origin, bone: bone.clone(), size: json::f(&params, "size", 1.0), pitch: out.pitch.unwrap_or(0.0) });
+            part_entries.push(PartEntry { uid: uid.into(), part: id.into(), origin, bone: bone.clone(), size: json::f(&params, "size", 1.0), pitch: out.pitch.unwrap_or(0.0), anim: out.anim.clone() });
         }
     }
 
@@ -212,5 +361,34 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         if let Some(p) = &b.parent { if !names.contains(p) { bail!("bone {} has unknown parent {}", b.name, p); } }
         names.insert(b.name.clone());
     }
-    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries })
+    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits })
+}
+
+/// The outermost host surface crossing along `n` near `origin` (within a few
+/// body widths), and the host's thickness through it along -n.
+fn surface_along(sdf: &dyn Fn(V3) -> f64, origin: V3, n: V3) -> Option<(V3, f64)> {
+    let reach = 0.6;
+    let steps = 240;
+    let at = |t: f64| add(origin, scale(n, t));
+    let mut best: Option<f64> = None;
+    let mut prev = sdf(at(-reach));
+    for i in 1..=steps {
+        let t = -reach + 2.0 * reach * i as f64 / steps as f64;
+        let cur = sdf(at(t));
+        if prev < 0.0 && cur >= 0.0 {
+            // Inside to outside: bisect, keep the crossing nearest the authored point.
+            let (mut a, mut b) = (t - 2.0 * reach / steps as f64, t);
+            for _ in 0..30 { let m = 0.5 * (a + b); if sdf(at(m)) < 0.0 { a = m } else { b = m } }
+            let tc = 0.5 * (a + b);
+            if best.map_or(true, |bb: f64| tc.abs() < bb.abs()) { best = Some(tc); }
+        }
+        prev = cur;
+    }
+    let tc = best?;
+    let surface = at(tc);
+    // Thickness: march inward until leaving the host again.
+    let mut depth = 0.0;
+    let h = 0.004;
+    while depth < 2.0 * reach { depth += h; if sdf(sub(surface, scale(n, depth))) >= 0.0 { break; } }
+    Some((surface, depth))
 }

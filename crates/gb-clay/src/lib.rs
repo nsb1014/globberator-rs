@@ -3,6 +3,7 @@
 pub mod prim;
 pub mod field;
 pub mod mesh;
+pub mod mesh_sdf;
 
 pub use prim::{Prim, Shape, Ring, Owner, BoneWeights, Bounds};
 pub use field::{Grid, smin, primitive_bounds, OUTSIDE};

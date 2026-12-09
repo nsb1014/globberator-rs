@@ -141,6 +141,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         "name": recipe.name(),
         "voxel": voxel,
         "thinFeatures": thin_features(&lay.primitives, voxel),
+        "partFits": lay.fits,
         "grid": grid.dims,
         "vertices": positions.len() / 3,
         "triangles": indices.len() / 3,

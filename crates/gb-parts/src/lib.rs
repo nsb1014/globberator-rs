@@ -8,6 +8,7 @@ pub mod head;
 pub mod ear;
 pub mod blob;
 pub mod prims;
+pub mod library;
 
 use gb_clay::Prim;
 use gb_core::V3;
@@ -36,6 +37,8 @@ pub struct PartOut {
     pub bones: Vec<BoneSpec>,
     pub contacts: Vec<(String, V3)>,
     pub pitch: Option<f64>,
+    /// Capability motion data for the animator (library parts: cap, frame, hinges).
+    pub anim: Option<serde_json::Value>,
 }
 
 pub const BODY_IDS: &[&str] = &["spine_body", "profile_body"];

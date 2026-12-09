@@ -278,6 +278,7 @@ name = "gb-parts"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "flate2",
  "gb-clay",
  "gb-core",
  "serde_json",
