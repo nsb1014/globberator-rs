@@ -183,7 +183,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                 let limbs: Vec<Value> = an.st.iter().map(|st| { let l = &rig.limbs[st.l]; json!({"limb": l.key, "role": l.role, "side": l.side, "u": round_dp(l.u, 3),
                     "length": round_dp(st.length, 4), "stance": l.stance, "walkOffset": st.walk_offset, "runOffset": st.run_offset, "reach": round_dp(st.reach, 4),
                     "sprawls": gb_motion::anim::animator::sprawls(&st.rest_j, st.side, st.length, gb_motion::anim::animator::SPRAWL_LIMIT)}) }).collect();
-                return Ok(json!({"engine": if gb_motion::is_compat(&recipe) { "quadruped (compat)" } else { "animator" },
+                return Ok(json!({"engine": "animator",
                     "clips": an.clips, "variants": ["walk_back", "walk_left", "walk_right", "walk_turn_left", "turn_left_90", "..."],
                     "legs": an.legs.len(), "arms": an.arms.len(), "humanoid": an.humanoid, "locomotion": rig.locomotion,
                     "hub": rig.names[rig.spine[rig.hub]], "legLength": round_dp(an.leg_len, 4), "bodyLength": round_dp(rig.body_len, 4),

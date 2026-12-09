@@ -95,22 +95,18 @@ pub fn add_sockets(asset: &mut Asset, recipe: &Recipe, s: f64, ground_units: f64
     for (key, limb) in &asset.layout.limbs {
         let last = limb.bones.last().unwrap().clone();
         let role = limb.role.as_str();
-        let compat = j::s(&recipe.0, "compat") == Some("globberator-3js");
-        let is_leg = if compat { role == "foreleg" || role == "hindleg" } else { role.to_ascii_lowercase().contains("leg") };
+        let is_leg = role.to_ascii_lowercase().contains("leg");
         if is_leg {
             let heel = asset.contacts.iter().find(|(k, _)| *k == format!("{key}.heel")).map(|c| c.1);
             let toe = asset.contacts.iter().find(|(k, _)| *k == format!("{key}.toe")).map(|c| c.1);
             let at = match (heel, toe) { (Some(h), Some(t)) => lerp3(h, t, 0.5), _ => rest_of(asset, &last).unwrap() };
-            // The JS engine put the sole on the ground; the animator plants the
-            // sole where the foot actually is (feet need not be the lowest point at rest).
-            let sole_y = if compat { 0.0 } else { match (heel, toe) { (Some(h), Some(t)) => h[1].min(t[1]), _ => at[1] } };
+            // The sole where the foot actually is (feet need not be the lowest point at rest).
+            let sole_y = match (heel, toe) { (Some(h), Some(t)) => h[1].min(t[1]), _ => at[1] };
             put(&mut wanted, format!("socket_{key}"), last.clone(), [at[0], sole_y, at[2]]);
             // Heel and toe markers: a rolling foot stays planted on one of them.
-            if !compat {
-                if let (Some(h), Some(t)) = (heel, toe) {
-                    put(&mut wanted, format!("contact_{key}_heel"), last.clone(), h);
-                    put(&mut wanted, format!("contact_{key}_toe"), last.clone(), t);
-                }
+            if let (Some(h), Some(t)) = (heel, toe) {
+                put(&mut wanted, format!("contact_{key}_heel"), last.clone(), h);
+                put(&mut wanted, format!("contact_{key}_toe"), last.clone(), t);
             }
         } else if role == "tail" {
             let r = rest_of(asset, &last).unwrap();

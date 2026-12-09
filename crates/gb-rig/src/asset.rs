@@ -102,15 +102,14 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let ground = -(min_y as f64);
     for v in positions.chunks_exact_mut(3) { v[1] = (v[1] as f64 + ground) as f32; }
     let lift = |p: V3| [p[0], p[1] + ground, p[2]];
-    let compat = json::s(&recipe.0, "compat") == Some("globberator-3js");
 
     let bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
         name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]),
-        // The root is the ground origin (the JS engine left it at the lifted recipe origin).
-        rest: if b.parent.is_none() && !compat { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
+        // The root is the ground origin.
+        rest: if b.parent.is_none() { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
     }).collect();
     let mut contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
-    if !compat {
+    {
         // Feet as built: heel, sole and toe from the vertices the foot bone carries
         // (the Python underside_contacts), so the motion plants the real sole.
         for (key, limb) in &lay.limbs {

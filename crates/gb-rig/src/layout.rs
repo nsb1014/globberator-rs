@@ -105,8 +105,6 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let params = json::obj(body, "params");
         let p = match id {
             "spine_body" => {
-                let mut params = params.clone();
-                if json::s(&recipe.0, "compat") == Some("globberator-3js") && params.is_object() { params["caps"] = Value::Bool(false); }
                 parts::body::spine_body(&spine, trunk.weights.clone(), &params)
             }
             "profile_body" => parts::body::profile_body(trunk.weights.clone(), &params),

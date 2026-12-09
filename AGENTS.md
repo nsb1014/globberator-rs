@@ -106,8 +106,6 @@ call something finished because the numbers are quiet.
   other body plans.
 - **Thin features:** `diagnostics.thinFeatures` lists shapes thinner than about
   2.5 voxels (stair-stepped or broken). Thicken them or lower `clay.voxel`.
-- **`"compat": "globberator-3js"`** reproduces the JavaScript output exactly
-  (no end caps, no secondary motion). Only the parity tests use it.
 
 ## Motion
 
@@ -252,7 +250,7 @@ look at the renders: a change that only works for one body plan is not done.
 | `crates/gb-tools` | Commands, gates, diagnostics, run workflow |
 | `crates/gb-cli` | `globberator` binary and MCP server |
 | `library/`, `examples/` | Part library and example recipes (same format as globberator-3js) |
-| `fixtures/` | Reference outputs from globberator-3js for parity tests |
+| `plans/` | Open plans; finished ones move to `plans/archive/` |
 
 Recipes use the globberator-3js format unchanged. `ffmpeg` is needed for MP4;
 `tools/` holds the Khronos validator (`cd tools && npm install`), used by gate 1.

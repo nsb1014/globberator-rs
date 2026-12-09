@@ -1,8 +1,8 @@
-//! The five hard gates pass on the reference beagle, and the renderer draws it.
+//! The five hard gates pass on the example beagle, and the renderer draws it.
 use gb_core::Recipe;
 use std::path::PathBuf;
 
-fn beagle() -> Recipe { Recipe::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/beagle/recipe.json")).unwrap() }
+fn beagle() -> Recipe { Recipe::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/beagle/recipe.json")).unwrap() }
 
 #[test]
 fn beagle_passes_hard_gates() {

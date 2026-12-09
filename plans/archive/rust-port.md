@@ -1,4 +1,7 @@
-# Globberator in Rust: plan
+# Globberator in Rust: plan (archived)
+
+Completed. Kept for the reasoning behind the design; open work is in
+[`plans/`](../).
 
 ## Goal
 
@@ -25,6 +28,10 @@ Phases 0–6 are done; globberator-3js is frozen.
   (`animations list|bake`) and its part library (opt-in, with auto-fit) are
   ported. See AGENTS.md.
 - **Testing:** kept deliberately small; see "Testing" below.
+- **JS parity retired:** the `"compat": "globberator-3js"` setting, the
+  parity tests and `fixtures/` were removed together once the port was done.
+- **Follow-ups:** finer clay with 2K–4K textures, and our own simplifier and
+  UV unwrapper, moved to their own plans in `plans/`.
 
 ## Decisions already made
 
@@ -263,17 +270,16 @@ reason to call something finished.
 
 Kept small on purpose. `cargo test` runs:
 
-- **Parity** with the JS reference outputs in `fixtures/` (rest mesh and rig,
-  clip keyframes, command output) for recipes built with
-  `"compat": "globberator-3js"`.
-- **The hard gates and a render** on the beagle, and the game export.
+- **The hard gates and a render** on `examples/beagle`.
 - **The library lock:** `library/LOCK.json` hashes every finalised part and
   animation file, so an accidental change fails. See `library/README.md`.
 
-The Khronos validator runs through Node (`tools/`); the pipeline itself needs
-no Node. Per-stage timings are in each build's `.report.json` (`timings`).
-`tools/anim_parity.py` compares the animator with the Python one by hand; it
-needs the Python repo and is not part of `cargo test`.
+The JS parity tests ran against `fixtures/` during the port and were removed
+with the compat setting. The Khronos validator runs through Node (`tools/`);
+the pipeline itself needs no Node. Per-stage timings are in each build's
+`.report.json` (`timings`). `tools/anim_parity.py` compares the animator with
+the Python one by hand; it needs the Python repo and is not part of
+`cargo test`.
 
 ## Risks
 

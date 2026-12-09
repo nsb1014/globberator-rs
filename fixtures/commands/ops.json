@@ -1,5 +1,0 @@
-[{"op": "set", "uid": "fore", "path": "mount.theta", "value": -40},
- {"op": "scale", "uid": "hind", "path": "radii", "factor": 1.1},
- {"op": "set", "path": "scale.meters", "value": 0.4},
- {"op": "add", "to": "parts", "item": {"uid": "cheek", "part": "blob", "on": "head", "params": {"radii": [0.03, 0.03, 0.03], "offset": [0.06, -0.02, 0.1]}}},
- {"op": "rename", "uid": "cheek", "to": "cheeks"}]

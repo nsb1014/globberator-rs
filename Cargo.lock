@@ -302,7 +302,6 @@ name = "gb-motion"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "flate2",
  "gb-clay",
  "gb-core",
  "gb-parts",
@@ -341,7 +340,6 @@ name = "gb-rig"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "flate2",
  "gb-clay",
  "gb-core",
  "gb-parts",
@@ -355,7 +353,6 @@ name = "gb-tools"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "flate2",
  "gb-clay",
  "gb-core",
  "gb-game",

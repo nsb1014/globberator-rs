@@ -65,8 +65,6 @@ pub struct Rig {
     pub neck: Vec<usize>,
     /// Spring follow-through chains (tail, appendages).
     pub chains: Vec<Chain>,
-    /// Reproduce globberator-3js motion exactly (no secondary motion, legacy gallop).
-    pub compat: bool,
 }
 
 /// Spring follow-through chains: tails by default, and any limb or chained
@@ -114,10 +112,8 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
     let bi = |n: &str| asset.bone_index.get(n).copied().ok_or_else(|| anyhow!("missing bone {n}"));
     let spine_names: Vec<String> = j::arr(recipe.get("rig"), "spine").iter().map(|s| j::s(s, "name").unwrap_or("").to_string()).collect();
     let spine_names = if spine_names.is_empty() { asset.layout.trunk.names.clone() } else { spine_names };
-    let compat = is_compat(recipe);
     let mut legs = vec![];
     let mut tail = vec![];
-    let mut chains: Vec<Chain> = vec![];
     for (key, e) in &asset.layout.limbs {
         let role = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).and_then(|l| j::s(l, "role")).unwrap_or("");
         if role == "foreleg" || role == "hindleg" {
@@ -135,15 +131,12 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
             legs.push(Leg { key: key.clone(), role: role.into(), parent: bi(&e.parent_bone)?, bones, jj, r,
                 lengths: r.map(len), pole, rest_normal: norm(cross(d, pole)), contacts });
         } else {
-            let limb = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).cloned().unwrap_or(Value::Null);
-            let dynv = limb.get("dynamics").cloned().unwrap_or(Value::Null);
-            let _ = (&limb, &dynv);
             if role == "tail" {
                 tail = e.bones[..e.bones.len() - 1].iter().map(|n| bi(n)).collect::<Result<_>>()?;
             }
         }
     }
-    if !compat { chains = dynamic_chains(asset, recipe, &poser)?; }
+    let chains = dynamic_chains(asset, recipe, &poser)?;
     let mut ears = vec![];
     for part in recipe.parts() {
         if j::s(part, "part") != Some("drop_ear") { continue; }
@@ -170,7 +163,7 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
         head: bi(&spine_names[ns - 1])?,
         trunk: names(1..trunk_end)?,
         neck: names(((ci + 1).max(0) as usize).min(ns - 1)..ns - 1)?,
-        chains, compat,
+        chains,
         poser,
     })
 }
@@ -535,8 +528,6 @@ fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mu
     Clip { name: name.into(), duration: n as f64 / fps, times, tracks, report }
 }
 
-/// `\"compat\": \"globberator-3js\"` in a recipe reproduces the JavaScript motion exactly.
-pub fn is_compat(recipe: &gb_core::Recipe) -> bool { j::s(&recipe.0, "compat") == Some("globberator-3js") }
 
 /// Merge recipe.motion.clips over the defaults (shallow, per clip).
 pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
@@ -555,12 +546,10 @@ pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
 /// Minimum keys per locomotion cycle.
 pub const MIN_CYCLE_KEYS: f64 = 24.0;
 
-/// Build clips for an assembled creature. Recipes run through the ported
-/// procedural animator (any body plan); `compat: "globberator-3js"` keeps the
-/// JavaScript quadruped engine. Names the animator can't play (trot, gallop,
+/// Build clips for an assembled creature with the procedural animator (any
+/// body plan). Names the animator can't play (trot, gallop,
 /// sniff) fall back to the quadruped engine when the body has fore and hind legs.
 pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
-    if is_compat(recipe) { return build_quadruped_clips(asset, recipe, only); }
     let rig = crate::anim::AnimRig::from_asset(asset, recipe)?;
     let probe = crate::anim::Animator::new(rig.clone());
     let motion = recipe.get("motion");
