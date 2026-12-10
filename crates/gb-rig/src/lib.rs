@@ -9,7 +9,7 @@ pub mod layout;
 pub mod skin;
 pub mod asset;
 
-pub use layout::{layout, Layout, LimbEntry, PartEntry};
+pub use layout::{layout, Layout, LimbEntry, PartEntry, TipContacts};
 pub use asset::{assemble, Asset, Bone, AssembleOptions};
 
 pub const CLAY_TONE: f64 = 0.55;

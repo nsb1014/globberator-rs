@@ -298,7 +298,7 @@ pub fn attach_item(recipe: &Value, shape: &Value, w: &Where) -> Result<(Value, V
             let part = item.get("part").cloned().ok_or_else(|| anyhow!("a limb tip needs a \"part\""))?;
             let limb = next.get_mut("limbs").and_then(Value::as_array_mut).and_then(|a| a.iter_mut().find(|l| j::s(l, "uid") == Some(limb_uid.as_str()))).ok_or_else(|| anyhow!("no limb {limb_uid}"))?;
             let mut tip = json!({"part": part});
-            for key in ["params", "forward", "up", "fit", "rot"] {
+            for key in ["params", "forward", "up", "fit", "rot", "contactMode"] {
                 if let Some(value) = item.get(key) { tip[key] = value.clone(); }
             }
             limb["tip"] = tip;

@@ -1,5 +1,9 @@
 # Locked part settings audit
 
+This page records the original baseline audit. For follow-up work, see the
+[representative fit study](fit-follow-up.md) and
+[native tip rigging](native-tip-rig.md).
+
 The native evaluator ran every locked family. That is not the same as building
 328 complete creatures. The two suites check the geometry and use the recipe
 slot that actually consumes it; they don't insert a limb sculpt as an ornament

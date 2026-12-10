@@ -54,3 +54,15 @@ fn discovery_reports_native_slot_support() {
         assert_eq!(gb_tools::ops::describe_part(id).unwrap()["generator"], status);
     }
 }
+
+#[test]
+fn attach_keeps_opt_in_contact_mode() {
+    let base = new_recipe("fixture", "quadruped").unwrap();
+    let target = Where { on_limb: Some("fore".into()), ..Default::default() };
+    for mode in ["anatomical", "tipMesh"] {
+        let tip = json!({"part":"foot_hoof", "contactMode":mode, "fit":{"length":0.2}});
+        let (next, _) = attach_item(&base, &tip, &target).unwrap();
+        let fore = next["limbs"].as_array().unwrap().iter().find(|l| l["uid"] == "fore").unwrap();
+        assert_eq!(fore["tip"], tip);
+    }
+}

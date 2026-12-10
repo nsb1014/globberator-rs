@@ -34,9 +34,13 @@
     "orient": "native",
     "default_position": {
       "u": 0.5,
-      "theta": 90.0
+      "theta": 0.0
     },
-    "symmetry": "pair"
+    "symmetry": "pair",
+    "sinks_in": {
+      "fraction_of_root_radius": 0.0,
+      "overlap": ["lateral socket: the native root already extends into the carrier"]
+    }
   },
   "controls": {
     "size": {

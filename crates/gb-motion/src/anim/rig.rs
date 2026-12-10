@@ -3,7 +3,7 @@
 use super::m3::*;
 use anyhow::{anyhow, Result};
 use gb_core::{json as j, math::*};
-use gb_rig::Asset;
+use gb_rig::{asset::tip_bones, Asset, TipContacts};
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -36,6 +36,7 @@ pub struct LimbInfo {
     pub has_states: bool,
     pub root_range: Option<(f64, f64)>,
     pub tip_frame: M3,
+    pub tip_hinge_frame: M3,
     pub jaws: Vec<Jaw>,
     pub pad_roll_surface: Option<Vec<V3>>,
     pub knuckle_local: Option<V3>,
@@ -253,14 +254,18 @@ impl AnimRig {
                 .or_else(|| j::s(&fm, "stance").map(str::to_string));
             let mirror = side < 0.0;
             let tip_frame = if mirror { M3::diag(-1.0, 1.0, 1.0) } else { I3 };
-            // Tip vertices dominated by the terminal bone: the paw's shape, relative to the chain end.
-            let terminal = *bones.last().unwrap();
+            let (tip_hinge_frame, jaws) = e.tip_anim.as_ref().map(|a| part_motion(asset, a)).unwrap_or((I3, vec![]));
+            // Use the same source as the support sampler. For newly enabled
+            // hinged hands, measure their actual reach, not the wrist tube.
+            let sampled_bones = if e.tip_contacts == TipContacts::TipMesh || !jaws.is_empty() {
+                tip_bones(e, &asset.bones, &asset.bone_index)
+            } else { vec![*bones.last().unwrap()] };
             let tip_points: Vec<V3> = (0..asset.vertex_count()).filter(|&v| {
                 let (mut best, mut w) = (usize::MAX, 0f32);
                 for k in 0..4 { if asset.skin_weight[4 * v + k] > w { w = asset.skin_weight[4 * v + k]; best = asset.skin_index[4 * v + k] as usize; } }
-                best == terminal && w > 0.5
+                sampled_bones.contains(&best) && w > 0.5
             }).map(|v| sub([asset.positions[3 * v] as f64, asset.positions[3 * v + 1] as f64, asset.positions[3 * v + 2] as f64], end)).collect();
-            let pad_roll_surface = if stance.as_deref() == Some("digitigrade") && !tip_points.is_empty() && role == "leg" {
+            let pad_roll_surface = if e.tip_contacts != TipContacts::Anatomical && stance.as_deref() == Some("digitigrade") && !tip_points.is_empty() && role == "leg" {
                 let mut support = std::collections::BTreeSet::new();
                 for a in (-24..=24).step_by(2) {
                     let up = rot(RIGHTV, (a as f64).to_radians()).col(1);
@@ -269,7 +274,7 @@ impl AnimRig {
                 }
                 Some(support.into_iter().map(|i| tip_points[i]).collect())
             } else { None };
-            let walk_sole_z = if role == "leg" && !tip.is_empty() && !tip_points.is_empty() {
+            let walk_sole_z = if e.tip_contacts != TipContacts::TerminalMesh { Some(sole_local[2]) } else if role == "leg" && !tip.is_empty() && !tip_points.is_empty() {
                 let low = tip_points.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
                 let band: Vec<&V3> = tip_points.iter().filter(|p| p[1] <= low + 0.002 * length).collect();
                 Some(band.iter().map(|p| p[2]).sum::<f64>() / band.len() as f64)
@@ -280,7 +285,7 @@ impl AnimRig {
             limbs.push(LimbInfo {
                 uid: e.uid.clone(), key: key.clone(), role: role.clone(), joints, bones, side, u, sole_local,
                 parent_bone: bi(&e.parent_bone)?, radii, contacts, stance, joint_limits, joint_any, joint_axes, states, has_states, root_range,
-                tip_frame, jaws: vec![], pad_roll_surface, knuckle_local: None, family: fam, has_foot: role == "leg", socket: true,
+                tip_frame, tip_hinge_frame, jaws, pad_roll_surface, knuckle_local: None, family: fam, has_foot: role == "leg", socket: true,
                 hand_width, hand_reach, walk_sole_z, motion_cap: j::s(&limb, "motionCap").map(str::to_string),
                 membrane_guides: false, finger_guides: false, joint_support: vec![], length,
             });
@@ -321,12 +326,7 @@ impl AnimRig {
         for e in &lay.parts {
             let Some(a) = &e.anim else { continue };
             let Some(&bone) = asset.bone_index.get(&e.bone) else { continue };
-            let cols: Vec<V3> = a["frame"].as_array().map(|c| c.iter().filter_map(j::v3).collect()).unwrap_or_default();
-            let frame = if cols.len() == 3 { M3::from_cols(cols[0], cols[1], cols[2]) } else { I3 };
-            let jaws: Vec<Jaw> = a["hinges"].as_array().into_iter().flatten().filter_map(|h| {
-                let b = *asset.bone_index.get(j::s(h, "bone")?)?;
-                Some(Jaw { bone: b, axis: j::v3k(h, "axis").unwrap_or(RIGHTV), angle: j::f(h, "angle", 0.0), role: j::s(h, "role").unwrap_or("jaw").to_string() })
-            }).collect();
+            let (frame, jaws) = part_motion(asset, a);
             let p = rest[bone];
             parts.push(PartInfo {
                 uid: e.uid.clone(), part: j::s(a, "part").unwrap_or("").into(), cap: j::s(a, "cap").unwrap_or("").into(), bone,
@@ -351,6 +351,16 @@ impl AnimRig {
     }
 }
 
+fn part_motion(asset: &Asset, a: &Value) -> (M3, Vec<Jaw>) {
+    let cols: Vec<V3> = a["frame"].as_array().map(|c| c.iter().filter_map(j::v3).collect()).unwrap_or_default();
+    let frame = if cols.len() == 3 { M3::from_cols(cols[0], cols[1], cols[2]) } else { I3 };
+    let jaws = a["hinges"].as_array().into_iter().flatten().filter_map(|h| {
+        let bone = *asset.bone_index.get(j::s(h, "bone")?)?;
+        Some(Jaw { bone, axis: j::v3k(h, "axis").unwrap_or(RIGHTV), angle: j::f(h, "angle", 0.0), role: j::s(h, "role").unwrap_or("jaw").to_string() })
+    }).collect();
+    (frame, jaws)
+}
+
 fn rest_hub(asset: &Asset, names: &[String], hub: usize) -> V3 {
     asset.bone_index.get(&names[hub]).map(|&b| asset.bones[b].rest).unwrap_or([0.0; 3])
 }
@@ -365,7 +375,8 @@ impl AnimRig {
                 "uid": l.uid, "name": l.key, "role": l.role, "joints": l.joints, "bones": l.bones, "side": l.side, "u": l.u,
                 "sole_local": l.sole_local, "parent_bone": l.parent_bone, "radii": l.radii, "length": l.length,
                 "joint_limits": l.joint_limits.iter().map(|x| x.map(|(a, b)| json!([a, b])).unwrap_or(Value::Null)).collect::<Vec<_>>(),
-                "joint_any": l.joint_any, "tip_frame": m(&l.tip_frame), "jaws": [], "has_foot": l.has_foot,
+                "joint_any": l.joint_any, "tip_frame": m(if l.jaws.is_empty() { &l.tip_frame } else { &l.tip_hinge_frame }),
+                "jaws": l.jaws.iter().map(|h| json!({"bone": h.bone, "axis": h.axis, "angle": h.angle, "role": h.role})).collect::<Vec<_>>(), "has_foot": l.has_foot,
                 "socket": {"kind": "foot", "frame": m(&l.tip_frame)},
             });
             if l.joint_axes.iter().any(|a| a.is_some()) { v["joint_axes"] = json!(l.joint_axes); }
