@@ -41,6 +41,12 @@ contact sheet as an image. Run `globberator help` for every option.
 Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
 (or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
 `build RECIPE --out DIR`, `check RECIPE` (build plus gates and diagnostics).
+`build RECIPE --dense` writes one full-resolution skinned clay mesh with vertex
+colours instead of LODs and baked maps, for editing in a DCC tool;
+`game --glb DENSE.glb --out DIR [--recipe RECIPE] [--check]` turns it back into
+the game GLB. Unedited, that GLB is byte-identical to `build`. Joint rest frames
+must stay world-aligned, the mesh must be one primitive with at most four
+influences, and clips must be linear keys on joints; anything else is refused.
 Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID.
 
 ## Hard gates: the only pass/fail checks

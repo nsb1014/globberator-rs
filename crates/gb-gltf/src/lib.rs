@@ -7,7 +7,9 @@
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Map, Value};
 
-pub struct Joint { pub name: String, pub parent: Option<usize>, pub rest: [f64; 3] }
+/// `rest` is the joint's world position. `local`, when set, is the node
+/// translation to write as is (a file read back keeps its exact values).
+pub struct Joint { pub name: String, pub parent: Option<usize>, pub rest: [f64; 3], pub local: Option<[f64; 3]> }
 
 #[derive(Default)]
 pub struct MeshData {
@@ -95,10 +97,10 @@ impl Document {
         let nj = self.joints.len();
         // Nodes: joints first (0..nj), then one node per mesh.
         let mut nodes: Vec<Value> = self.joints.iter().map(|j| {
-            let t = match j.parent { Some(p) => {
+            let t = if let Some(l) = j.local { l } else { match j.parent { Some(p) => {
                 let q = self.joints[p].rest;
                 [j.rest[0] - q[0], j.rest[1] - q[1], j.rest[2] - q[2]]
-            } None => j.rest };
+            } None => j.rest } };
             json!({"name": j.name, "translation": t})
         }).collect();
         for (i, j) in self.joints.iter().enumerate() {
@@ -233,7 +235,8 @@ impl Glb {
         Ok(Glb { json, bin })
     }
     fn comps(ty: &str) -> usize { match ty { "SCALAR" => 1, "VEC2" => 2, "VEC3" => 3, "VEC4" => 4, "MAT4" => 16, _ => 0 } }
-    /// Read any accessor as f64 values (flattened).
+    /// Read any accessor as f64 values (flattened). Normalised integer
+    /// components are mapped to [0, 1] (unsigned) or [-1, 1] (signed).
     pub fn read(&self, accessor: usize) -> Result<(Vec<f64>, usize)> {
         let a = &self.json["accessors"][accessor];
         let count = a["count"].as_u64().context("accessor count")? as usize;
@@ -242,19 +245,27 @@ impl Glb {
         let v = &self.json["bufferViews"][a["bufferView"].as_u64().context("sparse/empty accessor")? as usize];
         let off = v["byteOffset"].as_u64().unwrap_or(0) as usize + a["byteOffset"].as_u64().unwrap_or(0) as usize;
         let size = match ct { 5126 | 5125 => 4, 5123 | 5122 => 2, 5121 | 5120 => 1, _ => bail!("component type {ct}") };
+        let normalized = a["normalized"].as_bool() == Some(true);
         let stride = v["byteStride"].as_u64().map(|s| s as usize).unwrap_or(size * comps);
         let mut out = Vec::with_capacity(count * comps);
         for i in 0..count {
             for c in 0..comps {
                 let o = off + i * stride + c * size;
                 let b = &self.bin.get(o..o + size).context("accessor out of range")?;
-                out.push(match ct {
+                let x = match ct {
                     5126 => f32::from_le_bytes(b[..4].try_into().unwrap()) as f64,
                     5125 => u32::from_le_bytes(b[..4].try_into().unwrap()) as f64,
                     5123 => u16::from_le_bytes(b[..2].try_into().unwrap()) as f64,
                     5122 => i16::from_le_bytes(b[..2].try_into().unwrap()) as f64,
                     5121 => b[0] as f64,
                     _ => b[0] as i8 as f64,
+                };
+                out.push(match (normalized, ct) {
+                    (true, 5123) => x / 65535.0,
+                    (true, 5122) => (x / 32767.0).max(-1.0),
+                    (true, 5121) => x / 255.0,
+                    (true, 5120) => (x / 127.0).max(-1.0),
+                    _ => x,
                 });
             }
         }

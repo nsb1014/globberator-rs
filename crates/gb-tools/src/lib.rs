@@ -1,6 +1,7 @@
 //! Commands over recipes and assets. Every command returns JSON, so the CLI
 //! and the MCP server share one implementation.
 pub mod pipeline;
+pub mod from_glb;
 pub mod validate;
 pub mod library;
 pub mod jsfmt;

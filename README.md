@@ -29,4 +29,10 @@ asset that benefits from a larger atlas. Use `--voxel 0.004` for visibly
 voxel-limited details; judge the textured GLB, not just the dense clay.
 Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
 
+To edit by hand, `build --dense` writes one skinned clay mesh with vertex
+colours. After editing and re-exporting it, `game --glb EDITED.glb --out DIR`
+makes the LODs, atlas and baked maps from it, keeping its skeleton, clips,
+sockets, collision and metadata. On an unedited dense GLB the result is
+byte-identical to `build`.
+
 See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.

@@ -21,6 +21,10 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   build RECIPE.json --out DIR [--name N] [--no-anim] [--clips a,b] [--root-motion] [--dense]
         [--lods 20000,8000,3000] [--texture 1024] [--voxel V] [--smoothing N] [--textures] [--check]
   check RECIPE.json [--out DIR]        build, then the five hard gates + diagnostics
+  game --glb DENSE.glb --out DIR [--name N] [--recipe RECIPE.json] [--lods 20000,8000,3000]
+       [--texture 1024] [--textures] [--check]
+                                       game GLB (LODs, baked maps) from a `build --dense` GLB, edited or not;
+                                       --check runs the gates (all five with --recipe)
   render RECIPE.json --out DIR [--views side,front,...] [--size 1200x800] [--clip NAME --frames 8]
          [--bone NAME (weight heat map)] [--wire] [--voxel V]
   render --glb FILE.glb --out DIR [--lod N] [...]
@@ -73,6 +77,47 @@ fn write_recipe(p: &str, v: &Value) -> Result<()> {
     Ok(())
 }
 
+/// `game --glb`: write the game GLB, sidecar and report built from a dense GLB.
+pub fn write_game(src: &Path, opts: &BuildOptions, out: &Path, name: Option<&str>, recipe: Option<&Path>, check: bool, textures: bool) -> Result<Value> {
+    let bytes = std::fs::read(src).with_context(|| src.display().to_string())?;
+    let res = crate::from_glb::game_from_glb(&bytes, opts)?;
+    let base = name.map(String::from).unwrap_or_else(|| file_stem(res.sidecar["name"].as_str().unwrap_or("creature")));
+    std::fs::create_dir_all(out)?;
+    let glb_path = out.join(format!("{base}.glb"));
+    std::fs::write(&glb_path, &res.glb)?;
+    std::fs::write(out.join(format!("{base}.asset.json")), crate::jsfmt::pretty(&res.sidecar) + "\n")?;
+    let mut report = res.report.clone();
+    report["glb"] = json!(format!("{base}.glb"));
+    let mut summary = json!({
+        "glb": glb_path.display().to_string(),
+        "from": src.display().to_string(),
+        "lods": res.sidecar["lods"].as_array().unwrap().iter().map(|l| l["triangles"].clone()).collect::<Vec<_>>(),
+        "bones": res.sidecar["skeleton"]["bones"],
+        "clips": res.sidecar["clips"].as_object().unwrap().keys().collect::<Vec<_>>(),
+        "metersPerUnit": res.sidecar["metersPerUnit"],
+        "validation": {"errors": res.report["validation"]["errors"], "warnings": res.report["validation"]["warnings"]},
+        "seconds": res.report["timings"]["build"].as_f64().unwrap_or(0.0) / 1000.0,
+    });
+    if check {
+        // Without the recipe: every clip in the file is expected, and part ownership is not checked.
+        let recipe = match recipe {
+            Some(p) => Recipe::load(p)?,
+            None => Recipe(json!({"name": res.sidecar["name"], "expectations": {"clips": res.sidecar["clips"].as_object().unwrap().keys().collect::<Vec<_>>()}})),
+        };
+        let again = crate::from_glb::game_from_glb(&bytes, opts)?;
+        let gates = crate::gates::check(&res.glb, &recipe, &res.report["validation"], Some(&again.glb))?;
+        report["gates"] = gates.clone();
+        summary["gates"] = json!({"pass": gates["pass"], "failed": gates["gates"].as_array().unwrap().iter().filter(|g| g["pass"] != true).map(|g| g["gate"].clone()).collect::<Vec<_>>()});
+    }
+    std::fs::write(out.join(format!("{base}.report.json")), crate::jsfmt::pretty(&report) + "\n")?;
+    if textures {
+        for (n, png) in &res.textures { std::fs::write(out.join(n), png)?; }
+        summary["textures"] = json!(res.textures.keys().collect::<Vec<_>>());
+    }
+    summary["report"] = json!(out.join(format!("{base}.report.json")).display().to_string());
+    Ok(summary)
+}
+
 pub fn build_options(a: &Args) -> Result<BuildOptions> {
     let mut o = BuildOptions::default();
     o.anim = !a.flag("no-anim");
@@ -87,10 +132,12 @@ pub fn build_options(a: &Args) -> Result<BuildOptions> {
     Ok(o)
 }
 
-pub fn base_name(recipe: &Recipe) -> String {
+pub fn base_name(recipe: &Recipe) -> String { file_stem(recipe.name()) }
+
+fn file_stem(name: &str) -> String {
     let mut s = String::new();
     let mut us = false;
-    for c in recipe.name().to_lowercase().chars() {
+    for c in name.to_lowercase().chars() {
         if c.is_ascii_alphanumeric() { s.push(c); us = false; } else if !us { s.push('_'); us = true; }
     }
     s
@@ -243,6 +290,12 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                 return Ok(json!({"pass": report["gates"]["pass"], "gates": report["gates"]["gates"], "diagnostics": report["diagnostics"], "glb": v["glb"]}));
             }
             Ok(v)
+        }
+        "game" => {
+            let src = a.get("glb").ok_or_else(|| anyhow!("game needs --glb DENSE.glb (from `build --dense`)"))?;
+            let out = PathBuf::from(a.get("out").ok_or_else(|| anyhow!("game needs --out DIR"))?);
+            let opts = build_options(&a)?;
+            write_game(Path::new(src), &opts, &out, a.get("name"), a.get("recipe").map(Path::new), a.flag("check"), a.flag("textures"))
         }
         "render" => {
             let out = a.get("out").ok_or_else(|| anyhow!("render needs --out DIR"))?;
