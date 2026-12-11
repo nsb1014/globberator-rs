@@ -287,7 +287,7 @@ pub fn render(src: crate::render::Source, recipe: &gb_core::Recipe, out: &std::p
 /// One strip per named joint: rest, then its six poses, labelled with the
 /// angle, volume change and folded share, written as `rom_BONE.png`.
 pub fn strips(asset: Asset, js: &[Joint], c: Clip, report: &Value, names: &[String], out: &std::path::Path) -> anyhow::Result<Vec<String>> {
-    use crate::render::{render_one, RenderArgs, Source};
+    use crate::render::{joint_camera, render_at, RenderArgs, Source};
     std::fs::create_dir_all(out)?;
     let index: Vec<(String, usize)> = js.iter().enumerate().map(|(k, j)| (asset.bones[j.bone].name.clone(), k)).collect();
     let src = Source::Asset { asset, clips: vec![c] };
@@ -296,10 +296,11 @@ pub fn strips(asset: Asset, js: &[Joint], c: Clip, report: &Value, names: &[Stri
     let strips: Vec<anyhow::Result<String>> = names.par_iter().map(|b| {
         let k = index.iter().find(|(n, _)| n == b).ok_or_else(|| anyhow::anyhow!("no swept joint {b}"))?.1;
         let row = rows.iter().find(|r| r["bone"] == b.as_str()).ok_or_else(|| anyhow::anyhow!("no report for {b}"))?;
-        let view = format!("joint:{b}");
-        let mut tiles = vec![("rest".to_string(), render_one(&src, &view, Some("rom"), 0.0, &ra)?)];
+        let Source::Asset { asset, .. } = &src else { unreachable!() };
+        let cam = joint_camera(asset, b)?;
+        let mut tiles = vec![("rest".to_string(), render_at(&src, &cam, Some("rom"), 0.0, &ra)?)];
         for (i, p) in POSES.iter().enumerate() {
-            let img = render_one(&src, &view, Some("rom"), pose_time(k, i), &ra)?;
+            let img = render_at(&src, &cam, Some("rom"), pose_time(k, i), &ra)?;
             tiles.push((format!("{p} {:+.0}° vol {:+.0}% fold {:.0}%", row["degrees"][p].as_f64().unwrap_or(0.0), -row["loss"][p].as_f64().unwrap_or(0.0) * 100.0, row["folded"][p].as_f64().unwrap_or(0.0) * 100.0), img));
         }
         let sheet = gb_render::contact_sheet(&tiles, 7, Some(&format!("{b}: bend, side, twist")));
