@@ -54,56 +54,7 @@ pub fn gl_animations(asset: &Asset, clips: &[Clip], meta: &Map<String, Value>) -
 }
 
 pub fn joints(asset: &Asset) -> Vec<gl::Joint> {
-    asset.bones.iter().map(|b| gl::Joint { name: b.name.clone(), parent: b.parent, rest: b.rest, local: None }).collect()
-}
-
-/// LODs, UV atlas, tangents and baked maps for a dense skinned clay mesh.
-pub struct GameMeshes {
-    pub meshes: Vec<gl::MeshData>,
-    pub material: gl::Material,
-    pub summary: Value,
-    pub textures: BTreeMap<String, Vec<u8>>,
-    pub report: Value,
-    pub lods: Vec<lod::Lod>,
-}
-
-/// The game half of the pipeline, shared by recipe builds and `game --glb`:
-/// LODs sharing one atlas, MikkTSpace tangents, and maps baked from `dense`.
-pub fn game_meshes(name: &str, dense: &lod::Dense, colors: &[f32], opts: &BuildOptions) -> Result<GameMeshes> {
-    let tl = std::time::Instant::now();
-    let (mut lods, atlas) = gb_game::build_lods(dense, &opts.triangles, opts.texture as u32)?;
-    let mut split = vec![];
-    for l in &mut lods {
-        let (t, sc) = gb_game::mikk_tangents(&l.positions, &l.normals, &l.uvs, &l.indices);
-        l.tangents = t;
-        split.push(sc);
-    }
-    let t_lod = tl.elapsed().as_millis() as u64;
-    let tb = std::time::Instant::now();
-    let maps = bake::bake_maps(&bake::DenseRef { positions: dense.positions, normals: dense.normals, colors, indices: dense.indices }, &lods[0], opts.texture, opts.ao_rays, 0.85);
-    let t_bake = tb.elapsed().as_millis() as u64;
-    let tex = |kind: &str| format!("{name}_{kind}");
-    let (bc, nm, orm) = (bake::encode_png(maps.size, &maps.color), bake::encode_png(maps.size, &maps.normal), bake::encode_png(maps.size, &maps.orm));
-    let mut textures = BTreeMap::new();
-    textures.insert(format!("{}.png", tex("basecolor")), bc.clone());
-    textures.insert(format!("{}.png", tex("normal")), nm.clone());
-    textures.insert(format!("{}.png", tex("orm")), orm.clone());
-    let summary: Vec<Value> = lods.iter().enumerate().map(|(i, l)| json!({"name": format!("{name}_LOD{i}"), "triangles": l.indices.len() / 3, "vertices": l.positions.len() / 3})).collect();
-    let mut tex_report = json!({"size": maps.size});
-    for (k, v) in maps.stats.as_object().unwrap() { tex_report[k] = v.clone(); }
-    let report = json!({"lods": summary, "atlas": atlas.info, "texture": tex_report, "splitTangents": split, "timings": {"lod": t_lod, "unwrap": atlas.unwrap_ms, "bake": t_bake}});
-    let meshes = lods.iter().enumerate().map(|(i, l)| gl::MeshData {
-        name: format!("{name}_LOD{i}"), positions: l.positions.clone(), normals: l.normals.clone(), uvs: Some(l.uvs.clone()),
-        tangents: Some(l.tangents.clone()), joints: l.skin_index.clone(), weights: l.skin_weight.clone(), indices: l.indices.clone(), colors: None,
-    }).collect();
-    let material = gl::Material::Textured { name: format!("{name} Clay"), base_color: (tex("basecolor"), bc), normal: (tex("normal"), nm), orm: (tex("orm"), orm) };
-    Ok(GameMeshes { meshes, material, summary: json!(summary), textures, report, lods })
-}
-
-/// Sidecar `material` entry for baked maps.
-pub fn textured_material_info(name: &str, texture: usize) -> Value {
-    json!({"baseColor": format!("{name}_basecolor.png"), "normal": format!("{name}_normal.png"), "orm": format!("{name}_orm.png"),
-           "textureSize": texture, "normalConvention": "glTF / OpenGL (+Y green)", "ormChannels": "R occlusion, G roughness, B metalness"})
+    asset.bones.iter().map(|b| gl::Joint { name: b.name.clone(), parent: b.parent, rest: b.rest }).collect()
 }
 
 pub fn build_asset(recipe: &Recipe, opts: &BuildOptions) -> Result<BuildResult> {
@@ -156,16 +107,42 @@ pub fn build_asset(recipe: &Recipe, opts: &BuildOptions) -> Result<BuildResult> 
         (vec![m], gl::Material::Clay { name: "Globberator Clay".into(), roughness: 0.85 },
          json!([{"name": name, "triangles": asset.indices.len() / 3, "vertices": asset.vertex_count()}]))
     } else {
+        let tl = std::time::Instant::now();
+        // Normals of the scaled dense mesh (direction unchanged by uniform scale).
         let dense = lod::Dense { positions: &asset.positions, normals: &asset.normals, indices: &asset.indices, skin_index: &asset.skin_index, skin_weight: &asset.skin_weight };
-        let g = game_meshes(&name, &dense, &asset.colors, opts)?;
-        textures = g.textures;
-        game_report = g.report;
-        lods_out = g.lods;
-        (g.meshes, g.material, g.summary)
+        let (mut lods, atlas) = gb_game::build_lods(&dense, &opts.triangles, opts.texture as u32)?;
+        let mut split = vec![];
+        for l in &mut lods {
+            let (t, sc) = gb_game::mikk_tangents(&l.positions, &l.normals, &l.uvs, &l.indices);
+            l.tangents = t;
+            split.push(sc);
+        }
+        let t_lod = tl.elapsed().as_millis() as u64;
+        let tb = std::time::Instant::now();
+        let maps = bake::bake_maps(&bake::DenseRef { positions: &asset.positions, normals: &asset.normals, colors: &asset.colors, indices: &asset.indices }, &lods[0], opts.texture, opts.ao_rays, 0.85);
+        let t_bake = tb.elapsed().as_millis() as u64;
+        let tex = |kind: &str| format!("{name}_{kind}");
+        let (bc, nm, orm) = (bake::encode_png(maps.size, &maps.color), bake::encode_png(maps.size, &maps.normal), bake::encode_png(maps.size, &maps.orm));
+        textures.insert(format!("{}.png", tex("basecolor")), bc.clone());
+        textures.insert(format!("{}.png", tex("normal")), nm.clone());
+        textures.insert(format!("{}.png", tex("orm")), orm.clone());
+        let summary: Vec<Value> = lods.iter().enumerate().map(|(i, l)| json!({"name": format!("{name}_LOD{i}"), "triangles": l.indices.len() / 3, "vertices": l.positions.len() / 3})).collect();
+        let mut tex_report = json!({"size": maps.size});
+        for (k, v) in maps.stats.as_object().unwrap() { tex_report[k] = v.clone(); }
+        game_report = json!({"lods": summary, "atlas": atlas.info, "texture": tex_report, "splitTangents": split, "timings": {"lod": t_lod, "unwrap": atlas.unwrap_ms, "bake": t_bake}});
+        let meshes = lods.iter().enumerate().map(|(i, l)| gl::MeshData {
+            name: format!("{name}_LOD{i}"), positions: l.positions.clone(), normals: l.normals.clone(), uvs: Some(l.uvs.clone()),
+            tangents: Some(l.tangents.clone()), joints: l.skin_index.clone(), weights: l.skin_weight.clone(), indices: l.indices.clone(), colors: None,
+        }).collect();
+        lods_out = lods;
+        (meshes, gl::Material::Textured { name: format!("{name} Clay"), base_color: (tex("basecolor"), bc), normal: (tex("normal"), nm), orm: (tex("orm"), orm) }, json!(summary))
     };
 
     let bone_names: Vec<String> = asset.bones.iter().map(|b| b.name.clone()).collect();
-    let material_info = if opts.dense { json!({"vertexColors": true}) } else { textured_material_info(&name, opts.texture) };
+    let material_info = if opts.dense { json!({"vertexColors": true}) } else {
+        json!({"baseColor": format!("{name}_basecolor.png"), "normal": format!("{name}_normal.png"), "orm": format!("{name}_orm.png"),
+               "textureSize": opts.texture, "normalConvention": "glTF / OpenGL (+Y green)", "ormChannels": "R occlusion, G roughness, B metalness"})
+    };
     let sidecar = json!({
         "format": "globberator3js.asset", "version": 1, "name": recipe.name(),
         "units": "meters", "up": "+Y", "forward": "+Z",
