@@ -1,5 +1,5 @@
-//! Library parts: the 328 sculpted families of globberator's part library,
-//! exported by tools/export_parts.py as closed primitive meshes at default
+//! Library parts: the 328 sculpted families of the part library, stored as
+//! closed primitive meshes at default
 //! controls plus per-control offsets (library/parts_geometry/ID.json.gz).
 //! A part is evaluated for its controls (piecewise-linear offsets, integer
 //! controls and topology switches choose a variant), scaled by `size`,

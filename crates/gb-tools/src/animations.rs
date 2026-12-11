@@ -1,5 +1,4 @@
-//! The creature motion library (ported from globberator's animation_catalog
-//! and library_motion): 348 studies across 15 body plans in
+//! The creature motion library: 348 studies across 15 body plans in
 //! library/animations/decks. `list` infers which decks fit a rig and marks
 //! each entry ready, reference_only, unavailable or incompatible; `bake`
 //! builds a GLB with the selected entries' native clips and checks it.
@@ -208,7 +207,7 @@ pub fn bake(recipe: &Recipe, entry_ids: &[String], out: &Path) -> Result<Value> 
     let summary = write_build(&selected, &opts, out, Some(&name), true, false)?;
     let report = json!({
         "archetypes": archetypes, "entries": selections.iter().map(|s| json!({"id": s["id"], "clip": s["clip"], "binding": s["binding"], "title": s["title"]})).collect::<Vec<_>>(),
-        "clips": clips, "motion_source": "Rust animator (ported from globberator) and quadruped engine", "build": summary,
+        "clips": clips, "motion_source": "Rust animator and quadruped engine", "build": summary,
     });
     std::fs::write(out.join(format!("{name}.animation-report.json")), crate::jsfmt::pretty(&report) + "\n")?;
     Ok(report)

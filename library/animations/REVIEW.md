@@ -1,7 +1,6 @@
 # Animation library review
 
-The [PR review](https://github.com/nsb1014/globberator/pull/26#issuecomment-7245665370) records the
-independent review of the original deck. The follow-up visual pass checked the
+The original deck passed an independent review when it was authored. The follow-up visual pass checked the
 five regenerated motion sheets.
 
 | Sheets | Follow-up observations |
@@ -14,15 +13,5 @@ An independent second visual pass on the revised sheets is pending.
 
 ## Automated verification
 
-- The Blender 4.3.2 fast suite checked grouped selection errors, the unavailable
-  gallop capability, the bake gate and selected-only GLB export.
-- A separate completed-Blender-file check confirmed the CLI rejects missing
-  review records and accepts the matching recipe review.
-- The renderer's `--check` was exercised on a clean catalog and on a temporary
-  catalog with a missing and an orphaned sheet. It returned a failure for the
-  latter and left the files untouched.
-
-```text
-$ blender -b -t 4 --python-exit-code 1 -P pf.py -- test --fast
-tests: 1359 passed, 0 failed (123s)
-```
+`cargo test --release -p gb-tools --test library_lock` checks every file in
+the library, sheets and decks included, against `library/LOCK.json`.

@@ -1,4 +1,4 @@
-//! Procedural animator ported from globberator's animator.py (Spore-style:
+//! Procedural animator (Spore-style:
 //! legs plan world-space footprints and swing between them, the torso rides
 //! at a planned clearance, legless bodies slither, swimmers and fliers use
 //! their own profiles, parts animate by capability, actions are written
