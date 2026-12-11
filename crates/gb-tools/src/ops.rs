@@ -72,7 +72,62 @@ pub fn search_parts(term: &str, category: Option<&str>, host: Option<&str>, limi
     Ok(json!({"term": term, "count": count, "results": hits.into_iter().take(limit).map(|h| h.2).collect::<Vec<_>>()}))
 }
 
+/// Cards for the built-in generators, which are not in the part library.
+fn generator_card(id: &str) -> Option<Value> {
+    let placement = json!({
+        "on": "a host part uid (offset direction is the normal), else the spine",
+        "mount": "on the spine: {bind: [station, station, t], theta, depth}",
+        "onLimb, at, theta": "on a limb: at 0..1 along the chain, theta around it",
+        "mirror": "true makes a pair from a spine-mounted part (parts on a host part mirror by default)",
+    });
+    let rotation = "pitch, yaw, roll in degrees, applied roll first, then pitch, then yaw. Positive pitch tips the forward (+z) end up; positive yaw turns forward toward outward (+x); positive roll tips the top (+y) inward.";
+    Some(match id {
+        "prims" => json!({
+            "id": "prims", "generator": "built-in",
+            "summary": "A part built from shapes listed in the recipe, with an optional bone chain: any feature the library lacks (horns, crests, upright ears, antennae, fins, spikes).",
+            "frame": "Part frame at the mount: x outward (for the left instance; mirrored for the right), y up, z forward. All coordinates are creature units in this frame.",
+            "placement": placement,
+            "params": {
+                "offset": "[x, y, z]: moves the part frame from the mount",
+                "pitch, yaw, roll": rotation,
+                "blend": "smooth-union radius with the host (default 0.03); larger merges more",
+                "tone": "albedo 0..1 (0.55 is default clay; low is dark)",
+                "tag": "label for the shapes (default the uid)",
+                "chain": "[[x, y, z], ...] joints, two or more: bones uid, uid_1, ..., uid_end, parented to the host bone. Shapes without `bone` are weighted smoothly along it",
+                "shapes": "the shape list (below); at least one",
+                "dynamics": "spring chain on the bones: freq, damping, inertia, drag, stiffen, maxDeg, gravity",
+                "contacts": "{name: [x, y, z]}: ground contact points",
+                "cap": "motion capability: look, flop, flap, sway, paddle",
+                "size": "uniform scale (or `span` on the part: greatest span as a multiple of the host's thickness)",
+            },
+            "shapes": {
+                "ellipsoid": "center [x,y,z], radii [rx,ry,rz], optional pitch/yaw/roll (same convention)",
+                "cone": "a [x,y,z], b [x,y,z], r [r_a, r_b]: a rounded cone from a to b",
+                "loft": "rings [[x, y, z, width, thickness], ...] (two or more), width along `across` (default [1,0,0])",
+                "every shape": "optional blend, tone, subtract (true cuts it away), bone (index into chain: binds rigidly to that bone)",
+            },
+            "errors": "Unknown keys and malformed vectors are errors, never ignored.",
+            "check": "render RECIPE --views part:UID frames the part; diagnostics.partFits reports its size and seat; restFusion flags it if it lies on its host beyond its root.",
+            "source": "crates/gb-parts/src/prims.rs",
+        }),
+        "blob" => json!({"id": "blob", "generator": "built-in", "summary": "One ellipsoid at a mount or on a host part (blockout volume).",
+            "frame": "x outward, y up, z forward at the mount", "placement": placement,
+            "params": {"offset": "[x,y,z]", "radii": "[rx, ry, rz]", "pitch, yaw": rotation, "blend": "default 0.04", "tone": "albedo 0..1", "tag": "label", "bone": "bone to bind to (default the host)"},
+            "source": "crates/gb-parts/src/blob.rs"}),
+        "profile_head" => json!({"id": "profile_head", "generator": "built-in", "summary": "A head traced from side-view contours and a breadth function, with eyes and nose inset.",
+            "params": {"trace": "contours in trace units (image x rearward, y downward); trace.scale pixels make one creature unit; trace.origin lands on the mount",
+                "sections, roundness, crease, bumps": "breadth along the profile", "features": "eyes and nose", "size": "uniform scale", "pitch": "degrees", "blend": "default 0.03"},
+            "placement": placement, "source": "crates/gb-parts/src/head.rs"}),
+        "drop_ear" => json!({"id": "drop_ear", "generator": "built-in", "summary": "A pendant ear: a thin folded flap hung from a pivot on a profile_head.",
+            "params": {"levels": "[y, frontX, rearX, distanceFromMidline, thickness] in the host head's trace space", "extraLevels": "more y levels", "pivot": "root bone position", "rest": "rest pose",
+                "clearance": "gap kept from the head (default 0.006; false to skip)", "foldScale, trailingCurl, billowScale": "fold shape multipliers", "tone": "albedo"},
+            "placement": {"on": "the profile_head uid"}, "source": "crates/gb-parts/src/ear.rs"}),
+        _ => return None,
+    })
+}
+
 pub fn describe_part(id: &str) -> Result<Value> {
+    if let Some(card) = generator_card(id) { return Ok(card); }
     let specs = load_specs()?;
     let Some(s) = specs.iter().find(|x| j::s(x, "id") == Some(id)) else {
         let near: Vec<String> = search_parts(id, None, None, 5)?["results"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap().to_string()).collect();

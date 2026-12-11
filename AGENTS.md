@@ -4,6 +4,17 @@ Turn a brief and a reference into an animated, game-ready neutral-clay asset.
 You work alone until the final gate: the person sees only the finished MP4,
 contact sheet and GLB, and approves or sends it back.
 
+## Quality comes first
+
+The goal is an asset a game team would use: it matches the reference from the
+game's camera, deforms cleanly when it moves, and moves like the animal. Every
+tool and rule here serves that. Passing the gates is the floor, not the goal:
+gates say the file works, flags and diagnostics say where to look, and the
+renders decide. Judge your own work as harshly as a reviewer would. Name what
+is wrong in each view and frame ("reads as a chop" or "acceptable" names
+nothing), fix the worst first, and state plainly what you leave. When a tool or
+rule stands in the way of quality, say so instead of working around it.
+
 `globberator` is the binary from this repository (`cargo build --release`,
 then `target/release/globberator`). Every command prints JSON. `globberator mcp`
 serves the same commands as MCP tools over stdio; renders also return their
@@ -133,8 +144,8 @@ call something finished because the numbers are quiet.
   and lofts in a part frame (x outward, y up, z forward; mirrored for the right
   side), with optional `subtract`, a bone `chain` (bones `uid`, `uid_1`, ...,
   `uid_end`, weighted smoothly along the chain), ground `contacts` and
-  secondary `dynamics`. `describe --part prims` and the doc comment in
-  `crates/gb-parts/src/prims.rs` give the format. Unknown keys and malformed
+  secondary `dynamics`. `describe --part prims` gives the format, its frame
+  and which way each rotation turns (also `blob`, `profile_head`, `drop_ear`). Unknown keys and malformed
   vectors are errors, never silently ignored. Parts mounted `on` a host part
   mirror by default; a spine-mounted part (eyes, antennae) needs
   `"mirror": true` for a pair.
