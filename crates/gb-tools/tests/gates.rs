@@ -61,4 +61,9 @@ fn range_of_motion_runs_on_every_build() {
     assert!(elbow["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_INFO_FOLD, "{elbow}");
     let flags = gb_tools::gates::rom_flags(rom);
     assert!(flags.iter().any(|f| f["bone"] == "fore_upper_L" && f["severity"] == "warning"), "{flags:?}");
+    // Side-bending a hind leg under the body runs it into the other hind leg:
+    // a collision with a neighbour, told apart from the joint's own crease.
+    let hip = row("hind_upper_R");
+    assert!(hip["contacts"].as_array().unwrap().iter().any(|c| c["kind"] == "collision" && c["into"] == "hind_upper_L"), "{hip}");
+    assert!(flags.iter().any(|f| f["bone"] == "hind_upper_R" && f["kind"] == "collision"), "{flags:?}");
 }

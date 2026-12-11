@@ -240,7 +240,7 @@ pub const ROM_WARN_FOLD: f64 = 0.08;
 /// Flags from `rom::sweep`: joints whose skin loses or gains volume, or folds,
 /// when the joint alone is bent, side-bent or twisted through its range.
 pub fn rom_flags(rom: &Value) -> Vec<Value> {
-    rom["joints"].as_array().into_iter().flatten().filter_map(|j| {
+    let mut flags: Vec<Value> = rom["joints"].as_array().into_iter().flatten().filter_map(|j| {
         let vol = j["worst"]["loss"].as_f64().unwrap_or(0.0);
         let fold = j["worstFold"]["share"].as_f64().unwrap_or(0.0);
         let warn = vol.abs() >= ROM_WARN_VOLUME || fold >= ROM_WARN_FOLD;
@@ -260,7 +260,23 @@ pub fn rom_flags(rom: &Value) -> Vec<Value> {
         if fold >= ROM_INFO_FOLD { what.push(format!("folds {:.0}% of its blended surface at {}", fold * 100.0, j["worstFold"]["pose"].as_str().unwrap_or(""))); }
         Some(json!({"severity": if warn { "warning" } else { "info" }, "source": "rom", "bone": bone, "parent": j["parent"],
             "volume": -vol, "folded": fold, "cause": cause, "look": format!("rom: {bone} {}{} (globberator rom RECIPE --joints {bone})", what.join("; "), cause.map(|c| format!(" — {c}")).unwrap_or_default())}))
-    }).collect()
+    }).collect();
+    // A range that runs a part into a neighbour: a warning when the animator
+    // drives the joint that far (its own limits) and it goes deep.
+    for j in rom["joints"].as_array().into_iter().flatten() {
+        let Some(c) = j["contacts"].as_array().and_then(|c| c.iter().find(|c| c["kind"] == "collision")) else { continue };
+        let bone = j["bone"].as_str().unwrap_or("");
+        let deep = c["depthOfHeight"].as_f64().unwrap_or(0.0) >= CLIP_WARN_DEPTH;
+        let limited = j["range"] == "limits";
+        let into = c["into"].as_str().unwrap_or("");
+        let pose = c["pose"].as_str().unwrap_or("");
+        flags.push(json!({"severity": if deep && limited { "warning" } else { "info" }, "source": "rom", "kind": "collision", "bone": bone, "parent": j["parent"],
+            "into": into, "pose": pose, "depthOfHeight": c["depthOfHeight"],
+            "cause": if limited { "the joint's own limits run it into a part it does not touch at rest: narrow the limits for the anatomy, or move or reshape the parts" }
+                else { "the default sweep runs it into a part it does not touch at rest: if the animal moves this far, move or reshape the parts; if not, set the joint's limits (bendLimits)" },
+            "look": format!("rom: {bone} at {pose} passes into {into}, {:.1}% of the height deep (globberator rom RECIPE --joints {bone})", c["depthOfHeight"].as_f64().unwrap_or(0.0) * 100.0)}));
+    }
+    flags
 }
 
 /// Flags from `diag::clipping`: every collision or ground event (3+ vertices

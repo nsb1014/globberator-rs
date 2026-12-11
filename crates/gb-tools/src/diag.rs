@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 fn r(v: f64) -> f64 { round_dp(v, 4) }
 
 /// Bone with the largest weight on each vertex.
-fn dominant_bone(asset: &Asset) -> Vec<usize> {
+pub(crate) fn dominant_bone(asset: &Asset) -> Vec<usize> {
     (0..asset.vertex_count()).map(|v| {
         let mut best = (0usize, -1f32);
         for k in 0..4 { let w = asset.skin_weight[4 * v + k]; if w > best.1 { best = (asset.skin_index[4 * v + k] as usize, w); } }
@@ -20,7 +20,7 @@ fn dominant_bone(asset: &Asset) -> Vec<usize> {
     }).collect()
 }
 
-fn edges(indices: &[u32]) -> Vec<(u32, u32)> {
+pub(crate) fn edges(indices: &[u32]) -> Vec<(u32, u32)> {
     let mut e: Vec<(u32, u32)> = indices.chunks_exact(3).flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])]).map(|(a, b)| (a.min(b), a.max(b))).collect();
     e.sort_unstable();
     e.dedup();
@@ -35,7 +35,7 @@ fn dist(p: &[f32], a: u32, b: u32) -> f64 {
 
 /// Vertices inside the surface: a ray along the vertex normal whose nearest
 /// hit is a back face (leaving a volume) starts inside that volume.
-fn inside_set(bvh: &Bvh, positions: &[f32], normals: &[f32], height: f64) -> Vec<bool> {
+pub(crate) fn inside_set(bvh: &Bvh, positions: &[f32], normals: &[f32], height: f64) -> Vec<bool> {
     let eps = height * 1e-4;
     (0..positions.len() / 3).into_par_iter().map(|v| {
         let p = vtx(positions, v);
@@ -277,10 +277,10 @@ pub fn motion_fit(asset: &gb_rig::Asset, recipe: &gb_core::Recipe, clips: &[Clip
 }
 
 /// The bone hierarchy at rest: ancestor chains, heads and tails.
-struct Skeleton { chains: Vec<Vec<usize>>, heads: Vec<V3>, tails: Vec<V3> }
+pub(crate) struct Skeleton { chains: Vec<Vec<usize>>, heads: Vec<V3>, tails: Vec<V3> }
 
 impl Skeleton {
-    fn new(asset: &Asset) -> Self {
+    pub(crate) fn new(asset: &Asset) -> Self {
         let nb = asset.bones.len();
         let chains: Vec<Vec<usize>> = (0..nb).map(|mut b| { let mut c = vec![b]; while let Some(p) = asset.bones[b].parent { c.push(p); b = p; } c }).collect();
         let heads: Vec<V3> = asset.bones.iter().map(|b| b.rest).collect();
@@ -292,7 +292,7 @@ impl Skeleton {
         Skeleton { chains, heads, tails }
     }
     /// Links between two bones through their common ancestor.
-    fn dist(&self, a: usize, b: usize) -> usize {
+    pub(crate) fn dist(&self, a: usize, b: usize) -> usize {
         for (i, x) in self.chains[a].iter().enumerate() { if let Some(j) = self.chains[b].iter().position(|y| y == x) { return i + j; } }
         usize::MAX
     }
@@ -407,7 +407,7 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
 /// all back faces (one ray slipping through a crack between triangles cannot
 /// flag it). Depth is the nearest exit over six directions, counting a direction
 /// only when its nearest hit is a back face; the bone owns that face.
-fn confirmed_depth(bvh: &Bvh, positions: &[f32], normals: &[f32], owner: &[usize], v: usize, height: f64) -> Option<(f64, usize)> {
+pub(crate) fn confirmed_depth(bvh: &Bvh, positions: &[f32], normals: &[f32], owner: &[usize], v: usize, height: f64) -> Option<(f64, usize)> {
     let p = vtx(positions, v);
     let n = norm(vtx(normals, v));
     let t1 = norm(if n[0].abs() < 0.9 { cross(n, [1.0, 0.0, 0.0]) } else { cross(n, [0.0, 1.0, 0.0]) });

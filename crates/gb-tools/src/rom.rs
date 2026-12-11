@@ -45,6 +45,10 @@ pub struct Joint {
     pub part: f64,
     /// Per vertex: the weight of the bones this joint moves.
     pub moved: Vec<f32>,
+    /// Per bone: whether this joint moves it.
+    pub bones: Vec<bool>,
+    /// Whether the clay the joint moves is the smaller side.
+    pub moves_less: bool,
 }
 
 /// Whether `p` is inside the closed surface: the nearest hit along each of
@@ -182,10 +186,9 @@ pub fn joints(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) ->
             None => (sym(CHAIN_DEG, bend), "chain"),
         };
         let mut moved = vec![false; nb];
-        for (i, bone) in asset.bones.iter().enumerate() {
+        for i in 0..nb {
             let mut c = Some(i);
             while let Some(k) = c { if k == b { moved[i] = true; break; } c = asset.bones[k].parent; }
-            let _ = bone;
         }
         let wv: Vec<f32> = (0..asset.vertex_count()).map(|v| (0..4).filter(|&k| moved[asset.skin_index[4 * v + k] as usize]).map(|k| asset.skin_weight[4 * v + k]).sum()).collect();
         let blend: f64 = inner.verts.iter().map(|&v| { let w = wv[v] as f64; 4.0 * w * (1.0 - w) }).sum::<f64>() * inner.cell;
@@ -201,7 +204,8 @@ pub fn joints(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) ->
         let moving = inner.verts.iter().filter(|&&v| wv[v] >= 0.5).count() as f64 * inner.cell;
         let part = moving.min(inner.verts.len() as f64 * inner.cell - moving);
         if part <= inner.cell || wv.iter().all(|&w| w <= 0.0 || w >= 1.0) { return None; }
-        Some(Joint { bone: b, parent: p, poses, range, blend, pivot_offset, zone_radius, part, moved: wv })
+        let moves_less = 2.0 * moving <= inner.verts.len() as f64 * inner.cell;
+        Some(Joint { bone: b, parent: p, poses, range, blend, pivot_offset, zone_radius, part, moved: wv, bones: moved, moves_less })
     }).collect()
 }
 
@@ -246,6 +250,65 @@ fn folded(asset: &Asset, j: &Joint, pose: usize, posed: &[f32]) -> f64 {
     if sum > 0.0 { bad / sum } else { 0.0 }
 }
 
+/// What the posed skin runs into, beyond the joint itself. Vertices on the
+/// smaller side of the joint that move inside the surface are sorted by the
+/// bone owning the surface they entered:
+/// - `fold`: the other side of this joint near the joint (within 8% of the
+///   height, at most three bones apart): the crease of the bend.
+/// - `fused`: a bone they share skin with at rest (the rest pose fuses them).
+/// - `collision`: a part they did not touch at rest (an ear swung into a horn,
+///   a leg into the chest): the range reaches a neighbour. This is not skin
+///   collapse; the volume measure counts overlapping parts in full.
+/// Groups of 3+ vertices with a median depth of at least `res`, deepest first.
+struct Contacts { owner: Vec<usize>, rest_inside: Vec<bool>, joined: std::collections::HashSet<(usize, usize)>, sk: crate::diag::Skeleton, height: f64, res: f64 }
+
+impl Contacts {
+    fn new(asset: &Asset) -> Self {
+        let owner = crate::diag::dominant_bone(asset);
+        let (lo, hi) = gb_rig::asset::bounds_of(&asset.positions);
+        let height = (hi[1] - lo[1]).max(1e-9);
+        let rest_inside = crate::diag::inside_set(&Bvh::new(&asset.positions, &asset.indices), &asset.positions, &asset.normals, height);
+        let mut joined = std::collections::HashSet::new();
+        let mut el = vec![];
+        for (a, b) in crate::diag::edges(&asset.indices) {
+            let (x, y) = (owner[a as usize], owner[b as usize]);
+            if x != y { joined.insert((x.min(y), x.max(y))); }
+            el.push(len(sub(vtx(&asset.positions, a as usize), vtx(&asset.positions, b as usize))));
+        }
+        // The mesh resolution: the median edge, about a clay voxel.
+        el.sort_by(f64::total_cmp);
+        let res = el.get(el.len() / 2).copied().unwrap_or(0.0);
+        Contacts { owner, rest_inside, joined, sk: crate::diag::Skeleton::new(asset), height, res }
+    }
+
+    fn find(&self, asset: &Asset, j: &Joint, pos: &[f32], nrm: &[f32]) -> Vec<(&'static str, usize, usize, f64)> {
+        let bvh = Bvh::new(pos, &asset.indices);
+        let head = asset.bones[j.bone].rest;
+        let reach = 0.08 * self.height;
+        let side = |v: usize| (j.moved[v] >= 0.5) == j.moves_less;
+        let hits: Vec<(usize, f64, usize)> = (0..pos.len() / 3).into_par_iter()
+            .filter(|&v| side(v) && !self.rest_inside[v])
+            .filter_map(|v| crate::diag::confirmed_depth(&bvh, pos, nrm, &self.owner, v, self.height).map(|(d, b)| (v, d, b)))
+            .collect();
+        let mut groups: std::collections::BTreeMap<(&'static str, usize), Vec<f64>> = Default::default();
+        for (v, d, b) in hits {
+            let a = self.owner[v];
+            let near = len(sub(vtx(&asset.positions, v), head)) <= reach && self.sk.dist(a, b) <= 3;
+            // The vertex is on the smaller side: moved if the joint moves less.
+            let kind = if j.bones[b] == j.moves_less || near { "fold" }
+                else if self.joined.contains(&(a.min(b), a.max(b))) { "fused" } else { "collision" };
+            groups.entry((kind, b)).or_default().push(d);
+        }
+        groups.into_iter().filter_map(|((k, b), mut ds)| {
+            ds.sort_by(f64::total_cmp);
+            let m = ds[ds.len() / 2];
+            (ds.len() >= 3 && m >= self.res).then_some((k, b, ds.len(), m))
+        }).collect()
+    }
+}
+
+fn vtx(p: &[f32], v: usize) -> V3 { [p[3 * v] as f64, p[3 * v + 1] as f64, p[3 * v + 2] as f64] }
+
 /// Volume kept around each joint in each pose. `loss` is the share of the rest
 /// volume lost (negative: the skin bulges). Sorted by the worst pose.
 pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> (Vec<Joint>, Clip, Value) {
@@ -253,15 +316,21 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
     let c = clip(asset, &js);
     let rest = mesh_volume(&asset.positions, &asset.indices);
     let open = open_edges(&asset.indices);
+    let contacts = Contacts::new(asset);
     let rows: Vec<(f64, Value)> = js.par_iter().enumerate().map(|(k, j)| {
         let mut losses = serde_json::Map::new();
         let mut worst = (0.0f64, "");
         let mut folds = serde_json::Map::new();
         let mut fold_worst = (0.0f64, "rest");
+        let mut met: Vec<Value> = vec![];
         for (i, pose) in POSES.iter().enumerate() {
             let (wm, wp) = pose_at(asset, Some(&c), pose_time(k, i));
-            let (pos, _) = skin_vertices(asset, &wm, &wp);
-            let _ = &wp;
+            let (pos, nrm) = skin_vertices(asset, &wm, &wp);
+            for (kind, b, n, d) in contacts.find(asset, j, &pos, &nrm) {
+                if kind == "fold" { continue; }
+                met.push(json!({"pose": pose, "time": pose_time(k, i), "kind": kind, "into": asset.bones[b].name, "vertices": n,
+                    "depth": round_dp(d, 4), "depthOfHeight": round_dp(d / contacts.height, 4)}));
+            }
             let loss = (rest - mesh_volume(&pos, &asset.indices)) / j.part;
             losses.insert(pose.to_string(), json!(round_dp(loss, 3)));
             let f = folded(asset, j, i, &pos);
@@ -269,14 +338,16 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
             if f > fold_worst.0 { fold_worst = (f, pose); }
             if loss.abs() > worst.0.abs() || worst.1.is_empty() { worst = (loss, pose); }
         }
-        (worst.0, json!({"bone": asset.bones[j.bone].name, "parent": asset.bones[j.parent].name,
+        met.sort_by(|x, y| y["depth"].as_f64().unwrap().total_cmp(&x["depth"].as_f64().unwrap()));
+        met.truncate(6);
+        (worst.0, json!({"contacts": met, "bone": asset.bones[j.bone].name, "parent": asset.bones[j.parent].name,
             "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "partVolume": round_dp(j.part / rest, 4), "pivotOffset": round_dp(len(j.pivot_offset) / j.zone_radius.max(1e-12), 3), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
             "worst": {"pose": worst.1, "loss": round_dp(worst.0, 3), "time": pose_time(k, POSES.iter().position(|p| *p == worst.1).unwrap_or(0))}}))
     }).collect();
     let mut rows = rows;
     rows.sort_by(|a, b| b.0.abs().total_cmp(&a.0.abs()));
     let report = json!({"openEdges": open, "joints": rows.into_iter().map(|r| r.1).collect::<Vec<_>>(),
-        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the part the joint moves (partVolume, the smaller side of the joint, as a share of the whole; blendVolume is the clay its weights blend): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. pivotOffset is the distance from the joint to the pivot that would keep its volume to first order, in radii of its blend zone (large: no pivot can; the skin it bends is lopsided). folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
+        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the part the joint moves (partVolume, the smaller side of the joint, as a share of the whole; blendVolume is the clay its weights blend): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. pivotOffset is the distance from the joint to the pivot that would keep its volume to first order, in radii of its blend zone (large: no pivot can; the skin it bends is lopsided). folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. contacts lists what the moved skin runs into away from the joint's own crease: collision, a part it did not touch at rest (its range reaches a neighbour; not skin collapse, and not counted in loss), or fused, a part it shares skin with at rest. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
     (js, c, report)
 }
 

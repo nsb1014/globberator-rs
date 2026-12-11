@@ -116,8 +116,16 @@ seam, or a joint pose). Render it; fix what shows; state what you leave in the h
   off centre; above 1 no pivot can help, because the skin the joint bends is
   lopsided, a limb buried in or lying along the body (re-pose or reshape).
   A twist that pinches to a waist is the candy-wrapper of linear blend
-  skinning. Fix the shape, the mount or the joint's limits for the anatomy,
-  not the threshold.
+  skinning. Each joint also lists `contacts`: what the moved skin runs into
+  away from its own crease, `collision` (a part it did not touch at rest:
+  a thigh swung into a hanging hand, an ear into a horn) or `fused` (a part
+  it shares skin with at rest). A collision is not skin collapse and is not
+  counted in the volume; it says the range reaches a neighbour, and is
+  flagged with the pose and the part it enters (a warning only when the
+  joint's own limits drive it 5% of body height deep). If the animal moves
+  that far, move or reshape the parts; if not, set the joint's limits. Fix
+  the shape, the mount or the joint's limits for the anatomy, not the
+  threshold.
 
 ## Diagnostics: no thresholds
 

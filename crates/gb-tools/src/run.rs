@@ -97,7 +97,9 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
             let fusion = crate::diag::rest_fusion(asset, &apps);
             let (js, clip, report) = crate::rom::sweep(asset, &recipe, &apps);
             let flags = crate::gates::rom_flags(&report);
-            let names: Vec<String> = flags.iter().filter_map(|f| f["bone"].as_str().map(String::from)).collect();
+            let mut names: Vec<String> = flags.iter().filter_map(|f| f["bone"].as_str().map(String::from)).collect();
+            names.sort();
+            names.dedup();
             let rest = json!(crate::gates::rest_flags(&fusion));
             let strips = crate::rom::strips(owned, &js, clip, &report, &names, &rdir.join("rom"))?;
             (p, c, rest, json!(flags), json!(strips))
