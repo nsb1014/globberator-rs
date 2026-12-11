@@ -114,8 +114,7 @@ call something finished because the numbers are quiet.
 
 ## Motion
 
-Clips come from the procedural animator ported from globberator's Blender
-`animator.py` (`crates/gb-motion/src/anim/`). It works from the rig, for any
+Clips come from the procedural animator (`crates/gb-motion/src/anim/`). It works from the rig, for any
 body plan: legs (any limb whose role contains "leg", any count, sprawling or
 upright) plan footprints and swing between them; arms counter-swing; legless
 bodies slither (`motion.locomotion: "crawl"`); swimmers (`"axial_lateral"`,
@@ -134,16 +133,11 @@ takeoff, coil ...) are offered only when the anatomy supports them.
 - Limb `stance` (plantigrade, digitigrade, unguligrade, point) sets the foot
   roll; tips set it by default. `bendLimits` per inner joint, or a library
   `family`, limit joints.
-- `tools/anim_parity.py PY_GLOBBERATOR RECIPE CLIP...` checks the port against
-  the original Python animator (needs `pip install mathutils`, no Blender).
-  Deliberate differences: the deceleration floor scales with leg length, loops
-  bake at 64 keys a cycle, foot contacts come from the built foot mesh, and the
-  root is the ground origin.
 
 ## Motion library
 
 `library/animations` holds 348 studies across 15 body plans (decks, eight-frame
-pose sheets, manifest), ported from globberator with its selection logic.
+pose sheets, manifest), with its selection logic.
 
 - `animations list RECIPE [--type BODY_PLAN]` infers the body plans that fit
   the rig and marks each study `ready` (a clip binds to it and the rig can
@@ -158,9 +152,9 @@ pose sheets, manifest), ported from globberator with its selection logic.
 
 ## Library parts
 
-`library/parts_geometry` holds the 328 sculpted part families of globberator's
-library (ears, eyes, jaws, horns, hands, feet, hooves, fins, shells ...),
-exported from the Python builders by `tools/export_parts.py`. Name one by id
+`library/parts_geometry` holds the 328 sculpted part families of the part
+library (ears, eyes, jaws, horns, hands, feet, hooves, fins, shells ...) as
+committed meshes. Name one by id
 in a recipe part or limb tip; `search` and `describe --part ID` find them.
 They animate by capability (eyes blink, jaws open for `bite` and `peck`,
 hinged pieces move by role).

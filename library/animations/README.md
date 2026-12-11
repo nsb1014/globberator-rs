@@ -20,28 +20,14 @@ coasting, and tight turns.
 
 ## Use a finished creature
 
-Build a reviewed creature with both its Blender rig and its exported recipe.
-The .blend is named after the recipe's creature name (CREATURE below).
-
 ```sh
-python3 pf.py review out/asset/recipe.json --out out/asset/review
-# Inspect the renders, then record the result.
-python3 pf.py review out/asset/recipe.json --out out/asset/review --accept "Reviewed silhouette and articulation"
-python3 pf.py build out/asset/recipe.json --review out/asset/review/review.json --out out/asset/export --formats blend
-python3 pf.py animations list out/asset/export/CREATURE.blend
-python3 pf.py animations bake out/asset/export/CREATURE.blend \
-  --review out/asset/review/review.json --entry hoofed_quadruped.walk --out out/asset/motion
+globberator animations list RECIPE.json [--type BODY_PLAN]
+globberator animations bake RECIPE.json --entry hoofed_quadruped.walk [--entry ID...] --out out/motion
 ```
 
-With the Blender CLI, substitute `blender -b --python-exit-code 1 -P pf.py --`
-for `python3 pf.py`. You can also pass a recipe JSON directly to `list` or
-`bake`. Both bake inputs require an accepted review for the same recipe. Pass
-`--review PATH` or place `review.json` beside the input. For a Blender rig, the
-review is matched against the recipe embedded in its armature.
-
 The listing shows inferred body plans, entry IDs, and selection status. Use
-`--type TYPE` to inspect an individual deck. Run `animations list --help` for
-the supported types. `ready` means the runtime and anatomy support the binding.
+`--type BODY_PLAN` to inspect an individual deck. `ready` means the animator
+and anatomy support the binding.
 `reference_only` marks a pose guide, `unavailable` identifies a pending runtime
 implementation, and `incompatible` identifies a rig requirement.
 
@@ -54,42 +40,26 @@ apply to that motion, such as a stance-foot check for flight.
 
 ## Add a native binding
 
-1. Implement the action in [animator.py](../globberator/animator.py). Return its
-   clip name from `available_clips(rig)` for supported rigs and add any new
-   implementation-level requirement to `MOTION_CAPABILITIES`. Test it on the
-   intended anatomy and preview for contact drift and deformation.
-2. Set the entry's `native_clip` in the appropriate file under `decks/` and
-   regenerate the catalog with the command below. Test that a compatible rig
-   lists it as `ready` and the selected-only GLB carries the clip.
-3. Run `python3 tools/render_animation_library.py --check` and
-   `blender -b -t 4 --python-exit-code 1 -P pf.py -- test --fast`.
-   Add any new capability case to `test_library_motion` in
-   [tests/suite.py](../tests/suite.py).
+1. Implement the action in the animator (`crates/gb-motion/src/anim/`) and
+   return its clip name from `available_clips` for supported rigs. Test it on
+   the intended anatomy and render strips to check contact drift and
+   deformation.
+2. Set the entry's `native_clip` in the appropriate file under `decks/`, then
+   regenerate the library lock (see the [library README](../README.md)).
+   Check that a compatible rig lists the entry as `ready` and that
+   `animations bake` carries the clip in the GLB.
 
 The runtime sets the exported clip timing. The schematic retains its own
 duration, stylization, and pose labels.
 
-## Original studies and regeneration
+## Original studies
 
 Deck JSON files define the entries, durations, and authored phase overrides.
-[animation_studies.py](../globberator/animation_studies.py) defines the standard
-phase labels and pose geometry. Every entry is an
-original authored study. Its poses are generated from parametric body plans and
-general motion principles such as footfall order, stroke phase, and body waves.
-The library contains original drawings. Keep third-party media and source references out of the decks. The catalog loader rejects a deck
-entry that carries a `source` field. Describe a motion in your own words in its
-`notes` and express it through the pose generator instead.
+Every entry is an original authored study. Its poses are generated from
+parametric body plans and general motion principles such as footfall order,
+stroke phase, and body waves. The library contains original drawings. Keep
+third-party media and source references out of the decks, and describe a motion
+in your own words in its `notes`.
 
-Regenerate the catalog and all PNGs from the checkout root with Pillow installed.
-
-```sh
-python3 tools/render_animation_library.py
-python3 tools/render_animation_library.py --check
-```
-
-The catalog runs locally in a browser. The renderer validates frame bounds and
-variation, and the saved PNGs before writing the index and manifest.
-
-The check regenerates into a temporary directory and compares the index, manifest,
-and sheet bytes. Use the same Pillow and DejaVu Sans font versions when checking
-reproducibility. See the [review record](REVIEW.md).
+The sheets, catalog and manifest are committed data; this repository has no
+renderer that regenerates them. See the [review record](REVIEW.md).
