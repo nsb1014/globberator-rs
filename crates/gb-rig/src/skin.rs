@@ -1,7 +1,7 @@
 //! Skin clay vertices by the primitives that lie closest: influence falls off
 //! exponentially with distance beyond the nearest primitive.
 use crate::{CLAY_TONE, MAX_INFLUENCES};
-use gb_clay::{Owner, Prim};
+use gb_clay::{Join, Owner, Prim};
 use anyhow::{anyhow, Result};
 use rayon::prelude::*;
 use std::collections::HashMap;
@@ -27,18 +27,29 @@ fn accumulate(acc: &mut Vec<(String, f64)>, name: &str, w: f64) {
     if let Some(e) = acc.iter_mut().find(|(n, _)| n == name) { e.1 += w } else { acc.push((name.to_string(), w)) }
 }
 
-pub fn skin_clay(positions: &[f32], prims: &[Prim], bone_index: &HashMap<String, usize>, falloff: f64, tone_falloff: f64) -> Result<Skin> {
+/// Weights cross between clay groups (the body and each appendage, see
+/// `gb_clay::Join`) at the normal falloff only near the appendage's root.
+/// Past it, a primitive of another group than the nearest one falls off over
+/// `seam` instead (about a voxel): where two surfaces meet in a crease the
+/// weights still blend across the crease, but a leg lying a few voxels from
+/// the chest no longer pulls the chest with it, nor one leg the other.
+pub fn skin_clay(positions: &[f32], prims: &[Prim], joins: &[Join], bone_index: &HashMap<String, usize>, falloff: f64, seam: f64, tone_falloff: f64) -> Result<Skin> {
     let n = positions.len() / 3;
     let reach = 8.0 * falloff;
     let per: Vec<Result<([u16; 4], [f32; 4], f64)>> = (0..n).into_par_iter().map(|v| {
         let p = [positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64];
         let mut d = vec![f64::INFINITY; prims.len()];
         let mut dmin = f64::INFINITY;
+        let mut group = 0;
         for (i, q) in prims.iter().enumerate() {
             if !q.bounds.contains(p, reach) { continue; }
             d[i] = q.sdf(p);
-            if d[i] < dmin { dmin = d[i]; }
+            if d[i] < dmin { dmin = d[i]; if !q.subtract { group = q.group; } }
         }
+        let share = |g: u32| -> f64 {
+            if g == 0 { return 1.0; }
+            joins.iter().find(|j| j.group == g).map_or(1.0, |j| j.share(p, j.k.max(4.0 * falloff)))
+        };
         let mut acc: Vec<(String, f64)> = Vec::with_capacity(8);
         let (mut ts, mut tw) = (0.0, 0.0);
         for (i, q) in prims.iter().enumerate() {
@@ -47,7 +58,12 @@ pub fn skin_clay(positions: &[f32], prims: &[Prim], bone_index: &HashMap<String,
             let t = (-excess / tone_falloff).exp();
             ts += t * q.tone.unwrap_or(CLAY_TONE);
             tw += t;
-            let w = (-excess / falloff).exp();
+            let w = if q.group == group { (-excess / falloff).exp() } else {
+                // Blend the falloff from the normal one (at the root) to the seam's.
+                let s = share(group) * share(q.group);
+                let inv = s / falloff + (1.0 - s) / seam.min(falloff).max(1e-9);
+                (-excess * inv).exp()
+            };
             if w < 1e-4 { continue; }
             match &q.owner {
                 Owner::Bone(b) => accumulate(&mut acc, b, w),

@@ -78,11 +78,13 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let lay = layout(recipe)?;
     let bone_index: HashMap<String, usize> = lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect();
     let mut grid = Grid::new(primitive_bounds(&lay.primitives, voxel), voxel)?;
-    grid.sample(&lay.primitives)?;
+    // Past an appendage's root its seam keeps a fillet of two voxels.
+    let joins: Vec<gb_clay::Join> = lay.joins.iter().map(|j| gb_clay::Join { floor: 2.0 * voxel, ..j.clone() }).collect();
+    grid.sample(&lay.primitives, &joins)?;
     let t1 = t0.elapsed();
     let clay_mesh = mesh_field(&grid, smoothing);
     let t2 = t0.elapsed();
-    let skin = skin_clay(&clay_mesh.positions, &lay.primitives, &bone_index, falloff, voxel * 0.2)?;
+    let skin = skin_clay(&clay_mesh.positions, &lay.primitives, &joins, &bone_index, falloff, voxel, voxel * 0.2)?;
 
     let mut positions = clay_mesh.positions;
     let mut indices = clay_mesh.indices;

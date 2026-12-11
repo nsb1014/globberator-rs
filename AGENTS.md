@@ -91,7 +91,9 @@ seam, or a joint pose). Render it; fix what shows; state what you leave in the h
   third of its first bone. Warning from 10% of body height past the root. The
   clay merged them at rest, so skinning drags one with the other: an arm fused
   down the flank pulls the body when it lifts. Fix the pose or slim the shapes
-  that meet, not the motion.
+  that meet, not the motion. Clay and skin already keep an appendage apart
+  from the body past its root (see "Clay joins" below), so what this flags
+  is shape that truly overlaps.
 
 - **Range of motion** (`source: rom`): every build bends, side-bends and
   twists each joint alone from rest, on the skin as built, before any clip
@@ -101,11 +103,12 @@ seam, or a joint pose). Render it; fix what shows; state what you leave in the h
   Otherwise a limb joint sweeps 60/30/45° (bend/side/twist), each bone of a
   chain (tail, fin, wing past its root, antenna, chained part) 30/15/20° and
   the trunk 20°. Each pose reports `loss`, the volume the mesh loses
-  (negative: gains) as a share of the volume the joint's skin blends, and
-  `folded`, the share of that blended surface whose triangles flip against
-  the turn (a torn seam, skin folding over itself). Warning from a 35% volume
-  change or 8% folded; info from 15% or 5%. A clean 60° elbow loses about 8%
-  and folds about 4% in its crease. `globberator rom RECIPE --joints BONE`
+  (negative: gains) as a share of the part the joint moves (`partVolume`,
+  the smaller side of the joint), and `folded`, the share of the joint's
+  blended surface whose triangles flip against the turn (a torn seam, skin
+  folding over itself). Warning from a 35% volume change or 8% folded; info
+  from 20% or 5%. A clean wrist changes about 10%, a clean 60° knee folds
+  about 4% in its crease. `globberator rom RECIPE --joints BONE`
   renders the joint's strip. Collapse, a bulge or a torn seam at a limb root
   usually means the limb is fused to the body at rest (see above) or its
   pivot sits off the centre of the limb; a twist that pinches to a waist is
@@ -160,6 +163,19 @@ call something finished because the numbers are quiet.
   significant findings and rerender.
 - **When a number and the picture disagree, the picture wins.** Fix what looks
   wrong, then correct the check if it misled you.
+
+## Clay joins
+
+Each appendage (a limb with its tip, or a part that owns bones, with
+everything mounted on it) is its own clay group. It fillets into the body
+with its blend radius only at its root, the first third of its first bone,
+and past it meets the body with a two-voxel fillet: a leg near the chest
+wall stays a leg instead of webbing to it. Skin weights follow the same
+rule: past the root, weight crosses between the body and an appendage, or
+between two appendages, only over a seam of about a voxel. `rootBlend` on a
+limb or part sets the root in lengths of its first bone (`1` blends along
+the whole first bone). Widen it for anatomy that really grows out of the
+body along its length; never to hide a rest pose that buries a limb.
 
 ## Adapting parts and rigs
 
@@ -325,9 +341,10 @@ Three showcases, one per locomotion family, matching the other repos:
 
 `globberator check examples/NAME/recipe.json --out OUT` builds, gates and
 renders one. The showcases are working files, not finished assets: they pass
-the gates and carry warning flags (beagle: forelegs fused to the chest,
-crossing in the walk and collapsing the shoulder in range of motion; moth: wings fused at rest, tearing at the root;
-ray: fins entering the neck, fin roots folding in a twist).
+the gates and carry warning flags (beagle: forelegs buried in the chest, crossing in
+the walk and tearing out of the chest in range of motion; moth: wings fused
+to each other and buried in the thorax at rest; ray: fins entering the neck,
+fin roots folding into a sawtooth in a twist).
 Re-run all three after
 any change to parts, rigging or motion, and look at the renders: a change that
 only works for one body plan is not done.

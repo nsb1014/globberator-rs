@@ -226,11 +226,13 @@ pub const CLIP_WARN_DEPTH: f64 = 0.05;
 /// rest-pose seam is graded a warning rather than info.
 pub const REST_WARN_REACH: f64 = 0.10;
 
-/// Range-of-motion grading, set against the strips of the three showcases:
-/// a clean 60° elbow loses about 8% of its blended volume and folds about 4%
-/// of its blended surface in the crease; a visible bulge or pinch starts near
-/// 15%; a broken shoulder or wing root changes by 50% and more.
-pub const ROM_INFO_VOLUME: f64 = 0.15;
+/// Range-of-motion grading, set against the strips of the three showcases.
+/// Volume change is a share of the part the joint moves: a clean wrist or
+/// fin tip changes by about 10%, a hip that reads as a thigh moving under
+/// the skin about 13%, and a shoulder whose leg tears out of the chest or a
+/// wing root swinging a buried plate out of the thorax 40% and more. A clean
+/// 60° knee folds about 4% of its blended surface in the crease.
+pub const ROM_INFO_VOLUME: f64 = 0.20;
 pub const ROM_WARN_VOLUME: f64 = 0.35;
 pub const ROM_INFO_FOLD: f64 = 0.05;
 pub const ROM_WARN_FOLD: f64 = 0.08;
@@ -245,7 +247,7 @@ pub fn rom_flags(rom: &Value) -> Vec<Value> {
         if !warn && vol.abs() < ROM_INFO_VOLUME && fold < ROM_INFO_FOLD { return None; }
         let bone = j["bone"].as_str().unwrap_or("");
         let mut what = vec![];
-        if vol.abs() >= ROM_INFO_VOLUME { what.push(format!("{} {:.0}% of its blended volume at {}", if vol > 0.0 { "loses" } else { "gains" }, vol.abs() * 100.0, j["worst"]["pose"].as_str().unwrap_or(""))); }
+        if vol.abs() >= ROM_INFO_VOLUME { what.push(format!("{} {:.0}% of the volume it moves at {}", if vol > 0.0 { "loses" } else { "gains" }, vol.abs() * 100.0, j["worst"]["pose"].as_str().unwrap_or(""))); }
         if fold >= ROM_INFO_FOLD { what.push(format!("folds {:.0}% of its blended surface at {}", fold * 100.0, j["worstFold"]["pose"].as_str().unwrap_or(""))); }
         Some(json!({"severity": if warn { "warning" } else { "info" }, "source": "rom", "bone": bone, "parent": j["parent"],
             "volume": -vol, "folded": fold, "look": format!("rom: {bone} {} (globberator rom RECIPE --joints {bone})", what.join("; "))}))

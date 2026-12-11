@@ -35,6 +35,9 @@ pub struct Joint {
     /// The volume this joint's skinning blends: clay whose weight is split
     /// between the bones the joint moves and the rest, 4·W·(1−W) per sample.
     pub blend: f64,
+    /// The smaller side of the joint: the clay it moves (W ≥ ½), or the rest
+    /// when the joint moves most of the body. Volume change is a share of it.
+    pub part: f64,
     /// Per vertex: the weight of the bones this joint moves.
     pub moved: Vec<f32>,
 }
@@ -181,8 +184,10 @@ pub fn joints(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) ->
         }
         let wv: Vec<f32> = (0..asset.vertex_count()).map(|v| (0..4).filter(|&k| moved[asset.skin_index[4 * v + k] as usize]).map(|k| asset.skin_weight[4 * v + k]).sum()).collect();
         let blend: f64 = inner.verts.iter().map(|&v| { let w = wv[v] as f64; 4.0 * w * (1.0 - w) }).sum::<f64>() * inner.cell;
-        if blend <= inner.cell { return None; }
-        Some(Joint { bone: b, parent: p, poses, range, blend, moved: wv })
+        let moving = inner.verts.iter().filter(|&&v| wv[v] >= 0.5).count() as f64 * inner.cell;
+        let part = moving.min(inner.verts.len() as f64 * inner.cell - moving);
+        if part <= inner.cell || wv.iter().all(|&w| w <= 0.0 || w >= 1.0) { return None; }
+        Some(Joint { bone: b, parent: p, poses, range, blend, part, moved: wv })
     }).collect()
 }
 
@@ -243,7 +248,7 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
             let (wm, wp) = pose_at(asset, Some(&c), pose_time(k, i));
             let (pos, _) = skin_vertices(asset, &wm, &wp);
             let _ = &wp;
-            let loss = (rest - mesh_volume(&pos, &asset.indices)) / j.blend;
+            let loss = (rest - mesh_volume(&pos, &asset.indices)) / j.part;
             losses.insert(pose.to_string(), json!(round_dp(loss, 3)));
             let f = folded(asset, j, i, &pos);
             folds.insert(pose.to_string(), json!(round_dp(f, 3)));
@@ -251,13 +256,13 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
             if loss.abs() > worst.0.abs() || worst.1.is_empty() { worst = (loss, pose); }
         }
         (worst.0, json!({"bone": asset.bones[j.bone].name, "parent": asset.bones[j.parent].name,
-            "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
+            "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "partVolume": round_dp(j.part / rest, 4), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
             "worst": {"pose": worst.1, "loss": round_dp(worst.0, 3), "time": pose_time(k, POSES.iter().position(|p| *p == worst.1).unwrap_or(0))}}))
     }).collect();
     let mut rows = rows;
     rows.sort_by(|a, b| b.0.abs().total_cmp(&a.0.abs()));
     let report = json!({"openEdges": open, "joints": rows.into_iter().map(|r| r.1).collect::<Vec<_>>(),
-        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the volume this joint's skinning blends (blendVolume, as a share of the whole): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
+        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the part the joint moves (partVolume, the smaller side of the joint, as a share of the whole; blendVolume is the clay its weights blend): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
     (js, c, report)
 }
 

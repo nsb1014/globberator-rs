@@ -44,11 +44,15 @@ pub struct Prim {
     pub owner: Owner,
     pub tag: String,
     pub subtract: bool,
+    /// Clay group: 0 is the base (body, head and the parts on them); each
+    /// appendage, with what is mounted on it, is its own group and joins the
+    /// rest only through its `Join` (see `field::Join`).
+    pub group: u32,
 }
 
 impl Prim {
     fn new(shape: Shape, bounds: Bounds) -> Self {
-        Prim { shape, bounds, blend: 0.0, tone: None, owner: Owner::None, tag: String::new(), subtract: false }
+        Prim { shape, bounds, blend: 0.0, tone: None, owner: Owner::None, tag: String::new(), subtract: false, group: 0 }
     }
     pub fn blend(mut self, k: f64) -> Self { self.blend = k; self }
     pub fn tone(mut self, t: Option<f64>) -> Self { self.tone = t; self }
