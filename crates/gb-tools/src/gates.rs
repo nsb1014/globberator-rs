@@ -246,11 +246,20 @@ pub fn rom_flags(rom: &Value) -> Vec<Value> {
         let warn = vol.abs() >= ROM_WARN_VOLUME || fold >= ROM_WARN_FOLD;
         if !warn && vol.abs() < ROM_INFO_VOLUME && fold < ROM_INFO_FOLD { return None; }
         let bone = j["bone"].as_str().unwrap_or("");
+        // What the antisymmetric part says about the cause.
+        let l = &j["loss"];
+        let f = |k: &str| l[k].as_f64().unwrap_or(0.0);
+        let one_sided = (f("bend+") - f("bend-")).abs().max((f("side+") - f("side-")).abs()) / 2.0 >= 0.5 * vol.abs();
+        let pivot = j["pivotOffset"].as_f64().unwrap_or(0.0);
+        let cause = if vol.abs() < ROM_INFO_VOLUME || !one_sided { None }
+            else if pivot > 1.0 { Some("one side swells as the other collapses, and no pivot near the joint would keep the volume: the skin it bends is lopsided (a limb buried in or lying along the body); re-pose or reshape it") }
+            else if pivot > 0.25 { Some("one side swells as the other collapses: the pivot sits off the centre of the skin it bends (pivotOffset); move the joint into that centre") }
+            else { None };
         let mut what = vec![];
         if vol.abs() >= ROM_INFO_VOLUME { what.push(format!("{} {:.0}% of the volume it moves at {}", if vol > 0.0 { "loses" } else { "gains" }, vol.abs() * 100.0, j["worst"]["pose"].as_str().unwrap_or(""))); }
         if fold >= ROM_INFO_FOLD { what.push(format!("folds {:.0}% of its blended surface at {}", fold * 100.0, j["worstFold"]["pose"].as_str().unwrap_or(""))); }
         Some(json!({"severity": if warn { "warning" } else { "info" }, "source": "rom", "bone": bone, "parent": j["parent"],
-            "volume": -vol, "folded": fold, "look": format!("rom: {bone} {} (globberator rom RECIPE --joints {bone})", what.join("; "))}))
+            "volume": -vol, "folded": fold, "cause": cause, "look": format!("rom: {bone} {}{} (globberator rom RECIPE --joints {bone})", what.join("; "), cause.map(|c| format!(" — {c}")).unwrap_or_default())}))
     }).collect()
 }
 

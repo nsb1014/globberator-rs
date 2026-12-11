@@ -109,11 +109,15 @@ seam, or a joint pose). Render it; fix what shows; state what you leave in the h
   folding over itself). Warning from a 35% volume change or 8% folded; info
   from 20% or 5%. A clean wrist changes about 10%, a clean 60° knee folds
   about 4% in its crease. `globberator rom RECIPE --joints BONE`
-  renders the joint's strip. Collapse, a bulge or a torn seam at a limb root
-  usually means the limb is fused to the body at rest (see above) or its
-  pivot sits off the centre of the limb; a twist that pinches to a waist is
-  the candy-wrapper of linear blend skinning. Fix the shape, the mount or
-  the joint's limits for the anatomy, not the threshold.
+  renders the joint's strip, framed from the side that sees most of what the
+  joint moves. When one side swells as the other collapses, the flag names
+  the cause from `pivotOffset` (the distance to the pivot that would keep
+  the volume, in radii of the joint's blend zone): near 0.25–1 the pivot is
+  off centre; above 1 no pivot can help, because the skin the joint bends is
+  lopsided, a limb buried in or lying along the body (re-pose or reshape).
+  A twist that pinches to a waist is the candy-wrapper of linear blend
+  skinning. Fix the shape, the mount or the joint's limits for the anatomy,
+  not the threshold.
 
 ## Diagnostics: no thresholds
 
@@ -176,6 +180,11 @@ between two appendages, only over a seam of about a voxel. `rootBlend` on a
 limb or part sets the root in lengths of its first bone (`1` blends along
 the whole first bone). Widen it for anatomy that really grows out of the
 body along its length; never to hide a rest pose that buries a limb.
+
+Each appendage's root pivot is then moved across its bone (never along it)
+to the point that keeps the bent skin's volume to first order, unless that
+point lies beyond the root (the report's `pivots` lists each shift, or why
+it was kept). `"pivot": "mount"` on a limb or part keeps the authored joint.
 
 ## Adapting parts and rigs
 

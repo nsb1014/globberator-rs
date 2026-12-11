@@ -35,6 +35,11 @@ pub struct Joint {
     /// The volume this joint's skinning blends: clay whose weight is split
     /// between the bones the joint moves and the rest, 4·W·(1−W) per sample.
     pub blend: f64,
+    /// The joint's offset across the bone from the centre of its blend zone,
+    /// as a share of the zone's radius. Linear blend skinning changes volume
+    /// in proportion to the bend angle when the pivot is off that centre.
+    pub pivot_offset: V3,
+    pub zone_radius: f64,
     /// The smaller side of the joint: the clay it moves (W ≥ ½), or the rest
     /// when the joint moves most of the body. Volume change is a share of it.
     pub part: f64,
@@ -55,7 +60,7 @@ fn inside(bvh: &Bvh, pos: &[f32], p: V3, far: f64) -> bool {
 
 /// Interior samples of the clay on a grid (cell `h`), each with the skin
 /// weights of its nearest surface vertex, and the cell volume.
-struct Interior { verts: Vec<usize>, cell: f64 }
+struct Interior { verts: Vec<usize>, points: Vec<V3>, cell: f64 }
 
 fn interior(asset: &Asset, cells: usize) -> Interior {
     let p = &asset.positions;
@@ -86,12 +91,12 @@ fn interior(asset: &Asset, cells: usize) -> Interior {
         }
         best.1
     };
-    let verts: Vec<usize> = (0..n[0] * n[1] * n[2]).into_par_iter().filter_map(|i| {
+    let found: Vec<(usize, V3)> = (0..n[0] * n[1] * n[2]).into_par_iter().filter_map(|i| {
         let (a, b, c) = (i % n[0], (i / n[0]) % n[1], i / (n[0] * n[1]));
         let q = [lo[0] + (a as f64 + 0.5) * h, lo[1] + (b as f64 + 0.5) * h, lo[2] + (c as f64 + 0.5) * h];
-        inside(&bvh, p, q, far).then(|| nearest(q))
+        inside(&bvh, p, q, far).then(|| (nearest(q), q))
     }).collect();
-    Interior { verts, cell: h * h * h }
+    Interior { verts: found.iter().map(|f| f.0).collect(), points: found.iter().map(|f| f.1).collect(), cell: h * h * h }
 }
 
 fn len2v(a: V3) -> f64 { dot(a, a) }
@@ -184,10 +189,19 @@ pub fn joints(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) ->
         }
         let wv: Vec<f32> = (0..asset.vertex_count()).map(|v| (0..4).filter(|&k| moved[asset.skin_index[4 * v + k] as usize]).map(|k| asset.skin_weight[4 * v + k]).sum()).collect();
         let blend: f64 = inner.verts.iter().map(|&v| { let w = wv[v] as f64; 4.0 * w * (1.0 - w) }).sum::<f64>() * inner.cell;
+        // How far the joint sits from the pivot that keeps its volume.
+        let wf: Vec<f64> = wv.iter().map(|&x| x as f64).collect();
+        let pivot_offset = gb_rig::volume_pivot(&asset.positions, &asset.indices, &wf, heads[b], a).map_or([0.0; 3], |c| sub(heads[b], c));
+        let zone_radius = {
+            let (mut sw, mut r2) = (0.0, 0.0);
+            for &v in inner.verts.iter() { let w = wv[v] as f64; sw += 4.0 * w * (1.0 - w); }
+            for (k, &v) in inner.verts.iter().enumerate() { let w = wv[v] as f64; let d = sub(inner.points[k], heads[b]); let d = sub(d, scale(a, dot(d, a))); r2 += 4.0 * w * (1.0 - w) * dot(d, d); }
+            if sw > 0.0 { (r2 / sw).sqrt() } else { 0.0 }
+        };
         let moving = inner.verts.iter().filter(|&&v| wv[v] >= 0.5).count() as f64 * inner.cell;
         let part = moving.min(inner.verts.len() as f64 * inner.cell - moving);
         if part <= inner.cell || wv.iter().all(|&w| w <= 0.0 || w >= 1.0) { return None; }
-        Some(Joint { bone: b, parent: p, poses, range, blend, part, moved: wv })
+        Some(Joint { bone: b, parent: p, poses, range, blend, pivot_offset, zone_radius, part, moved: wv })
     }).collect()
 }
 
@@ -256,13 +270,13 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
             if loss.abs() > worst.0.abs() || worst.1.is_empty() { worst = (loss, pose); }
         }
         (worst.0, json!({"bone": asset.bones[j.bone].name, "parent": asset.bones[j.parent].name,
-            "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "partVolume": round_dp(j.part / rest, 4), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
+            "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "partVolume": round_dp(j.part / rest, 4), "pivotOffset": round_dp(len(j.pivot_offset) / j.zone_radius.max(1e-12), 3), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
             "worst": {"pose": worst.1, "loss": round_dp(worst.0, 3), "time": pose_time(k, POSES.iter().position(|p| *p == worst.1).unwrap_or(0))}}))
     }).collect();
     let mut rows = rows;
     rows.sort_by(|a, b| b.0.abs().total_cmp(&a.0.abs()));
     let report = json!({"openEdges": open, "joints": rows.into_iter().map(|r| r.1).collect::<Vec<_>>(),
-        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the part the joint moves (partVolume, the smaller side of the joint, as a share of the whole; blendVolume is the clay its weights blend): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
+        "note": "Each joint bent (bend+/-), side-bent (side+/-) and twisted (twist+/-) alone from rest; loss is the clay volume the whole mesh loses in that pose, as a share of the part the joint moves (partVolume, the smaller side of the joint, as a share of the whole; blendVolume is the clay its weights blend): rigid parts keep their volume, so the change is the skin's at that joint. Negative: it bulges. pivotOffset is the distance from the joint to the pivot that would keep its volume to first order, in radii of its blend zone (large: no pivot can; the skin it bends is lopsided). folded is the share of the joint's blended surface whose triangles flip against the turn: a torn seam or skin folding over itself. Some loss inside a deep bend is skin folding; a collapse that shows in `globberator rom` strips is a skinning or shape problem at that joint."});
     (js, c, report)
 }
 

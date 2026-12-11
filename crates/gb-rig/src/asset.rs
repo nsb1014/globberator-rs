@@ -68,6 +68,84 @@ pub fn tip_bones(limb: &crate::LimbEntry, bones: &[Bone], index: &HashMap<String
     indices
 }
 
+/// The pivot, across the bone, about which a joint's skin keeps its volume
+/// to first order when the joint bends or side-bends.
+///
+/// Turning the bones a joint moves by a small angle θ about axis u through c
+/// displaces each skinned point by W·θ·u×(p−c), W the weight of those bones.
+/// The volume changes by θ·u·∫(p−c)×∇W dV = θ·u·(M − c×F), with, by the
+/// divergence theorem on the closed surface, M = ∮W·p×n dS and F = ∮W·n dS.
+/// Requiring zero for the bend and side axes (both across the bone `a`)
+/// gives two linear equations for c across the bone; along it c stays at
+/// `head`. Returns None when the weights hold nothing to solve for.
+pub fn volume_pivot(positions: &[f32], indices: &[u32], w: &[f64], head: V3, a: V3) -> Option<V3> {
+    let at = |v: u32| { let v = 3 * v as usize; [positions[v] as f64, positions[v + 1] as f64, positions[v + 2] as f64] };
+    let (mut m, mut f) = ([0.0; 3], [0.0; 3]);
+    for t in indices.chunks_exact(3) {
+        let wt = (w[t[0] as usize] + w[t[1] as usize] + w[t[2] as usize]) / 3.0;
+        if wt <= 0.0 { continue; }
+        let (p0, p1, p2) = (at(t[0]), at(t[1]), at(t[2]));
+        let n2 = cross(sub(p1, p0), sub(p2, p0)); // 2·area·n
+        let c = sub(scale(add(add(p0, p1), p2), 1.0 / 3.0), head);
+        m = add(m, scale(cross(c, n2), 0.5 * wt));
+        f = add(f, scale(n2, 0.5 * wt));
+    }
+    let a = norm(a);
+    let reference = if dot(a, [0.0, 1.0, 0.0]).abs() < 0.9 { [0.0, 1.0, 0.0] } else { [0.0, 0.0, 1.0] };
+    let e1 = norm(cross(a, reference));
+    let e2 = cross(a, e1);
+    // c = head + x·e1 + y·e2: (x·e1 + y·e2)·(F×u) = M·u for u = e1, e2.
+    let (r1, r2) = (cross(f, e1), cross(f, e2));
+    let (a11, a12, b1) = (dot(e1, r1), dot(e2, r1), dot(m, e1));
+    let (a21, a22, b2) = (dot(e1, r2), dot(e2, r2), dot(m, e2));
+    let det = a11 * a22 - a12 * a21;
+    let scale_f = dot(f, f).sqrt();
+    if det.abs() <= 1e-9 * scale_f * scale_f || scale_f <= 0.0 { return None; }
+    let x = (b1 * a22 - a12 * b2) / det;
+    let y = (a11 * b2 - a21 * b1) / det;
+    Some(add(head, add(scale(e1, x), scale(e2, y))))
+}
+
+/// Centre each appendage's root pivot in the skin it bends.
+///
+/// Linear blend skinning changes a joint's volume in proportion to the bend
+/// angle when the pivot sits off the centre of the skin its weights bend:
+/// one side of the root swells and the other collapses (a shoulder set on
+/// the chest wall bulges the chest when the leg swings). So, as a rigger
+/// would, move the root bone's head across the bone (never along it) to the
+/// pivot that keeps the volume to first order (`volume_pivot`). The clay and
+/// the weights stay as built; only the point the appendage turns about
+/// moves, and never by more than the root's own reach. `"pivot": "mount"` on
+/// a limb or part keeps the authored joint. Returns what moved.
+fn centre_pivots(recipe: &Recipe, lay: &Layout, bones: &mut [Bone], positions: &[f32], indices: &[u32], skin_index: &[u16], skin_weight: &[f32]) -> Vec<Value> {
+    let keep: Vec<&str> = recipe.limbs().iter().chain(recipe.parts().iter())
+        .filter(|x| json::s(x, "pivot") == Some("mount")).filter_map(|x| json::s(x, "uid")).collect();
+    let n = positions.len() / 3;
+    let mut out = vec![];
+    for (join, name) in lay.joins.iter().zip(&lay.join_bones) {
+        if keep.iter().any(|u| name == u || name.strip_prefix(u).is_some_and(|r| r.starts_with('_'))) { continue; }
+        let Some(b) = bones.iter().position(|x| &x.name == name) else { continue };
+        let mut moved = vec![false; bones.len()];
+        for i in 0..bones.len() {
+            let mut c = Some(i);
+            while let Some(k) = c { if k == b { moved[i] = true; break; } c = bones[k].parent; }
+        }
+        let w: Vec<f64> = (0..n).map(|v| (0..4).filter(|&k| moved[skin_index[4 * v + k] as usize]).map(|k| skin_weight[4 * v + k] as f64).sum()).collect();
+        let head = bones[b].rest;
+        let Some(c) = volume_pivot(positions, indices, &w, head, join.axis) else { continue };
+        let shift = sub(c, head);
+        // A pivot further than the root's own reach is no root: leave it.
+        let limit = join.reach.max(join.k);
+        if len(shift) > limit {
+            out.push(serde_json::json!({"bone": name, "shift": 0.0, "kept": "the volume-keeping pivot lies beyond the root", "wanted": round_dp(len(shift), 4)}));
+            continue;
+        }
+        bones[b].rest = c;
+        out.push(serde_json::json!({"bone": name, "shift": round_dp(len(shift), 4), "from": head.map(|x| round_dp(x, 4)), "to": c.map(|x| round_dp(x, 4))}));
+    }
+    out
+}
+
 pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let t0 = std::time::Instant::now();
     let clay = recipe.get("clay");
@@ -116,11 +194,12 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     for v in positions.chunks_exact_mut(3) { v[1] = (v[1] as f64 + ground) as f32; }
     let lift = |p: V3| [p[0], p[1] + ground, p[2]];
 
-    let bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
+    let mut bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
         name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]),
         // The root is the ground origin.
         rest: if b.parent.is_none() { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
     }).collect();
+    let pivots = centre_pivots(recipe, &lay, &mut bones, &positions, &indices, &skin_index, &skin_weight);
     let mut contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
     {
         // Feet as built: heel, sole and toe from the vertices the foot bone carries
@@ -163,6 +242,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         "name": recipe.name(),
         "voxel": voxel,
         "thinFeatures": thin_features(&lay.primitives, voxel),
+        "pivots": pivots,
         "partFits": lay.fits,
         "grid": grid.dims,
         "vertices": positions.len() / 3,

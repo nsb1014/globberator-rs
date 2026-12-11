@@ -90,6 +90,8 @@ pub struct Layout {
     pub fits: Vec<Value>,
     /// How each appendage's clay group joins the body: at its root only.
     pub joins: Vec<Join>,
+    /// The root bone of each join, in the same order.
+    pub join_bones: Vec<String>,
 }
 
 fn sides(item: &Value) -> Vec<(f64, &'static str)> {
@@ -453,8 +455,8 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         if let Some(p) = &b.parent { if !names.contains(p) { bail!("bone {} has unknown parent {}", b.name, p); } }
         names.insert(b.name.clone());
     }
-    let joins = clay_groups(recipe, &bones, &mut primitives);
-    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits, joins })
+    let (joins, join_bones) = clay_groups(recipe, &bones, &mut primitives).into_iter().unzip();
+    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits, joins, join_bones })
 }
 
 /// Group the clay by appendage and say where each joins the body.
@@ -469,7 +471,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
 /// it, so it fillets into the body where it grows from it and does not web to
 /// the body or a neighbour anywhere else. `rootBlend` on a limb or part
 /// widens or narrows that root (in lengths of the first bone).
-fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<Join> {
+fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(Join, String)> {
     const ROOT_BLEND: f64 = 1.0 / 3.0;
     let index: HashMap<&str, usize> = bones.iter().enumerate().map(|(i, b)| (b.name.as_str(), i)).collect();
     let parent: Vec<Option<usize>> = bones.iter().map(|b| b.parent.as_deref().and_then(|p| index.get(p).copied())).collect();
@@ -538,7 +540,7 @@ fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<J
             }
         };
         let blend = owner[r].map_or(ROOT_BLEND, |o| owners[o].1);
-        Some(Join { group: g, root, axis, reach: length * blend, k, floor: 0.0 })
+        Some((Join { group: g, root, axis, reach: length * blend, k, floor: 0.0 }, bones[r].name.clone()))
     }).collect()
 }
 
