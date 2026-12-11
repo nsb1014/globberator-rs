@@ -255,7 +255,7 @@ pub fn clipping_gate(clipping: &Value) -> (Value, Vec<Value>) {
 pub const REST_FAIL_REACH: f64 = 0.10;
 
 /// Gate 7: the unanimated build ends in a neutral pose with limbs, wings,
-/// fins, tails and chained parts spread clear of the body and of each other,
+/// fins, tails, ears, horns, antennae and every other boned part spread clear of the body and of each other,
 /// meeting them only at their roots. Uses `diag::rest_fusion`; seams reaching
 /// at least `REST_FAIL_REACH` of height past the root fail, shorter ones are
 /// flags. Returns the gate and the flags.

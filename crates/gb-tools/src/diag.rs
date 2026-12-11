@@ -307,16 +307,24 @@ impl Skeleton {
     }
 }
 
-/// Uids of the recipe's appendages: every limb and every chained part.
-pub fn appendages(recipe: &gb_core::Recipe) -> Vec<String> {
-    recipe.limbs().iter().chain(recipe.parts().iter().filter(|p| p["params"]["chain"].is_array()))
-        .filter_map(|x| x["uid"].as_str().map(String::from)).collect()
+/// Uids of the recipe's appendages: every limb, and every part that owns a
+/// bone (ears, horns, antennae, tufts, chained parts) except body sections: a
+/// part mounted on the spine that other parts are mounted `on` (a head or
+/// skull carrying ears and horns).
+pub fn appendages(recipe: &gb_core::Recipe, asset: &Asset) -> Vec<String> {
+    let parts = recipe.parts();
+    let owns = |u: &str| asset.bones.iter().any(|b| b.name == u || b.name.starts_with(&format!("{u}_")));
+    let section = |p: &Value| p["on"].is_null() && p["onLimb"].is_null() && !p["params"]["chain"].is_array()
+        && parts.iter().any(|q| q["on"].as_str() == p["uid"].as_str());
+    recipe.limbs().iter().filter_map(|x| x["uid"].as_str().map(String::from))
+        .chain(parts.iter().filter(|p| !section(p)).filter_map(|p| p["uid"].as_str()).filter(|u| owns(u)).map(String::from))
+        .collect()
 }
 
 /// Where the rest pose fuses an appendage to something it should stand clear
 /// of. Appendages are the recipe's limbs (legs, arms, wings, fins, tails) and
-/// chained parts; each bone named `UID_...` under an appendage's root belongs
-/// to it. An appendage may share skin with the body or another appendage only
+/// bone-owning parts other than the head (`appendages`); each bone named
+/// `UID` or `UID_...` under an appendage's root belongs to it. An appendage may share skin with the body or another appendage only
 /// around its root: within the first third of its first bone (a shoulder, a
 /// hip, a fin along its base, a tail where it leaves the rump). Skin shared
 /// further out (an arm along the flank, an elbow on the chest, wings lying on
@@ -330,18 +338,32 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     let nb = asset.bones.len();
     let (lo, hi) = gb_rig::asset::bounds_of(&asset.positions);
     let height = (hi[1] - lo[1]).max(1e-9);
-    // Appendage root of each bone: climb while the parent carries the same uid prefix.
-    let prefix = |b: usize| appendages.iter().find(|u| asset.bones[b].name.starts_with(&format!("{u}_"))).cloned();
+    // Appendage root of each bone: climb while the parent carries the same uid
+    // (the longest uid that names the bone, or that it starts with).
+    let prefix = |b: usize| {
+        let n = &asset.bones[b].name;
+        appendages.iter().filter(|u| n == *u || n.starts_with(&format!("{u}_"))).max_by_key(|u| u.len()).cloned()
+    };
     let own_root = |b: usize| -> Option<usize> {
         let pf = prefix(b)?;
         let mut r = b;
         while let Some(p) = asset.bones[r].parent { if prefix(p).as_ref() == Some(&pf) { r = p; } else { break; } }
         Some(r)
     };
-    // A part mounted on an appendage (a tuft on a tail, a claw on a paw) is part of it.
-    let root: Vec<Option<usize>> = (0..nb).map(|b| sk.chains[b].iter().find_map(|&a| own_root(a))).collect();
+    // A part mounted on an appendage (a tuft on a tail, a claw on a paw) is part
+    // of the outermost appendage it hangs from.
+    let root: Vec<Option<usize>> = (0..nb).map(|b| sk.chains[b].iter().filter_map(|&a| own_root(a)).last()).collect();
+    // A bone with no child ends where its own skin ends along its direction.
+    let mut tails = sk.tails.clone();
+    for b in 0..nb {
+        if (0..nb).any(|c| asset.bones[c].parent == Some(b)) { continue; }
+        let Some(p) = asset.bones[b].parent else { continue };
+        let d = norm(sub(sk.heads[b], sk.heads[p]));
+        let ext = (0..owner.len()).filter(|&v| owner[v] == b).map(|v| dot(sub(vtx(&asset.positions, v), sk.heads[b]), d)).fold(0.0, f64::max);
+        if ext > 0.0 { tails[b] = add(sk.heads[b], scale(d, ext)); }
+    }
     let near_root = |rt: usize, p: V3| {
-        let axis = sub(sk.tails[rt], sk.heads[rt]);
+        let axis = sub(tails[rt], sk.heads[rt]);
         dot(sub(p, sk.heads[rt]), axis) / dot(axis, axis).max(1e-18) <= 1.0 / 3.0
     };
     let mut seams: BTreeMap<(usize, usize), (std::collections::BTreeSet<usize>, f64, V3)> = BTreeMap::new();
@@ -362,7 +384,7 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
         "reach": r(off), "reachOfHeight": r(off / height), "at": [r(at[0]), r(at[1]), r(at[2])],
     })).collect();
     out.sort_by(|x, y| y["reach"].as_f64().unwrap().total_cmp(&x["reach"].as_f64().unwrap()));
-    json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, chained part) sharing skin with the body or another appendage beyond its root, at rest. Pose it clear (spread from the body and from its neighbours) or slim the shapes that meet; `at` is the farthest point of the seam from the appendage root."})
+    json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, ear, horn, antenna or other boned part) sharing skin with the body or another appendage beyond its root, at rest. Pose it clear (spread from the body and from its neighbours) or slim the shapes that meet; `at` is the farthest point of the seam from the appendage root."})
 }
 
 /// Stricter inside test and depth for clipping. A vertex is inside only if the

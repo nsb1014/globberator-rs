@@ -91,7 +91,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
             let p = crate::diag::proportions(asset);
             let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]);
             // Gate 7 is cheap (no clips): show it at every candidate, not only at finish.
-            let fusion = crate::diag::rest_fusion(asset, &crate::diag::appendages(&recipe));
+            let fusion = crate::diag::rest_fusion(asset, &crate::diag::appendages(&recipe, asset));
             let (g, flags) = crate::gates::rest_pose_gate(&fusion);
             (p, c, json!({"pass": g["pass"], "fused": g["detail"]["fused"], "flags": flags}))
         }

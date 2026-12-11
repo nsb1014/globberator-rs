@@ -26,8 +26,8 @@ contact sheet as an image. Run `globberator help` for every option.
    (`set`/`scale`/`add`/`remove`/`rename`) and `attach RECIPE SHAPE.json --out NEXT.json`.
    Keep instance uids when revising a part so its children keep their host.
    Build in a **neutral rest pose**: legs straight and apart, arms out from
-   the flanks, wings and fins spread, tails and chained parts extended, each
-   meeting the body only at its root (gate 7). Motion folds parts together;
+   the flanks, wings and fins spread, tails extended, ears, horns and antennae
+   standing clear of the head, each meeting the body only at its root (gate 7). Motion folds parts together;
    the rest pose never does.
 4. **Look.** `globberator run candidate RUN NEXT.json --note "what changed and why" --ref-view side --clips walk`.
    Open the contact sheet, the reference comparison, the close-ups (head, paw)
@@ -59,12 +59,13 @@ Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, par
    `collision` or `ground` event at least 5% of body height deep under
    `diagnostics.clipping` (see below).
 7. The rest pose keeps limbs and parts clear. Before animation, every
-   appendage (limb, wing, fin, tail, chained `prims` part, and anything mounted
-   on one) shares skin with the body or another appendage only around its
+   appendage (limb, wing, fin, tail, and every part that owns a bone, such as
+   ears, horns, antennae or a chained `prims` part, with anything mounted on
+   it; only the head itself is not one) shares skin with the body or another appendage only around its
    root: the first third of its first bone. A seam reaching 10% of body
    height or more past that fails (`diagnostics.restFusion`). An arm fused
-   down the flank, a foreleg on the chest, thighs merged together or wings
-   lying on each other all fail. Fix the pose or slim the shapes that meet,
+   down the flank, a foreleg on the chest, thighs merged together, an ear
+   lying on the head or wings lying on each other all fail. Fix the pose or slim the shapes that meet,
    never the motion.
 
 These describe a working file, not a likeness. Passing them never means the
