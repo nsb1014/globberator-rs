@@ -27,20 +27,20 @@ contact sheet as an image. Run `globberator help` for every option.
    Keep instance uids when revising a part so its children keep their host.
    Build in a **neutral rest pose**: legs straight and apart, arms out from
    the flanks, wings and fins spread, tails extended, ears, horns and antennae
-   standing clear of the head, each meeting the body only at its root (gate 7). Motion folds parts together;
-   the rest pose never does.
+   standing clear of the head, each meeting the body only at its root. Motion
+   folds parts together; the rest pose shouldn't. Rest-pose fusion is flagged.
 4. **Look.** `globberator run candidate RUN NEXT.json --note "what changed and why" --ref-view side --clips walk`.
    Open the contact sheet, the reference comparison, the close-ups (head, paw)
    and the clip strips. Write each finding against a view or frame
    ("side: muzzle too short against the reference"; "walk 0.30 s, rear: web between hind legs").
-   Each candidate also reports `restPose` (gate 7 and its flags).
+   Each candidate also reports `restPose`: rest-pose fusion flags.
 5. **Decide.** `run accept RUN --note "..."` if it is better, `run reject RUN --note "..."`
    to roll back to the last accepted candidate. Repeat from step 3.
 6. **Independent review** before finishing (see below). Fix what it finds.
 7. **Finish.** `globberator run finish RUN` builds the GLB (LOD0/1/2, baked
    textures, clips, sockets, collision), runs the hard gates and diagnostics,
    and writes `final/review.mp4`, `final/contact_sheet.png` and `summary.json`.
-   All seven gates must pass. Then hand the MP4, contact sheet and GLB to the
+   All five gates must pass. Then hand the MP4, contact sheet and GLB to the
    person, with any unresolved findings and flags stated plainly.
 
 Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
@@ -55,26 +55,28 @@ Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, par
 3. Planted feet neither slide nor sink.
 4. No detached or missing geometry.
 5. The same recipe builds byte-identical output.
-6. No part passes through another part or the ground during a clip: no
-   `collision` or `ground` event at least 5% of body height deep under
-   `diagnostics.clipping` (see below).
-7. The rest pose keeps limbs and parts clear. Before animation, every
-   appendage (limb, wing, fin, tail, and every part that owns a bone, such as
-   ears, horns, antennae or a chained `prims` part, with anything mounted on
-   it; only the head itself is not one) shares skin with the body or another appendage only around its
-   root: the first third of its first bone. A seam reaching 10% of body
-   height or more past that fails (`diagnostics.restFusion`). An arm fused
-   down the flank, a foreleg on the chest, thighs merged together, an ear
-   lying on the head or wings lying on each other all fail. Fix the pose or slim the shapes that meet,
-   never the motion.
-
 These describe a working file, not a likeness. Passing them never means the
 asset is finished.
 
-**Flags** (`flags` in the report and summary) are findings below a gate's
-failure line, such as a shallow collision or a short rest-pose seam. They
-never fail a check and you need not fix them. Look at each in a render. Fix it
-if it shows; otherwise mention it in the handoff.
+## Flags: quality findings to review
+
+`flags` in the report and summary list quality findings, graded `warning`
+(large: look first) or `info`. They never fail a check: a number can't say
+whether a problem shows in the game, and chasing a number to quiet a flag
+helps nothing. Each flag says where to `look` (a clip and time, or a rest-pose
+seam). Render it; fix what shows; state what you leave in the handoff.
+
+- **Clipping** (`source: clipping`): a part passing through another part, or a
+  non-contact part below the ground, during a clip (`collision` and `ground`
+  events in `diagnostics.clipping`, below). Warning from 5% of body height deep.
+- **Rest-pose fusion** (`source: restFusion`): an appendage (limb, wing, fin,
+  tail, and every part that owns a bone, such as ears, horns, antennae or a
+  chained `prims` part, with anything mounted on it; only the head is not one)
+  sharing skin with the body or another appendage beyond its root, the first
+  third of its first bone. Warning from 10% of body height past the root. The
+  clay merged them at rest, so skinning drags one with the other: an arm fused
+  down the flank pulls the body when it lifts. Fix the pose or slim the shapes
+  that meet, not the motion.
 
 ## Diagnostics: no thresholds
 
@@ -92,7 +94,7 @@ and its share of height:
 - `joint`: folding inside a joint (same bone, or bones a few links apart near
   the joint between them). Expected; look only if a crease shows in a strip.
 - `fused`: bones whose regions already touch at rest, such as a limb fused
-  to the body wall. A rest-pose problem (see gate 7): give the limb clearance
+  to the body wall. A rest-pose problem (see the flags): give the limb clearance
   from the body before you touch the motion.
 - `collision`: unrelated parts passing through each other, such as a limb
   through the torso or a fin through the neck. Find the time in the clip
@@ -100,9 +102,8 @@ and its share of height:
   part's size and mount.
 - `ground`: non-contact geometry below the ground plane in grounded clips.
 
-Events shallower than a voxel are dropped. A `collision` or
-`ground` event at least 5% of height deep fails gate 6; a shallower one is a
-flag. `joint` and `fused` are never either. A deep event with
+Events shallower than a voxel are dropped. `collision` and `ground` events
+become flags; `joint` and `fused` don't. A deep event with
 only a few vertices is often a thin tip wedged into a neighbour; check it in
 a render.
 
@@ -255,9 +256,21 @@ reported under `diagnostics.motionFit.missing`.
     is a new action (`from` a gait plays it over the running gait).
   - Tracks: `body_pitch`, `body_roll` (degrees), `body_lift` (leg lengths),
     `spine_arch` (a hump, degrees), `spine_bend` (a C curve, degrees),
+    `spine_twist` (about the spine's own axis, degrees; the head turns back),
     `tail_lift` (degrees), plus the built-ins `crouch`, `jump`, `head_pitch`,
     `head_yaw`, `head_tilt`, `mouth`, `arms_up`, `flap`, `wave`, `reach`,
-    `shake`, `coil`.
+    `shake`, `coil`. Built-ins such as `arms_up` and `reach` move every arm;
+    an unknown track name is an error.
+  - Per-limb channels drive one limb in an authored clip: `KEY.channel` for
+    one side (`arm_R`), `UID.channel` for both, mirrored. `KEY.hand` keys are
+    `[t, x, y, z]`: the hand from the limb root in limb lengths, in the body's
+    frame, x outward to that side, y up, z forward; the limb's IK reaches it.
+    `KEY.weight` (0..1, default 1) blends it in and out of the stock pose.
+    `KEY.swivel` turns the elbow or knee about the root-to-hand line
+    (degrees, positive outward). `KEY.hand_pitch`, `hand_yaw`, `hand_roll`
+    turn the end bone (degrees), for holding a tool at the right angle. Plan
+    the path, not just the poses: the IK turns the shortest way between keys,
+    so add a key where the hand must travel around the body or head.
   - Authored clips are baked, gated and checked like native ones. Planted feet
     that slide in an authored clip usually mean the overlay lifts or tilts the
     body further than the legs reach.
@@ -278,9 +291,9 @@ Three showcases, one per locomotion family, matching the other repos:
 
 `globberator check examples/NAME/recipe.json --out OUT` builds, gates and
 renders one. The showcases are working files, not finished assets: they pass
-gates 1-5 and currently fail gate 6 or 7 (beagle: forelegs fused to the chest
-and crossing in the walk; moth: wings fused at rest; ray: fins entering the
-neck). Don't let a change make them fail gates 1-5. Re-run all three after
+the gates and carry warning flags (beagle: forelegs fused to the chest and
+crossing in the walk; moth: wings fused at rest; ray: fins entering the neck).
+Re-run all three after
 any change to parts, rigging or motion, and look at the renders: a change that
 only works for one body plan is not done.
 

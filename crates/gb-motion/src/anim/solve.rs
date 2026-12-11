@@ -432,6 +432,16 @@ impl Animator {
             }
         }
         if clear_flank { j = self.clear_arm_spans(si, j); }
+        // Authored swivel: turn the inner joints about the root-to-end line
+        // (positive lifts the elbow or knee outward, mirrored per side).
+        if let Some(sw) = self.limb_track(si, "swivel") {
+            let axis = sub(j[n - 1], root);
+            if sw != 0.0 && len2(axis) > 1e-12 && n > 2 {
+                let sign = if side < 0.0 { 1.0 } else { -1.0 };
+                let r = rot(unit(axis), sign * sw.to_radians());
+                for k in 1..n - 1 { j[k] = add(root, r.mv(sub(j[k], root))); }
+            }
+        }
         let bones = self.st[si].bones.clone();
         let mut prev = gp.b;
         for k in 0..n - 1 {
@@ -441,7 +451,15 @@ impl Animator {
             self.set(bones[k], X::new(b, j[k]));
             prev = b;
         }
-        if !is_leg { end_b = prev; }
+        if !is_leg {
+            end_b = prev;
+            // Authored wrist: pitch (tip up), yaw (tip outward), roll (outward), in degrees.
+            let (wp, wy, wr) = (self.limb_track(si, "hand_pitch"), self.limb_track(si, "hand_yaw"), self.limb_track(si, "hand_roll"));
+            if wp.is_some() || wy.is_some() || wr.is_some() {
+                let m = if side < 0.0 { -1.0 } else { 1.0 };
+                end_b = end_b.mul(&euler(-wp.unwrap_or(0.0).to_radians(), m * wy.unwrap_or(0.0).to_radians(), -m * wr.unwrap_or(0.0).to_radians()));
+            }
+        }
         else if self.st[si].knuckle_level.is_some() && self.st[si].swinging {
             let follow = (PI * clamp(self.st[si].swing_t, 0.0, 1.0)).sin();
             end_b = mix(&end_b, &prev, follow);

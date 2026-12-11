@@ -600,12 +600,21 @@ impl Animator {
         let shape = |front: bool| -> M3 { let sg = if front { 1.0 } else { -1.0 }; rot(UPV, sg * bend).mul(&rot(RIGHTV, sg * arch)) };
         let look_weights: Vec<f64> = (hub + 1..ns).map(|i| ((i - hub) as f64 / fm).powi(3)).collect();
         let look_total = { let t: f64 = look_weights.iter().sum(); if t == 0.0 { 1.0 } else { t } };
+        // Spine twist: a turn about the spine's own axis, spread over the
+        // trunk ahead of the hub; the head turns back so the gaze holds.
+        let twist = self.track("spine_twist").to_radians();
+        let trunk_n = (ns - 1).saturating_sub(hub + 1).max(1) as f64;
+        let twist_at = |a: &Self, i: usize| -> M3 {
+            if twist == 0.0 { return I3; }
+            let axis = unit(sub(a.rest[spine[i]], a.rest[spine[i - 1]]));
+            if i == ns - 1 && ns - 1 > hub + 1 { rot(axis, -twist) } else { rot(axis, twist / trunk_n) }
+        };
         for i in hub + 1..ns {
             let share = 1.0 / fm;
             let lag = (i - hub) as f64 / fm;
             let look_share = look_weights[i - hub - 1] / look_total;
             let walk_yaw = if !legs.is_empty() { -0.03 * (TAU * self.gait_clock).sin() * moving * lag } else { 0.0 };
-            let mut q = shape(true).mul(&euler(head_pitch * share, (look_yaw + shake) * look_share + walk_yaw, tilt * share));
+            let mut q = twist_at(self, i).mul(&shape(true)).mul(&euler(head_pitch * share, (look_yaw + shake) * look_share + walk_yaw, tilt * share));
             if let Some(c) = &curve { let x = self.carry_curve(spine[i], c, Some(q)); self.set(spine[i], x); continue; }
             if self.clip == "crawl" { q = rot(UPV, self.crawl_bend(i)).mul(&q); }
             let x = self.carry(spine[i], Some(q));
@@ -629,7 +638,8 @@ impl Animator {
         }
         let arms = self.arms.clone();
         for (ai, &si) in arms.iter().enumerate() {
-            let t = self.arm_target(si, ai, moving, idle_w, &inv);
+            let mut t = self.arm_target(si, ai, moving, idle_w, &inv);
+            if let Some((goal, w)) = self.authored_hand(si) { t = self.swing_toward(si, t, goal, w); }
             let clear = moving > 0.0 && self.action.is_empty();
             let t = self.clear_hand(si, t);
             self.solve(si, t, false, clear);
@@ -654,7 +664,8 @@ impl Animator {
             let mut sway = scale([self.osc(1.0, aif), 0.5 * self.osc(2.0, aif * 2.0 + 1.5), self.osc(1.0, aif + 0.7)], 0.08 * l);
             sway = add(sway, [0.0, 0.06 * l * self.bob_vel * 30.0, -0.15 * l * moving]);
             sway = add(sway, scale([self.st[si].side * 0.3, 0.6, 0.2], l * self.track("arms_up")));
-            let t = add(self.rest_end(si), sway);
+            let mut t = add(self.rest_end(si), sway);
+            if let Some((goal, w)) = self.authored_hand(si) { t = self.swing_toward(si, t, goal, w); }
             self.solve(si, t, false, false);
         }
         for pi in 0..self.rig.parts.len() { self.pose_part(pi, moving, idle_w); }

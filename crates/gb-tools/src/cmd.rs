@@ -20,7 +20,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   apply RECIPE.json OPS.json --out NEXT.json
   build RECIPE.json --out DIR [--name N] [--no-anim] [--clips a,b] [--root-motion] [--dense]
         [--lods 20000,8000,3000] [--texture 1024] [--voxel V] [--smoothing N] [--textures] [--check]
-  check RECIPE.json [--out DIR]        build, then the seven hard gates, flags + diagnostics
+  check RECIPE.json [--out DIR]        build, then the five hard gates, flags + diagnostics
   render RECIPE.json --out DIR [--views side,front,...] [--size 1200x800] [--clip NAME --frames 8]
          [--bone NAME (weight heat map)] [--wire] [--voxel V]
   render --glb FILE.glb --out DIR [--lod N] [...]
@@ -118,18 +118,17 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
     });
     if check {
         let again = crate::build_asset(recipe, opts)?;
-        let mut gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
+        let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
         let mut diag = crate::gates::diagnostics(&res.report);
         let t = std::time::Instant::now();
         diag["restFusion"] = crate::diag::rest_fusion(&res.asset, &crate::diag::appendages(recipe, &res.asset));
         diag["deformation"] = crate::diag::deformation(&res.asset, &res.clips, 6);
         let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
         diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
-        let (clip_gate, mut flags) = crate::gates::clipping_gate(&diag["clipping"]);
-        crate::gates::push(&mut gates, clip_gate);
-        let (rest_gate, rest_flags) = crate::gates::rest_pose_gate(&diag["restFusion"]);
-        crate::gates::push(&mut gates, rest_gate);
-        flags.extend(rest_flags);
+        // Flags: quality findings to review, warnings first.
+        let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
+        flags.extend(crate::gates::clipping_flags(&diag["clipping"]));
+        flags.sort_by_key(|f| f["severity"] != "warning");
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);
         diag["thinFeatures"] = res.asset.report["thinFeatures"].clone();

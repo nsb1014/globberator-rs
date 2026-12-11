@@ -1223,6 +1223,33 @@ impl Animator {
         overlay + Self::eval_keys(keys, self.action_t)
     }
 
+    /// True when the current overlay or action authors this track.
+    pub fn has_track(&self, name: &str) -> bool {
+        self.overlay.as_ref().is_some_and(|o| o.contains_key(name))
+            || (!self.action.is_empty() && self.action_def(&self.action).tracks.contains_key(name))
+    }
+
+    /// A per-limb authored channel (`KEY.channel` for one limb, `UID.channel`
+    /// for every limb of that uid), or None when the clip doesn't author it.
+    pub fn limb_track(&self, si: usize, channel: &str) -> Option<f64> {
+        let l = self.limb(si);
+        [format!("{}.{channel}", l.key), format!("{}.{channel}", l.uid)].into_iter().find(|n| self.has_track(n)).map(|n| self.track(&n))
+    }
+
+    /// The authored hand target of a limb and its weight: `KEY.hand` keys are
+    /// [t, x, y, z] from the limb root in limb lengths, in its parent's frame,
+    /// x outward toward the limb's side, y up, z forward.
+    pub fn authored_hand(&self, si: usize) -> Option<(V3, f64)> {
+        let (x, y, z) = (self.limb_track(si, "hand.x"), self.limb_track(si, "hand.y"), self.limb_track(si, "hand.z"));
+        if x.is_none() && y.is_none() && z.is_none() { return None; }
+        let st = &self.st[si];
+        let side = if st.side < 0.0 { -1.0 } else { 1.0 };
+        let local = scale([side * x.unwrap_or(0.0), y.unwrap_or(0.0), z.unwrap_or(0.0)], st.length);
+        let gp = self.g[self.limb(si).parent_bone];
+        let weight = clamp(self.limb_track(si, "weight").unwrap_or(1.0), 0.0, 1.0);
+        Some((add(self.hip_now(si), gp.b.mv(local)), weight))
+    }
+
     /// The action named (a recipe-authored action first, then the built-ins).
     pub fn action_def(&self, name: &str) -> &Action { self.custom.get(name).unwrap_or_else(|| &actions()[name]) }
 

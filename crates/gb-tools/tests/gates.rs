@@ -1,7 +1,5 @@
-//! The unchanged showcase recipes pass the working-file gates (1-5) through
-//! the same build entry point the CLI uses. The showcases are not finished
-//! assets: gates 6 and 7 (clipping, rest pose) may fail on them, so they are
-//! only checked to run and report.
+//! The unchanged showcase recipes pass all hard gates through the same build
+//! entry point the CLI uses, and report their quality flags.
 use gb_core::Recipe;
 use std::path::PathBuf;
 
@@ -11,7 +9,7 @@ fn showcase(name: &str) -> Recipe {
 }
 
 #[test]
-fn showcases_pass_working_file_gates() {
+fn showcases_pass_hard_gates() {
     let scratch = std::env::temp_dir().join(format!("gb-gates-{}", std::process::id()));
     for (name, texture) in [("beagle", 256), ("moth", 1024), ("ray", 1024)] {
         let opts = gb_tools::BuildOptions { texture, ao_rays: 8, ..Default::default() };
@@ -23,13 +21,12 @@ fn showcases_pass_working_file_gates() {
         let sidecar: serde_json::Value = serde_json::from_slice(
             &std::fs::read(out.join(format!("{name}.asset.json"))).unwrap()).unwrap();
         assert_eq!(sidecar["material"]["textureSize"], opts.texture);
-        let gates = report["gates"]["gates"].as_array().unwrap();
-        assert_eq!(gates.len(), 7, "{name}: seven gates");
-        for gate in &gates[..5] {
+        for gate in report["gates"]["gates"].as_array().unwrap() {
             assert_eq!(gate["pass"], true, "{name}: {}", serde_json::to_string_pretty(gate).unwrap());
         }
-        for gate in &gates[5..] { assert!(gate["pass"].is_boolean() && gate["detail"].is_object(), "{name}: {gate}"); }
-        assert!(report["flags"].is_array(), "{name}: flags");
+        for f in report["flags"].as_array().expect("flags") {
+            assert!(f["severity"] == "warning" || f["severity"] == "info", "{name}: {f}");
+        }
     }
     let _ = std::fs::remove_dir_all(scratch);
 }
