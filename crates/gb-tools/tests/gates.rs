@@ -41,3 +41,24 @@ fn renders_the_creature() {
     let frac = clay as f64 / img.px.len() as f64;
     assert!(frac > 0.08 && frac < 0.6, "clay covers {frac} of the frame");
 }
+
+/// The range-of-motion sweep runs on every build: the surface is closed (its
+/// volume is exact), every joint that moves skin is swept, rest keeps its
+/// volume, and a clean joint (the beagle's elbow) stays below the flag while
+/// the fused shoulder above it is flagged.
+#[test]
+fn range_of_motion_runs_on_every_build() {
+    let recipe = showcase("beagle");
+    let opts = gb_tools::BuildOptions { anim: false, texture: 256, ao_rays: 4, ..Default::default() };
+    let res = gb_tools::build_asset(&recipe, &opts).unwrap();
+    let rom = &res.report["rom"];
+    assert_eq!(rom["openEdges"], 0, "the clay surface must be closed");
+    let joints = rom["joints"].as_array().unwrap();
+    let row = |b: &str| joints.iter().find(|j| j["bone"] == b).unwrap_or_else(|| panic!("{b} not swept"));
+    for b in ["fore_upper_L", "fore_lower_L", "hind_upper_L", "neck1", "head", "tail_1"] { row(b); }
+    let elbow = row("fore_lower_L");
+    assert!(elbow["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_INFO_VOLUME, "{elbow}");
+    assert!(elbow["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_INFO_FOLD, "{elbow}");
+    let flags = gb_tools::gates::rom_flags(rom);
+    assert!(flags.iter().any(|f| f["bone"] == "fore_upper_L" && f["severity"] == "warning"), "{flags:?}");
+}

@@ -25,7 +25,8 @@ pub fn tools() -> Vec<Value> {
         tool("attach", "Mount a shape (part or limb JSON file) on the spine, a part, or a limb tip.", json!({"recipe": s("recipe path"), "shape": s("shape JSON path"), "out": s("output recipe path"), "uid": s("uid"), "u": n("arc fraction 0..1"), "theta": n("degrees"), "depth": n("fraction of radius"), "bind": s("A,B,T"), "on": s("host part uid"), "on_limb": s("limb uid for a tip")}), &["recipe", "shape", "out"]),
         tool("apply", "Edit a recipe with set/scale/add/remove/rename ops (JSON file of ops).", json!({"recipe": s("recipe path"), "ops": s("ops JSON path"), "out": s("output recipe path")}), &["recipe", "ops", "out"]),
         tool("build", "Build the game GLB (LODs, baked textures, clips, sockets, collision) and sidecar.", json!({"recipe": s("recipe path"), "out": s("output dir"), "no_anim": b("static"), "clips": s("a,b"), "root_motion": b("root motion"), "dense": b("dense clay, no LODs"), "texture": n("texture size"), "lods": s("20000,8000,3000"), "check": b("also run the hard gates")}), &["recipe", "out"]),
-        tool("check", "Build, then run the five hard gates (valid GLB, clips loop, feet planted, no detached/missing geometry, deterministic) and report flags (clipping, rest-pose fusion) and diagnostics.", json!({"recipe": s("recipe path"), "out": s("output dir"), "texture": n("texture size")}), &["recipe"]),
+        tool("check", "Build, then run the five hard gates (valid GLB, clips loop, feet planted, no detached/missing geometry, deterministic) and report flags (range of motion, clipping, rest-pose fusion) and diagnostics.", json!({"recipe": s("recipe path"), "out": s("output dir"), "texture": n("texture size")}), &["recipe"]),
+        tool("rom", "Range-of-motion sweep: every joint bent, side-bent and twisted alone on the skin as built, within its limits (bendLimits or a library family) or default ranges. Reports volume change and folded surface per pose, flags, and shows a strip per named (or worst) joint.", json!({"recipe": s("recipe path"), "out": s("output dir"), "joints": s("bone names, comma-separated"), "top": n("strips for the N worst joints (default 8)"), "voxel": n("clay voxel size")}), &["recipe", "out"]),
         tool("render", "Render review views (or clip frames) of a recipe or GLB; returns files and shows the contact sheet.", json!({"recipe": s("recipe path"), "glb": s("GLB path instead of recipe"), "lod": n("LOD index"), "out": s("output dir"), "views": s("side,front,three_quarter,top,rear,head,paw,paw_side,low_side"), "clip": s("clip name"), "frames": n("frames"), "bone": s("weight heat map of a bone"), "wire": b("wireframe overlay"), "size": s("WxH")}), &["out"]),
         tool("video", "Record clips to MP4 (needs ffmpeg).", json!({"recipe": s("recipe path"), "glb": s("GLB path"), "out": s("mp4 path"), "clips": s("a,b"), "view": s("view"), "seconds": n("seconds per clip"), "fps": n("fps"), "size": s("WxH")}), &["out"]),
         tool("run", "Iteration workflow: init | candidate | accept | reject | status | finish.", json!({"step": s("init|candidate|accept|reject|status|finish"), "dir": s("run dir"), "recipe": s("recipe path (init, candidate)"), "note": s("what changed and why / review note"), "brief": s("brief (init)"), "reference": arr("reference PNGs (init)"), "ratios": s("JSON file {name: ratio} measured on the reference (init)"), "views": s("views (candidate)"), "clips": s("clip strips (candidate)"), "ref_view": s("view to compare with the reference (candidate)"), "id": s("candidate id"), "texture": n("texture size (finish)"), "seconds": n("seconds per clip (finish)")}), &["step", "dir"]),
@@ -50,7 +51,7 @@ pub fn to_argv(name: &str, args: &Value) -> Vec<String> {
     let mut used: Vec<&str> = vec![];
     match name {
         "search" => { argv.push(g("term").unwrap_or_default()); used.push("term"); }
-        "describe" | "build" | "check" | "render" | "video" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
+        "describe" | "build" | "check" | "render" | "video" | "rom" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
         "surface" => { argv.push(g("recipe").unwrap_or_default()); for k in ["x", "y", "z"] { argv.push(args.get(k).map(|v| v.to_string()).unwrap_or_default()); } used.extend(["recipe", "x", "y", "z"]); }
         "attach" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("shape").unwrap_or_default()); used.extend(["recipe", "shape"]); }
         "apply" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("ops").unwrap_or_default()); used.extend(["recipe", "ops"]); }
@@ -91,6 +92,10 @@ fn call(name: &str, args: &Value) -> Value {
             // Show the contact sheet (render, run candidate/finish) so the agent looks at it.
             let sheet = v.get("contactSheet").or_else(|| v.get("candidate").and_then(|c| c.get("contactSheet"))).and_then(Value::as_str);
             if let Some(p) = sheet { if let Ok(bytes) = std::fs::read(p) { content.push(json!({"type": "image", "data": b64(&bytes), "mimeType": "image/png"})); } }
+            // Range-of-motion strips (rom): the first four, worst first.
+            for p in v.get("strips").and_then(Value::as_array).into_iter().flatten().take(4).filter_map(Value::as_str) {
+                if let Ok(bytes) = std::fs::read(p) { content.push(json!({"type": "image", "data": b64(&bytes), "mimeType": "image/png"})); }
+            }
             json!({"content": content, "isError": false})
         }
         Err(e) => json!({"content": [{"type": "text", "text": json!({"error": format!("{e:#}")}).to_string()}], "isError": true}),

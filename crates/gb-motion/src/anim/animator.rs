@@ -361,7 +361,7 @@ impl Animator {
     pub fn limb(&self, si: usize) -> &LimbInfo { &self.rig.limbs[self.st[si].l] }
 
     // ---------------------------------------------------------- gait setup
-    fn bend_references(jj: &[V3], l: &LimbInfo) -> Vec<Option<V3>> {
+    pub fn bend_references(jj: &[V3], l: &LimbInfo) -> Vec<Option<V3>> {
         let mut axes = vec![];
         for k in 1..jj.len().saturating_sub(1) {
             let a = sub(jj[k], jj[k - 1]);

@@ -44,7 +44,10 @@ contact sheet as an image. Run `globberator help` for every option.
    Open the contact sheet, the reference comparison, the close-ups (head, paw)
    and the clip strips. Write each finding against a view or frame
    ("side: muzzle too short against the reference"; "walk 0.30 s, rear: web between hind legs").
-   Each candidate also reports `restPose`: rest-pose fusion flags.
+   Each candidate also reports `restPose` (rest-pose fusion flags) and `rom`
+   (range-of-motion flags), with a strip for every flagged joint in
+   `romStrips`. Fix the skin before judging motion: a clip can't hide a
+   shoulder that collapses when it bends.
 5. **Decide.** `run accept RUN --note "..."` if it is better, `run reject RUN --note "..."`
    to roll back to the last accepted candidate. Repeat from step 3.
 6. **Independent review** before finishing (see below). Fix what it finds.
@@ -56,8 +59,9 @@ contact sheet as an image. Run `globberator help` for every option.
 
 Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
 (or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
-`build RECIPE --out DIR`, `check RECIPE` (build plus gates, flags and diagnostics).
-Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID.
+`build RECIPE --out DIR`, `check RECIPE` (build plus gates, flags and diagnostics),
+`rom RECIPE --out DIR [--joints BONE,...] [--top N]` (range-of-motion strips).
+Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID, joint:BONE.
 
 ## Hard gates: the only pass/fail checks
 
@@ -74,8 +78,8 @@ asset is finished.
 `flags` in the report and summary list quality findings, graded `warning`
 (large: look first) or `info`. They never fail a check: a number can't say
 whether a problem shows in the game, and chasing a number to quiet a flag
-helps nothing. Each flag says where to `look` (a clip and time, or a rest-pose
-seam). Render it; fix what shows; state what you leave in the handoff.
+helps nothing. Each flag says where to `look` (a clip and time, a rest-pose
+seam, or a joint pose). Render it; fix what shows; state what you leave in the handoff.
 
 - **Clipping** (`source: clipping`): a part passing through another part, or a
   non-contact part below the ground, during a clip (`collision` and `ground`
@@ -88,6 +92,25 @@ seam). Render it; fix what shows; state what you leave in the handoff.
   clay merged them at rest, so skinning drags one with the other: an arm fused
   down the flank pulls the body when it lifts. Fix the pose or slim the shapes
   that meet, not the motion.
+
+- **Range of motion** (`source: rom`): every build bends, side-bends and
+  twists each joint alone from rest, on the skin as built, before any clip
+  is made (`report.rom`, `diagnostics.rom`). A joint with limits
+  (`bendLimits`, or a library `family`) bends from its lower to its upper
+  limit about the animator's own axis, and side-bends 10° and twists 15°.
+  Otherwise a limb joint sweeps 60/30/45° (bend/side/twist), each bone of a
+  chain (tail, fin, wing past its root, antenna, chained part) 30/15/20° and
+  the trunk 20°. Each pose reports `loss`, the volume the mesh loses
+  (negative: gains) as a share of the volume the joint's skin blends, and
+  `folded`, the share of that blended surface whose triangles flip against
+  the turn (a torn seam, skin folding over itself). Warning from a 35% volume
+  change or 8% folded; info from 15% or 5%. A clean 60° elbow loses about 8%
+  and folds about 4% in its crease. `globberator rom RECIPE --joints BONE`
+  renders the joint's strip. Collapse, a bulge or a torn seam at a limb root
+  usually means the limb is fused to the body at rest (see above) or its
+  pivot sits off the centre of the limb; a twist that pinches to a waist is
+  the candy-wrapper of linear blend skinning. Fix the shape, the mount or
+  the joint's limits for the anatomy, not the threshold.
 
 ## Diagnostics: no thresholds
 
@@ -302,8 +325,9 @@ Three showcases, one per locomotion family, matching the other repos:
 
 `globberator check examples/NAME/recipe.json --out OUT` builds, gates and
 renders one. The showcases are working files, not finished assets: they pass
-the gates and carry warning flags (beagle: forelegs fused to the chest and
-crossing in the walk; moth: wings fused at rest; ray: fins entering the neck).
+the gates and carry warning flags (beagle: forelegs fused to the chest,
+crossing in the walk and collapsing the shoulder in range of motion; moth: wings fused at rest, tearing at the root;
+ray: fins entering the neck, fin roots folding in a twist).
 Re-run all three after
 any change to parts, rigging or motion, and look at the renders: a change that
 only works for one body plan is not done.

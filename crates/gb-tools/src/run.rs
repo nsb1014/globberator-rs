@@ -86,24 +86,32 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     }
     let describe = crate::ops::describe_recipe(&recipe)?;
     let clip_report: Vec<Value> = match &src { Source::Asset { clips, .. } => clips.iter().map(|c| c.report.clone()).collect(), _ => vec![] };
-    let (proportions, vs_reference, rest_pose) = match &src {
-        Source::Asset { asset, .. } => {
+    let (proportions, vs_reference, rest_pose, rom, rom_strips) = match src {
+        Source::Asset { asset: owned, .. } => {
+            let asset = &owned;
             let p = crate::diag::proportions(asset);
             let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]);
-            // The rest-pose check is cheap (no clips): flag it at every candidate.
-            let fusion = crate::diag::rest_fusion(asset, &crate::diag::appendages(&recipe, asset));
-            (p, c, json!(crate::gates::rest_flags(&fusion)))
+            // The rest-pose and range-of-motion checks need no clips: run both
+            // at every candidate, and strip every joint the sweep flags.
+            let apps = crate::diag::appendages(&recipe, asset);
+            let fusion = crate::diag::rest_fusion(asset, &apps);
+            let (js, clip, report) = crate::rom::sweep(asset, &recipe, &apps);
+            let flags = crate::gates::rom_flags(&report);
+            let names: Vec<String> = flags.iter().filter_map(|f| f["bone"].as_str().map(String::from)).collect();
+            let rest = json!(crate::gates::rest_flags(&fusion));
+            let strips = crate::rom::strips(owned, &js, clip, &report, &names, &rdir.join("rom"))?;
+            (p, c, rest, json!(flags), json!(strips))
         }
-        _ => (Value::Null, Value::Null, Value::Null),
+        _ => (Value::Null, Value::Null, Value::Null, Value::Null, Value::Null),
     };
-    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose});
+    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
     let entry = json!({"id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
-        "proportionsVsReference": vs_reference, "restPose": rest_pose, "report": cdir.join("report.json").display().to_string()});
+        "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
     save(dir, &state)?;
-    Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison and strips. Name each finding by view or frame, then accept or reject."}))
+    Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison, clip strips and range-of-motion strips (romStrips). Name each finding by view, frame or joint pose, then accept or reject."}))
 }
 
 fn pick<'a>(state: &'a mut Value, id: Option<&str>) -> Result<&'a mut Value> {

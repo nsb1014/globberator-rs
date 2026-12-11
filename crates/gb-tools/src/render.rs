@@ -66,6 +66,17 @@ fn frame_for(src: &Source, view: &str, w: usize, h: usize) -> Result<gb_render::
         let eye = gb_core::add(p, gb_core::scale(out, d));
         return Ok(gb_render::Camera { eye, target: p, fov_deg: 30.0, near: d / 100.0, far: d * 10.0 });
     }
+    // `joint:BONE`: a close-up of one joint (a bone's head), from outside the body.
+    if let Some(bone) = view.strip_prefix("joint:") {
+        let p = rest.joint(bone).ok_or_else(|| anyhow!("no bone {bone} to frame"))?;
+        let center = gb_core::lerp3(lo, hi, 0.5);
+        let mut out = gb_core::norm(gb_core::add(gb_core::norm(gb_core::sub(p, center)), [0.5, 0.25, 0.3]));
+        out[1] = out[1].max(0.2);
+        let out = gb_core::norm(out);
+        let d = gb_core::len(gb_core::sub(hi, lo)) * 0.55;
+        let eye = gb_core::add(p, gb_core::scale(out, d));
+        return Ok(gb_render::Camera { eye, target: p, fov_deg: 30.0, near: d / 100.0, far: d * 10.0 });
+    }
     Ok(camera_for(view, gb_core::sub(lo, pad), gb_core::add(hi, pad), rest.joint("head"), rest.joint("fore_paw_L"), w as f64 / h as f64))
 }
 

@@ -226,6 +226,32 @@ pub const CLIP_WARN_DEPTH: f64 = 0.05;
 /// rest-pose seam is graded a warning rather than info.
 pub const REST_WARN_REACH: f64 = 0.10;
 
+/// Range-of-motion grading, set against the strips of the three showcases:
+/// a clean 60° elbow loses about 8% of its blended volume and folds about 4%
+/// of its blended surface in the crease; a visible bulge or pinch starts near
+/// 15%; a broken shoulder or wing root changes by 50% and more.
+pub const ROM_INFO_VOLUME: f64 = 0.15;
+pub const ROM_WARN_VOLUME: f64 = 0.35;
+pub const ROM_INFO_FOLD: f64 = 0.05;
+pub const ROM_WARN_FOLD: f64 = 0.08;
+
+/// Flags from `rom::sweep`: joints whose skin loses or gains volume, or folds,
+/// when the joint alone is bent, side-bent or twisted through its range.
+pub fn rom_flags(rom: &Value) -> Vec<Value> {
+    rom["joints"].as_array().into_iter().flatten().filter_map(|j| {
+        let vol = j["worst"]["loss"].as_f64().unwrap_or(0.0);
+        let fold = j["worstFold"]["share"].as_f64().unwrap_or(0.0);
+        let warn = vol.abs() >= ROM_WARN_VOLUME || fold >= ROM_WARN_FOLD;
+        if !warn && vol.abs() < ROM_INFO_VOLUME && fold < ROM_INFO_FOLD { return None; }
+        let bone = j["bone"].as_str().unwrap_or("");
+        let mut what = vec![];
+        if vol.abs() >= ROM_INFO_VOLUME { what.push(format!("{} {:.0}% of its blended volume at {}", if vol > 0.0 { "loses" } else { "gains" }, vol.abs() * 100.0, j["worst"]["pose"].as_str().unwrap_or(""))); }
+        if fold >= ROM_INFO_FOLD { what.push(format!("folds {:.0}% of its blended surface at {}", fold * 100.0, j["worstFold"]["pose"].as_str().unwrap_or(""))); }
+        Some(json!({"severity": if warn { "warning" } else { "info" }, "source": "rom", "bone": bone, "parent": j["parent"],
+            "volume": -vol, "folded": fold, "look": format!("rom: {bone} {} (globberator rom RECIPE --joints {bone})", what.join("; "))}))
+    }).collect()
+}
+
 /// Flags from `diag::clipping`: every collision or ground event (3+ vertices
 /// in one frame, at least a clay voxel deep), with the clip and time to render.
 pub fn clipping_flags(clipping: &Value) -> Vec<Value> {

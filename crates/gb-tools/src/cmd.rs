@@ -24,6 +24,8 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   render RECIPE.json --out DIR [--views side,front,...] [--size 1200x800] [--clip NAME --frames 8]
          [--bone NAME (weight heat map)] [--wire] [--voxel V]
   render --glb FILE.glb --out DIR [--lod N] [...]
+  rom RECIPE.json --out DIR [--joints BONE,...] [--top 8] [--voxel V]
+                                       every joint bent, side-bent and twisted alone: volume kept, strips
   video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
   run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json]
   run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
@@ -31,7 +33,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
   mcp                                  MCP server over stdio
 
-views: side front three_quarter top rear head paw paw_side low_side";
+views: side front three_quarter top rear head paw paw_side low_side part:UID joint:BONE";
 
 #[derive(Default, Debug)]
 pub struct Args { pub pos: Vec<String>, pub kv: BTreeMap<String, Vec<String>>, pub flags: Vec<String> }
@@ -126,7 +128,9 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
         diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
         // Flags: quality findings to review, warnings first.
+        diag["rom"] = res.report["rom"].clone();
         let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
+        flags.extend(crate::gates::rom_flags(&diag["rom"]));
         flags.extend(crate::gates::clipping_flags(&diag["clipping"]));
         flags.sort_by_key(|f| f["severity"] != "warning");
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
@@ -262,6 +266,14 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             if let Some(f) = a.num("frames")? { ra.frames = f as usize; }
             let prefix = a.get("lod").map(|l| format!("lod{l}_")).unwrap_or_default();
             render_views(&src, Path::new(out), &ra, &prefix)
+        }
+        "rom" => {
+            need(a.pos.len() == 1, "rom needs RECIPE.json")?;
+            let out = PathBuf::from(a.get("out").ok_or_else(|| anyhow!("rom needs --out DIR"))?);
+            let recipe = Recipe::load(Path::new(&a.pos[0]))?;
+            let src = Source::from_recipe(&recipe, a.num("voxel")?, false)?;
+            let top = a.num("top")?.unwrap_or(8.0) as usize;
+            crate::rom::render(src, &recipe, &out, a.list("joints"), top)
         }
         "video" => {
             let out = a.get("out").ok_or_else(|| anyhow!("video needs --out FILE.mp4"))?;

@@ -307,6 +307,29 @@ impl Skeleton {
     }
 }
 
+/// Where each bone ends: its first child's head; a bone with no child ends
+/// where its own skin ends along its direction.
+fn bone_tails(asset: &Asset, owner: &[usize], sk: &Skeleton) -> Vec<V3> {
+    let nb = asset.bones.len();
+    let mut tails = sk.tails.clone();
+    for b in 0..nb {
+        if (0..nb).any(|c| asset.bones[c].parent == Some(b)) { continue; }
+        let Some(p) = asset.bones[b].parent else { continue };
+        let d = norm(sub(sk.heads[b], sk.heads[p]));
+        let ext = (0..owner.len()).filter(|&v| owner[v] == b).map(|v| dot(sub(vtx(&asset.positions, v), sk.heads[b]), d)).fold(0.0, f64::max);
+        if ext > 0.0 { tails[b] = add(sk.heads[b], scale(d, ext)); }
+    }
+    tails
+}
+
+/// Rest heads and tails of every bone, and the dominant bone of each vertex.
+pub fn bone_frames(asset: &Asset) -> (Vec<V3>, Vec<V3>, Vec<usize>) {
+    let owner = dominant_bone(asset);
+    let sk = Skeleton::new(asset);
+    let tails = bone_tails(asset, &owner, &sk);
+    (sk.heads.clone(), tails, owner)
+}
+
 /// Uids of the recipe's appendages: every limb, and every part that owns a
 /// bone (ears, horns, antennae, tufts, chained parts) except body sections: a
 /// part mounted on the spine that other parts are mounted `on` (a head or
@@ -353,15 +376,7 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     // A part mounted on an appendage (a tuft on a tail, a claw on a paw) is part
     // of the outermost appendage it hangs from.
     let root: Vec<Option<usize>> = (0..nb).map(|b| sk.chains[b].iter().filter_map(|&a| own_root(a)).last()).collect();
-    // A bone with no child ends where its own skin ends along its direction.
-    let mut tails = sk.tails.clone();
-    for b in 0..nb {
-        if (0..nb).any(|c| asset.bones[c].parent == Some(b)) { continue; }
-        let Some(p) = asset.bones[b].parent else { continue };
-        let d = norm(sub(sk.heads[b], sk.heads[p]));
-        let ext = (0..owner.len()).filter(|&v| owner[v] == b).map(|v| dot(sub(vtx(&asset.positions, v), sk.heads[b]), d)).fold(0.0, f64::max);
-        if ext > 0.0 { tails[b] = add(sk.heads[b], scale(d, ext)); }
-    }
+    let tails = bone_tails(asset, &owner, &sk);
     let near_root = |rt: usize, p: V3| {
         let axis = sub(tails[rt], sk.heads[rt]);
         dot(sub(p, sk.heads[rt]), axis) / dot(axis, axis).max(1e-18) <= 1.0 / 3.0
