@@ -25,22 +25,27 @@ contact sheet as an image. Run `globberator help` for every option.
    find mounts with `surface RECIPE X Y Z`; edit with `apply RECIPE OPS.json --out NEXT.json`
    (`set`/`scale`/`add`/`remove`/`rename`) and `attach RECIPE SHAPE.json --out NEXT.json`.
    Keep instance uids when revising a part so its children keep their host.
+   Build in a **neutral rest pose**: legs straight and apart, arms out from
+   the flanks, wings and fins spread, tails and chained parts extended, each
+   meeting the body only at its root (gate 7). Motion folds parts together;
+   the rest pose never does.
 4. **Look.** `globberator run candidate RUN NEXT.json --note "what changed and why" --ref-view side --clips walk`.
    Open the contact sheet, the reference comparison, the close-ups (head, paw)
    and the clip strips. Write each finding against a view or frame
    ("side: muzzle too short against the reference"; "walk 0.30 s, rear: web between hind legs").
+   Each candidate also reports `restPose` (gate 7 and its flags).
 5. **Decide.** `run accept RUN --note "..."` if it is better, `run reject RUN --note "..."`
    to roll back to the last accepted candidate. Repeat from step 3.
 6. **Independent review** before finishing (see below). Fix what it finds.
 7. **Finish.** `globberator run finish RUN` builds the GLB (LOD0/1/2, baked
    textures, clips, sockets, collision), runs the hard gates and diagnostics,
    and writes `final/review.mp4`, `final/contact_sheet.png` and `summary.json`.
-   All five gates must pass. Then hand the MP4, contact sheet and GLB to the
-   person, with any unresolved findings stated plainly.
+   All seven gates must pass. Then hand the MP4, contact sheet and GLB to the
+   person, with any unresolved findings and flags stated plainly.
 
 Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
 (or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
-`build RECIPE --out DIR`, `check RECIPE` (build plus gates and diagnostics).
+`build RECIPE --out DIR`, `check RECIPE` (build plus gates, flags and diagnostics).
 Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID.
 
 ## Hard gates: the only pass/fail checks
@@ -50,9 +55,25 @@ Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, par
 3. Planted feet neither slide nor sink.
 4. No detached or missing geometry.
 5. The same recipe builds byte-identical output.
+6. No part passes through another part or the ground during a clip: no
+   `collision` or `ground` event at least 5% of body height deep under
+   `diagnostics.clipping` (see below).
+7. The rest pose keeps limbs and parts clear. Before animation, every
+   appendage (limb, wing, fin, tail, chained `prims` part, and anything mounted
+   on one) shares skin with the body or another appendage only around its
+   root: the first third of its first bone. A seam reaching 10% of body
+   height or more past that fails (`diagnostics.restFusion`). An arm fused
+   down the flank, a foreleg on the chest, thighs merged together or wings
+   lying on each other all fail. Fix the pose or slim the shapes that meet,
+   never the motion.
 
 These describe a working file, not a likeness. Passing them never means the
 asset is finished.
+
+**Flags** (`flags` in the report and summary) are findings below a gate's
+failure line, such as a shallow collision or a short rest-pose seam. They
+never fail a check and you need not fix them. Look at each in a render. Fix it
+if it shows; otherwise mention it in the handoff.
 
 ## Diagnostics: no thresholds
 
@@ -70,7 +91,7 @@ and its share of height:
 - `joint`: folding inside a joint (same bone, or bones a few links apart near
   the joint between them). Expected; look only if a crease shows in a strip.
 - `fused`: bones whose regions already touch at rest, such as a limb fused
-  to the body wall. Usually a rest-pose problem: give the limb clearance
+  to the body wall. A rest-pose problem (see gate 7): give the limb clearance
   from the body before you touch the motion.
 - `collision`: unrelated parts passing through each other, such as a limb
   through the torso or a fin through the neck. Find the time in the clip
@@ -78,8 +99,11 @@ and its share of height:
   part's size and mount.
 - `ground`: non-contact geometry below the ground plane in grounded clips.
 
-Events shallower than a voxel are dropped. A deep event with only a few
-vertices is often a thin tip wedged into a neighbour; check it in a render.
+Events shallower than a voxel are dropped. A `collision` or
+`ground` event at least 5% of height deep fails gate 6; a shallower one is a
+flag. `joint` and `fused` are never either. A deep event with
+only a few vertices is often a thin tip wedged into a neighbour; check it in
+a render.
 
 Use diagnostics to locate a problem you have seen in a render, or to decide
 where to look. Never tune a parameter until a number looks good, and never
@@ -252,8 +276,12 @@ Three showcases, one per locomotion family, matching the other repos:
 | `examples/ray` | Finned swimmer | `pelagic_cruise` (authored on `swim`) |
 
 `globberator check examples/NAME/recipe.json --out OUT` builds, gates and
-renders one. Re-run all three after any change to parts, rigging or motion, and
-look at the renders: a change that only works for one body plan is not done.
+renders one. The showcases are working files, not finished assets: they pass
+gates 1-5 and currently fail gate 6 or 7 (beagle: forelegs fused to the chest
+and crossing in the walk; moth: wings fused at rest; ray: fins entering the
+neck). Don't let a change make them fail gates 1-5. Re-run all three after
+any change to parts, rigging or motion, and look at the renders: a change that
+only works for one body plan is not done.
 
 ## Layout
 

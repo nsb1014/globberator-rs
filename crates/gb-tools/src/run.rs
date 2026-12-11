@@ -86,15 +86,22 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     }
     let describe = crate::ops::describe_recipe(&recipe)?;
     let clip_report: Vec<Value> = match &src { Source::Asset { clips, .. } => clips.iter().map(|c| c.report.clone()).collect(), _ => vec![] };
-    let (proportions, vs_reference) = match &src {
-        Source::Asset { asset, .. } => { let p = crate::diag::proportions(asset); let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]); (p, c) }
-        _ => (Value::Null, Value::Null),
+    let (proportions, vs_reference, rest_pose) = match &src {
+        Source::Asset { asset, .. } => {
+            let p = crate::diag::proportions(asset);
+            let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]);
+            // Gate 7 is cheap (no clips): show it at every candidate, not only at finish.
+            let fusion = crate::diag::rest_fusion(asset, &crate::diag::appendages(&recipe));
+            let (g, flags) = crate::gates::rest_pose_gate(&fusion);
+            (p, c, json!({"pass": g["pass"], "fused": g["detail"]["fused"], "flags": flags}))
+        }
+        _ => (Value::Null, Value::Null, Value::Null),
     };
-    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference});
+    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
     let entry = json!({"id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
-        "proportionsVsReference": vs_reference, "report": cdir.join("report.json").display().to_string()});
+        "proportionsVsReference": vs_reference, "restPose": rest_pose, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
     save(dir, &state)?;
     Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison and strips. Name each finding by view or frame, then accept or reject."}))

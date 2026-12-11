@@ -276,6 +276,95 @@ pub fn motion_fit(asset: &gb_rig::Asset, recipe: &gb_core::Recipe, clips: &[Clip
     json!({"clips": per, "missing": missing, "anatomy": {"legs": legs.len(), "paddleLegs": paddled, "legOfBody": if rig.body_len > 0.0 { round_dp(rig.leg_len / rig.body_len, 3) } else { 0.0 }, "forelimbsOnly": fore_only}})
 }
 
+/// The bone hierarchy at rest: ancestor chains, heads and tails.
+struct Skeleton { chains: Vec<Vec<usize>>, heads: Vec<V3>, tails: Vec<V3> }
+
+impl Skeleton {
+    fn new(asset: &Asset) -> Self {
+        let nb = asset.bones.len();
+        let chains: Vec<Vec<usize>> = (0..nb).map(|mut b| { let mut c = vec![b]; while let Some(p) = asset.bones[b].parent { c.push(p); b = p; } c }).collect();
+        let heads: Vec<V3> = asset.bones.iter().map(|b| b.rest).collect();
+        // A bone ends at its first child; a leaf continues its parent's direction a little.
+        let tails = (0..nb).map(|b| match (0..nb).find(|&c| asset.bones[c].parent == Some(b)) {
+            Some(c) => heads[c],
+            None => match asset.bones[b].parent { Some(p) => add(heads[b], scale(sub(heads[b], heads[p]), 0.25)), None => heads[b] },
+        }).collect();
+        Skeleton { chains, heads, tails }
+    }
+    /// Links between two bones through their common ancestor.
+    fn dist(&self, a: usize, b: usize) -> usize {
+        for (i, x) in self.chains[a].iter().enumerate() { if let Some(j) = self.chains[b].iter().position(|y| y == x) { return i + j; } }
+        usize::MAX
+    }
+    /// Joints on the path between two bones (bone heads, common ancestor included).
+    fn path_heads(&self, a: usize, b: usize) -> Vec<V3> {
+        for (i, x) in self.chains[a].iter().enumerate() {
+            if let Some(j) = self.chains[b].iter().position(|y| y == x) {
+                return self.chains[a][..=i].iter().chain(&self.chains[b][..j]).map(|&k| self.heads[k]).collect();
+            }
+        }
+        vec![]
+    }
+}
+
+/// Uids of the recipe's appendages: every limb and every chained part.
+pub fn appendages(recipe: &gb_core::Recipe) -> Vec<String> {
+    recipe.limbs().iter().chain(recipe.parts().iter().filter(|p| p["params"]["chain"].is_array()))
+        .filter_map(|x| x["uid"].as_str().map(String::from)).collect()
+}
+
+/// Where the rest pose fuses an appendage to something it should stand clear
+/// of. Appendages are the recipe's limbs (legs, arms, wings, fins, tails) and
+/// chained parts; each bone named `UID_...` under an appendage's root belongs
+/// to it. An appendage may share skin with the body or another appendage only
+/// around its root: within the first third of its first bone (a shoulder, a
+/// hip, a fin along its base, a tail where it leaves the rump). Skin shared
+/// further out (an arm along the flank, an elbow on the chest, wings lying on
+/// each other) is fusion: the clay merged them at rest and skinning will drag
+/// one with the other. The fix is a neutral rest pose with every appendage
+/// spread clear of the body and of its neighbours. Reported per bone pair with
+/// the seam's vertex count, its reach from the appendage root and where it is.
+pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
+    let owner = dominant_bone(asset);
+    let sk = Skeleton::new(asset);
+    let nb = asset.bones.len();
+    let (lo, hi) = gb_rig::asset::bounds_of(&asset.positions);
+    let height = (hi[1] - lo[1]).max(1e-9);
+    // Appendage root of each bone: climb while the parent carries the same uid prefix.
+    let prefix = |b: usize| appendages.iter().find(|u| asset.bones[b].name.starts_with(&format!("{u}_"))).cloned();
+    let own_root = |b: usize| -> Option<usize> {
+        let pf = prefix(b)?;
+        let mut r = b;
+        while let Some(p) = asset.bones[r].parent { if prefix(p).as_ref() == Some(&pf) { r = p; } else { break; } }
+        Some(r)
+    };
+    // A part mounted on an appendage (a tuft on a tail, a claw on a paw) is part of it.
+    let root: Vec<Option<usize>> = (0..nb).map(|b| sk.chains[b].iter().find_map(|&a| own_root(a))).collect();
+    let near_root = |rt: usize, p: V3| {
+        let axis = sub(sk.tails[rt], sk.heads[rt]);
+        dot(sub(p, sk.heads[rt]), axis) / dot(axis, axis).max(1e-18) <= 1.0 / 3.0
+    };
+    let mut seams: BTreeMap<(usize, usize), (std::collections::BTreeSet<usize>, f64, V3)> = BTreeMap::new();
+    for (a, b) in edges(&asset.indices) {
+        let (x, y) = (owner[a as usize], owner[b as usize]);
+        if x == y || root[x] == root[y] { continue; }
+        for v in [a as usize, b as usize] {
+            let p = vtx(&asset.positions, v);
+            if [root[x], root[y]].iter().flatten().any(|&rt| near_root(rt, p)) { continue; }
+            let off = [root[x], root[y]].iter().flatten().map(|&rt| len(sub(p, sk.heads[rt]))).fold(f64::INFINITY, f64::min);
+            let e = seams.entry((x.min(y), x.max(y))).or_insert((Default::default(), 0.0, p));
+            e.0.insert(v);
+            if off > e.1 { e.1 = off; e.2 = p; }
+        }
+    }
+    let mut out: Vec<Value> = seams.into_iter().filter(|(_, s)| s.0.len() >= 3).map(|((a, b), (vs, off, at))| json!({
+        "bone": asset.bones[a].name, "with": asset.bones[b].name, "vertices": vs.len(),
+        "reach": r(off), "reachOfHeight": r(off / height), "at": [r(at[0]), r(at[1]), r(at[2])],
+    })).collect();
+    out.sort_by(|x, y| y["reach"].as_f64().unwrap().total_cmp(&x["reach"].as_f64().unwrap()));
+    json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, chained part) sharing skin with the body or another appendage beyond its root, at rest. Pose it clear (spread from the body and from its neighbours) or slim the shapes that meet; `at` is the farthest point of the seam from the appendage root."})
+}
+
 /// Stricter inside test and depth for clipping. A vertex is inside only if the
 /// nearest hit along its normal and along two rays tilted 35 degrees from it are
 /// all back faces (one ray slipping through a crack between triangles cannot
@@ -326,31 +415,15 @@ pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, vox
     let (lo, hi) = gb_rig::asset::bounds_of(&asset.positions);
     let height = (hi[1] - lo[1]).max(1e-9);
     let ground = lo[1];
-    // Tree distance between bones (undirected, through common ancestors).
-    let chain = |mut b: usize| { let mut c = vec![b]; while let Some(p) = asset.bones[b].parent { c.push(p); b = p; } c };
-    let chains: Vec<Vec<usize>> = (0..nb).map(chain).collect();
-    let tree_dist = |a: usize, b: usize| -> usize {
-        for (i, x) in chains[a].iter().enumerate() { if let Some(j) = chains[b].iter().position(|y| y == x) { return i + j; } }
-        usize::MAX
-    };
+    let sk = Skeleton::new(asset);
+    let tree_dist = |a: usize, b: usize| sk.dist(a, b);
+    let path_heads = |a: usize, b: usize| sk.path_heads(a, b);
     // Bone regions that share a mesh edge at rest are one skin.
     let mut joined = std::collections::HashSet::new();
     for (a, b) in edges(&asset.indices) {
         let (x, y) = (owner[a as usize], owner[b as usize]);
         if x != y { joined.insert((x.min(y), x.max(y))); }
     }
-    // Joints on the hierarchy path between two bones (bone heads, common ancestor included).
-    let path_heads = |a: usize, b: usize| -> Vec<V3> {
-        let mut heads = vec![];
-        for (i, x) in chains[a].iter().enumerate() {
-            if let Some(j) = chains[b].iter().position(|y| y == x) {
-                heads.extend(chains[a][..=i].iter().map(|&k| asset.bones[k].rest));
-                heads.extend(chains[b][..j].iter().map(|&k| asset.bones[k].rest));
-                break;
-            }
-        }
-        heads
-    };
     // A fold sits at the joint the two parts share: a buried vertex within
     // `reach` of a joint on a short path between its bone and the one it entered.
     let reach = 0.08 * height;

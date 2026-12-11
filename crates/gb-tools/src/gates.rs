@@ -1,7 +1,10 @@
-//! The five hard gates (pass/fail) and diagnostics (numbers, no thresholds).
-//! Gates are measured on the exported GLB as an engine loads it.
+//! The seven hard gates (pass/fail), flags (findings below a gate's failure
+//! line, never failing) and diagnostics (numbers, no thresholds).
+//! Gates 1-5 are measured on the exported GLB as an engine loads it.
 //!   1. valid GLB   2. requested clips exist and loop   3. planted feet neither
 //!   slide nor sink   4. no detached or missing geometry   5. deterministic build
+//!   6. no part passes through another or the ground (from `diag::clipping`)
+//!   7. the rest pose keeps appendages clear (from `diag::rest_fusion`)
 use anyhow::Result;
 use gb_core::{json as j, math::*, Recipe};
 use gb_render::scene::GlbAsset;
@@ -216,6 +219,64 @@ pub fn check(glb_bytes: &[u8], recipe: &Recipe, validation: &Value, rebuilt: Opt
     }
     let pass = gates.iter().all(|g| g["pass"].as_bool() == Some(true));
     Ok(json!({"pass": pass, "gates": gates}))
+}
+
+/// Depth, as a share of body height, from which a collision or ground event
+/// fails gate 6. Shallower events are flags: worth a look in a render, not a
+/// required fix.
+pub const CLIP_FAIL_DEPTH: f64 = 0.05;
+
+/// Gate 6: no part passes through another or the ground. Uses the events of
+/// `diag::clipping` (3+ vertices in one frame, at least one clay voxel deep).
+/// Collision and ground events at least `CLIP_FAIL_DEPTH` of height deep fail
+/// the gate; shallower ones come back as flags. Joint and fused folding stay
+/// diagnostics. Returns the gate and the flags.
+pub fn clipping_gate(clipping: &Value) -> (Value, Vec<Value>) {
+    let (mut failed, mut flags) = (vec![], vec![]);
+    if let Some(clips) = clipping["clips"].as_object() {
+        for (name, c) in clips {
+            for e in c["events"].as_array().into_iter().flatten() {
+                let mut e = e.clone();
+                e["clip"] = json!(name);
+                if e["depthOfHeight"].as_f64().unwrap_or(0.0) >= CLIP_FAIL_DEPTH { failed.push(e); } else {
+                    e["source"] = json!("clipping");
+                    flags.push(e);
+                }
+            }
+        }
+    }
+    let g = gate("no part passes through another or the ground", failed.is_empty(),
+        json!({"events": failed, "failDepthOfHeight": CLIP_FAIL_DEPTH, "flagged": flags.len()}));
+    (g, flags)
+}
+
+/// Reach beyond an appendage's root, as a share of body height, from which a
+/// rest-pose seam fails gate 7. Shorter seams are flags.
+pub const REST_FAIL_REACH: f64 = 0.10;
+
+/// Gate 7: the unanimated build ends in a neutral pose with limbs, wings,
+/// fins, tails and chained parts spread clear of the body and of each other,
+/// meeting them only at their roots. Uses `diag::rest_fusion`; seams reaching
+/// at least `REST_FAIL_REACH` of height past the root fail, shorter ones are
+/// flags. Returns the gate and the flags.
+pub fn rest_pose_gate(fusion: &Value) -> (Value, Vec<Value>) {
+    let (mut failed, mut flags) = (vec![], vec![]);
+    for f in fusion["fused"].as_array().into_iter().flatten() {
+        if f["reachOfHeight"].as_f64().unwrap_or(0.0) >= REST_FAIL_REACH { failed.push(f.clone()); } else {
+            let mut f = f.clone();
+            f["source"] = json!("restFusion");
+            flags.push(f);
+        }
+    }
+    let g = gate("rest pose keeps limbs and parts clear", failed.is_empty(),
+        json!({"fused": failed, "failReachOfHeight": REST_FAIL_REACH, "flagged": flags.len()}));
+    (g, flags)
+}
+
+/// Add a gate to a `check` result and recompute its pass.
+pub fn push(gates: &mut Value, g: Value) {
+    gates["gates"].as_array_mut().unwrap().push(g);
+    gates["pass"] = json!(gates["gates"].as_array().unwrap().iter().all(|g| g["pass"].as_bool() == Some(true)));
 }
 
 /// Diagnostics: numbers to help locate a problem already seen in a render.
