@@ -275,3 +275,160 @@ pub fn motion_fit(asset: &gb_rig::Asset, recipe: &gb_core::Recipe, clips: &[Clip
     let missing: Vec<String> = gb_core::json::arr(recipe.get("expectations"), "clips").iter().filter_map(|v| v.as_str()).filter(|n| !have.contains(n)).map(|n| format!("{n}: not playable by this rig; declare it in motion.clips (base + style/overlay, or tracks)")).collect();
     json!({"clips": per, "missing": missing, "anatomy": {"legs": legs.len(), "paddleLegs": paddled, "legOfBody": if rig.body_len > 0.0 { round_dp(rig.leg_len / rig.body_len, 3) } else { 0.0 }, "forelimbsOnly": fore_only}})
 }
+
+/// Stricter inside test and depth for clipping. A vertex is inside only if the
+/// nearest hit along its normal and along two rays tilted 35 degrees from it are
+/// all back faces (one ray slipping through a crack between triangles cannot
+/// flag it). Depth is the nearest exit over six directions, counting a direction
+/// only when its nearest hit is a back face; the bone owns that face.
+fn confirmed_depth(bvh: &Bvh, positions: &[f32], normals: &[f32], owner: &[usize], v: usize, height: f64) -> Option<(f64, usize)> {
+    let p = vtx(positions, v);
+    let n = norm(vtx(normals, v));
+    let t1 = norm(if n[0].abs() < 0.9 { cross(n, [1.0, 0.0, 0.0]) } else { cross(n, [0.0, 1.0, 0.0]) });
+    let t2 = cross(n, t1);
+    let eps = height * 1e-4;
+    let first = |d: V3| -> Option<(f64, bool, usize)> {
+        let h = bvh.raycast(add(p, scale(d, eps)), d, 0.0, height)?;
+        let f = bvh.face(h.face);
+        if f.contains(&(v as u32)) { return None; }
+        Some((h.t, dot(face_normal(positions, f), d) > 0.0, owner[f[0] as usize]))
+    };
+    let (c, s) = (35f64.to_radians().cos(), 35f64.to_radians().sin());
+    for d in [n, norm(add(scale(n, c), scale(t1, s))), norm(add(scale(n, c), scale(t2, -s)))] {
+        if !matches!(first(d), Some((_, true, _))) { return None; }
+    }
+    let mut best: Option<(f64, usize)> = None;
+    for d in [n, scale(n, -1.0), t1, scale(t1, -1.0), t2, scale(t2, -1.0)] {
+        if let Some((t, true, b)) = first(d) { if best.map_or(true, |x| t < x.0) { best = Some((t, b)); } }
+    }
+    best
+}
+
+/// Classified clipping per clip. Every vertex that moves inside the surface (or
+/// below the floor) is sorted by what it went into:
+/// - `joint`: its own bone, or a part at most three bones away with the vertex
+///   (at rest) near a joint on the path between them, within 8% of the height
+///   (a thigh folding into the hip and flank). Expected at a bend; only volume
+///   loss matters.
+/// - `fused`: any other part sharing skin with it at rest (an arm hanging
+///   against the flank, overlapping wings). The rest pose fuses them.
+/// - `collision`: a part it did not touch at rest (legs crossing, a hand into
+///   a thigh, an arm into the head). The motion brings them together.
+/// - `ground`: below the rest floor, on a part that does not stand on it.
+/// Collision and ground are reported as events per bone pair with the time
+/// span, the frame with the most vertices and the deepest estimate; events
+/// shallower than `voxel` (the clay resolution, in asset units) cannot show and
+/// are left out. Samples `rate` times per second of clip (at least `min_frames`).
+pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, voxel: f64) -> Value {
+    let owner = dominant_bone(asset);
+    let nb = asset.bones.len();
+    let name = |b: usize| asset.bones[b].name.clone();
+    let (lo, hi) = gb_rig::asset::bounds_of(&asset.positions);
+    let height = (hi[1] - lo[1]).max(1e-9);
+    let ground = lo[1];
+    // Tree distance between bones (undirected, through common ancestors).
+    let chain = |mut b: usize| { let mut c = vec![b]; while let Some(p) = asset.bones[b].parent { c.push(p); b = p; } c };
+    let chains: Vec<Vec<usize>> = (0..nb).map(chain).collect();
+    let tree_dist = |a: usize, b: usize| -> usize {
+        for (i, x) in chains[a].iter().enumerate() { if let Some(j) = chains[b].iter().position(|y| y == x) { return i + j; } }
+        usize::MAX
+    };
+    // Bone regions that share a mesh edge at rest are one skin.
+    let mut joined = std::collections::HashSet::new();
+    for (a, b) in edges(&asset.indices) {
+        let (x, y) = (owner[a as usize], owner[b as usize]);
+        if x != y { joined.insert((x.min(y), x.max(y))); }
+    }
+    // Joints on the hierarchy path between two bones (bone heads, common ancestor included).
+    let path_heads = |a: usize, b: usize| -> Vec<V3> {
+        let mut heads = vec![];
+        for (i, x) in chains[a].iter().enumerate() {
+            if let Some(j) = chains[b].iter().position(|y| y == x) {
+                heads.extend(chains[a][..=i].iter().map(|&k| asset.bones[k].rest));
+                heads.extend(chains[b][..j].iter().map(|&k| asset.bones[k].rest));
+                break;
+            }
+        }
+        heads
+    };
+    // A fold sits at the joint the two parts share: a buried vertex within
+    // `reach` of a joint on a short path between its bone and the one it entered.
+    let reach = 0.08 * height;
+    let kind = |a: usize, b: usize, v: usize| -> &'static str {
+        if a == b { return "joint"; }
+        let p = vtx(&asset.positions, v);
+        if tree_dist(a, b) <= 3 && path_heads(a, b).iter().any(|h| len(sub(p, *h)) <= reach) { return "joint"; }
+        if joined.contains(&(a.min(b), a.max(b))) { "fused" } else { "collision" }
+    };
+    // Parts that stand on the floor at rest (feet, hooves, a belly) may touch it.
+    let tol = 0.01 * height;
+    let mut contact = vec![false; nb];
+    for v in 0..asset.vertex_count() { if (asset.positions[3 * v + 1] as f64) < ground + 2.0 * tol { contact[owner[v]] = true; } }
+    let rest_inside = inside_set(&Bvh::new(&asset.positions, &asset.indices), &asset.positions, &asset.normals, height);
+
+    let mut out = BTreeMap::new();
+    for c in clips {
+        let frames = min_frames.max((c.duration * rate).ceil() as usize);
+        // Swimming and flying clips have no floor.
+        let grounded = c.report["grounded"].as_bool().unwrap_or(true);
+        // kind -> (max vertices in one frame, time of it, deepest)
+        let mut summary: BTreeMap<&str, (usize, f64, f64)> = BTreeMap::new();
+        // (kind, bone, into) -> (first, last, peak vertices, peak time, deepest median, deepest vertex)
+        let mut events: BTreeMap<(&str, usize, usize), (f64, f64, usize, f64, f64, f64)> = BTreeMap::new();
+        for i in 0..frames {
+            let t = c.duration * i as f64 / frames as f64;
+            let (wq, wp) = pose_at(asset, Some(c), t);
+            let (pos, nrm) = skin_vertices(asset, &wq, &wp);
+            let bvh = Bvh::new(&pos, &asset.indices);
+            let inside = inside_set(&bvh, &pos, &nrm, height);
+            let fresh: Vec<usize> = (0..inside.len()).filter(|&v| inside[v] && !rest_inside[v]).collect();
+            let depths: Vec<(usize, Option<(f64, usize)>)> = fresh.par_iter().map(|&v| (v, confirmed_depth(&bvh, &pos, &nrm, &owner, v, height))).collect();
+            // Depths per (kind, bone, into); the median is robust to a single
+            // vertex wedged between two close surfaces.
+            let mut frame: BTreeMap<(&str, usize, usize), Vec<f64>> = BTreeMap::new();
+            for (v, d) in &depths {
+                let Some((d, into)) = d else { continue };
+                frame.entry((kind(owner[*v], *into, *v), owner[*v], *into)).or_default().push(*d);
+            }
+            for v in (0..pos.len() / 3).filter(|_| grounded) {
+                let below = ground - pos[3 * v + 1] as f64;
+                if below > tol && !contact[owner[v]] { frame.entry(("ground", owner[v], owner[v])).or_default().push(below); }
+            }
+            let mut per_kind: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
+            for (&(k, a, b), ds) in frame.iter_mut() {
+                ds.sort_by(f64::total_cmp);
+                let (n, median, deepest) = (ds.len(), ds[ds.len() / 2], *ds.last().unwrap());
+                let s = per_kind.entry(k).or_insert((0, 0.0)); s.0 += n; s.1 = s.1.max(median);
+                if k == "collision" || k == "ground" {
+                    let e = events.entry((k, a, b)).or_insert((t, t, 0, t, 0.0, 0.0));
+                    e.1 = t;
+                    if n > e.2 { e.2 = n; e.3 = t; }
+                    e.4 = e.4.max(median);
+                    e.5 = e.5.max(deepest);
+                }
+            }
+            for (k, (n, d)) in per_kind {
+                let s = summary.entry(k).or_insert((0, 0.0, 0.0));
+                if n > s.0 { s.0 = n; s.1 = t; }
+                s.2 = s.2.max(d);
+            }
+        }
+        let mut entry = serde_json::Map::new();
+        for k in ["joint", "fused", "collision", "ground"] {
+            let (n, t, d) = summary.get(k).copied().unwrap_or((0, 0.0, 0.0));
+            entry.insert(k.into(), json!({"vertices": n, "time": r(t), "medianDepth": r(d), "depthOfHeight": r(d / height)}));
+        }
+        let mut ev: Vec<Value> = events.iter().filter(|(_, e)| e.2 >= 3 && e.4 >= voxel).map(|(&(k, a, b), &(t0, t1, n, tp, d, dmax))| {
+            let mut e = json!({"kind": k, "bone": name(a), "from": r(t0), "to": r(t1), "peakVertices": n, "peakTime": r(tp),
+                "depth": r(d), "depthOfHeight": r(d / height), "deepestVertex": r(dmax)});
+            if k == "collision" { e["into"] = json!(name(b)); }
+            e
+        }).collect();
+        ev.sort_by(|x, y| y["depth"].as_f64().unwrap().total_cmp(&x["depth"].as_f64().unwrap()));
+        ev.truncate(12);
+        entry.insert("events".into(), json!(ev));
+        entry.insert("frames".into(), json!(frames));
+        out.insert(c.name.clone(), Value::Object(entry));
+    }
+    json!({"clips": out, "note": "joint: folding into a part near the joint they share (expected at a bend). fused: folding into a farther part it shares skin with at rest (the rest pose fuses them; give clearance). collision: entering a part it did not touch at rest (fix the motion). ground: a non-contact part below the rest floor. Events need 3+ vertices in one frame and a depth of at least one clay voxel; render the peak time to judge."})
+}

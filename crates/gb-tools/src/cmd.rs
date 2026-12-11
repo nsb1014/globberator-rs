@@ -122,6 +122,8 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         let mut diag = crate::gates::diagnostics(&res.report);
         let t = std::time::Instant::now();
         diag["deformation"] = crate::diag::deformation(&res.asset, &res.clips, 6);
+        let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
+        diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);
         diag["thinFeatures"] = res.asset.report["thinFeatures"].clone();

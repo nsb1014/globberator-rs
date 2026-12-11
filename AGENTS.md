@@ -63,6 +63,24 @@ and a depth estimate); LOD silhouette difference against LOD0; bake and atlas
 statistics; and proportion ratios. Each candidate reports its proportions next
 to your `ratios.json`.
 
+`diagnostics.clipping` sorts each clip's interpenetration by cause, sampled at
+15 fps. Each event gives the bones, time span, peak vertex count, median depth
+and its share of height:
+
+- `joint`: folding inside a joint (same bone, or bones a few links apart near
+  the joint between them). Expected; look only if a crease shows in a strip.
+- `fused`: bones whose regions already touch at rest, such as a limb fused
+  to the body wall. Usually a rest-pose problem: give the limb clearance
+  from the body before you touch the motion.
+- `collision`: unrelated parts passing through each other, such as a limb
+  through the torso or a fin through the neck. Find the time in the clip
+  strip. If it shows, fix the pose (offsets, stride, track amplitude) or the
+  part's size and mount.
+- `ground`: non-contact geometry below the ground plane in grounded clips.
+
+Events shallower than a voxel are dropped. A deep event with only a few
+vertices is often a thin tip wedged into a neighbour; check it in a render.
+
 Use diagnostics to locate a problem you have seen in a render, or to decide
 where to look. Never tune a parameter until a number looks good, and never
 call something finished because the numbers are quiet.
