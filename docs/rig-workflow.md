@@ -1,7 +1,7 @@
 # Build and review a rig before motion
 
-[Anatomy checks](anatomy.md) constrain both optimizers. Start with a
-passing recipe and inspect rejected trials before changing the design.
+Use [rig fit](rig-fit.md) to build a starting skeleton from landmark measurements.
+[Anatomy checks](anatomy.md) constrain assembled searches.
 
 Start with a rest shape you can pose. Use the reference to place spine
 stations, limb mounts and joint centers. Generate volumes around the chains,
@@ -21,7 +21,7 @@ Check the silhouette in clay, map the numbered joints to the joint table,
 verify which surfaces each bone owns, then look at the isolated bends.
 Use the same joint names in the following commands. The commands shown use
 a paired forelimb. The MCP tool is `rig` with an `action` of `inspect`,
-`edit`, `pose` or `optimize`.
+`fit`, `edit`, `pose` or `optimize`.
 
 ## Decide what should move
 

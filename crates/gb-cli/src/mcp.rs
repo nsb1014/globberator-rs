@@ -17,12 +17,12 @@ fn tool(name: &str, desc: &str, props: Value, required: &[&str]) -> Value {
 
 pub fn tools() -> Vec<Value> {
     vec![
-        tool("rig", "Inspect and refine a rest rig without playing animation. Inspect shows skeleton, clay, weights and articulation. Pose exercises custom rotations. Optimize searches weights and pivots while preserving shape.", json!({
-            "action":s("inspect | edit | pose | optimize"), "recipe":s("recipe path"),
+        tool("rig", "Fit a starting skeleton to reference landmarks or refine a rest rig. Inspect shows skeleton, clay, weights and articulation. Pose exercises custom rotations. Optimize searches weights and pivots while preserving shape.", json!({
+            "action":s("inspect | fit | edit | pose | optimize"), "recipe":s("recipe path"),
             "out":s("output directory, or fresh recipe file for edit"), "joints":s("comma-separated bone names"),
             "top":n("inspect joint count"), "mode":s("construct or pivot for edit"), "bone":s("exact bone name for edit"),
             "delta":s("x,y,z in recipe units for edit"), "mirror":b("edit a paired limb symmetrically"),
-            "spec":s("pose JSON path"), "rounds":n("optimization rounds, 1 to 4"), "preserve_shape":b("always enabled for rig optimization")
+            "spec":s("fit or pose JSON path"), "rounds":n("optimization rounds, 1 to 4"), "preserve_shape":b("always enabled for rig optimization")
         }), &["action","recipe","out"]),
         tool("anatomy", "Validate pinned proportions, landmark positions and silhouette profiles.", json!({"action":s("validate"),"recipe":s("recipe path"),"views":s("optional comma-separated profiles")}), &["action","recipe"]),
         tool("reference", "Measure PNG landmarks and silhouettes, list project standards, promote a finished passing run as a named standard, or use a saved standard.", json!({"action":s("list | promote | use | measure"),"spec":s("measurement JSON for a reference PNG"),"name":s("standard name, or none for use"),"dir":s("finished run to promote"),"project":s("project directory")}), &["action"]),

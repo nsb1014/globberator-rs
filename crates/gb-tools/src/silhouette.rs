@@ -62,7 +62,7 @@ impl Envelope {
 }
 
 // Screen right and down, matching rig inspect.
-fn projection(view: &str) -> Result<fn([f64; 3]) -> Point> {
+pub(crate) fn projection(view: &str) -> Result<fn([f64; 3]) -> Point> {
     Ok(match view {
         "front" => |[x, y, _]| [x, -y],
         "side" => |[_, y, z]| [-z, -y],

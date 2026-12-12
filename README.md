@@ -33,6 +33,7 @@ See the [locked part settings audit](docs/catalog-audit.md) for native coverage 
 ## Study the movement
 
 [Record sources, landmarks and key poses](docs/research.md) before sculpting.
+[Fit measured landmarks to a starting skeleton](docs/rig-fit.md).
 Preview a layout without building the skin, then compare the same motion with
 the assembled rig. Open each output directory’s `motion-study.svg` to see
 joint paths, angles and any reference observations.

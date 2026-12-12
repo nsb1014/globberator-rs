@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 pub const USAGE: &str = "usage: globberator <command> [args]
 
   rig inspect RECIPE --out DIR [--joints a,b] [--top 4]
+  rig fit RECIPE --spec FIT.json --out DIR
   rig edit RECIPE --mode construct|pivot --bone NAME --delta x,y,z [--mirror] --out NEXT.json
   rig pose RECIPE --spec POSES.json --out DIR
   rig optimize RECIPE --preserve-shape --out DIR [--joints a,b] [--rounds 1]
@@ -190,7 +191,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
         "rig" => {
             need(
                 a.pos.len() == 2,
-                "rig inspect|edit|pose|optimize RECIPE --out PATH",
+                "rig inspect|fit|edit|pose|optimize RECIPE --out PATH",
             )?;
             let recipe = Recipe::load(Path::new(&a.pos[1]))?;
             let out = Path::new(a.get("out").context("rig needs --out PATH")?);
@@ -203,6 +204,9 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                         .unwrap_or("4")
                         .parse()
                         .context("expected integer --top")?,
+                ),
+                "fit" => crate::rig_fit::fit(
+                    &recipe, Path::new(a.get("spec").context("rig fit needs --spec FIT.json")?), out,
                 ),
                 "pose" => crate::rig_pose::pose(
                     &recipe,
@@ -244,7 +248,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                             .context("expected integer --rounds")?,
                     )
                 }
-                _ => bail!("unknown rig operation, use inspect, edit, pose or optimize"),
+                _ => bail!("unknown rig operation, use inspect, fit, edit, pose or optimize"),
             }
         }
 

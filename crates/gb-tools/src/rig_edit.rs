@@ -42,7 +42,7 @@ fn move_control(point: &mut Value, joints: &[V3], index: usize, delta: V3) -> Re
     Ok(())
 }
 
-fn construct(
+pub(crate) fn construct(
     recipe: &mut Recipe,
     asset: &gb_rig::Asset,
     bone: &str,

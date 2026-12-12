@@ -10,6 +10,8 @@ use std::{collections::BTreeSet, fs, io::Write, path::Path};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Spec {
+    #[serde(default)]
+    draft: bool,
     variables: Vec<Variable>,
     objectives: Vec<Objective>,
     #[serde(default = "default_rounds")]
@@ -112,6 +114,8 @@ impl Spec {
                 "{path}: require min < max with initial value {start} inside bounds"
             );
         }
+        ensure!(!spec.draft || spec.objectives.iter().all(|o| o.metric == Metric::Study),
+            "draft searches use only study objectives; mesh metrics require assembly");
         for (i, o) in spec.objectives.iter().enumerate() {
             ensure!(
                 o.metric != Metric::Study || o.max_error.is_none(),
@@ -271,8 +275,30 @@ fn measure(recipe: &Recipe, objectives: &[Objective]) -> Result<Score> {
 }
 
 fn search(recipe: &Recipe, spec: &Spec) -> Result<(Recipe, Value)> {
+    // A draft cannot evaluate anatomy, contacts or mesh quality. Never mark
+    // it as an assembled candidate, even when its projected error is zero.
+    let evaluate = |r: &Recipe| -> Result<Score> {
+        if !spec.draft {
+            return measure(r, &spec.objectives);
+        }
+        let asset = gb_rig::asset::draft(r)?;
+        let mut measurements = vec![];
+        let mut loss = 0.0;
+        for o in &spec.objectives {
+            let study = o.study.as_ref().context("unresolved study objective")?;
+            let value = crate::study::cost(r, &asset, study)?;
+            measurements.push(value);
+            loss += o.weight * value;
+        }
+        ensure!(loss.is_finite(), "non-finite draft score");
+        Ok(Score {
+            measurements,
+            loss,
+            violation: 0.0,
+        })
+    };
     let mut best = recipe.clone();
-    let baseline = measure(&best, &spec.objectives).context("initial recipe")?;
+    let baseline = evaluate(&best).context("initial recipe")?;
     let mut score = baseline.clone();
     let mut trials = vec![];
     for round in 0..spec.rounds {
@@ -295,7 +321,7 @@ fn search(recipe: &Recipe, spec: &Spec) -> Result<(Recipe, Value)> {
                 let mut candidate = best.clone();
                 *candidate.0.pointer_mut(&v.path).unwrap() = json!(x);
                 let mut trial = json!({"round":round+1,"path":v.path,"value":x});
-                match measure(&candidate, &spec.objectives) {
+                match evaluate(&candidate) {
                     Ok(s) => {
                         trial["score"] = json!(s);
                         let accepted = s.rank() < score.rank();
@@ -358,7 +384,10 @@ fn run(recipe: &Recipe, spec: &Value, out: &Path, spec_dir: Option<&Path>) -> Re
         "choose a fresh optimization output directory"
     );
     let (best, mut result) = search(recipe, &parsed)?;
-    if !recipe.get("anatomy").is_null() {
+    if parsed.draft {
+        result["draft"] = json!(true);
+        result["review"] = json!("Skeleton only. Run anatomy validate and review the assembled study, contacts and surface before accepting.");
+    } else if !recipe.get("anatomy").is_null() {
         let rebuilt = gb_rig::assemble(&best, &Default::default())?;
         result["anatomy"] = check_anatomy(&best, &rebuilt)?;
     }
@@ -489,6 +518,15 @@ mod tests {
         });
         save(&file, &reference)?;
         spec.load_studies(Some(&dir))?;
+        let mut draft_input = input.clone();
+        draft_input["draft"] = json!(true);
+        let mut draft_recipe = recipe.clone();
+        draft_recipe.0["clay"]["voxel"] = json!(0.0);
+        let result = optimize_from(&draft_recipe, &draft_input, &dir.join("draft"), &dir)?;
+        assert_eq!(result["draft"], true);
+        assert!(result["best"]["loss"].as_f64().unwrap().is_finite());
+        draft_input["objectives"][0] = json!({"metric":"rest_fusion"});
+        assert!(Spec::parse(&recipe, &draft_input).is_err());
         fs::write(&file, b"{}")?;
         let score = measure(&recipe, &spec.objectives)?;
         assert!(score.measurements[0] > 0.0);

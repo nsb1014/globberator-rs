@@ -32,6 +32,8 @@ overly rigid back.
 
 ## Preview the skeleton first
 
+Use [rig fit](rig-fit.md) to map measured rest landmarks onto an editable
+seed and preview the same clip before and after the change.
 Keep working studies under `.globberator/studies/` in the game project.
 Use `study RECIPE --spec STUDY.json --draft --out DIR` once the layout and
 clip exist. Draft mode skips meshing and skinning. It honors explicit pivots

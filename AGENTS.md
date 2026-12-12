@@ -30,9 +30,14 @@ ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
 Before sculpting or keying, [study the subject](docs/research.md). Record
 sources, views, visible landmarks, action phases and uncertain inferences in
-the project. Connect each observation to a rig or motion decision. Preview
+the project. Connect each observation to a rig or motion decision. Choose
+the joint hierarchy before fitting. Use [rig fit](docs/rig-fit.md) with
+measured rest landmarks to construct a seed. Inspect per-view errors and
+unobserved depth. Preview
 `globberator study RECIPE --spec FILE --draft --out DIR` before detailing.
-Repeat without `--draft` in a separate directory to review assembled pivots.
+When timed observations support it, use a draft study search and reserve
+other phases for comparison. Repeat without draft mode in a separate
+directory to review assembled pivots and check pinned anatomy.
 Isolate one cause per trial and keep observations fixed across revisions.
 Compare the same poses on the exported mesh and check a second view.
 

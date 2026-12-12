@@ -1,6 +1,6 @@
 # Optimize a recipe against project measurements
 
-[Anatomy checks](anatomy.md) constrain both optimizers. Start with a
+[Anatomy checks](anatomy.md) constrain assembled searches. Start with a
 passing recipe and inspect rejected trials before changing the design.
 
 Use this when you can name both a visible problem and a few continuous controls
@@ -32,7 +32,7 @@ joint named `fore_upper_L` and a walk clip, a search file could contain
 Use JSON pointers into existing numeric fields. Array indices start at zero.
 Choose plausible bounds that include the current value. Avoid integer switches,
 counts and key times. Sampling controls such as voxel size, smoothing and fps
-are fixed. Every probe reassembles the creature at recipe resolution and
+are fixed. By default each probe reassembles the creature at recipe resolution and
 runs the requested measurements. ROM and clip measurements can be expensive.
 
 | Metric | Name | Measured value |
@@ -45,6 +45,14 @@ runs the requested measurements. ROM and clip measurements can be expensive.
 | `rest_fusion` | Omit | Longest reported rest seam reach divided by body height |
 | `anatomy` | Omit | Cost of the recipe's embedded anatomy checks |
 | `study` | Relative study JSON path | Mean normalized distance between posed landmarks and observations at the reference phases |
+
+Set `"draft": true` at the top level of a search specification to fit
+a [starting skeleton](rig-fit.md) before sampling any clay. Use only
+`study` objectives in this mode. Drafts preserve the anatomy targets
+and defer evaluating them until assembly. They estimate ground and skip
+automatic pivot centering, skinning and contact checks. The report is
+marked as a draft. Repeat without draft mode and inspect the assembled
+result before accepting a candidate.
 
 Each objective contributes `weight × abs(measurement − target)`. Weight
 defaults to one. All metrics except ratios target zero. A `max_error` is
