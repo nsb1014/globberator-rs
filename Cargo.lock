@@ -212,6 +212,7 @@ dependencies = [
  "gb-parts",
  "gb-rig",
  "rayon",
+ "serde",
  "serde_json",
 ]
 
@@ -267,7 +268,9 @@ dependencies = [
  "gb-parts",
  "gb-render",
  "gb-rig",
+ "png",
  "rayon",
+ "serde",
  "serde_json",
  "sha2",
 ]

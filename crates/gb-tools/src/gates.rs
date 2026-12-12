@@ -264,16 +264,21 @@ pub fn rom_flags(rom: &Value) -> Vec<Value> {
     // A range that runs a part into a neighbour: a warning when the animator
     // drives the joint that far (its own limits) and it goes deep.
     for j in rom["joints"].as_array().into_iter().flatten() {
-        let Some(c) = j["contacts"].as_array().and_then(|c| c.iter().find(|c| c["kind"] == "collision")) else { continue };
+        // Only bend+/- on a limited joint are authored endpoints. Side
+        // and twist are fixed probes. A deeper probe must not mask a warning.
+        let limited = |c: &Value| j["range"] == "limits" && matches!(c["pose"].as_str(), Some("bend+" | "bend-"));
+        let depth = |c: &Value| c["depthOfHeight"].as_f64().unwrap_or(0.0);
+        let warning = |c: &Value| limited(c) && depth(c) >= CLIP_WARN_DEPTH;
+        let Some(c) = j["contacts"].as_array().into_iter().flatten()
+            .filter(|c| c["kind"] == "collision")
+            .max_by(|a, b| warning(a).cmp(&warning(b)).then_with(|| depth(a).total_cmp(&depth(b)))) else { continue };
         let bone = j["bone"].as_str().unwrap_or("");
-        let deep = c["depthOfHeight"].as_f64().unwrap_or(0.0) >= CLIP_WARN_DEPTH;
-        let limited = j["range"] == "limits";
         let into = c["into"].as_str().unwrap_or("");
         let pose = c["pose"].as_str().unwrap_or("");
-        flags.push(json!({"severity": if deep && limited { "warning" } else { "info" }, "source": "rom", "kind": "collision", "bone": bone, "parent": j["parent"],
+        flags.push(json!({"severity": if warning(c) { "warning" } else { "info" }, "source": "rom", "kind": "collision", "bone": bone, "parent": j["parent"],
             "into": into, "pose": pose, "depthOfHeight": c["depthOfHeight"],
-            "cause": if limited { "the joint's own limits run it into a part it does not touch at rest: narrow the limits for the anatomy, or move or reshape the parts" }
-                else { "the default sweep runs it into a part it does not touch at rest: if the animal moves this far, move or reshape the parts; if not, set the joint's limits (bendLimits)" },
+            "cause": if limited(c) { "the joint's own limits run it into a part it does not touch at rest: narrow the limits for the anatomy, or move or reshape the parts" }
+                else { "a test pose reaches a separate part. Check whether any clip reaches this pose before changing the shape or motion" },
             "look": format!("rom: {bone} at {pose} passes into {into}, {:.1}% of the height deep (globberator rom RECIPE --joints {bone})", c["depthOfHeight"].as_f64().unwrap_or(0.0) * 100.0)}));
     }
     flags
@@ -291,7 +296,7 @@ pub fn clipping_flags(clipping: &Value) -> Vec<Value> {
             f["source"] = json!("clipping");
             f["clip"] = json!(name);
             let into = e["into"].as_str().map(|b| format!(" into {b}")).unwrap_or_else(|| " below the ground".into());
-            f["look"] = json!(format!("{name} at {}s: {}{into}", e["peakTime"], e["bone"].as_str().unwrap_or("")));
+            f["look"] = json!(format!("{name} at {:.4}s: {}{into}", e["peakTime"].as_f64().unwrap_or(0.0), e["bone"].as_str().unwrap_or("")));
             flags.push(f);
         }
     }
@@ -324,4 +329,25 @@ pub fn diagnostics(report: &Value) -> Value {
         "metersPerUnit": report["metersPerUnit"], "bounds": report["bounds"], "namingIssues": report["namingIssues"],
         "note": "Diagnostics have no thresholds. Use them to locate a problem seen in a render, never as the reason to call something finished.",
     })
+}
+
+#[cfg(test)]
+mod grading_tests {
+    use super::*;
+
+    #[test]
+    fn only_actual_bend_limits_promote_a_rom_collision() {
+        let mut rom = json!({"joints": [{"bone":"a", "range":"limits", "contacts":[
+            {"kind":"collision", "pose":"side+", "depthOfHeight":0.12},
+            {"kind":"collision", "pose":"twist-", "depthOfHeight":0.11},
+            {"kind":"collision", "pose":"bend-", "depthOfHeight":0.04}
+        ]}]});
+        assert_eq!(rom_flags(&rom)[0]["severity"], "info");
+        rom["joints"][0]["contacts"][2]["depthOfHeight"] = json!(0.06);
+        let flags = rom_flags(&rom);
+        assert_eq!(flags[0]["pose"], "bend-");
+        assert_eq!(flags[0]["severity"], "warning");
+        rom["joints"][0]["range"] = json!("chain");
+        assert_eq!(rom_flags(&rom)[0]["severity"], "info");
+    }
 }

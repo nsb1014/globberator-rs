@@ -94,6 +94,12 @@ pub struct Layout {
     pub joins: Vec<Join>,
     /// The root bone of each join, in the same order.
     pub join_bones: Vec<String>,
+    /// Uids that intentionally share the host's full blend and skin.
+    pub continuous: HashSet<String>,
+    /// Per-primitive shell indices, empty for a single field. 0 is the body.
+    pub(crate) shells: Vec<usize>,
+    /// Names for shells 1.. in generator order.
+    pub(crate) independent: Vec<String>,
 }
 
 fn sides(item: &Value) -> Vec<(f64, &'static str)> {
@@ -106,6 +112,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
     let trunk = spine_rig(&spine, recipe.get("rig"))?;
     let mut bones = trunk.bones.clone();
     let mut primitives: Vec<Prim> = vec![];
+    let mut surfaces = crate::surface::Surfaces::default();
     let mut meshes = vec![];
     let mut contacts = vec![];
     let mut limbs = vec![];
@@ -133,6 +140,12 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let uid = json::s(limb, "uid").unwrap();
         for (side, suffix) in sides(limb) {
             let point = spine.mount_point(limb.get("mount").unwrap_or(&Value::Null), side)?.point;
+            // Construction offsets move the chain and everything mounted on it.
+            let point = if let Some(v) = limb.get("rootOffset") {
+                let [x, y, z]: V3 = serde_json::from_value(v.clone())
+                    .map_err(|_| anyhow!("{uid}.rootOffset must be [x,y,z] in recipe units"))?;
+                add(point, [side * x, y, z])
+            } else { point };
             let spine_bone = trunk.bone_at(spine.project(point)).to_string();
             let lo = parts::limb::chain(limb, side, suffix, point, &spine_bone);
             // The limb hangs from its girdle when it has one.
@@ -140,6 +153,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let limb_bones: Vec<String> = lo.out.bones.iter().map(|b| b.name.clone()).filter(|n| Some(n) != lo.girdle.as_ref()).collect();
             bones.extend(lo.out.bones.iter().cloned());
             let limb_prims_start = primitives.len();
+            surfaces.begin(limb, suffix, limb_prims_start)?;
             // `shapes`: the limb's clay authored along its chain (a flipper blade, a
             // wing, a fin) in the limb frame (x outward, y up, z forward from the
             // mount), weighted along its own bones; replaces the round tubes.
@@ -336,12 +350,14 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             let inst_scale = json::f(part, "scale", 1.0);
             let mut first_fit: Option<Option<(V3, f64)>> = None;
             for (side, suffix) in side_list {
+                surfaces.begin(part, suffix, primitives.len())?;
                 // Approximate mount point, outward normal, body tangent and host bone (side +1; mirrored on placement).
                 let (approx, n, t, bone) = if let Some(on) = on {
                     let h = part_entries.iter().find(|p| p.uid == on).cloned().ok_or_else(|| anyhow!("part {uid} is mounted on unknown part {on}"))?;
+                    let (origin, parent) = surfaces.mount(on, "_L").cloned().unwrap_or((h.origin, h.bone));
                     let off = json::v3k(part, "offset").or_else(|| json::v3k(&params, "offset")).unwrap_or([0.0; 3]);
                     let n = json::v3k(part, "normal").unwrap_or_else(|| if len(off) > 1e-9 { norm(off) } else { [0.0, 0.0, 1.0] });
-                    (add(h.origin, off), n, [0.0, 0.0, 1.0], h.bone.clone())
+                    (add(origin, off), n, [0.0, 0.0, 1.0], parent)
                 } else if let Some(lu) = json::s(part, "onLimb") {
                     // On a limb: a point `at` (0 root .. 1 end) along the chain, `theta` around it.
                     let entry = limbs.iter().find(|(k, e)| e.uid == lu && (k.ends_with("_L") || e.suffix.is_empty())).map(|x| x.1.clone())
@@ -411,6 +427,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                 bones.extend(out.bones);
                 primitives.extend(out.primitives);
                 let o = if side < 0.0 { [-origin[0], origin[1], origin[2]] } else { origin };
+                surfaces.remember(uid, suffix, o, &format!("{uid}{suffix}"));
                 part_entries.push(PartEntry { uid: format!("{uid}{suffix}"), part: id.into(), origin: o, bone: format!("{uid}{suffix}"), size, pitch: 0.0, anim: out.anim });
                 if suffix != "_R" && part_entries.iter().all(|p| p.uid != uid) {
                     part_entries.push(PartEntry { uid: uid.into(), part: id.into(), origin: o, bone: format!("{uid}{suffix}"), size, pitch: 0.0, anim: None });
@@ -421,9 +438,14 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         // Host-mounted parts mirror by default; spine-mounted ones only with an explicit `"mirror": true`.
         let side_list = if on.is_some() || part.get("mirror") == Some(&Value::Bool(true)) { sides(part) } else { vec![(1.0, "")] };
         for (side, suffix) in side_list {
+            surfaces.begin(part, suffix, primitives.len())?;
             let (origin, bone, host) = if let Some(on) = on {
-                let h = part_entries.iter().find(|p| p.uid == on).cloned()
+                let mut h = part_entries.iter().find(|p| p.uid == on).cloned()
                     .ok_or_else(|| anyhow!("part {uid} is mounted on unknown part {on}"))?;
+                if let Some((origin, parent)) = surfaces.mount(on, suffix) {
+                    h.origin = *origin;
+                    h.bone = parent.clone();
+                }
                 (h.origin, h.bone.clone(), Some(h))
             } else {
                 let mut o = spine.mount_point(part.get("mount").unwrap_or(&Value::Null), side)?.point;
@@ -448,6 +470,8 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
                 }
                 _ => return Err(parts::missing("part", id, parts::PART_IDS)),
             };
+            let parent = out.bones.first().map_or(bone.as_str(), |b| b.name.as_str());
+            surfaces.remember(uid, suffix, origin, parent);
             bones.extend(out.bones);
             primitives.extend(out.primitives);
             meshes.extend(out.meshes);
@@ -462,8 +486,9 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         if let Some(p) = &b.parent { if !names.contains(p) { bail!("bone {} has unknown parent {}", b.name, p); } }
         names.insert(b.name.clone());
     }
-    let (joins, join_bones) = clay_groups(recipe, &bones, &mut primitives).into_iter().unzip();
-    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits, joins, join_bones })
+    let (continuous, shells, independent) = surfaces.finish(primitives.len());
+    let (joins, join_bones) = clay_groups(recipe, &bones, &mut primitives, &continuous).into_iter().unzip();
+    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits, joins, join_bones, continuous, shells, independent })
 }
 
 /// Group the clay by appendage and say where each joins the body.
@@ -479,7 +504,7 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
 /// the body or a neighbour anywhere else. `rootReach` on a limb or part
 /// widens or narrows that root (in lengths of the first bone; `rootBlend`
 /// stays the root primitive's blend radius).
-fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(Join, String)> {
+fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim], continuous: &HashSet<String>) -> Vec<(Join, String)> {
     const ROOT_REACH: f64 = 1.0 / 3.0;
     let index: HashMap<&str, usize> = bones.iter().enumerate().map(|(i, b)| (b.name.as_str(), i)).collect();
     let parent: Vec<Option<usize>> = bones.iter().map(|b| b.parent.as_deref().and_then(|p| index.get(p).copied())).collect();
@@ -497,7 +522,8 @@ fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(
     // A bone belongs to the longest owner uid that names it (`uid`, `uid_...`).
     let owner_of = |name: &str| if parts::limb::is_girdle(name) { None } else { owners.iter().enumerate()
         .filter(|(_, (u, _))| name == u || name.strip_prefix(u.as_str()).is_some_and(|r| r.starts_with('_')))
-        .max_by_key(|(_, (u, _))| u.len()).map(|(i, _)| i) };
+        .max_by_key(|(_, (u, _))| u.len())
+        .filter(|(_, (u, _))| !continuous.contains(u)).map(|(i, _)| i) };
     let owner: Vec<Option<usize>> = bones.iter().map(|b| owner_of(&b.name)).collect();
     let is_root = |b: usize| owner[b].is_some() && parent[b].map_or(true, |p| owner[p] != owner[b]);
     // A bone's group is the appendage root nearest the trunk above it.

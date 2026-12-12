@@ -128,9 +128,11 @@ fn generator_card(id: &str) -> Option<Value> {
             "params": {
                 "uid, role": "the limb's id and what it does (foreleg, hindleg, arm, wing, fin, tail ...)",
                 "mount": "{bind: [station, station, t], theta, depth} on the spine",
+                "rootOffset": "Optional [x,y,z] in recipe units from the mount, X outward. Moves the whole limb, tip and attachments.",
                 "segments": "[[x, y, z], ...] joint-to-joint offsets in the limb frame", "joints": "segment names", "terminal": "end bone name",
                 "radii": "radius at each joint", "scale": "uniform scale", "blend": "blend between segments (default 0)",
                 "rootBlend": "blend radius where the limb meets the body (units, default 0.05)",
+                "surface": "joined (root blend), continuous (full host blend), or independent (separate shell with its own weights). On a limb or part beside uid. See describe --skin.",
                 "rootReach": "how far along the first bone the limb blends into the body, in its lengths (default 1/3). Widen it where the upper limb is enclosed in the body (a quadruped's upper arm and thigh, a bird's thigh, a flipper to the wrist); past it the limb keeps a two-voxel seam from the body",
                 "girdle": "[x, y, z]: adds a bone inside the body (a shoulder blade) from this offset of the mount down to the limb's root joint. It carries the root joint and the skin over it, and swings fore and aft with the limb. Give it skin with skin.paint (describe --skin)",
                 "girdleFollow": "share of the limb's fore-and-aft swing the girdle takes (default 0.3)",
@@ -150,16 +152,21 @@ fn generator_card(id: &str) -> Option<Value> {
 /// The weight-painting format (`skin.paint` in a recipe).
 pub fn describe_skin() -> Value {
     json!({
+        "rig.pivots": "Exact bone names mapped to absolute [x,y,z] in ungrounded recipe units. Use rig edit --mode pivot to move a joint without reshaping the clay.",
+        "skin.diffusion": "Optional mesh-edge diffusion from primitive ownership. iterations 1..256, strength and anchor 0..1. Use regions with exact bone names for local overrides. See docs/rig-controls.md.",
         "summary": "skin.paint: brush strokes applied in order to the automatic skin weights, the way a rigger paints weights. Each stroke acts in a region measured in a bone's own frame, so it stays on the same anatomy when the model changes. A stroke naming a bone without its side suffix (fore_upper) paints both sides, mirrored.",
+        "surface": "On a limb or part beside uid, joined (default) uses the root blend, continuous makes a boned appendage blend into its host throughout, independent builds a separate shell per side with no automatic weight sharing. Children inherit the shell. Seat independent surfaces at the host so they stay attached. See docs/rig-controls.md.",
         "example": {"skin": {"paint": [
             {"op": "set", "bone": "fore_girdle", "value": 0.6, "region": {"along": [-0.1, 1.0], "within": 0.45, "edge": 0.4}},
             {"op": "limit", "bone": "hind_lower", "region": {"along": [0.0, 1.2], "within": 1.0}},
             {"op": "smooth", "region": {"bone": "fore_upper", "along": [-0.4, 1.1], "within": 1.5}, "iterations": 40, "strength": 0.7}]}},
         "ops": {
             "set": "blend bone's weight toward value (0..1)", "add": "add value to bone's weight (negative removes)", "scale": "multiply bone's weight by value",
+            "exclude": "remove bone from this region, proportionally increasing other weights. Give a fallback bone in to for vertices with no other influence. Apply after smoothing.",
             "transfer": "move bone's weight to `to` (all of it, or `value` of it)", "limit": "bone keeps weight only inside the region",
             "smooth": "average every weight with its surface neighbours, `iterations` times (default 4) at `strength` (default 0.5): softens a seam that tears"},
         "region": {
+            "dominant": "only affect vertices currently led by this bone, resolved per side before the stroke",
             "bone": "the bone whose frame measures the region (default the stroke's bone)",
             "along": "[from, to] along the bone: 0 at its head, 1 at its tail (its first child's head)",
             "within": "distance from the bone's segment, in bone lengths",

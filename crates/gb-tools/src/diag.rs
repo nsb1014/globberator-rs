@@ -348,7 +348,7 @@ pub fn appendages(recipe: &gb_core::Recipe, asset: &Asset) -> Vec<String> {
 /// of. Appendages are the recipe's limbs (legs, arms, wings, fins, tails) and
 /// bone-owning parts other than the head (`appendages`); each bone named
 /// `UID` or `UID_...` under an appendage's root belongs to it. An appendage may share skin with the body or another appendage only
-/// around its root: within the first third of its first bone (a shoulder, a
+/// around its root: by default the first third of its first bone (a shoulder, a
 /// hip, a fin along its base, a tail where it leaves the rump). Skin shared
 /// further out (an arm along the flank, an elbow on the chest, wings lying on
 /// each other) is fusion: the clay merged them at rest and skinning will drag
@@ -358,6 +358,11 @@ pub fn appendages(recipe: &gb_core::Recipe, asset: &Asset) -> Vec<String> {
 /// the first bone, for clay, skin and this check alike). Reported per bone pair with
 /// the seam's vertex count, its reach from the appendage root and where it is.
 pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
+    rest_fusion_scaled(asset, appendages, 1.0)
+}
+
+/// The layout remains in recipe units even when the export mesh is in metres.
+pub fn rest_fusion_scaled(asset: &Asset, appendages: &[String], units_per_recipe_unit: f64) -> Value {
     let owner = dominant_bone(asset);
     let sk = Skeleton::new(asset);
     let nb = asset.bones.len();
@@ -369,7 +374,8 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
         let n = &asset.bones[b].name;
         // A limb's girdle is body: it lies inside the trunk by design.
         if gb_parts::limb::is_girdle(n) { return None; }
-        appendages.iter().filter(|u| n == *u || n.starts_with(&format!("{u}_"))).max_by_key(|u| u.len()).cloned()
+        appendages.iter().filter(|u| n == *u || n.starts_with(&format!("{u}_"))).max_by_key(|u| u.len())
+            .filter(|u| !asset.layout.continuous.contains(u.as_str())).cloned()
     };
     let own_root = |b: usize| -> Option<usize> {
         let pf = prefix(b)?;
@@ -383,12 +389,16 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     let tails = bone_tails(asset, &owner, &sk);
     // The root reaches as far along the first bone as the clay joins it to
     // the body (`rootReach`, a third by default): the same rule as clay and skin.
-    let reach: std::collections::HashMap<&str, f64> = asset.layout.join_bones.iter().zip(&asset.layout.joins).map(|(n, j)| (n.as_str(), j.reach)).collect();
+    let joins: HashMap<_, _> = asset.layout.join_bones.iter().zip(&asset.layout.joins).collect();
     let near_root = |rt: usize, p: V3| {
+        if let Some(j) = joins.get(&asset.bones[rt].name) {
+            // Use the actual clay axis, including single-bone parts and roots
+            // whose skin pivot moved after meshing. Ground is already scaled.
+            let root = add(scale(j.root, units_per_recipe_unit), [0.0, asset.ground, 0.0]);
+            return dot(sub(p, root), j.axis) <= j.reach * units_per_recipe_unit;
+        }
         let axis = sub(tails[rt], sk.heads[rt]);
-        let length = len(axis).max(1e-9);
-        let t = dot(sub(p, sk.heads[rt]), axis) / length;
-        t <= reach.get(asset.bones[rt].name.as_str()).copied().unwrap_or(length / 3.0)
+        dot(sub(p, sk.heads[rt]), axis) <= dot(axis, axis) / 3.0
     };
     let mut seams: BTreeMap<(usize, usize), (std::collections::BTreeSet<usize>, f64, V3)> = BTreeMap::new();
     for (a, b) in edges(&asset.indices) {
@@ -407,7 +417,8 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
         "bone": asset.bones[a].name, "with": asset.bones[b].name, "vertices": vs.len(),
         "reach": r(off), "reachOfHeight": r(off / height), "at": [r(at[0]), r(at[1]), r(at[2])],
     })).collect();
-    out.sort_by(|x, y| y["reach"].as_f64().unwrap().total_cmp(&x["reach"].as_f64().unwrap()));
+    // Rounding absolute distances before sorting created scale-dependent ties.
+    out.sort_by(|x, y| y["reachOfHeight"].as_f64().unwrap().total_cmp(&x["reachOfHeight"].as_f64().unwrap()));
     json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, ear, horn, antenna or other boned part) sharing skin with the body or another appendage beyond its root, at rest; `at` is the farthest point of the seam from the appendage root. Where the animal's limb stands free there, pose it clear (spread from the body and from its neighbours) or slim the shapes that meet. Where the animal's upper limb really lies inside the body that far (a quadruped's upper arm or thigh, a bird's thigh, a flipper to the wrist), declare it: rootReach on the limb, out to where the limb comes free (describe --part chain)."})
 }
 
@@ -439,6 +450,36 @@ pub(crate) fn confirmed_depth(bvh: &Bvh, positions: &[f32], normals: &[f32], own
     best
 }
 
+/// Keep the deepest qualifying frame together with the sample that
+/// determined its depth. A one-vertex outlier cannot borrow another frame's count.
+#[derive(Default)]
+struct ClipEvent {
+    from: f64,
+    to: f64,
+    time: f64,
+    count: usize,
+    median: f64,
+    vertex: usize,
+    deepest: f64,
+}
+
+impl ClipEvent {
+    fn observe(&mut self, t: f64, sorted: &[(f64, usize)], voxel: f64) {
+        if sorted.len() < 3 { return; }
+        let (median, vertex) = sorted[sorted.len() / 2];
+        if median < voxel { return; }
+        if self.count == 0 { self.from = t; }
+        self.to = t;
+        if (median, sorted.len()) > (self.median, self.count) {
+            self.time = t;
+            self.count = sorted.len();
+            self.median = median;
+            self.vertex = vertex;
+            self.deepest = sorted.last().unwrap().0;
+        }
+    }
+}
+
 /// Classified clipping per clip. Every vertex that moves inside the surface (or
 /// below the floor) is sorted by what it went into:
 /// - `joint`: its own bone, or a part at most three bones away with the vertex
@@ -451,7 +492,7 @@ pub(crate) fn confirmed_depth(bvh: &Bvh, positions: &[f32], normals: &[f32], own
 ///   a thigh, an arm into the head). The motion brings them together.
 /// - `ground`: below the rest floor, on a part that does not stand on it.
 /// Collision and ground are reported as events per bone pair with the time
-/// span, the frame with the most vertices and the deepest estimate; events
+/// span and the frame with the deepest median of at least three vertices. Events
 /// shallower than `voxel` (the clay resolution, in asset units) cannot show and
 /// are left out. Samples `rate` times per second of clip (at least `min_frames`).
 pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, voxel: f64) -> Value {
@@ -492,8 +533,7 @@ pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, vox
         let grounded = c.report["grounded"].as_bool().unwrap_or(true);
         // kind -> (max vertices in one frame, time of it, deepest)
         let mut summary: BTreeMap<&str, (usize, f64, f64)> = BTreeMap::new();
-        // (kind, bone, into) -> (first, last, peak vertices, peak time, deepest median, deepest vertex)
-        let mut events: BTreeMap<(&str, usize, usize), (f64, f64, usize, f64, f64, f64)> = BTreeMap::new();
+        let mut events: BTreeMap<(&str, usize, usize), ClipEvent> = BTreeMap::new();
         for i in 0..frames {
             let t = c.duration * i as f64 / frames as f64;
             let (wq, wp) = pose_at(asset, Some(c), t);
@@ -504,32 +544,28 @@ pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, vox
             let depths: Vec<(usize, Option<(f64, usize)>)> = fresh.par_iter().map(|&v| (v, confirmed_depth(&bvh, &pos, &nrm, &owner, v, height))).collect();
             // Depths per (kind, bone, into); the median is robust to a single
             // vertex wedged between two close surfaces.
-            let mut frame: BTreeMap<(&str, usize, usize), Vec<f64>> = BTreeMap::new();
+            let mut frame: BTreeMap<(&str, usize, usize), Vec<(f64, usize)>> = BTreeMap::new();
             for (v, d) in &depths {
                 let Some((d, into)) = d else { continue };
-                frame.entry((kind(owner[*v], *into, *v), owner[*v], *into)).or_default().push(*d);
+                frame.entry((kind(owner[*v], *into, *v), owner[*v], *into)).or_default().push((*d, *v));
             }
             for v in (0..pos.len() / 3).filter(|_| grounded) {
                 let below = ground - pos[3 * v + 1] as f64;
-                if below > tol && !contact[owner[v]] { frame.entry(("ground", owner[v], owner[v])).or_default().push(below); }
+                if below > tol && !contact[owner[v]] { frame.entry(("ground", owner[v], owner[v])).or_default().push((below, v)); }
             }
             let mut per_kind: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
             for (&(k, a, b), ds) in frame.iter_mut() {
-                ds.sort_by(f64::total_cmp);
-                let (n, median, deepest) = (ds.len(), ds[ds.len() / 2], *ds.last().unwrap());
-                let s = per_kind.entry(k).or_insert((0, 0.0)); s.0 += n; s.1 = s.1.max(median);
+                ds.sort_by(|x, y| x.0.total_cmp(&y.0));
+                let s = per_kind.entry(k).or_insert((0, 0.0));
+                s.0 += ds.len();
+                s.1 = s.1.max(ds[ds.len() / 2].0);
                 if k == "collision" || k == "ground" {
-                    let e = events.entry((k, a, b)).or_insert((t, t, 0, t, 0.0, 0.0));
-                    e.1 = t;
-                    if n > e.2 { e.2 = n; e.3 = t; }
-                    e.4 = e.4.max(median);
-                    e.5 = e.5.max(deepest);
+                    events.entry((k, a, b)).or_default().observe(t, ds, voxel);
                 }
             }
             for (k, (n, d)) in per_kind {
                 let s = summary.entry(k).or_insert((0, 0.0, 0.0));
-                if n > s.0 { s.0 = n; s.1 = t; }
-                s.2 = s.2.max(d);
+                if (n, d) > (s.0, s.2) { *s = (n, t, d); }
             }
         }
         let mut entry = serde_json::Map::new();
@@ -537,17 +573,62 @@ pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, vox
             let (n, t, d) = summary.get(k).copied().unwrap_or((0, 0.0, 0.0));
             entry.insert(k.into(), json!({"vertices": n, "time": r(t), "medianDepth": r(d), "depthOfHeight": r(d / height)}));
         }
-        let mut ev: Vec<Value> = events.iter().filter(|(_, e)| e.2 >= 3 && e.4 >= voxel).map(|(&(k, a, b), &(t0, t1, n, tp, d, dmax))| {
-            let mut e = json!({"kind": k, "bone": name(a), "from": r(t0), "to": r(t1), "peakVertices": n, "peakTime": r(tp),
-                "depth": r(d), "depthOfHeight": r(d / height), "deepestVertex": r(dmax)});
+        // Optimize against every qualifying event before limiting the report.
+        for k in ["collision", "ground"] {
+            let depth = events.iter().filter(|((kind, _, _), _)| *kind == k)
+                .map(|(_, p)| p.median).fold(0.0, f64::max);
+            entry[k]["maxDepthOfHeight"] = json!(depth / height);
+        }
+        let mut ev: Vec<Value> = events.iter().filter(|(_, p)| p.count > 0).map(|(&(k, a, b), p)| {
+            let mut e = json!({"kind": k, "bone": name(a), "from": p.from, "to": p.to, "peakVertices": p.count,
+                "peakTime": p.time,
+                "medianVertex": p.vertex, "depth": r(p.median), "depthOfHeight": r(p.median / height), "deepestVertex": r(p.deepest)});
             if k == "collision" { e["into"] = json!(name(b)); }
             e
         }).collect();
-        ev.sort_by(|x, y| y["depth"].as_f64().unwrap().total_cmp(&x["depth"].as_f64().unwrap()));
+        ev.sort_by(|x, y| y["depthOfHeight"].as_f64().unwrap().total_cmp(&x["depthOfHeight"].as_f64().unwrap()));
         ev.truncate(12);
         entry.insert("events".into(), json!(ev));
         entry.insert("frames".into(), json!(frames));
         out.insert(c.name.clone(), Value::Object(entry));
     }
-    json!({"clips": out, "note": "joint: folding into a part near the joint they share (expected at a bend). fused: folding into a farther part it shares skin with at rest (the rest pose fuses them: give clearance, or, for an upper limb enclosed in the body, rig its skin: describe --part chain). collision: entering a part it did not touch at rest (fix the motion). ground: a non-contact part below the rest floor. Events need 3+ vertices in one frame and a depth of at least one clay voxel; render the peak time to judge."})
+    json!({"clips": out, "note": "joint: folding into a part near the joint they share (expected at a bend). fused: folding into a farther part it shares skin with at rest (the rest pose fuses them: give clearance, or, for an upper limb enclosed in the body, rig its skin: describe --part chain). collision: entering a part it did not touch at rest (fix the motion). ground: a non-contact part below the rest floor. Events need 3+ vertices with a median depth of at least one voxel in the same frame. Peak time and vertex count refer to the deepest qualifying median."})
+}
+
+#[cfg(test)]
+mod clipping_tests {
+    use super::*;
+
+    #[test]
+    fn root_clearance_is_independent_of_export_scale() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/beagle/recipe.json");
+        let mut recipe = gb_core::Recipe::load(&path).unwrap();
+        recipe.0["limbs"][0]["rootReach"] = json!(0.5);
+        let mut asset = gb_rig::assemble(&recipe, &Default::default()).unwrap();
+        let apps = appendages(&recipe, &asset);
+        let seams = |a: &Asset, scale| {
+            let report = rest_fusion_scaled(a, &apps, scale);
+            report["fused"].as_array().unwrap().iter().map(|f|
+                (f["bone"].clone(), f["with"].clone(), f["vertices"].clone(), f["reachOfHeight"].clone())
+            ).collect::<Vec<_>>()
+        };
+        let before = seams(&asset, 1.0);
+        assert!(!before.is_empty());
+        gb_game::scale_asset(&mut asset, &mut [], 4.0);
+        assert_eq!(before, seams(&asset, 4.0));
+    }
+
+    #[test]
+    fn peak_requires_count_and_depth_at_the_same_time() {
+        let mut event = ClipEvent::default();
+        event.observe(0.0, &[(0.01, 1); 6], 0.02);
+        event.observe(0.1, &[(0.12, 2)], 0.02);
+        assert_eq!(event.count, 0);
+        event.observe(0.2, &[(0.03, 3); 5], 0.02);
+        event.observe(0.3, &[(0.02, 4), (0.07, 5), (0.08, 6)], 0.02);
+        event.observe(0.4, &[(0.04, 7); 7], 0.02);
+        assert_eq!((event.from, event.to, event.time), (0.2, 0.4, 0.3));
+        assert_eq!((event.count, event.median, event.vertex, event.deepest), (3, 0.07, 5, 0.08));
+    }
 }

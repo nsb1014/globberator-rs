@@ -13,9 +13,11 @@ gb-motion.workspace = true
 gb-game.workspace = true
 gb-gltf.workspace = true
 gb-render.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
+png.workspace = true
 
 [dev-dependencies]
 sha2.workspace = true

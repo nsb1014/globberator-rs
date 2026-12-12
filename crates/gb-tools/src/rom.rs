@@ -349,7 +349,7 @@ pub fn sweep(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) -> 
             if loss.abs() > worst.0.abs() || worst.1.is_empty() { worst = (loss, pose); }
         }
         met.sort_by(|x, y| y["depth"].as_f64().unwrap().total_cmp(&x["depth"].as_f64().unwrap()));
-        met.truncate(6);
+        // Preserve every contact until grading. Deep test poses can precede a limited bend.
         (worst.0, json!({"contacts": met, "bone": asset.bones[j.bone].name, "parent": asset.bones[j.parent].name,
             "range": j.range, "degrees": POSES.iter().zip(j.poses.iter()).map(|(p, x)| (p.to_string(), json!(round_dp(x.1.to_degrees(), 1)))).collect::<serde_json::Map<_, _>>(), "partVolume": round_dp(j.part / rest, 4), "pivotOffset": round_dp(len(j.pivot_offset) / j.zone_radius.max(1e-12), 3), "blendVolume": round_dp(j.blend / rest, 4), "loss": losses, "folded": folds, "worstFold": {"pose": fold_worst.1, "share": round_dp(fold_worst.0, 3)},
             "worst": {"pose": worst.1, "loss": round_dp(worst.0, 3), "time": pose_time(k, POSES.iter().position(|p| *p == worst.1).unwrap_or(0))}}))

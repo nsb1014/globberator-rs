@@ -349,8 +349,10 @@ impl Animator {
             basis = rot(axis, angles[&center]);
             lift = if lateral { 0.0 } else { 0.11 * height * phase.sin() };
         } else if swim {
-            basis = rot(RIGHTV, 0.055 * phase.sin());
-            lift = 0.09 * height * phase.cos();
+            (basis, lift) = match &self.fin_wave {
+                Some(wave) => wave.body(phase),
+                None => (rot(RIGHTV, 0.055 * phase.sin()), 0.09 * height * phase.cos()),
+            };
         } else {
             let (pa, la) = air_trim(air_a.0, air_a.1, height);
             let (pb, lb) = air_trim(air_b.0, air_b.1, height);
@@ -376,7 +378,11 @@ impl Animator {
             let side = if self.st[si].side == 0.0 { 1.0 } else { self.st[si].side };
             let mut rotations: Vec<Option<M3>> = vec![];
             let mut root_shift = None;
-            if swim && l.role == "tail" && axial {
+            let wave = self.fin_wave.as_ref().filter(|_| swim)
+                .and_then(|w| w.chain(&l.uid, phase, side));
+            if let Some(chain) = wave {
+                rotations = chain;
+            } else if swim && l.role == "tail" && axial {
                 let progress = self.spine_progress.get(&l.spine_bone).copied().unwrap_or(0.0);
                 let mut previous = angles.get(&l.spine_bone).copied().unwrap_or(0.0);
                 for k in 0..nb {

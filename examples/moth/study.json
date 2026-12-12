@@ -1,0 +1,38 @@
+{
+  "clip": "wingbeat",
+  "view": "front",
+  "origin": "chest",
+  "scale": ["forewing_tip_R", "forewing_tip_L"],
+  "segments": [
+    {"name": "left forewing base", "from": "forewing_0_L", "to": "forewing_1_L"},
+    {"name": "left forewing tip", "from": "forewing_1_L", "to": "forewing_tip_L"},
+    {"name": "right forewing base", "from": "forewing_0_R", "to": "forewing_1_R"},
+    {"name": "right forewing tip", "from": "forewing_1_R", "to": "forewing_tip_R"},
+    {"name": "left hindwing", "from": "hindwing_0_L", "to": "hindwing_1_L"},
+    {"name": "left stalk", "from": "hindwing_1_L", "to": "hindwing_2_L"},
+    {"name": "left spoon", "from": "hindwing_2_L", "to": "hindwing_spoon_L"},
+    {"name": "right hindwing", "from": "hindwing_0_R", "to": "hindwing_1_R"},
+    {"name": "right stalk", "from": "hindwing_1_R", "to": "hindwing_2_R"},
+    {"name": "right spoon", "from": "hindwing_2_R", "to": "hindwing_spoon_R"}
+  ],
+  "research": {
+    "question": "Do the forewings reverse together and do the hindwing spoons stay readable through the beat?",
+    "sources": [
+      {
+        "source": "https://github.com/nsb1014/globberator/blob/main/examples/flight/reference.svg",
+        "evidence": "The Samara design plate gives 450/151 span to body and 194/450 spoon spacing to span. See docs/anatomy.md for the landmark definitions.",
+        "use": "Preserve the four-wing layout and proportions in the top rest view. The drawing establishes shape only."
+      },
+      {
+        "source": "library/animations/decks/air.json, flying_insect.fly",
+        "evidence": "The cruise study describes wings sweeping from the thorax while the abdomen stays nearly aligned with travel.",
+        "use": "Use a thoracic origin and compare the two forewing arcs in front view. Review body pitch separately from the side."
+      }
+    ],
+    "application": [
+      "Start with the fly base. Review the projected tip heights at both reversals, then inspect the stalks and spoons from above for overlap.",
+      "Adjust wingbeat.style.frequency for cadence and overlay.body_pitch for body attitude. Use local wing rotations for an unintended kink at one joint."
+    ],
+    "uncertainty": "The plate is a fictional design and the library sheet is a pose guide. Neither supplies calibrated wing trajectories. The frontal projection hides fore-aft sweep and chest motion is removed."
+  }
+}

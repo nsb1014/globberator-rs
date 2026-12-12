@@ -60,6 +60,10 @@ pub fn joints(asset: &Asset) -> Vec<gl::Joint> {
 pub fn build_asset(recipe: &Recipe, opts: &BuildOptions) -> Result<BuildResult> {
     let t0 = std::time::Instant::now();
     let mut asset = gb_rig::assemble(recipe, &AssembleOptions { voxel: opts.voxel, smoothing: opts.smoothing, falloff: None })?;
+    if recipe.0.get("anatomy").is_some() {
+        let anatomy = crate::anatomy::validate(recipe, &asset)?;
+        asset.report["anatomy"] = anatomy;
+    }
     // Range of motion first: every joint bent, side-bent and twisted on the
     // skin as built, before any clip is made from it.
     let t_rom = std::time::Instant::now();

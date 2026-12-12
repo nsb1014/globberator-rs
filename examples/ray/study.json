@@ -1,0 +1,38 @@
+{
+  "clip": "pelagic_cruise",
+  "view": "front",
+  "origin": "chest",
+  "scale": ["pectoral_tip_R", "pectoral_tip_L"],
+  "segments": [
+    {"name": "left root", "from": "pectoral_0_L", "to": "pectoral_1_L"},
+    {"name": "left inner", "from": "pectoral_1_L", "to": "pectoral_2_L"},
+    {"name": "left middle", "from": "pectoral_2_L", "to": "pectoral_3_L"},
+    {"name": "left outer", "from": "pectoral_3_L", "to": "pectoral_4_L"},
+    {"name": "left tip", "from": "pectoral_4_L", "to": "pectoral_tip_L"},
+    {"name": "right root", "from": "pectoral_0_R", "to": "pectoral_1_R"},
+    {"name": "right inner", "from": "pectoral_1_R", "to": "pectoral_2_R"},
+    {"name": "right middle", "from": "pectoral_2_R", "to": "pectoral_3_R"},
+    {"name": "right outer", "from": "pectoral_3_R", "to": "pectoral_4_R"},
+    {"name": "right tip", "from": "pectoral_4_R", "to": "pectoral_tip_R"}
+  ],
+  "research": {
+    "question": "Does a change of direction travel from the disc to the tips while both fins move together?",
+    "sources": [
+      {
+        "source": "https://doi.org/10.3390/drones6050111",
+        "evidence": "The original Vesper notes estimate span to body at about 2.17 from Fong, Hoffmann and Pate (2022), Fig. 1a. See https://github.com/nsb1014/globberator/blob/main/examples/swim/README.md.",
+        "use": "Check the dorsal outline and fin attachments at rest. Exclude the whip tail from the body baseline."
+      },
+      {
+        "source": "https://github.com/nsb1014/globberator/blob/HEAD/examples/swim/swim.py",
+        "evidence": "The authored swimming study pairs the fins and delays successive sections. The tips finish a stroke after the roots start reversing.",
+        "use": "Track five consecutive sections on each side. Compare the order of reversals in front view and the narrowing disc from above."
+      }
+    ],
+    "application": [
+      "On pelagic_cruise.finWave adjust lag for the travel of the bend and bend for its distribution. Inspect each root for separation under load.",
+      "Check feather in a three-quarter render. Check body pitch and heave against a stationary background in side view."
+    ],
+    "uncertainty": "The aerial figure supports a proportion estimate. The timing and twist come from an authored motion study. Neither provides measured frontal landmark tracks. Subtracting chest motion hides whole-body heave."
+  }
+}

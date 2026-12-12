@@ -1,4 +1,4 @@
-//! The unchanged showcase recipes pass all hard gates through the same build
+//! The showcase recipes pass all hard gates through the same build
 //! entry point the CLI uses, and report their quality flags.
 use gb_core::Recipe;
 use std::path::PathBuf;
@@ -21,11 +21,22 @@ fn showcases_pass_hard_gates() {
         let sidecar: serde_json::Value = serde_json::from_slice(
             &std::fs::read(out.join(format!("{name}.asset.json"))).unwrap()).unwrap();
         assert_eq!(sidecar["material"]["textureSize"], opts.texture);
-        for gate in report["gates"]["gates"].as_array().unwrap() {
+        let anatomy = &report["anatomy"];
+        assert_eq!(anatomy["pass"], true, "{name}: {anatomy}");
+        let checks = anatomy["checks"].as_array().unwrap();
+        assert!(checks.len() >= 7 && checks.iter().all(|c| c["pass"] == true), "{name}: {checks:?}");
+        let gates = report["gates"]["gates"].as_array().expect("gates");
+        assert_eq!(gates.len(), 5, "{name}: expected all five hard gates");
+        for gate in gates {
             assert_eq!(gate["pass"], true, "{name}: {}", serde_json::to_string_pretty(gate).unwrap());
         }
-        for f in report["flags"].as_array().expect("flags") {
+        // These three fixtures have known visible defects. Losing the warnings
+        // is a regression even if the exported asset still passes every gate.
+        let flags = report["flags"].as_array().expect("flags");
+        assert!(flags.iter().any(|f| f["severity"] == "warning"), "{name}: missing warning, got {flags:?}");
+        for f in flags {
             assert!(f["severity"] == "warning" || f["severity"] == "info", "{name}: {f}");
+            assert!(f["look"].as_str().is_some_and(|s| !s.trim().is_empty()), "{name}: {f}");
         }
     }
     let _ = std::fs::remove_dir_all(scratch);
@@ -45,7 +56,7 @@ fn renders_the_creature() {
 /// The range-of-motion sweep runs on every build: the surface is closed (its
 /// volume is exact), every joint that moves skin is swept, rest keeps its
 /// volume, and a clean joint (the beagle's elbow) stays below the flag while
-/// the fused shoulder above it is flagged.
+/// both shoulders stay below the warning thresholds.
 #[test]
 fn range_of_motion_runs_on_every_build() {
     let recipe = showcase("beagle");
@@ -60,7 +71,23 @@ fn range_of_motion_runs_on_every_build() {
     assert!(elbow["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_INFO_VOLUME, "{elbow}");
     assert!(elbow["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_INFO_FOLD, "{elbow}");
     let flags = gb_tools::gates::rom_flags(rom);
-    assert!(flags.iter().any(|f| f["bone"] == "fore_upper_L" && f["severity"] == "warning"), "{flags:?}");
+    // A narrow arm mounted outside the rib cage passed the bend tests but
+    // looked bolted on. Compare the actual rest surface across both sides
+    // in the beagle's chest and shoulder bands (meters in the scaled asset).
+    for side in [-1.0_f32, 1.0] {
+        let extent = |near: f32, far: f32| res.asset.positions.chunks_exact(3)
+            .filter(|p| (0.19..0.31).contains(&p[1]) && (near..far).contains(&p[2]))
+            .map(|p| side * p[0]).fold(0.0_f32, f32::max);
+        let ribs = extent(-0.02, 0.02);
+        let shoulder = extent(0.04, 0.12);
+        assert!(ribs > 0.0 && (0.95..1.13).contains(&(shoulder / ribs)),
+            "beagle side {side}: shoulder {shoulder}, ribs {ribs}");
+    }
+    for name in ["fore_upper_L", "fore_upper_R"] {
+        let shoulder = row(name);
+        assert!(shoulder["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_WARN_VOLUME, "{shoulder}");
+        assert!(shoulder["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_WARN_FOLD, "{shoulder}");
+    }
     // Side-bending a hind leg under the body runs it into the other hind leg:
     // a collision with a neighbour, told apart from the joint's own crease.
     let hip = row("hind_upper_R");
@@ -98,4 +125,40 @@ fn painted_weights_reach_both_sides_and_give_a_girdle_its_skin() {
     value["skin"] = serde_json::json!({"paint": [{"op": "set", "bone": "fore_upper", "value": 0.5, "region": {"radius": 2}}]});
     let err = gb_tools::build_asset(&gb_core::Recipe::from_value(value).unwrap(), &opts).err().expect("unknown region key");
     assert!(err.to_string().contains("unknown key radius"), "{err}");
+}
+
+#[test]
+fn reference_checks_detect_the_previous_showcase_defects() {
+    for (name, missing) in [
+        ("beagle", &["shoulder / ribs L", "shoulder / ribs R", "front outline"][..]),
+        ("moth", &["thoracic legs", "spoon spacing / span"][..]),
+        ("ray", &["paired eye", "paired lobe", "pectoral roots meet the disc"][..]),
+    ] {
+        let mut recipe = showcase(name);
+        match name {
+            "beagle" => {
+                recipe.0["limbs"][0]["rootOffset"] = serde_json::json!([0,0,0]);
+                recipe.0["limbs"][0]["radii"][0] = serde_json::json!(0.076);
+            }
+            "moth" => {
+                recipe.0["limbs"].as_array_mut().unwrap().truncate(3);
+                recipe.0["limbs"][1]["segments"][1][0] = serde_json::json!(-0.05);
+            }
+            "ray" => {
+                for p in recipe.0["parts"].as_array_mut().unwrap() {
+                    p["mirror"] = serde_json::json!(false);
+                }
+                recipe.0["limbs"][0]["shapes"][0]["rings"].as_array_mut().unwrap().remove(0);
+                recipe.0["limbs"][0].as_object_mut().unwrap().remove("rootReach");
+                recipe.0["limbs"][0]["rootBlend"] = serde_json::json!(0.08);
+            }
+            _ => unreachable!(),
+        }
+        let asset = gb_rig::assemble(&recipe, &Default::default()).unwrap();
+        let report = gb_tools::anatomy::validate(&recipe, &asset).unwrap();
+        assert_eq!(report["pass"], false, "{name}");
+        for &key in missing {
+            assert!(report["checks"].as_array().unwrap().iter().any(|c| c["name"] == key && c["pass"] == false), "{name} missed {key}");
+        }
+    }
 }
