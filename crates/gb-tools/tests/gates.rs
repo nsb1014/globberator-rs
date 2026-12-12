@@ -67,6 +67,18 @@ fn range_of_motion_runs_on_every_build() {
     assert!(elbow["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_INFO_VOLUME, "{elbow}");
     assert!(elbow["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_INFO_FOLD, "{elbow}");
     let flags = gb_tools::gates::rom_flags(rom);
+    // A narrow arm mounted outside the rib cage passed the bend tests but
+    // looked bolted on. Compare the actual rest surface across both sides
+    // in the beagle's chest and shoulder bands (meters in the scaled asset).
+    for side in [-1.0_f32, 1.0] {
+        let extent = |near: f32, far: f32| res.asset.positions.chunks_exact(3)
+            .filter(|p| (0.19..0.31).contains(&p[1]) && (near..far).contains(&p[2]))
+            .map(|p| side * p[0]).fold(0.0_f32, f32::max);
+        let ribs = extent(-0.02, 0.02);
+        let shoulder = extent(0.04, 0.12);
+        assert!(ribs > 0.0 && (0.95..1.13).contains(&(shoulder / ribs)),
+            "beagle side {side}: shoulder {shoulder}, ribs {ribs}");
+    }
     for name in ["fore_upper_L", "fore_upper_R"] {
         let shoulder = row(name);
         assert!(shoulder["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_WARN_VOLUME, "{shoulder}");

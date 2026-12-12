@@ -2,7 +2,7 @@
   "format": "globberator3js.recipe",
   "version": 1,
   "name": "Beagle",
-  "notes": "Standing Beagle converted from the Python Globberator example. Spine, limb mounts and profiles follow BlueIllusions' side photograph. Transverse breadths and joint centres are estimates. The foreleg roots sit outboard of the chest, with a slight inward taper toward the paws. See docs/beagle-rig.md for shoulder weighting and sole placement. The head trace shares its origin (photo px 220,155) with the trunk trace.",
+  "notes": "Standing Beagle converted from the Python Globberator example. Spine, limb mounts and profiles follow BlueIllusions' side photograph. Transverse breadths and joint centres are estimates. The upper forelegs blend into the rib cage. The rotation centers sit lower and slightly farther back than the tops of the shoulder volumes. See docs/beagle-rig.md for shoulder weighting and sole placement. The head trace shares its origin (photo px 220,155) with the trunk trace.",
   "clay": {
     "voxel": 0.008,
     "smoothing": 3,
@@ -128,7 +128,19 @@
         "name": "head",
         "station": "r11"
       }
-    ]
+    ],
+    "pivots": {
+      "fore_upper_L": [
+        0.126,
+        0.622,
+        0.206
+      ],
+      "fore_upper_R": [
+        -0.126,
+        0.622,
+        0.206
+      ]
+    }
   },
   "body": {
     "part": "profile_body",
@@ -276,23 +288,23 @@
           -0.116
         ],
         [
-          -0.016,
+          -0.006,
           -0.251,
           0.054
         ],
         [
-          -0.007,
+          -0.004,
           -0.173,
           0.033
         ]
       ],
       "radii": [
-        0.076,
-        0.062,
+        0.095,
+        0.063,
         0.046,
         0.036
       ],
-      "rootBlend": 0.061,
+      "rootBlend": 0.085,
       "tip": {
         "part": "paw_digitigrade",
         "params": {
@@ -309,7 +321,12 @@
           0
         ]
       },
-      "rootReach": 0.8
+      "rootReach": 1.0,
+      "rootOffset": [
+        -0.05,
+        0,
+        0
+      ]
     },
     {
       "uid": "hind",
@@ -818,13 +835,13 @@
         "op": "transfer",
         "bone": "fore_upper",
         "to": "chest",
-        "value": 0.36,
+        "value": 0.5,
         "region": {
           "along": [
-            -0.5,
-            0.34
+            -0.8,
+            0.26
           ],
-          "edge": 0.51
+          "edge": 0.7
         }
       },
       {
@@ -832,13 +849,13 @@
         "region": {
           "bone": "fore_upper",
           "along": [
-            -0.25,
+            -0.6,
             1.1
           ],
-          "within": 0.68,
+          "within": 1.0,
           "edge": 0.25
         },
-        "iterations": 24,
+        "iterations": 68,
         "strength": 0.65
       },
       {
