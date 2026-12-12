@@ -467,24 +467,25 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
 /// an appendage. Each appendage's primitives form one group, numbered from 1
 /// in bone order; the body and everything not on an appendage is group 0.
 /// The group joins the clay before it with its largest blend radius up to
-/// `rootBlend` (default a third) of its first bone and by a hard union past
+/// `rootReach` (default a third) of its first bone and by a hard union past
 /// it, so it fillets into the body where it grows from it and does not web to
-/// the body or a neighbour anywhere else. `rootBlend` on a limb or part
-/// widens or narrows that root (in lengths of the first bone).
+/// the body or a neighbour anywhere else. `rootReach` on a limb or part
+/// widens or narrows that root (in lengths of the first bone; `rootBlend`
+/// stays the root primitive's blend radius).
 fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(Join, String)> {
-    const ROOT_BLEND: f64 = 1.0 / 3.0;
+    const ROOT_REACH: f64 = 1.0 / 3.0;
     let index: HashMap<&str, usize> = bones.iter().enumerate().map(|(i, b)| (b.name.as_str(), i)).collect();
     let parent: Vec<Option<usize>> = bones.iter().map(|b| b.parent.as_deref().and_then(|p| index.get(p).copied())).collect();
-    // Owners: every limb and part uid, with its rootBlend; a part that is a
+    // Owners: every limb and part uid, with its rootReach; a part that is a
     // body section owns no appendage.
     let hosts: HashSet<&str> = recipe.parts().iter().filter_map(|p| json::s(p, "on")).collect();
-    let mut owners: Vec<(String, f64)> = recipe.limbs().iter().filter_map(|l| json::s(l, "uid").map(|u| (u.to_string(), json::f(l, "rootBlend", ROOT_BLEND)))).collect();
+    let mut owners: Vec<(String, f64)> = recipe.limbs().iter().filter_map(|l| json::s(l, "uid").map(|u| (u.to_string(), json::f(l, "rootReach", ROOT_REACH)))).collect();
     for p in recipe.parts() {
         let Some(uid) = json::s(p, "uid") else { continue };
         let on_spine = p.get("on").is_none() && p.get("onLimb").is_none();
         let chained = p.get("params").and_then(|q| q.get("chain")).is_some_and(Value::is_array);
         if on_spine && !chained && hosts.contains(uid) { continue; }
-        owners.push((uid.to_string(), json::f(p, "rootBlend", ROOT_BLEND)));
+        owners.push((uid.to_string(), json::f(p, "rootReach", ROOT_REACH)));
     }
     // A bone belongs to the longest owner uid that names it (`uid`, `uid_...`).
     let owner_of = |name: &str| owners.iter().enumerate()
@@ -539,7 +540,7 @@ fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(
                 (axis, far)
             }
         };
-        let blend = owner[r].map_or(ROOT_BLEND, |o| owners[o].1);
+        let blend = owner[r].map_or(ROOT_REACH, |o| owners[o].1);
         Some((Join { group: g, root, axis, reach: length * blend, k, floor: 0.0 }, bones[r].name.clone()))
     }).collect()
 }

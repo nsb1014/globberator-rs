@@ -134,10 +134,21 @@ fn centre_pivots(recipe: &Recipe, lay: &Layout, bones: &mut [Bone], positions: &
         let head = bones[b].rest;
         let Some(c) = volume_pivot(positions, indices, &w, head, join.axis) else { continue };
         let shift = sub(c, head);
-        // A pivot further than the root's own reach is no root: leave it.
-        let limit = join.reach.max(join.k);
+        // The pivot may move only within the skin the joint bends: the
+        // radius of its blend zone across the bone (and never past the root).
+        let (mut sw, mut r2) = (0.0, 0.0);
+        for v in 0..n {
+            let z = 4.0 * w[v] * (1.0 - w[v]);
+            if z <= 0.0 { continue; }
+            let d = sub([positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64], head);
+            let d = sub(d, scale(join.axis, dot(d, join.axis)));
+            sw += z;
+            r2 += z * dot(d, d);
+        }
+        let zone = if sw > 0.0 { (r2 / sw).sqrt() } else { 0.0 };
+        let limit = zone.min(join.reach.max(join.k));
         if len(shift) > limit {
-            out.push(serde_json::json!({"bone": name, "shift": 0.0, "kept": "the volume-keeping pivot lies beyond the root", "wanted": round_dp(len(shift), 4)}));
+            out.push(serde_json::json!({"bone": name, "shift": 0.0, "kept": "the volume-keeping pivot lies outside the skin the joint bends", "wanted": round_dp(len(shift), 4), "limit": round_dp(limit, 4)}));
             continue;
         }
         bones[b].rest = c;

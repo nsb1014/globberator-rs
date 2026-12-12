@@ -184,7 +184,7 @@ with its blend radius only at its root, the first third of its first bone,
 and past it meets the body with a two-voxel fillet: a leg near the chest
 wall stays a leg instead of webbing to it. Skin weights follow the same
 rule: past the root, weight crosses between the body and an appendage, or
-between two appendages, only over a seam of about a voxel. `rootBlend` on a
+between two appendages, only over a seam of about a voxel. `rootReach` on a
 limb or part sets the root in lengths of its first bone (`1` blends along
 the whole first bone). Widen it for anatomy that really grows out of the
 body along its length; never to hide a rest pose that buries a limb.
