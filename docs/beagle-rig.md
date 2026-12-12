@@ -32,11 +32,15 @@ coordinates from this example will not follow a different chest.
 
 Each front leg hangs from its own girdle bone. The gallop uses
 [shoulder travel and limb folding](motion-controls.md#shoulder-travel-and-limb-folding)
-before solving the paw target. The blade path, wrist timing and flexion
-range are choices for this model. The 0.4 s period and contact phases
-match the previous gallop. Inspect the left elbow as the wrist comes up
-at 0.033 s. Previously the upper arm and forearm overlapped almost exactly,
-then the elbow snapped back under the chest while the paw continued ahead.
+before solving the paw target. The front paw is a direct child of the
+forearm. Its pivot sits at the top of the paw, with a short blend of skin
+weights there. The hind legs retain their separate pasterns. Reimport the
+skin and skeleton together when replacing an older export.
+
+In the 0.4 s gallop, follow the recovering foreleg through the loop boundary
+and into the reach at 0.10–0.15 s. Look for a continuous forearm from the
+elbow at the chest to the paw. Check that the toes unfold before landing
+and that the shoulder stays seated against the chest.
 
 Run `globberator inspect examples/beagle/recipe.json --clips gallop --top 4 --out stride`.
 Compare the marked patches with neighboring frames, especially the crease

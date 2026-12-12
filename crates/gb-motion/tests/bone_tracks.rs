@@ -159,7 +159,16 @@ fn named_gallop_gathers_and_extends_independently_of_run() {
     assert_eq!(c.report["engine"], "quadruped");
     assert_eq!(c.times.len(), 25);
     let rig = AnimRig::from_asset(&asset, &recipe).unwrap();
-    let paw = |uid| rig.limbs.iter().find(|l| l.uid == uid).unwrap().bones[3];
+    let paw = |uid| {
+        rig.limbs
+            .iter()
+            .find(|l| l.uid == uid)
+            .unwrap()
+            .bones
+            .last()
+            .copied()
+            .unwrap()
+    };
     let (fore, hind) = (paw("fore"), paw("hind"));
     let mut spans = vec![];
     for &t in &c.times {
@@ -191,12 +200,16 @@ fn gait_bakes_moving_carriers_before_ik_and_respects_authored_flexion() {
     let limits = &params["bendLimits"];
     for side in ["L", "R"] {
         let bone = |name| asset.bone_index[&format!("fore_{name}_{side}")];
+        assert_eq!(asset.bones[bone("paw")].parent, Some(bone("lower")));
+        assert!(asset
+            .bone_index
+            .contains_key(&format!("hind_pastern_{side}")));
         let shift = translation(&clip, bone("girdle"));
         assert_eq!(shift.first(), shift.last());
         assert!(shift.iter().any(|t| t != &shift[0]));
         for &time in &clip.times {
             let (_, p) = gb_motion::pose_at(&asset, Some(&clip), time.into());
-            let (a, b, c) = (p[bone("upper")], p[bone("lower")], p[bone("pastern")]);
+            let (a, b, c) = (p[bone("upper")], p[bone("lower")], p[bone("paw")]);
             let flex = dot(norm(sub(b, a)), norm(sub(c, b)))
                 .clamp(-1., 1.)
                 .acos()
@@ -214,6 +227,24 @@ fn gait_bakes_moving_carriers_before_ik_and_respects_authored_flexion() {
                 < 1e-5
         );
     }
+    // The first sample applies even during stance. The paw stays planted.
+    let (_, p) = gb_motion::pose_at(&asset, Some(&clip), 0.);
+    let leg = sub(
+        p[asset.bone_index["hind_paw_L"]],
+        p[asset.bone_index["hind_pastern_L"]],
+    );
+    let angle = (-leg[2]).atan2(-leg[1]).to_degrees();
+    let first = recipe.0["motion"]["clips"]["gallop"]["legs"]["hindleg"]["pasternCycle"][0]
+        .as_f64()
+        .unwrap();
+    assert!((angle - first).abs() < 0.01, "{angle} vs {first}");
+    assert!(
+        clip.report["legs"]["hind_L"]["stanceError"]
+            .as_f64()
+            .unwrap()
+            < 1e-5
+    );
+
     recipe.0["motion"]["clips"]["gallop"]["legs"]["foreleg"]["girdleCycle"] = json!([[0, 0, 0]]);
     let err = build_clips(&asset, &recipe, Some(&gallop)).unwrap_err();
     assert!(err.to_string().contains("girdleCycle"));

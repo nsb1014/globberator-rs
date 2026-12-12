@@ -74,7 +74,7 @@ at 4.6–8.0 display seconds and [Muybridge's mastiff](https://commons.wikimedia
 Use these proxies for the order of poses. The beagle's 0.4 s period and
 excursions are authored choices. Look for hind drive, suspended extension,
 staggered forepaw loading and a second suspension with paws gathered.
-Check chest continuity at full reach and wrist angle before landing.
+Check chest continuity at full reach and paw orientation before landing.
 
 Set `motion.clips.gallop` to a gait specification without a base or tracks.
 The engine merges top-level fields over the quadruped defaults. Older recipes
@@ -87,6 +87,13 @@ subtracted from the pastern during reach, returning to zero at touchdown.
 Check slide and sink using the reported forward speed for in-place motion.
 
 ### Shoulder travel and limb folding
+
+The quadruped solver accepts upper and lower links ending directly in a
+paw, or a separate pastern between the lower link and paw. The beagle uses
+both layouts. Pastern controls only affect limbs with that extra link.
+For an offset paw pivot in `rig.pivots`, the solver compensates for paw
+rotation so the tip attachment follows the swing path. Use `curl` for the
+fold during recovery and `reach` for the opposite rotation before landing.
 
 A gait can use a limb's existing `girdle` bone to carry its root. In
 `legs.foreleg` or `legs.hindleg`, set `girdleCycle` to at least three
@@ -103,6 +110,13 @@ inner joint in degrees from straight. They use the rest hinge plane to
 stabilize the bend direction. Reaching a limit can move a paw off its target.
 Review stance errors and the exported contact report. `pasternEnd` sets the
 fraction of swing at which the lower segment finishes folding, default 0.85.
+For a separate pastern, `pasternCycle` replaces the swing-only pastern
+controls with at least three evenly spaced angles in degrees, starting at
+touchdown. Positive angles rotate the resting segment about the lateral
+axis toward the rear for a vertical segment. The paw target stays fixed
+during this rotation. The beagle uses this to keep the hock behind the
+knee as the paw moves forward under the body.
+
 These parameters are authored per gait. No species limits are imposed.
 
 ### Paired fin stroke

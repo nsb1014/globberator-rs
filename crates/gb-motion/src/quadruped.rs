@@ -48,7 +48,11 @@ fn sub_f(v: &Value, a: &str, b: &str, d: f64) -> f64 { v.get(a).map_or(d, |o| j:
 
 pub struct Leg {
     pub key: String, pub role: String, pub parent: usize,
-    pub bones: [usize; 4], pub jj: [V3; 4], pub r: [V3; 3], pub lengths: [f64; 3],
+    // The two IK links end at the paw or at a separately posed pastern.
+    pub upper: usize, pub lower: usize, pub paw: usize,
+    pub pastern: Option<(usize, V3)>,
+    pub pad_offset: V3,
+    pub r: [V3; 2], pub lengths: [f64; 2],
     pub pole: V3, pub rest_normal: V3, pub contacts: Vec<V3>,
 }
 pub struct Ear { pub root: usize, pub tip: usize, pub side: f64 }
@@ -117,18 +121,28 @@ pub fn describe_rig(asset: &Asset, recipe: &gb_core::Recipe) -> Result<Rig> {
     for (key, e) in &asset.layout.limbs {
         let role = recipe.limbs().iter().find(|l| j::s(l, "uid") == Some(e.uid.as_str())).and_then(|l| j::s(l, "role")).unwrap_or("");
         if role == "foreleg" || role == "hindleg" {
-            if e.bones.len() < 4 { bail!("leg {key} needs upper, lower, pastern and paw joints"); }
-            let bones = [bi(&e.bones[0])?, bi(&e.bones[1])?, bi(&e.bones[2])?, bi(&e.bones[3])?];
-            let jj = bones.map(|b| poser.rest[b]);
-            let r = [sub(jj[1], jj[0]), sub(jj[2], jj[1]), sub(jj[3], jj[2])];
-            let dn = norm(sub(jj[2], jj[0]));
+            let (upper, lower, pastern, paw) = match e.bones.as_slice() {
+                [a, b, end] => (bi(a)?, bi(b)?, None, bi(end)?),
+                [a, b, c, end] => (bi(a)?, bi(b)?, Some(bi(c)?), bi(end)?),
+                _ => bail!("leg {key} needs upper, lower, optional pastern and paw joints"),
+            };
+            let end = pastern.unwrap_or(paw);
+            let pastern = pastern.map(|i| (i, sub(poser.rest[paw], poser.rest[i])));
+            let r = [sub(poser.rest[lower], poser.rest[upper]), sub(poser.rest[end], poser.rest[lower])];
+            let d = sub(poser.rest[end], poser.rest[upper]);
+            let dn = norm(d);
             let pole = norm(sub(r[0], scale(dn, dot(r[0], dn))));
-            let d = sub(jj[2], jj[0]);
             let mut contacts = vec![];
             for c in ["heel", "toe"] {
                 if let Some((_, p)) = asset.contacts.iter().find(|(k, _)| *k == format!("{key}.{c}")) { contacts.push(*p); }
             }
-            legs.push(Leg { key: key.clone(), role: role.into(), parent: bi(&e.parent_bone)?, bones, jj, r,
+            // Keep the tip's authored attachment on its trajectory even if
+            // the rig places the paw pivot farther up the limb.
+            let pad_offset = if recipe.get("rig")["pivots"].get(&asset.bones[paw].name).is_some() {
+                let end = e.joints.last().ok_or_else(|| anyhow!("missing tip on {key}"))?;
+                sub(add(*end, [0., asset.ground, 0.]), poser.rest[paw])
+            } else { [0.; 3] };
+            legs.push(Leg { key: key.clone(), role: role.into(), parent: bi(&e.parent_bone)?, upper, lower, pastern, paw, pad_offset, r,
                 lengths: r.map(len), pole, rest_normal: norm(cross(d, pole)), contacts });
         } else {
             if role == "tail" {
@@ -178,6 +192,7 @@ struct Articulation {
     girdle_cycle: Vec<V3>,
     bend_limits: Option<[f64; 2]>,
     pastern_end: Option<f64>,
+    pastern_cycle: Vec<f64>,
 }
 
 impl Articulation {
@@ -198,25 +213,31 @@ impl Articulation {
         if let Some(end) = control.pastern_end {
             anyhow::ensure!(end > 0. && end <= 1., "{}: invalid pasternEnd", leg.key);
         }
+        anyhow::ensure!(control.pastern_cycle.is_empty() ||
+            (leg.pastern.is_some() && control.pastern_cycle.len() >= 3),
+            "{} needs a pastern and at least three pasternCycle samples", leg.key);
         Ok(control)
+    }
+
+    // Uniform periodic Catmull-Rom in this leg's footfall phase.
+    fn sample(n: usize, phase: f64, value: impl Fn(usize) -> f64) -> f64 {
+        let u = phase * n as f64;
+        let t = frac(u);
+        let [a,b,c,d] = [n-1,0,1,2].map(|k| value((u as usize + k) % n));
+        let m = (c - a) * 0.5;
+        let l = (d - b) * 0.5;
+        b + t * (m + t * (3. * (c-b) - 2.*m - l + t * (2.*(b-c) + m + l)))
     }
 
     fn carry(&self, poser: &mut Poser, leg: &Leg, phase: f64) {
         let n = self.girdle_cycle.len();
         if n == 0 { return; }
-        // Uniform periodic Catmull-Rom, sampled in this leg's footfall phase.
-        let u = phase * n as f64;
-        let t = frac(u);
-        let [a,b,c,d] = [n-1,0,1,2].map(|k| self.girdle_cycle[(u as usize + k) % n]);
-        let [rise, advance, pitch] = std::array::from_fn(|i| {
-            let m = (c[i] - a[i]) * 0.5;
-            let l = (d[i] - b[i]) * 0.5;
-            b[i] + t * (m + t * (3. * (c[i]-b[i]) - 2.*m - l + t * (2.*(b[i]-c[i]) + m + l)))
-        });
+        let [rise, advance, pitch] = std::array::from_fn(|i|
+            Self::sample(n, phase, |k| self.girdle_cycle[k][i]));
         // Author the shoulder path independently of the blade's rotation.
         let g = leg.parent;
         poser.rotate(g, pitch, 0., 0.);
-        let arm = poser.rest_local[leg.bones[0]];
+        let arm = poser.rest_local[leg.upper];
         let compensation = sub(arm, quat_rotate(poser.q[g], arm));
         poser.t[g] = add(poser.rest_local[g], add([0., rise, advance], compensation));
     }
@@ -226,17 +247,20 @@ fn solve_leg(rig: &mut Rig, li: usize, target: V3, pastern: f64, curl: f64, limi
     let leg = &rig.legs[li];
     let p = &mut rig.poser;
     let parent_q = p.world_quat(leg.parent);
-    let hip = p.world_pos(leg.bones[0]);
+    let hip = p.world_pos(leg.upper);
     let lateral = quat_rotate(parent_q, X);
-    let [l1, l2, l3] = leg.lengths;
-    let d3 = quat_rotate(quat_axis_angle(lateral, pastern * D2R), norm(leg.r[2]));
-    let hock = sub(target, scale(d3, l3));
+    let [l1, l2] = leg.lengths;
+    let distal = leg.pastern.map(|(bone, rest)| {
+        let offset = quat_rotate(quat_axis_angle(lateral, pastern * D2R), rest);
+        (bone, rest, offset)
+    });
+    let hock = distal.map_or(target, |(_, _, offset)| sub(target, offset));
     let mut pole = quat_rotate(parent_q, leg.pole);
     let mut goal = hock;
     if let Some([lo, hi]) = limits {
         let delta = sub(hock, hip);
         let axis = if len(delta) > 1e-9 { norm(delta) } else {
-            quat_rotate(parent_q, norm(sub(leg.jj[2], leg.jj[0])))
+            quat_rotate(parent_q, norm(add(leg.r[0], leg.r[1])))
         };
         // Preserve the signed hinge plane as the target passes the rest pole.
         let bend = cross(quat_rotate(parent_q, leg.rest_normal), axis);
@@ -253,14 +277,16 @@ fn solve_leg(rig: &mut Rig, li: usize, target: V3, pastern: f64, curl: f64, limi
     let normal = norm(cross(sub(ik.end, hip), pole));
     let q1 = align_quat(leg.r[0], leg.rest_normal, sub(ik.joint, hip), normal);
     let q2 = align_quat(leg.r[1], leg.rest_normal, sub(ik.end, ik.joint), normal);
-    let q3 = align_quat(leg.r[2], leg.rest_normal, d3, normal);
     let flat = norm([lateral[0], 0.0, lateral[2]]);
     let q_paw = quat_mul(quat_axis_angle(flat, curl * D2R), align_quat(X, Y, flat, Y));
-    let b = leg.bones;
-    p.set_world(b[0], q1, parent_q);
-    p.set_world(b[1], q2, q1);
-    p.set_world(b[2], q3, q2);
-    p.set_world(b[3], q_paw, q3);
+    p.set_world(leg.upper, q1, parent_q);
+    p.set_world(leg.lower, q2, q1);
+    let paw_parent = if let Some((bone, rest, offset)) = distal {
+        let q3 = align_quat(rest, leg.rest_normal, offset, normal);
+        p.set_world(bone, q3, q2);
+        q3
+    } else { q2 };
+    p.set_world(leg.paw, q_paw, paw_parent);
     ik
 }
 
@@ -320,13 +346,14 @@ fn gait_pose(rig: &mut Rig, controls: &[Articulation], spec: &Value, drop: f64, 
 
     let mut states = vec![];
     for li in 0..rig.legs.len() {
-        let (key, role, rest, contacts) = { let l = &rig.legs[li]; (l.key.clone(), l.role.clone(), l.jj[3], l.contacts.clone()) };
+        let (key, role, rest, contacts) = { let l = &rig.legs[li]; (l.key.clone(), l.role.clone(), rig.poser.rest[l.paw], l.contacts.clone()) };
         let offset = spec.get("offsets").and_then(|o| o.get(&key)).and_then(Value::as_f64).unwrap_or(0.0);
         let p = frac(u + offset);
         controls[li].carry(&mut rig.poser, &rig.legs[li], p);
         let params = spec.get("legs").and_then(|l| l.get(&role)).cloned().unwrap_or(Value::Null);
         let (mut dy, mut pastern, mut curl) = (0.0, 0.0, 0.0);
         let (dz, stance);
+        let mut pivot_shift = [0.; 3];
         if p < duty {
             stance = true;
             dz = stride / 2.0 - stride * (p / duty);
@@ -356,12 +383,19 @@ fn gait_pose(rig: &mut Rig, controls: &[Articulation], spec: &Value, drop: f64, 
                 let r = (s - reach_start) / (1.0 - reach_start);
                 pastern -= j::f(&params, "reachPastern", 0.0) * (PI * r).sin();
             }
+            let q = quat_axis_angle(X, curl * D2R);
+            let offset = rig.legs[li].pad_offset;
+            pivot_shift = sub(offset, quat_rotate(q, offset));
             for c in &contacts {
-                let o = quat_rotate(quat_axis_angle(X, curl * D2R), sub(*c, rest));
-                dy = dy.max(c[1] - rest[1] - o[1] + 0.004 * (PI * s).sin());
+                let o = quat_rotate(q, sub(*c, rest));
+                dy = dy.max(c[1] - rest[1] - o[1] - pivot_shift[1] + 0.004 * (PI * s).sin());
             }
         }
-        let target = [rest[0], rest[1] + dy, rest[2] + dz + j::f_or(&params, "center", 0.0)];
+        let angles = &controls[li].pastern_cycle;
+        if !angles.is_empty() {
+            pastern = Articulation::sample(angles.len(), p, |k| angles[k]);
+        }
+        let target = add([rest[0], rest[1] + dy, rest[2] + dz + j::f_or(&params, "center", 0.0)], pivot_shift);
         let ik = solve_leg(rig, li, target, pastern, curl, controls[li].bend_limits);
         states.push(LegState { leg: li, stance, target, ik });
     }
@@ -372,7 +406,7 @@ fn gait_pose(rig: &mut Rig, controls: &[Articulation], spec: &Value, drop: f64, 
 
 fn planted_legs(rig: &mut Rig) -> Vec<LegState> {
     (0..rig.legs.len()).map(|li| {
-        let t = rig.legs[li].jj[3];
+        let t = rig.poser.rest[rig.legs[li].paw];
         let ik = solve_leg(rig, li, t, 0.0, 0.0, None);
         LegState { leg: li, stance: true, target: t, ik }
     }).collect()
@@ -499,7 +533,7 @@ fn ear_dynamics(frames: &mut [Frame], fps: f64, ears: &[Ear]) {
 
 fn auto_drop(rig: &mut Rig, controls: &[Articulation], spec: &Value, fps: f64, margin: f64) -> f64 {
     let n = ((j::f(spec, "period", 0.6) * fps).round() as usize).max(8);
-    let hip = rig.legs.iter().map(|l| l.jj[0][1]).fold(f64::INFINITY, f64::min);
+    let hip = rig.legs.iter().map(|l| rig.poser.rest[l.upper][1]).fold(f64::INFINITY, f64::min);
     let mut worst = |drop: f64| {
         let mut reach = 0f64;
         for i in 0..n {
@@ -567,10 +601,10 @@ fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mu
             let leg = &rig.legs[ls.leg];
             if ls.ik.clamped { clamped += 1; }
             max_reach = max_reach.max(ls.ik.reach);
-            let paw = p.world_pos(leg.bones[3]);
+            let paw = p.world_pos(leg.paw);
             if ls.stance { stance_err[ls.leg] = stance_err[ls.leg].max(len(sub(paw, ls.target))); }
             for c in &leg.contacts {
-                let q = p.carried(leg.bones[3], *c);
+                let q = p.carried(leg.paw, *c);
                 min_sole[ls.leg] = min_sole[ls.leg].min(q[1] - c[1]);
                 if speed == 0.0 { drift[ls.leg] = drift[ls.leg].max(len(sub(q, *c))); }
             }
