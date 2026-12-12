@@ -349,7 +349,28 @@ impl Animator {
     }
 
     /// Solve rigid spans, individual hinges or multi-bend chains toward `target`.
+    /// Turn a limb's girdle about its top by its share of the limb's swing:
+    /// the fore-and-aft turn that takes the rest line from the root joint to
+    /// the limb's end onto the line to `target`. The limb is then solved from
+    /// the moved joint.
+    pub fn follow_girdle(&mut self, si: usize, target: V3) {
+        let Some((gb, follow)) = self.limb(si).girdle else { return };
+        let carried = self.carry(gb, None);
+        let rj = &self.st[si].rest_j;
+        let root = carried.apply(sub(rj[0], self.rest[gb]));
+        let rest_line = sub(carried.apply(sub(*rj.last().unwrap(), self.rest[gb])), root);
+        let line = sub(target, root);
+        // A girdle swings fore and aft: only the turn about the body's own
+        // side axis, so a foot placed toward the midline does not turn it in.
+        let side = unit(carried.b.mv([1.0, 0.0, 0.0]));
+        let flat = |v: V3| sub(v, scale(side, dot(v, side)));
+        let (a, b) = (flat(rest_line), flat(line));
+        let turn = if len2(a) > 1e-14 && len2(b) > 1e-14 { rot(side, follow * dot(cross(a, b), side).atan2(dot(a, b))) } else { I3 };
+        self.set(gb, X::new(turn.mul(&carried.b), carried.o));
+    }
+
     pub fn solve(&mut self, si: usize, target: V3, is_leg: bool, clear_flank: bool) {
+        self.follow_girdle(si, target);
         let pb = self.limb(si).parent_bone;
         let gp = self.g[pb];
         let rj = self.st[si].rest_j.clone();
@@ -432,6 +453,16 @@ impl Animator {
             }
         }
         if clear_flank { j = self.clear_arm_spans(si, j); }
+        // Authored swivel: turn the inner joints about the root-to-end line
+        // (positive lifts the elbow or knee outward, mirrored per side).
+        if let Some(sw) = self.limb_track(si, "swivel") {
+            let axis = sub(j[n - 1], root);
+            if sw != 0.0 && len2(axis) > 1e-12 && n > 2 {
+                let sign = if side < 0.0 { 1.0 } else { -1.0 };
+                let r = rot(unit(axis), sign * sw.to_radians());
+                for k in 1..n - 1 { j[k] = add(root, r.mv(sub(j[k], root))); }
+            }
+        }
         let bones = self.st[si].bones.clone();
         let mut prev = gp.b;
         for k in 0..n - 1 {
@@ -441,7 +472,15 @@ impl Animator {
             self.set(bones[k], X::new(b, j[k]));
             prev = b;
         }
-        if !is_leg { end_b = prev; }
+        if !is_leg {
+            end_b = prev;
+            // Authored wrist: pitch (tip up), yaw (tip outward), roll (outward), in degrees.
+            let (wp, wy, wr) = (self.limb_track(si, "hand_pitch"), self.limb_track(si, "hand_yaw"), self.limb_track(si, "hand_roll"));
+            if wp.is_some() || wy.is_some() || wr.is_some() {
+                let m = if side < 0.0 { -1.0 } else { 1.0 };
+                end_b = end_b.mul(&euler(-wp.unwrap_or(0.0).to_radians(), m * wy.unwrap_or(0.0).to_radians(), -m * wr.unwrap_or(0.0).to_radians()));
+            }
+        }
         else if self.st[si].knuckle_level.is_some() && self.st[si].swinging {
             let follow = (PI * clamp(self.st[si].swing_t, 0.0, 1.0)).sin();
             end_b = mix(&end_b, &prev, follow);

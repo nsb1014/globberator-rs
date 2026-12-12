@@ -7,10 +7,11 @@
 //! 5. Drop the asset so its lowest point rests on y = 0.
 pub mod layout;
 pub mod skin;
+pub mod paint;
 pub mod asset;
 
 pub use layout::{layout, Layout, LimbEntry, PartEntry, TipContacts};
-pub use asset::{assemble, Asset, Bone, AssembleOptions};
+pub use asset::{assemble, volume_pivot, Asset, Bone, AssembleOptions};
 
 pub const CLAY_TONE: f64 = 0.55;
 pub const MAX_INFLUENCES: usize = 4;

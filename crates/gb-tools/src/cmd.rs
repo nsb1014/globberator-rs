@@ -11,19 +11,22 @@ pub const USAGE: &str = "usage: globberator <command> [args]
 
   new --out RECIPE.json [--name NAME] [--template quadruped|blank]
   search TERM [--category C] [--host H] [--limit N]
-  describe --part ID | --generators | --motion RECIPE.json | RECIPE.json
+  describe --part ID | --generators | --skin | --motion RECIPE.json | RECIPE.json
   animations list RECIPE.json [--type BODY_PLAN]     library studies that fit this rig, with status
   animations bake RECIPE.json --entry ID [--entry ID...] --out DIR
   surface RECIPE.json X Y Z
   attach RECIPE.json SHAPE.json --out NEXT.json [--uid UID]
          [--u U --theta DEG --depth D | --bind A,B,T --theta DEG --depth D | --on PART_UID | --on-limb LIMB_UID]
-  apply RECIPE.json OPS.json --out NEXT.json
+  apply RECIPE.json OPS.json --out NEXT.json   ops: set, scale, add, remove, rename; keep a part's uid when
+                                       you revise it, so the parts mounted on it keep their host
   build RECIPE.json --out DIR [--name N] [--no-anim] [--clips a,b] [--root-motion] [--dense]
         [--lods 20000,8000,3000] [--texture 1024] [--voxel V] [--smoothing N] [--textures] [--check]
-  check RECIPE.json [--out DIR]        build, then the five hard gates + diagnostics
+  check RECIPE.json [--out DIR]        build, then the five hard gates, flags + diagnostics
   render RECIPE.json --out DIR [--views side,front,...] [--size 1200x800] [--clip NAME --frames 8]
          [--bone NAME (weight heat map)] [--wire] [--voxel V]
   render --glb FILE.glb --out DIR [--lod N] [...]
+  rom RECIPE.json --out DIR [--joints BONE,...] [--top 8] [--voxel V]
+                                       every joint bent, side-bent and twisted alone: volume kept, strips
   video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
   run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json]
   run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
@@ -31,7 +34,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
   mcp                                  MCP server over stdio
 
-views: side front three_quarter top rear head paw paw_side low_side";
+views: side front three_quarter top rear head paw paw_side low_side part:UID joint:BONE";
 
 #[derive(Default, Debug)]
 pub struct Args { pub pos: Vec<String>, pub kv: BTreeMap<String, Vec<String>>, pub flags: Vec<String> }
@@ -121,7 +124,16 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
         let mut diag = crate::gates::diagnostics(&res.report);
         let t = std::time::Instant::now();
+        diag["restFusion"] = crate::diag::rest_fusion(&res.asset, &crate::diag::appendages(recipe, &res.asset));
         diag["deformation"] = crate::diag::deformation(&res.asset, &res.clips, 6);
+        let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
+        diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
+        // Flags: quality findings to review, warnings first.
+        diag["rom"] = res.report["rom"].clone();
+        let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
+        flags.extend(crate::gates::rom_flags(&diag["rom"]));
+        flags.extend(crate::gates::clipping_flags(&diag["clipping"]));
+        flags.sort_by_key(|f| f["severity"] != "warning");
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);
         diag["thinFeatures"] = res.asset.report["thinFeatures"].clone();
@@ -130,7 +142,9 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         diag["seconds"] = json!(gb_core::math::round_dp(t.elapsed().as_secs_f64(), 2));
         report["gates"] = gates.clone();
         report["diagnostics"] = diag;
+        report["flags"] = json!(flags);
         summary["gates"] = json!({"pass": gates["pass"], "failed": gates["gates"].as_array().unwrap().iter().filter(|g| g["pass"] != true).map(|g| g["gate"].clone()).collect::<Vec<_>>()});
+        summary["flags"] = report["flags"].clone();
     }
     std::fs::write(out.join(format!("{base}.report.json")), crate::jsfmt::pretty(&report) + "\n")?;
     if textures {
@@ -169,6 +183,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
         }
         "describe" => {
             if a.flag("generators") { return Ok(ops::generator_list()); }
+            if a.flag("skin") { return Ok(ops::describe_skin()); }
             if let Some(p) = a.get("part") { return ops::describe_part(p); }
             if let Some(r) = a.get("motion") {
                 // The animator's view: body plan, gait numbers and the clips this rig can play.
@@ -189,7 +204,8 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                     "hub": rig.names[rig.spine[rig.hub]], "legLength": round_dp(an.leg_len, 4), "bodyLength": round_dp(rig.body_len, 4),
                     "walk": {"speed": round_dp(an.walk_speed, 4), "frequency": round_dp(an.freq("walk"), 4), "duty": an.duty_of("walk"), "settle": round_dp(an.walk_settle, 4)},
                     "run": {"speed": round_dp(an.run_speed, 4), "frequency": round_dp(an.freq("run"), 4), "duty": an.duty_of("run"), "settle": round_dp(an.run_settle, 4)},
-                    "limbs": limbs, "dynamics": gb_motion::dynamic_chains(&asset, &recipe, &gb_motion::Poser::new(&asset))?.iter().map(|c| json!({"chain": c.name, "params": c.params.to_json()})).collect::<Vec<_>>()}));
+                    "limbs": limbs, "dynamics": gb_motion::dynamic_chains(&asset, &recipe, &gb_motion::Poser::new(&asset))?.iter().map(|c| json!({"chain": c.name, "params": c.params.to_json()})).collect::<Vec<_>>(),
+                    "authoring": motion_authoring()}));
             }
             need(a.pos.len() == 1, "describe needs --part ID, --generators or RECIPE.json")?;
             ops::describe_recipe(&Recipe::from_value(read_json(&a.pos[0])?)?)
@@ -240,7 +256,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             let v = write_build(&recipe, &opts, &out, a.get("name"), cmd == "check" || a.flag("check"), a.flag("textures"))?;
             if cmd == "check" {
                 let report: Value = read_json(v["report"].as_str().unwrap())?;
-                return Ok(json!({"pass": report["gates"]["pass"], "gates": report["gates"]["gates"], "diagnostics": report["diagnostics"], "glb": v["glb"]}));
+                return Ok(json!({"pass": report["gates"]["pass"], "gates": report["gates"]["gates"], "flags": report["flags"], "diagnostics": report["diagnostics"], "glb": v["glb"]}));
             }
             Ok(v)
         }
@@ -253,6 +269,14 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             if let Some(f) = a.num("frames")? { ra.frames = f as usize; }
             let prefix = a.get("lod").map(|l| format!("lod{l}_")).unwrap_or_default();
             render_views(&src, Path::new(out), &ra, &prefix)
+        }
+        "rom" => {
+            need(a.pos.len() == 1, "rom needs RECIPE.json")?;
+            let out = PathBuf::from(a.get("out").ok_or_else(|| anyhow!("rom needs --out DIR"))?);
+            let recipe = Recipe::load(Path::new(&a.pos[0]))?;
+            let src = Source::from_recipe(&recipe, a.num("voxel")?, false)?;
+            let top = a.num("top")?.unwrap_or(8.0) as usize;
+            crate::rom::render(src, &recipe, &out, a.list("joints"), top)
         }
         "video" => {
             let out = a.get("out").ok_or_else(|| anyhow!("video needs --out FILE.mp4"))?;
@@ -285,4 +309,18 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
         "help" | "--help" => Ok(json!({"usage": USAGE})),
         other => bail!("unknown command \"{other}\"\n\n{USAGE}"),
     }
+}
+
+/// How to choose, restyle and author clips: shown with `describe --motion`, where it is used.
+fn motion_authoring() -> Value {
+    json!({
+        "rig": "Clips come from the rig: limbs whose role contains leg plan footprints and swing between them; arms counter-swing; motion.locomotion crawl slithers a legless body; axial_lateral, axial_vertical and paddling swim; flight flaps wing limbs or prims parts with cap flap; pulse pulses a bell. Parts animate by params.cap (look, flop, flap, sway, paddle). Actions (roar, wave, hop, reach, landing, startle, scan, walk_halt, takeoff, coil ...) appear in clips only when the anatomy supports them. trot, gallop and sniff come from the quadruped engine on fore+hind bodies.",
+        "include": "motion.include picks clips (default every clip above). Directional and turning variants are requested by name (walk_left, run_back_right, walk_turn_left, turn_left_90). Declare the clips the asset needs in expectations.clips; any the rig can't play are listed in diagnostics.motionFit.missing.",
+        "style": "motion.style, or per clip: stride, lift, frequency, bob (multipliers), settle (extra crouch, leg lengths), duty {walk, run}, offsets per limb uid or key ({fore: 0} puts both fore limbs in phase).",
+        "restyle": "motion.clips.NAME = {base: walk, style: {...}, overlay: {TRACK: [[phase, value], ...]}}: a restyled loop, overlay tracks over each stride (phase 0..1).",
+        "action": "motion.clips.NAME = {tracks: {TRACK: [[seconds, value], ...]}, length: 1.6, loop: false, from: idle}: a new action; from a gait plays it over that gait.",
+        "tracks": "body_pitch, body_roll (degrees), body_lift (leg lengths), spine_arch (a hump), spine_bend (a C curve), spine_twist (about the spine; the head turns back), tail_lift (degrees), and crouch, jump, head_pitch, head_yaw, head_tilt, mouth, arms_up, flap, wave, reach, shake, coil. arms_up and reach move every arm. An unknown track is an error.",
+        "limb channels": "KEY.channel drives one side (arm_R), UID.channel both, mirrored. KEY.hand [t, x, y, z]: the hand from the limb root in limb lengths, body frame (x outward, y up, z forward), reached by IK. KEY.weight 0..1 blends it with the stock pose. KEY.swivel turns the elbow or knee about the root-to-hand line (degrees, positive outward). KEY.hand_pitch, hand_yaw, hand_roll turn the end bone. The IK turns the shortest way between keys: add a key where the hand must travel around the body or head.",
+        "check": "Authored clips are baked, gated and flagged like native ones. Planted feet that slide in an authored clip usually mean the overlay lifts or tilts the body further than the legs reach. diagnostics.motionFit flags stock gaits that don't suit the body (paddle-tipped legs, a long body on short legs, a biped gait on forelimbs) with the fix: author the clip rather than ship the stock one. Look at the strips of every clip you change.",
+    })
 }

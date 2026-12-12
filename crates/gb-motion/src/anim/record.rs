@@ -21,7 +21,44 @@ pub struct Recorded { pub clip: Clip, pub travel: Vec<[f64; 4]> }
 /// with its own style and overlay tracks, or a new action from tracks.
 fn parse_keys(v: &Value) -> Vec<(f64, f64)> { j::rows(v).iter().filter(|r| r.len() >= 2).map(|r| (r[0], r[1])).collect() }
 fn parse_tracks(v: &Value) -> std::collections::HashMap<String, Vec<(f64, f64)>> {
-    v.as_object().map(|o| o.iter().map(|(k, x)| (k.clone(), parse_keys(x))).collect()).unwrap_or_default()
+    let mut out = std::collections::HashMap::new();
+    for (k, x) in v.as_object().into_iter().flatten() {
+        // `LIMB.hand` keys are [t, x, y, z]: split into hand.x, hand.y, hand.z.
+        if k.ends_with(".hand") {
+            let rows: Vec<Vec<f64>> = j::rows(x).into_iter().filter(|r| r.len() >= 4).collect();
+            for (c, i) in [("x", 1), ("y", 2), ("z", 3)] { out.insert(format!("{k}.{c}"), rows.iter().map(|r| (r[0], r[i])).collect()); }
+        } else { out.insert(k.clone(), parse_keys(x)); }
+    }
+    out
+}
+
+/// Track names an authored clip may use.
+pub const BODY_TRACKS: &[&str] = &["body_pitch", "body_roll", "body_lift", "spine_arch", "spine_bend", "spine_twist", "tail_lift",
+    "crouch", "jump", "head_pitch", "head_yaw", "head_tilt", "mouth", "arms_up", "flap", "wave", "reach", "shake", "coil",
+    "grasp", "finger_curl", "hand_to_mouth", "hold", "lift_hand", "release", "spread"];
+/// Per-limb channels, written `KEY.channel` (one limb: arm_R) or `UID.channel` (both sides).
+pub const LIMB_CHANNELS: &[&str] = &["hand", "weight", "swivel", "hand_pitch", "hand_yaw", "hand_roll"];
+
+/// Reject a track name the animator would ignore, naming what is allowed.
+fn check_tracks(rig: &AnimRig, clip: &str, spec: &Value) -> anyhow::Result<()> {
+    let limbs: Vec<String> = rig.limbs.iter().flat_map(|l| [l.key.clone(), l.uid.clone()]).collect();
+    for field in ["tracks", "overlay"] {
+        for (k, v) in spec.get(field).and_then(Value::as_object).into_iter().flatten() {
+            if BODY_TRACKS.contains(&k.as_str()) { continue; }
+            match k.split_once('.') {
+                Some((limb, ch)) if LIMB_CHANNELS.contains(&ch) => {
+                    if !limbs.contains(&limb.to_string()) {
+                        let mut ks: Vec<&str> = rig.limbs.iter().map(|l| l.key.as_str()).collect(); ks.sort(); ks.dedup();
+                        anyhow::bail!("motion.clips.{clip}.{field}.{k}: no limb {limb:?}; limbs: {}", ks.join(", "));
+                    }
+                    if ch == "hand" && j::rows(v).iter().any(|r| r.len() != 4) { anyhow::bail!("motion.clips.{clip}.{field}.{k}: keys are [t, x, y, z]"); }
+                }
+                Some((_, ch)) => anyhow::bail!("motion.clips.{clip}.{field}.{k}: unknown limb channel {ch:?}; channels: {}", LIMB_CHANNELS.join(", ")),
+                None => anyhow::bail!("motion.clips.{clip}.{field}.{k}: unknown track; tracks: {}, or LIMB.channel ({})", BODY_TRACKS.join(", "), LIMB_CHANNELS.join(", ")),
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Bake one clip. `parents` is the asset hierarchy the tracks are written against.
@@ -31,6 +68,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     let mut base = name.to_string();
     let mut authored: Option<(Action, bool, String)> = None;
     if let Some(spec) = custom {
+        check_tracks(rig, name, spec)?;
         rig2.style = rig2.style.clone().with(spec.get("style").unwrap_or(&Value::Null));
         if let Some(b) = j::s(spec, "base") { base = b.to_string(); }
         else if spec.get("tracks").is_some() {

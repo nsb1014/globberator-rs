@@ -5,8 +5,7 @@ limbs, parts) becomes a skinned clay mesh, procedural clips, game LODs with
 baked textures, and review renders — all on the CPU, with no viewer. An AI
 agent drives it through the CLI or the MCP server (`globberator mcp`, stdio).
 
-Successor to [globberator-3js](https://github.com/nsb1014/globberator-3js)
-(frozen; same recipe format). See [AGENTS.md](AGENTS.md), open work in
+See [AGENTS.md](AGENTS.md), open work in
 [plans/](plans/) and the finished port plan in
 [plans/archive/](plans/archive/).
 

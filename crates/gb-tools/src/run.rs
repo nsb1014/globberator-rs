@@ -86,18 +86,34 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     }
     let describe = crate::ops::describe_recipe(&recipe)?;
     let clip_report: Vec<Value> = match &src { Source::Asset { clips, .. } => clips.iter().map(|c| c.report.clone()).collect(), _ => vec![] };
-    let (proportions, vs_reference) = match &src {
-        Source::Asset { asset, .. } => { let p = crate::diag::proportions(asset); let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]); (p, c) }
-        _ => (Value::Null, Value::Null),
+    let (proportions, vs_reference, rest_pose, rom, rom_strips) = match src {
+        Source::Asset { asset: owned, .. } => {
+            let asset = &owned;
+            let p = crate::diag::proportions(asset);
+            let c = crate::diag::compare_proportions(&p, &state["referenceRatios"]);
+            // The rest-pose and range-of-motion checks need no clips: run both
+            // at every candidate, and strip every joint the sweep flags.
+            let apps = crate::diag::appendages(&recipe, asset);
+            let fusion = crate::diag::rest_fusion(asset, &apps);
+            let (js, clip, report) = crate::rom::sweep(asset, &recipe, &apps);
+            let flags = crate::gates::rom_flags(&report);
+            let mut names: Vec<String> = flags.iter().filter_map(|f| f["bone"].as_str().map(String::from)).collect();
+            names.sort();
+            names.dedup();
+            let rest = json!(crate::gates::rest_flags(&fusion));
+            let strips = crate::rom::strips(owned, &js, clip, &report, &names, &rdir.join("rom"))?;
+            (p, c, rest, json!(flags), json!(strips))
+        }
+        _ => (Value::Null, Value::Null, Value::Null, Value::Null, Value::Null),
     };
-    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference});
+    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
     let entry = json!({"id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
-        "proportionsVsReference": vs_reference, "report": cdir.join("report.json").display().to_string()});
+        "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
     save(dir, &state)?;
-    Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison and strips. Name each finding by view or frame, then accept or reject."}))
+    Ok(json!({"candidate": entry, "look": "Compare the reference-matched view with the reference, then check the complementary view, the head and paw close-ups, the strips of any clip you changed and the range-of-motion strips (romStrips). Look for anatomy, not checkboxes: feet standing on their pads, joints folding the way the animal's do, ears, horns and fins standing clear of the head and body, a smooth neck-to-chest taper, a tail that continues the spine. Name each finding by view, frame or joint pose (side: muzzle too short; walk 0.30 s, rear: web between hind legs), fix the skin before judging motion, then accept or reject."}))
 }
 
 fn pick<'a>(state: &'a mut Value, id: Option<&str>) -> Result<&'a mut Value> {
@@ -166,7 +182,7 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let summary = json!({
         "recipe": rp, "build": out, "video": video, "contactSheet": sheet_path.display().to_string(),
         "brief": state["brief"], "references": state["references"],
-        "humanGate": "Show the user review.mp4 and contact_sheet.png with the brief and references; they approve or send it back.",
+        "humanGate": "All five gates must pass. Show the user review.mp4, contact_sheet.png and the GLB with the brief and references, stating every unresolved finding and warning flag plainly; they approve or send it back.",
     });
     std::fs::write(fdir.join("summary.json"), crate::jsfmt::pretty(&summary) + "\n")?;
     let _ = j::s(&summary, "recipe");

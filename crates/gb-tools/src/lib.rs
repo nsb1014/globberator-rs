@@ -11,5 +11,6 @@ pub mod run;
 pub mod cmd;
 pub mod diag;
 pub mod animations;
+pub mod rom;
 
 pub use pipeline::{build_asset, BuildOptions, BuildResult};

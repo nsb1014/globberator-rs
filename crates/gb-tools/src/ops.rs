@@ -72,7 +72,108 @@ pub fn search_parts(term: &str, category: Option<&str>, host: Option<&str>, limi
     Ok(json!({"term": term, "count": count, "results": hits.into_iter().take(limit).map(|h| h.2).collect::<Vec<_>>()}))
 }
 
+/// Cards for the built-in generators, which are not in the part library.
+fn generator_card(id: &str) -> Option<Value> {
+    let placement = json!({
+        "on": "a host part uid (offset direction is the normal), else the spine",
+        "mount": "on the spine: {bind: [station, station, t], theta, depth}",
+        "onLimb, at, theta": "on a limb: at 0..1 along the chain, theta around it",
+        "mirror": "true makes a pair from a spine-mounted part (parts on a host part mirror by default)",
+    });
+    let rotation = "pitch, yaw, roll in degrees, applied roll first, then pitch, then yaw. Positive pitch tips the forward (+z) end up; positive yaw turns forward toward outward (+x); positive roll tips the top (+y) inward.";
+    Some(match id {
+        "prims" => json!({
+            "id": "prims", "generator": "built-in",
+            "summary": "A part built from shapes listed in the recipe, with an optional bone chain: any feature the library lacks (horns, crests, upright ears, antennae, fins, spikes).",
+            "frame": "Part frame at the mount: x outward (for the left instance; mirrored for the right), y up, z forward. All coordinates are creature units in this frame.",
+            "placement": placement,
+            "params": {
+                "offset": "[x, y, z]: moves the part frame from the mount",
+                "pitch, yaw, roll": rotation,
+                "blend": "smooth-union radius with the host (default 0.03); larger merges more",
+                "tone": "albedo 0..1 (0.55 is default clay; low is dark)",
+                "tag": "label for the shapes (default the uid)",
+                "chain": "[[x, y, z], ...] joints, two or more: bones uid, uid_1, ..., uid_end, parented to the host bone. Shapes without `bone` are weighted smoothly along it",
+                "shapes": "the shape list (below); at least one",
+                "dynamics": "spring chain on the bones: freq, damping, inertia, drag, stiffen, maxDeg, gravity",
+                "contacts": "{name: [x, y, z]}: ground contact points",
+                "cap": "motion capability: look, flop, flap, sway, paddle",
+                "rootReach, pivot (on the part, beside params)": "as on a limb (describe --part chain): how far along its first bone the part blends into its host, and \"mount\" to keep its root joint where authored",
+                "size": "uniform scale (or `span` on the part: greatest span as a multiple of the host's thickness)",
+            },
+            "shapes": {
+                "ellipsoid": "center [x,y,z], radii [rx,ry,rz], optional pitch/yaw/roll (same convention)",
+                "cone": "a [x,y,z], b [x,y,z], r [r_a, r_b]: a rounded cone from a to b",
+                "loft": "rings [[x, y, z, width, thickness], ...] (two or more), width along `across` (default [1,0,0])",
+                "every shape": "optional blend, tone, subtract (true cuts it away), bone (index into chain: binds rigidly to that bone)",
+            },
+            "errors": "Unknown keys and malformed vectors are errors, never ignored.",
+            "check": "render RECIPE --views part:UID frames the part; diagnostics.partFits reports its size and seat; restFusion flags it if it lies on its host beyond its root.",
+            "source": "crates/gb-parts/src/prims.rs",
+        }),
+        "blob" => json!({"id": "blob", "generator": "built-in", "summary": "One ellipsoid at a mount or on a host part (blockout volume).",
+            "frame": "x outward, y up, z forward at the mount", "placement": placement,
+            "params": {"offset": "[x,y,z]", "radii": "[rx, ry, rz]", "pitch, yaw": rotation, "blend": "default 0.04", "tone": "albedo 0..1", "tag": "label", "bone": "bone to bind to (default the host)"},
+            "source": "crates/gb-parts/src/blob.rs"}),
+        "profile_head" => json!({"id": "profile_head", "generator": "built-in", "summary": "A head traced from side-view contours and a breadth function, with eyes and nose inset.",
+            "params": {"trace": "contours in trace units (image x rearward, y downward); trace.scale pixels make one creature unit; trace.origin lands on the mount",
+                "sections, roundness, crease, bumps": "breadth along the profile", "features": "eyes and nose", "size": "uniform scale", "pitch": "degrees", "blend": "default 0.03"},
+            "placement": placement, "source": "crates/gb-parts/src/head.rs"}),
+        "drop_ear" => json!({"id": "drop_ear", "generator": "built-in", "summary": "A pendant ear: a thin folded flap hung from a pivot on a profile_head.",
+            "params": {"levels": "[y, frontX, rearX, distanceFromMidline, thickness] in the host head's trace space", "extraLevels": "more y levels", "pivot": "root bone position", "rest": "rest pose",
+                "clearance": "gap kept from the head (default 0.006; false to skip)", "foldScale, trailingCurl, billowScale": "fold shape multipliers", "tone": "albedo"},
+            "placement": {"on": "the profile_head uid"}, "source": "crates/gb-parts/src/ear.rs"}),
+        "chain" => json!({"id": "chain", "generator": "built-in", "summary": "A jointed limb (leg, arm, wing, fin, tail): one bone and one rounded cone per segment, plus a terminal bone and optional tip.",
+            "frame": "limb frame at the mount: x outward (mirrored for the right side), y up, z forward",
+            "params": {
+                "uid, role": "the limb's id and what it does (foreleg, hindleg, arm, wing, fin, tail ...)",
+                "mount": "{bind: [station, station, t], theta, depth} on the spine",
+                "segments": "[[x, y, z], ...] joint-to-joint offsets in the limb frame", "joints": "segment names", "terminal": "end bone name",
+                "radii": "radius at each joint", "scale": "uniform scale", "blend": "blend between segments (default 0)",
+                "rootBlend": "blend radius where the limb meets the body (units, default 0.05)",
+                "rootReach": "how far along the first bone the limb blends into the body, in its lengths (default 1/3). Widen it where the upper limb is enclosed in the body (a quadruped's upper arm and thigh, a bird's thigh, a flipper to the wrist); past it the limb keeps a two-voxel seam from the body",
+                "girdle": "[x, y, z]: adds a bone inside the body (a shoulder blade) from this offset of the mount down to the limb's root joint. It carries the root joint and the skin over it, and swings fore and aft with the limb. Give it skin with skin.paint (describe --skin)",
+                "girdleFollow": "share of the limb's fore-and-aft swing the girdle takes (default 0.3)",
+                "pivot": "\"mount\" keeps the authored root joint; otherwise it is moved across the bone to the point that keeps the bent skin's volume (report.pivots)",
+                "tip": "the end: a library foot, hand or hoof id, paw_digitigrade, prims (your own shapes and contacts), or a preset sized from the limb's end radius: cap, hoof, foot, pad, claw, bird_foot ({part: hoof, params: {size: 1.2}}). By default a library tip's socket matches the limb end as built; tip.fit {length, width} (fractions of the limb's length and its end's width) states the anatomy and the scale is solved, and diagnostics.partFits says how far the socket then differs. tip.contactMode tipMesh samples the tip's rest clay for ground contacts, anatomical uses the card's heel, sole and toe (docs/native-tip-rig.md)",
+                "shapes": "the prims shape list in the limb frame instead of round cones (describe --part prims). Shapes without bone are weighted along the chain; bone N binds one rigidly to the Nth bone, the last being the terminal that plants flat. A flipper is a short chain buried in the body wall with a broad blade on the terminal bone, not a leg with a paddle on the end",
+                "stance": "foot roll: plantigrade, digitigrade, unguligrade or point (the tip sets it by default)",
+                "bendLimits, family": "per inner joint limits, or a library joint family; the rom sweep bends a limited joint between its limits",
+                "dynamics": "spring chain (freq, damping, inertia, drag, stiffen, maxDeg, gravity). Tails follow through by default; false turns it off. Clip reports list each chain's peak deflection under secondary",
+                "motion": "motion role overrides"},
+            "check": "rom RECIPE --joints BONE shows each joint bent, side-bent and twisted; render RECIPE --bone BONE shows the skin a bone owns",
+            "source": "crates/gb-parts/src/limb.rs"}),
+        _ => return None,
+    })
+}
+
+/// The weight-painting format (`skin.paint` in a recipe).
+pub fn describe_skin() -> Value {
+    json!({
+        "summary": "skin.paint: brush strokes applied in order to the automatic skin weights, the way a rigger paints weights. Each stroke acts in a region measured in a bone's own frame, so it stays on the same anatomy when the model changes. A stroke naming a bone without its side suffix (fore_upper) paints both sides, mirrored.",
+        "example": {"skin": {"paint": [
+            {"op": "set", "bone": "fore_girdle", "value": 0.6, "region": {"along": [-0.1, 1.0], "within": 0.45, "edge": 0.4}},
+            {"op": "limit", "bone": "hind_lower", "region": {"along": [0.0, 1.2], "within": 1.0}},
+            {"op": "smooth", "region": {"bone": "fore_upper", "along": [-0.4, 1.1], "within": 1.5}, "iterations": 40, "strength": 0.7}]}},
+        "ops": {
+            "set": "blend bone's weight toward value (0..1)", "add": "add value to bone's weight (negative removes)", "scale": "multiply bone's weight by value",
+            "transfer": "move bone's weight to `to` (all of it, or `value` of it)", "limit": "bone keeps weight only inside the region",
+            "smooth": "average every weight with its surface neighbours, `iterations` times (default 4) at `strength` (default 0.5): softens a seam that tears"},
+        "region": {
+            "bone": "the bone whose frame measures the region (default the stroke's bone)",
+            "along": "[from, to] along the bone: 0 at its head, 1 at its tail (its first child's head)",
+            "within": "distance from the bone's segment, in bone lengths",
+            "side": "in (toward the midline), out, front, back, up or down: the half around the bone facing that way",
+            "edge": "soft edge width, in bone lengths (default 0.1)",
+            "omitted": "no region paints everywhere"},
+        "after": "Every vertex is renormalised to sum to 1 and keeps its 4 largest weights. report.paint lists each stroke and the vertices it reached.",
+        "check": "render RECIPE --views side,three_quarter --bone BONE shows the skin a bone owns (blue none, red all); rom RECIPE --joints BONE shows what the paint does to the joint's bends. Paint the joints the rom flags name; smooth a torn seam, limit a bone that pulls skin it should not, transfer skin to the bone that should carry it.",
+        "errors": "Unknown keys, ops, sides and bones are errors.",
+        "source": "crates/gb-rig/src/paint.rs"})
+}
+
 pub fn describe_part(id: &str) -> Result<Value> {
+    if let Some(card) = generator_card(id) { return Ok(card); }
     let specs = load_specs()?;
     let Some(s) = specs.iter().find(|x| j::s(x, "id") == Some(id)) else {
         let near: Vec<String> = search_parts(id, None, None, 5)?["results"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap().to_string()).collect();
@@ -88,6 +189,12 @@ pub fn describe_part(id: &str) -> Result<Value> {
         }
     }
     let card = g("spec_card");
+    let placement = json!({
+        "surface parts": "seated on the clay surface along the mount normal, sunk by the family's root depth. Mount on the spine (mount), on a part (on + offset, whose direction is the normal) or on a limb (onLimb + at 0..1 along the chain + theta)",
+        "size": "params.size, or span on the part: its greatest span as a multiple of the host's thickness there (span 0.9 = 0.9 of the head's depth)",
+        "tips": "tip: {part: ID} seats on the chain end (describe --part chain, tip)",
+        "adapt": "the library is locked: adapt a part with its controls, scale, tip.fit or a prims shape, never by editing library files",
+        "check": "render RECIPE --views part:UID frames it; diagnostics.partFits gives its size, span, root, seat shift and shape ratios against the design ranges, with the fix for an extreme ratio. The close-up and the reference decide: a part right in every number can still be the wrong part"});
     Ok(json!({
         "id": id,
         "generator": catalog_generator(s),
@@ -97,6 +204,7 @@ pub fn describe_part(id: &str) -> Result<Value> {
         "fit": g("fit"), "closest": g("closest"), "differs": g("differs"), "limits": g("limits"),
         "rest_pose": card.get("rest_pose").cloned().unwrap_or(Value::Null),
         "proportions": card.get("default_proportions").cloned().unwrap_or(json!([])),
+        "placement": placement,
     }))
 }
 

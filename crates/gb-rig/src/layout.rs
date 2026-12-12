@@ -1,9 +1,9 @@
-use gb_clay::{BoneWeights, Prim};
+use gb_clay::{BoneWeights, Join, Owner, Prim};
 use gb_core::{json, math::*, Recipe, Spine};
 use gb_parts::{self as parts, BoneSpec, DirectMesh};
 use anyhow::{anyhow, bail, Result};
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 pub struct Trunk {
@@ -67,6 +67,8 @@ pub struct LimbEntry {
     pub joints: Vec<V3>,
     pub bones: Vec<String>,
     pub parent_bone: String,
+    /// The spine bone the limb hangs from (its girdle's parent, if it has one).
+    pub spine_bone: String,
     pub contacts: Vec<(String, V3)>,
     pub tip_contacts: TipContacts,
     pub tip_bone: Option<String>,
@@ -88,6 +90,10 @@ pub struct Layout {
     pub parts: Vec<PartEntry>,
     /// Fit report of library parts (seat, size, host-relative and shape ratios).
     pub fits: Vec<Value>,
+    /// How each appendage's clay group joins the body: at its root only.
+    pub joins: Vec<Join>,
+    /// The root bone of each join, in the same order.
+    pub join_bones: Vec<String>,
 }
 
 fn sides(item: &Value) -> Vec<(f64, &'static str)> {
@@ -127,8 +133,11 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let uid = json::s(limb, "uid").unwrap();
         for (side, suffix) in sides(limb) {
             let point = spine.mount_point(limb.get("mount").unwrap_or(&Value::Null), side)?.point;
-            let parent_bone = trunk.bone_at(spine.project(point)).to_string();
-            let lo = parts::limb::chain(limb, side, suffix, point, &parent_bone);
+            let spine_bone = trunk.bone_at(spine.project(point)).to_string();
+            let lo = parts::limb::chain(limb, side, suffix, point, &spine_bone);
+            // The limb hangs from its girdle when it has one.
+            let parent_bone = lo.girdle.clone().unwrap_or_else(|| spine_bone.clone());
+            let limb_bones: Vec<String> = lo.out.bones.iter().map(|b| b.name.clone()).filter(|n| Some(n) != lo.girdle.as_ref()).collect();
             bones.extend(lo.out.bones.iter().cloned());
             let limb_prims_start = primitives.len();
             // `shapes`: the limb's clay authored along its chain (a flipper blade, a
@@ -136,17 +145,19 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             // mount), weighted along its own bones; replaces the round tubes.
             if let Some(shapes) = limb.get("shapes").filter(|v| v.is_array()) {
                 let joints_local: Vec<Value> = lo.joints.iter().map(|jt| { let d = sub(*jt, point); serde_json::json!([d[0] * side, d[1], d[2]]) }).collect();
-                let mut params = serde_json::json!({"shapes": shapes, "chain": joints_local, "_bones": lo.out.bones.iter().map(|b| b.name.clone()).collect::<Vec<_>>(),
+                let mut params = serde_json::json!({"shapes": shapes, "chain": joints_local, "_bones": limb_bones,
                     "blend": json::f(limb, "shapeBlend", 0.02)});
                 if let Some(t) = limb.get("tone") { params["tone"] = t.clone(); }
                 let out = parts::prims::prims(&format!("{uid}{suffix}"), side, suffix, point, &parent_bone, &params)?;
                 primitives.extend(out.primitives);
+                // The girdle's own clay (its first primitive) stays.
+                if lo.girdle.is_some() { primitives.push(lo.out.primitives[0].clone()); }
             } else {
                 primitives.extend(lo.out.primitives.iter().cloned());
             }
             let mut entry = LimbEntry {
                 uid: uid.into(), role: json::s(limb, "role").unwrap_or("").into(), side, suffix: suffix.into(),
-                joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone,
+                joints: lo.joints.clone(), bones: limb_bones, parent_bone, spine_bone,
                 contacts: vec![], tip_contacts: TipContacts::TerminalMesh, tip_bone: None, tip_anim: None,
             };
             let tip = limb.get("tip").unwrap_or(&Value::Null);
@@ -451,7 +462,94 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         if let Some(p) = &b.parent { if !names.contains(p) { bail!("bone {} has unknown parent {}", b.name, p); } }
         names.insert(b.name.clone());
     }
-    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits })
+    let (joins, join_bones) = clay_groups(recipe, &bones, &mut primitives).into_iter().unzip();
+    Ok(Layout { spine, trunk, bones, primitives, meshes, contacts, limbs, parts: part_entries, fits, joins, join_bones })
+}
+
+/// Group the clay by appendage and say where each joins the body.
+///
+/// An appendage is a limb (with its tip) or a part that owns bones (an ear,
+/// horn, antenna or chained part), with everything mounted on it. A part on
+/// the spine that other parts mount on (a head) is a section of the body, not
+/// an appendage. Each appendage's primitives form one group, numbered from 1
+/// in bone order; the body and everything not on an appendage is group 0.
+/// The group joins the clay before it with its largest blend radius up to
+/// `rootReach` (default a third) of its first bone and by a hard union past
+/// it, so it fillets into the body where it grows from it and does not web to
+/// the body or a neighbour anywhere else. `rootReach` on a limb or part
+/// widens or narrows that root (in lengths of the first bone; `rootBlend`
+/// stays the root primitive's blend radius).
+fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(Join, String)> {
+    const ROOT_REACH: f64 = 1.0 / 3.0;
+    let index: HashMap<&str, usize> = bones.iter().enumerate().map(|(i, b)| (b.name.as_str(), i)).collect();
+    let parent: Vec<Option<usize>> = bones.iter().map(|b| b.parent.as_deref().and_then(|p| index.get(p).copied())).collect();
+    // Owners: every limb and part uid, with its rootReach; a part that is a
+    // body section owns no appendage.
+    let hosts: HashSet<&str> = recipe.parts().iter().filter_map(|p| json::s(p, "on")).collect();
+    let mut owners: Vec<(String, f64)> = recipe.limbs().iter().filter_map(|l| json::s(l, "uid").map(|u| (u.to_string(), json::f(l, "rootReach", ROOT_REACH)))).collect();
+    for p in recipe.parts() {
+        let Some(uid) = json::s(p, "uid") else { continue };
+        let on_spine = p.get("on").is_none() && p.get("onLimb").is_none();
+        let chained = p.get("params").and_then(|q| q.get("chain")).is_some_and(Value::is_array);
+        if on_spine && !chained && hosts.contains(uid) { continue; }
+        owners.push((uid.to_string(), json::f(p, "rootReach", ROOT_REACH)));
+    }
+    // A bone belongs to the longest owner uid that names it (`uid`, `uid_...`).
+    let owner_of = |name: &str| if parts::limb::is_girdle(name) { None } else { owners.iter().enumerate()
+        .filter(|(_, (u, _))| name == u || name.strip_prefix(u.as_str()).is_some_and(|r| r.starts_with('_')))
+        .max_by_key(|(_, (u, _))| u.len()).map(|(i, _)| i) };
+    let owner: Vec<Option<usize>> = bones.iter().map(|b| owner_of(&b.name)).collect();
+    let is_root = |b: usize| owner[b].is_some() && parent[b].map_or(true, |p| owner[p] != owner[b]);
+    // A bone's group is the appendage root nearest the trunk above it.
+    let roots: Vec<usize> = (0..bones.len()).filter(|&b| is_root(b)).collect();
+    let group_of_bone: Vec<u32> = (0..bones.len()).map(|b| {
+        let mut g = 0;
+        let mut c = Some(b);
+        while let Some(i) = c {
+            if is_root(i) { g = roots.iter().position(|&r| r == i).unwrap() as u32 + 1; }
+            c = parent[i];
+        }
+        g
+    }).collect();
+    for q in prims.iter_mut() {
+        let bone = match &q.owner {
+            Owner::Bone(b) => index.get(b.as_str()).copied(),
+            Owner::Weights(f) => {
+                let c = lerp3(q.bounds.min, q.bounds.max, 0.5);
+                f(c).into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).and_then(|(n, _)| index.get(n.as_str()).copied())
+            }
+            Owner::None => None,
+        };
+        q.group = bone.map_or(0, |b| group_of_bone[b]);
+    }
+    roots.iter().enumerate().filter_map(|(i, &r)| {
+        let g = i as u32 + 1;
+        let members: Vec<&Prim> = prims.iter().filter(|q| q.group == g).collect();
+        if members.is_empty() { return None; }
+        let root = bones[r].position;
+        let k = members.iter().map(|q| q.blend).fold(0.0, f64::max);
+        // Out along the first bone, to its first child in the appendage; a
+        // single-bone appendage reaches to the far side of its clay.
+        let child = (0..bones.len()).find(|&c| parent[c] == Some(r) && owner[c] == owner[r]);
+        let (axis, length) = match child {
+            Some(c) => { let d = sub(bones[c].position, root); (norm(d), len(d)) }
+            None => {
+                let mut c = lerp3(members[0].bounds.min, members[0].bounds.max, 0.5);
+                for q in &members[1..] { c = add(c, lerp3(q.bounds.min, q.bounds.max, 0.5)); }
+                let c = scale(c, 1.0 / members.len() as f64);
+                let d = sub(c, root);
+                let axis = if len(d) > 1e-9 { norm(d) } else { [0.0, 1.0, 0.0] };
+                let far = members.iter().flat_map(|q| (0..8).map(move |m| [
+                    if m & 1 == 0 { q.bounds.min[0] } else { q.bounds.max[0] },
+                    if m & 2 == 0 { q.bounds.min[1] } else { q.bounds.max[1] },
+                    if m & 4 == 0 { q.bounds.min[2] } else { q.bounds.max[2] }]))
+                    .map(|p| dot(sub(p, root), axis)).fold(0.0, f64::max);
+                (axis, far)
+            }
+        };
+        let blend = owner[r].map_or(ROOT_REACH, |o| owners[o].1);
+        Some((Join { group: g, root, axis, reach: length * blend, k, floor: 0.0 }, bones[r].name.clone()))
+    }).collect()
 }
 
 /// The outermost host surface crossing along `n` near `origin` (within a few

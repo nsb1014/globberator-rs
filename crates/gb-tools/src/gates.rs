@@ -1,5 +1,6 @@
-//! The five hard gates (pass/fail) and diagnostics (numbers, no thresholds).
-//! Gates are measured on the exported GLB as an engine loads it.
+//! The five hard gates (pass/fail: a working file), flags (quality findings
+//! to review, graded warning or info, never failing) and diagnostics (numbers,
+//! no thresholds). Gates are measured on the exported GLB as an engine loads it.
 //!   1. valid GLB   2. requested clips exist and loop   3. planted feet neither
 //!   slide nor sink   4. no detached or missing geometry   5. deterministic build
 use anyhow::Result;
@@ -216,6 +217,99 @@ pub fn check(glb_bytes: &[u8], recipe: &Recipe, validation: &Value, rebuilt: Opt
     }
     let pass = gates.iter().all(|g| g["pass"].as_bool() == Some(true));
     Ok(json!({"pass": pass, "gates": gates}))
+}
+
+/// Depth, as a share of body height, from which a clipping event is graded a
+/// warning rather than info. Grading orders review; it never fails a check.
+pub const CLIP_WARN_DEPTH: f64 = 0.05;
+/// Reach past an appendage's root, as a share of height, from which a
+/// rest-pose seam is graded a warning rather than info.
+pub const REST_WARN_REACH: f64 = 0.10;
+
+/// Range-of-motion grading, set against the strips of the three showcases.
+/// Volume change is a share of the part the joint moves: a clean wrist or
+/// fin tip changes by about 10%, a hip that reads as a thigh moving under
+/// the skin about 13%, and a shoulder whose leg tears out of the chest or a
+/// wing root swinging a buried plate out of the thorax 40% and more. A clean
+/// 60° knee folds about 4% of its blended surface in the crease.
+pub const ROM_INFO_VOLUME: f64 = 0.20;
+pub const ROM_WARN_VOLUME: f64 = 0.35;
+pub const ROM_INFO_FOLD: f64 = 0.05;
+pub const ROM_WARN_FOLD: f64 = 0.08;
+
+/// Flags from `rom::sweep`: joints whose skin loses or gains volume, or folds,
+/// when the joint alone is bent, side-bent or twisted through its range.
+pub fn rom_flags(rom: &Value) -> Vec<Value> {
+    let mut flags: Vec<Value> = rom["joints"].as_array().into_iter().flatten().filter_map(|j| {
+        let vol = j["worst"]["loss"].as_f64().unwrap_or(0.0);
+        let fold = j["worstFold"]["share"].as_f64().unwrap_or(0.0);
+        let warn = vol.abs() >= ROM_WARN_VOLUME || fold >= ROM_WARN_FOLD;
+        if !warn && vol.abs() < ROM_INFO_VOLUME && fold < ROM_INFO_FOLD { return None; }
+        let bone = j["bone"].as_str().unwrap_or("");
+        // What the antisymmetric part says about the cause.
+        let l = &j["loss"];
+        let f = |k: &str| l[k].as_f64().unwrap_or(0.0);
+        let one_sided = (f("bend+") - f("bend-")).abs().max((f("side+") - f("side-")).abs()) / 2.0 >= 0.5 * vol.abs();
+        let pivot = j["pivotOffset"].as_f64().unwrap_or(0.0);
+        let cause = if vol.abs() < ROM_INFO_VOLUME || !one_sided { None }
+            else if pivot > 1.0 { Some("one side swells as the other collapses, and no pivot near the joint would keep the volume: the skin it bends is lopsided, the limb lying in or along the body. If the animal's limb stands free there, re-pose or reshape it. If its upper limb is enclosed in the body (a quadruped's upper arm or thigh), rig for that instead: rootReach out to where it comes free, a girdle to carry the root, and skin.paint to share the skin over it (describe --part chain, describe --skin); the default sweep can swing a root past the animal's range, so judge the strip at the angles the animal reaches") }
+            else if pivot > 0.25 { Some("one side swells as the other collapses: the pivot sits off the centre of the skin it bends (pivotOffset); move the joint into that centre") }
+            else { None };
+        let mut what = vec![];
+        if vol.abs() >= ROM_INFO_VOLUME { what.push(format!("{} {:.0}% of the volume it moves at {}", if vol > 0.0 { "loses" } else { "gains" }, vol.abs() * 100.0, j["worst"]["pose"].as_str().unwrap_or(""))); }
+        if fold >= ROM_INFO_FOLD { what.push(format!("folds {:.0}% of its blended surface at {}", fold * 100.0, j["worstFold"]["pose"].as_str().unwrap_or(""))); }
+        Some(json!({"severity": if warn { "warning" } else { "info" }, "source": "rom", "bone": bone, "parent": j["parent"],
+            "volume": -vol, "folded": fold, "cause": cause, "look": format!("rom: {bone} {}{} (globberator rom RECIPE --joints {bone})", what.join("; "), cause.map(|c| format!(" — {c}")).unwrap_or_default())}))
+    }).collect();
+    // A range that runs a part into a neighbour: a warning when the animator
+    // drives the joint that far (its own limits) and it goes deep.
+    for j in rom["joints"].as_array().into_iter().flatten() {
+        let Some(c) = j["contacts"].as_array().and_then(|c| c.iter().find(|c| c["kind"] == "collision")) else { continue };
+        let bone = j["bone"].as_str().unwrap_or("");
+        let deep = c["depthOfHeight"].as_f64().unwrap_or(0.0) >= CLIP_WARN_DEPTH;
+        let limited = j["range"] == "limits";
+        let into = c["into"].as_str().unwrap_or("");
+        let pose = c["pose"].as_str().unwrap_or("");
+        flags.push(json!({"severity": if deep && limited { "warning" } else { "info" }, "source": "rom", "kind": "collision", "bone": bone, "parent": j["parent"],
+            "into": into, "pose": pose, "depthOfHeight": c["depthOfHeight"],
+            "cause": if limited { "the joint's own limits run it into a part it does not touch at rest: narrow the limits for the anatomy, or move or reshape the parts" }
+                else { "the default sweep runs it into a part it does not touch at rest: if the animal moves this far, move or reshape the parts; if not, set the joint's limits (bendLimits)" },
+            "look": format!("rom: {bone} at {pose} passes into {into}, {:.1}% of the height deep (globberator rom RECIPE --joints {bone})", c["depthOfHeight"].as_f64().unwrap_or(0.0) * 100.0)}));
+    }
+    flags
+}
+
+/// Flags from `diag::clipping`: every collision or ground event (3+ vertices
+/// in one frame, at least a clay voxel deep), with the clip and time to render.
+pub fn clipping_flags(clipping: &Value) -> Vec<Value> {
+    let mut flags = vec![];
+    for (name, c) in clipping["clips"].as_object().into_iter().flatten() {
+        for e in c["events"].as_array().into_iter().flatten() {
+            let mut f = e.clone();
+            let deep = e["depthOfHeight"].as_f64().unwrap_or(0.0) >= CLIP_WARN_DEPTH;
+            f["severity"] = json!(if deep { "warning" } else { "info" });
+            f["source"] = json!("clipping");
+            f["clip"] = json!(name);
+            let into = e["into"].as_str().map(|b| format!(" into {b}")).unwrap_or_else(|| " below the ground".into());
+            f["look"] = json!(format!("{name} at {}s: {}{into}", e["peakTime"], e["bone"].as_str().unwrap_or("")));
+            flags.push(f);
+        }
+    }
+    flags
+}
+
+/// Flags from `diag::rest_fusion`: appendages fused to the body or to each
+/// other beyond their root in the rest pose.
+pub fn rest_flags(fusion: &Value) -> Vec<Value> {
+    fusion["fused"].as_array().into_iter().flatten().map(|f| {
+        let mut f = f.clone();
+        let far = f["reachOfHeight"].as_f64().unwrap_or(0.0) >= REST_WARN_REACH;
+        f["severity"] = json!(if far { "warning" } else { "info" });
+        f["source"] = json!("restFusion");
+        f["look"] = json!(format!("rest pose: {} fused with {} near {}", f["bone"].as_str().unwrap_or(""), f["with"].as_str().unwrap_or(""), f["at"]));
+        f["cause"] = json!("skin shared past the appendage's root: pose it clear if the animal's limb stands free there; if its upper limb lies inside the body that far, set rootReach on the limb out to where it comes free (describe --part chain)");
+        f
+    }).collect()
 }
 
 /// Diagnostics: numbers to help locate a problem already seen in a render.

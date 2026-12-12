@@ -51,6 +51,10 @@ pub struct LimbInfo {
     pub finger_guides: bool,
     pub joint_support: Vec<usize>,
     pub length: f64,
+    /// The spine bone the limb hangs from (through its girdle, if any).
+    pub spine_bone: usize,
+    /// The limb's girdle bone and the share of the limb's swing it follows.
+    pub girdle: Option<(usize, f64)>,
 }
 
 #[derive(Clone, Debug)]
@@ -282,9 +286,13 @@ impl AnimRig {
             let (hand_width, hand_reach) = if role == "arm" && !tip.is_empty() && !tip_points.is_empty() {
                 (Some(tip_points.iter().map(|p| hypot2(p[0], p[1])).fold(0.0, f64::max)), tip_points.iter().map(|p| len(*p)).fold(0.0, f64::max))
             } else { (None, 0.0) };
+            let parent_bone = bi(&e.parent_bone)?;
+            let girdle = gb_parts::limb::is_girdle(&e.parent_bone).then(|| (parent_bone, j::f(&limb, "girdleFollow", 0.3)));
+            let mut spine_bone = parent_bone;
+            while !spine.contains(&spine_bone) { match asset.bones[spine_bone].parent { Some(p) => spine_bone = p, None => break } }
             limbs.push(LimbInfo {
                 uid: e.uid.clone(), key: key.clone(), role: role.clone(), joints, bones, side, u, sole_local,
-                parent_bone: bi(&e.parent_bone)?, radii, contacts, stance, joint_limits, joint_any, joint_axes, states, has_states, root_range,
+                parent_bone, spine_bone, girdle, radii, contacts, stance, joint_limits, joint_any, joint_axes, states, has_states, root_range,
                 tip_frame, tip_hinge_frame, jaws, pad_roll_surface, knuckle_local: None, family: fam, has_foot: role == "leg", socket: true,
                 hand_width, hand_reach, walk_sole_z, motion_cap: j::s(&limb, "motionCap").map(str::to_string),
                 membrane_guides: false, finger_guides: false, joint_support: vec![], length,
@@ -293,7 +301,7 @@ impl AnimRig {
         let legs: Vec<&LimbInfo> = limbs.iter().filter(|l| l.role == "leg").collect();
         let n = spine.len();
         let hub = if legs.is_empty() { n / 2 } else {
-            let avg = legs.iter().map(|l| spine.iter().position(|&b| b == l.parent_bone).unwrap_or(0) as f64).sum::<f64>() / legs.len() as f64;
+            let avg = legs.iter().map(|l| spine.iter().position(|&b| b == l.spine_bone).unwrap_or(0) as f64).sum::<f64>() / legs.len() as f64;
             (avg.round() as usize).min(n - 1)
         };
         let leg_len = if legs.is_empty() { 0.0 } else { legs.iter().map(|l| l.length).sum::<f64>() / legs.len() as f64 };

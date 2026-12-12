@@ -466,7 +466,7 @@ mod tests {
         let bounds = Bounds { min: [-0.8, -1.0, -0.6], max: [0.8, 0.5, 0.6] };
         for voxel in [0.021, 0.027, 0.033] {
             let mut grid = Grid::new(bounds, voxel).unwrap();
-            grid.sample(&prims).unwrap();
+            grid.sample(&prims, &[]).unwrap();
             let mesh = mesh_field(&grid, 0);
             assert!(!mesh.indices.is_empty());
             for (edge, uses) in edge_uses(&mesh.indices) {

@@ -25,7 +25,7 @@ pub fn measure(asset: &Asset, what: &str, recipe: &Recipe) -> Result<f64> {
         "withers" => {
             let spine = spine_names(recipe);
             let fore = recipe.limbs().iter().find(|l| j::s(l, "role") == Some("foreleg"));
-            let parent = fore.and_then(|f| asset.layout.limbs.iter().find(|(_, e)| Some(e.uid.as_str()) == j::s(f, "uid"))).map(|(_, e)| e.parent_bone.clone());
+            let parent = fore.and_then(|f| asset.layout.limbs.iter().find(|(_, e)| Some(e.uid.as_str()) == j::s(f, "uid"))).map(|(_, e)| e.spine_bone.clone());
             let last = parent.and_then(|p| spine.iter().position(|n| *n == p)).ok_or_else(|| anyhow!("scale.measure withers needs a foreleg mounted on the spine; use \"height\" or \"length\" for other body plans"))?;
             let trunk: Vec<usize> = spine[..=last].iter().filter_map(|n| asset.bone_index.get(n).copied()).collect();
             let mut top = f64::NEG_INFINITY;

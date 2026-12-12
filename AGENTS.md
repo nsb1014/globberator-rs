@@ -4,44 +4,54 @@ Turn a brief and a reference into an animated, game-ready neutral-clay asset.
 You work alone until the final gate: the person sees only the finished MP4,
 contact sheet and GLB, and approves or sends it back.
 
+**Instructions live where they apply.** Each command's output, describe card,
+report note, flag `cause` and `look` says what it means and what to do at that
+step. Read them as you go. This file holds only what is global.
+
+## Quality comes first
+
+The goal is an asset a game team would use: it matches the reference from the
+game's camera, deforms cleanly when it moves, and moves like the animal.
+Passing the gates is the floor, not the goal: gates say the file works, flags
+and diagnostics say where to look, and the renders decide. When a number and
+the picture disagree, the picture wins: fix what looks wrong, then correct the
+check if it misled you. Judge your own work as harshly as a reviewer would.
+Name what is wrong in each view and frame ("reads as a chop" or "acceptable"
+names nothing), fix the worst first, and state plainly what you leave. When a
+tool or rule stands in the way of quality, say so instead of working around it.
+
 `globberator` is the binary from this repository (`cargo build --release`,
-then `target/release/globberator`). Every command prints JSON. `globberator mcp`
-serves the same commands as MCP tools over stdio; renders also return their
-contact sheet as an image. Run `globberator help` for every option.
+then `target/release/globberator`). Every command prints JSON; `globberator
+help` lists every command and option. `globberator mcp` serves the same
+commands as MCP tools over stdio. `describe --generators`, `describe --part
+ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
 ## The loop
 
-1. **Read the brief and the reference.** Name the reference view (side, front,
-   three-quarter) and list what defines the creature: proportions, head and ear
-   shape, paws, tail, how it stands. Flag anything you must infer. Measure a few
-   spans on the reference as ratios to body length (`withers_height`,
-   `head_length`, `foreleg_height`, `tail_length`, `ear_length` and so on; the
-   names match `proportions` in a candidate report) and save them as
-   `ratios.json`: `{"head_length": 0.42, ...}`. Treat hidden spans as estimates.
-2. **Start.** `globberator new --out work/recipe.json --name NAME` (the quadruped
-   template builds and animates as is), then
-   `globberator run init RUN --recipe work/recipe.json --brief "..." --reference ref.png --ratios ratios.json`.
-3. **Change one thing at a time.** Find parts with `search` and `describe --part`;
-   find mounts with `surface RECIPE X Y Z`; edit with `apply RECIPE OPS.json --out NEXT.json`
-   (`set`/`scale`/`add`/`remove`/`rename`) and `attach RECIPE SHAPE.json --out NEXT.json`.
-   Keep instance uids when revising a part so its children keep their host.
-4. **Look.** `globberator run candidate RUN NEXT.json --note "what changed and why" --ref-view side --clips walk`.
-   Open the contact sheet, the reference comparison, the close-ups (head, paw)
-   and the clip strips. Write each finding against a view or frame
-   ("side: muzzle too short against the reference"; "walk 0.30 s, rear: web between hind legs").
-5. **Decide.** `run accept RUN --note "..."` if it is better, `run reject RUN --note "..."`
-   to roll back to the last accepted candidate. Repeat from step 3.
-6. **Independent review** before finishing (see below). Fix what it finds.
-7. **Finish.** `globberator run finish RUN` builds the GLB (LOD0/1/2, baked
-   textures, clips, sockets, collision), runs the hard gates and diagnostics,
-   and writes `final/review.mp4`, `final/contact_sheet.png` and `summary.json`.
-   All five gates must pass. Then hand the MP4, contact sheet and GLB to the
-   person, with any unresolved findings stated plainly.
-
-Other commands: `render RECIPE --out DIR [--views ...] [--clip NAME --frames N] [--bone NAME] [--wire]`
-(or `render --glb FILE --lod N`), `video RECIPE|--glb FILE --out FILE.mp4`,
-`build RECIPE --out DIR`, `check RECIPE` (build plus gates and diagnostics).
-Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, part:UID.
+1. **Read the brief and the reference.** Name the reference view and list what
+   defines the creature: proportions, head shape, ears, feet, tail, how it
+   stands. Flag anything you must infer. Measure a few spans as ratios to body
+   length (the names match `proportions` in a candidate report) and save them
+   as `ratios.json`.
+2. **Start.** `new --out work/recipe.json --name NAME`, then
+   `run init RUN --recipe work/recipe.json --brief "..." --reference ref.png --ratios ratios.json`.
+3. **Change one thing at a time** (`search`, `describe`, `surface`, `apply`,
+   `attach`). Build in a neutral rest pose: limbs straight and apart, wings and
+   fins spread, tails extended, ears and horns clear of the head, each
+   appendage meeting the body only at its root, unless the animal's anatomy
+   encloses it. Motion folds parts together; the rest pose shouldn't.
+4. **Look.** `run candidate RUN NEXT.json --note "what changed and why"`, and
+   follow its `look`. Fix the skin before judging motion.
+5. **Decide.** `run accept` if it is better, `run reject` to roll back. Repeat
+   from step 3.
+6. **Independent review** before finishing: give a vision subagent with no
+   access to your notes only the brief, the reference and the current renders
+   and strips, never check results or criteria. Ask: "What looks wrong
+   compared with the reference? Name the view or frame for each point." Fix
+   significant findings and rerender.
+7. **Finish.** `run finish RUN` builds the GLB, runs the gates and
+   diagnostics, and writes the MP4, contact sheet and summary. Hand them over
+   as its `humanGate` says.
 
 ## Hard gates: the only pass/fail checks
 
@@ -51,181 +61,24 @@ Views: side, front, three_quarter, top, rear, head, paw, paw_side, low_side, par
 4. No detached or missing geometry.
 5. The same recipe builds byte-identical output.
 
-These describe a working file, not a likeness. Passing them never means the
-asset is finished.
+They describe a working file, not a likeness. Never game them.
 
-## Diagnostics: no thresholds
+**Flags** (`warning` or `info`: clipping, rest-pose fusion, range of motion)
+are quality findings, never failures: each says where to look and its likely
+cause. Render it, fix what shows, and state what you leave. **Diagnostics**
+have no thresholds: use them to locate what a render shows, never tune a
+number until it looks good, and never call something finished because the
+numbers are quiet.
 
-`check` and `run finish` report, under `diagnostics`: body drop, reach and IK
-clamping per clip; stretch and pinch on the deformed mesh; interpenetration
-(vertices that move inside the surface during a clip, with the bones involved
-and a depth estimate); LOD silhouette difference against LOD0; bake and atlas
-statistics; and proportion ratios. Each candidate reports its proportions next
-to your `ratios.json`.
+## The library is locked
 
-Use diagnostics to locate a problem you have seen in a render, or to decide
-where to look. Never tune a parameter until a number looks good, and never
-call something finished because the numbers are quiet.
-
-## Review: the picture wins
-
-- **Every iteration:** compare the reference-matched view with the reference,
-  check the complementary view, the head and paw close-ups and strips of any
-  clip you changed.
-- **Look for anatomy, not checkboxes.** For a dog or fox: compact paws standing
-  on their pads, wrists folding back in swing, ears hanging or standing clear of
-  the head, a smooth neck-to-chest taper, a tail that continues the spine.
-- **Before finishing:** give an independent vision reviewer (a subagent with no
-  access to your notes) only the brief, the reference and the current renders
-  and strips. Do not show it check results or criteria. Ask: "What looks wrong
-  compared with the reference? Name the view or frame for each point." Fix
-  significant findings and rerender.
-- **When a number and the picture disagree, the picture wins.** Fix what looks
-  wrong, then correct the check if it misled you.
-
-## Adapting parts and rigs
-
-- **`prims` builds any feature from shapes, no code needed:** ellipsoids, cones
-  and lofts in a part frame (x outward, y up, z forward; mirrored for the right
-  side), with optional `subtract`, a bone `chain` (bones `uid`, `uid_1`, ...,
-  `uid_end`, weighted smoothly along the chain), ground `contacts` and
-  secondary `dynamics`. `describe --part prims` and the doc comment in
-  `crates/gb-parts/src/prims.rs` give the format. Unknown keys and malformed
-  vectors are errors, never silently ignored. Parts mounted `on` a host part
-  mirror by default; a spine-mounted part (eyes, antennae) needs
-  `"mirror": true` for a pair.
-- **Limb tips:** `paw_digitigrade`, `prims` (your own shapes and contacts), or a
-  preset sized from the limb's end radius: `cap`, `hoof`, `foot`, `pad`, `claw`,
-  `bird_foot` (`{"part": "hoof", "params": {"size": 1.2}}`).
-- **Secondary motion:** tails follow through by default; any limb or chained
-  `prims` part with a `dynamics` object gets a spring chain
-  (`freq`, `damping`, `inertia`, `drag`, `stiffen`, `maxDeg`, `gravity`).
-  `"dynamics": false` on a tail turns it off. Clip reports list each chain's
-  peak deflection under `secondary`.
-- **Scale measure:** `withers` needs a foreleg; use `height` or `length` for
-  other body plans.
-- **Thin features:** `diagnostics.thinFeatures` compares shape thickness to
-  the active clay voxel size. If a reference-matched GLB close-up shows a
-  stair-stepped or broken feature near 2.5 voxels, thicken it if the reference
-  allows, or compare a finer export (`--voxel 0.004`). Higher-resolution
-  bakes (`--texture 2048` or `4096`) can retain this detail when it is visible.
-  Keep the default 1K unless the finer game GLB reads better. The asset
-  sidecar records `material.textureSize`.
-
-## Motion
-
-Clips come from the procedural animator (`crates/gb-motion/src/anim/`). It works from the rig, for any
-body plan: legs (any limb whose role contains "leg", any count, sprawling or
-upright) plan footprints and swing between them; arms counter-swing; legless
-bodies slither (`motion.locomotion: "crawl"`); swimmers (`"axial_lateral"`,
-`"axial_vertical"`, `"paddling"`) and fliers (`"flight"`, with wing limbs or
-prims parts with `"cap": "flap"`) use their own profiles; `"pulse"` gives a
-bell pulse. Parts animate by capability (`params.cap`: look, flop, flap, sway,
-paddle). Actions (roar, wave, hop, reach, landing, startle, scan, walk_halt,
-takeoff, coil ...) are offered only when the anatomy supports them.
-
-- `describe --motion RECIPE`: the clips this rig can play, gait numbers, each
-  limb's role, stance, phase offsets and reach, and the dynamics chains.
-- `motion.include` picks clips; default is every clip the rig supports.
-  Directional and turning variants (`walk_left`, `run_back_right`,
-  `walk_turn_left`, `turn_left_90`) can be requested by name. `trot`, `gallop`
-  and `sniff` come from the older quadruped engine on fore+hind bodies.
-- Limb `stance` (plantigrade, digitigrade, unguligrade, point) sets the foot
-  roll; tips set it by default. `bendLimits` per inner joint, or a library
-  `family`, limit joints.
-
-## Motion library
-
-`library/animations` holds 348 studies across 15 body plans (decks, eight-frame
-pose sheets, manifest), with its selection logic.
-
-- `animations list RECIPE [--type BODY_PLAN]` infers the body plans that fit
-  the rig and marks each study `ready` (a clip binds to it and the rig can
-  play it), `reference_only` (a pose sheet to author from), or `incompatible`
-  (with the reason). Each entry names its clip, binding (`native` from the
-  Python decks, `rust` for studies the Rust engines add: backward and sidestep
-  walks, trot, canter and gallop, planted turns) and pose-sheet PNG.
-- `animations bake RECIPE --entry ID [--entry ID...] --out DIR` bakes the
-  selected ready entries' clips (each once), builds and gate-checks the GLB,
-  and writes `NAME.animated.animation-report.json`.
-- Look at a study's sheet before using it, and at the baked strips after.
-
-## Library parts
-
-`library/parts_geometry` holds the 328 sculpted part families of the part
-library (ears, eyes, jaws, horns, hands, feet, hooves, fins, shells ...) as
-committed meshes. Name one by id
-in a recipe part or limb tip; `search` and `describe --part ID` find them.
-They animate by capability (eyes blink, jaws open for `bite` and `peck`,
-hinged pieces move by role).
-
-Placement and size are solved, not guessed:
-
-- **Surface parts** are seated on the real clay surface along their mount
-  normal, sunk in by their family's root depth. Mount on the spine (`mount`),
-  on a part (`on` + `offset`, whose direction is the normal), or on a limb
-  (`onLimb` + `at` 0..1 along the chain + `theta`). Size with `params.size`, or
-  with `span`: the part's greatest span as a multiple of the host's thickness
-  there (`"span": 0.9` = an ear 0.9 of the head's depth).
-- **Tips** (`tip: {"part": "foot_hoof"}`) seat on the chain end. By default the
-  socket matches the limb end as built. State the anatomy you want with
-  `tip.fit: {"length": 0.2, "width": 1.15}` (fractions of the limb's length and
-  its end's width) and the scale is solved; the socket may then differ from the
-  limb end and the report says by how much. For library feet, opt into
-  `tip.contactMode: "tipMesh"` to sample the exposed tip's rest clay, or
-  `"anatomical"` to use a card's default heel, sole, and toe. See
-  [native tip rigging](docs/native-tip-rig.md) for limits and supported slots.
-- `diagnostics.partFits` reports each part: size and where it came from, span
-  and root relative to the host, seat shift, tip width/length relative to the
-  limb, the family's shape ratios against its design ranges, and notes with
-  the fix when a ratio is extreme. `render --views part:UID` frames one part.
-- These numbers locate a problem; the close-up and the reference decide. A
-  part that is right in every number can still be the wrong part.
-
-**The library is locked.** `library/LOCK.json` hashes every part and animation
-file, and `cargo test` fails on any change. Adapt a part in your recipe
-(controls, `scale`, `tip.fit`, or a `prims` shape) instead of editing the
-library. Change library files only when asked, then regenerate the lock (see
-`library/README.md`).
-
-## Shaping limbs and authoring motion
-
-Build the anatomy the animal has, then the motion it uses. Declare the clips
-you need up front in `expectations.clips`; anything the rig can't play is
-reported under `diagnostics.motionFit.missing`.
-
-- **Limb shapes.** A limb's clay can be authored along its chain with
-  `shapes` (the prims shape list, in the limb frame: x outward, y up, z
-  forward from the mount), instead of round tubes. Shapes without `bone` are
-  weighted along the chain; `"bone": N` binds one rigidly to the Nth bone (the
-  last is the terminal: a foot, hand or blade that plants flat). A flipper is
-  a short chain buried in the body wall with a broad flat blade on the
-  terminal bone, not a leg with a paddle on the end.
-- **Gait style** (`motion.style`, or per clip): `stride`, `lift`, `frequency`,
-  `bob` (multipliers), `settle` (extra crouch, leg lengths), `duty`
-  (`{walk, run}`), and `offsets` per limb uid or key (`{"fore": 0}` puts both
-  fore limbs in phase).
-- **Authored clips** (`motion.clips.NAME`):
-  - `{"base": "walk", "style": {...}, "overlay": {TRACK: [[phase, value], ...]}}`
-    restyles a loop; overlay tracks run over each stride (phase 0..1).
-  - `{"tracks": {TRACK: [[seconds, value], ...]}, "length": 1.6, "loop": false, "from": "idle"}`
-    is a new action (`from` a gait plays it over the running gait).
-  - Tracks: `body_pitch`, `body_roll` (degrees), `body_lift` (leg lengths),
-    `spine_arch` (a hump, degrees), `spine_bend` (a C curve, degrees),
-    `tail_lift` (degrees), plus the built-ins `crouch`, `jump`, `head_pitch`,
-    `head_yaw`, `head_tilt`, `mouth`, `arms_up`, `flap`, `wave`, `reach`,
-    `shake`, `coil`.
-  - Authored clips are baked, gated and checked like native ones. Planted feet
-    that slide in an authored clip usually mean the overlay lifts or tilts the
-    body further than the legs reach.
-- **`diagnostics.motionFit`** flags stock strides on paddle-tipped legs, long
-  bodies on very short legs and two-legged gaits on forelimbs alone, with the
-  fix. Take the note seriously: author the clip rather than shipping the stock
-  one.
+`library/LOCK.json` hashes every part and animation file, and `cargo test`
+fails on any change. Adapt a part in your recipe instead. Change library files
+only when asked, then regenerate the lock (`library/README.md`).
 
 ## Examples
 
-Three showcases, one per locomotion family, matching the other repos:
+Three showcases, one per locomotion family:
 
 | Recipe | Body plan | Expected clips |
 | --- | --- | --- |
@@ -233,9 +86,11 @@ Three showcases, one per locomotion family, matching the other repos:
 | `examples/moth` | Winged flyer | `wingbeat` (authored on `fly`) |
 | `examples/ray` | Finned swimmer | `pelagic_cruise` (authored on `swim`) |
 
-`globberator check examples/NAME/recipe.json --out OUT` builds, gates and
-renders one. Re-run all three after any change to parts, rigging or motion, and
-look at the renders: a change that only works for one body plan is not done.
+`check examples/NAME/recipe.json --out OUT` builds, gates and renders one.
+They are working files, not finished assets: they pass the gates and carry
+warning flags. Re-run all three after any change to parts, rigging or motion
+and look at the renders: a change that only works for one body plan is not
+done.
 
 ## Layout
 
@@ -244,15 +99,16 @@ look at the renders: a change that only works for one body plan is not done.
 | `crates/gb-core` | Maths, recipe access, spine frames and mounts |
 | `crates/gb-clay` | SDF primitives, field sampling, surface nets, smoothing |
 | `crates/gb-parts` | Part generators |
-| `crates/gb-rig` | Layout, bones, skin weights, assembly |
-| `crates/gb-motion` | Poses, IK, gaits, idle, sniff, ear springs, baking, skinning |
+| `crates/gb-rig` | Layout, bones, skin weights and paint, assembly |
+| `crates/gb-motion` | Poses, IK, gaits, the animator, springs, baking, skinning |
 | `crates/gb-game` | Metres, LODs (meshopt), UVs (xatlas), tangents, bake, sockets, collision |
 | `crates/gb-gltf` | GLB writer and reader |
 | `crates/gb-render` | CPU renderer, contact sheets, MP4 |
-| `crates/gb-tools` | Commands, gates, diagnostics, run workflow |
+| `crates/gb-tools` | Commands, gates, flags, diagnostics, range of motion, run workflow |
 | `crates/gb-cli` | `globberator` binary and MCP server |
-| `library/`, `examples/` | Part library and example recipes (same format as globberator-3js) |
+| `library/` | Part library (`parts_geometry`) and motion studies (`animations`) |
+| `examples/` | The three showcases |
 | `plans/` | Open plans; finished ones move to `plans/archive/` |
 
-Recipes use the globberator-3js format unchanged. `ffmpeg` is needed for MP4;
-`tools/` holds the Khronos validator (`cd tools && npm install`), used by gate 1.
+`ffmpeg` is needed for MP4; `tools/` holds the Khronos validator
+(`cd tools && npm install`), used by gate 1.
