@@ -75,4 +75,5 @@ For a tracked iteration use `run candidate RUN RECIPE --rig-only --note TEXT`
 (MCP `rig_only`). This skips clip generation and still runs rest and joint
 checks. Existing clip expectations remain intact for the full delivery
 check. After the rig review, exercise the intended motions and verify the
-normal animated export.
+normal animated export. See the [beagle walkthrough](beagle-rig.md) for
+measured tradeoffs and a reproducible local experiment.

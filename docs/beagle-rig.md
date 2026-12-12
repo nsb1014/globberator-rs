@@ -43,6 +43,11 @@ own worst pose.
 | Upper hindleg | 13.9% | 15.3% | 9.3% | 9.2% |
 | Lower hindleg | 8.9% | 9.6% | 4.4% | 4.1% |
 
+At 0.37 m withers height, the maximum resting sole gap across all four
+paws fell from 1.40 mm to 0.11 mm. The distance between the front sole
+landmarks increased from 93 mm to 120 mm. Check that width against a
+front reference when adapting the stance for a project.
+
 Compare the shoulder strip at `bend-` with the three-quarter run view as
 the foreleg folds under the chest. More of the upper arm remains visible.
 The shoulder still bulges during recovery, and the extreme sweep can still
@@ -50,3 +55,27 @@ push it into the trunk. The small increase in hindleg volume loss buys
 little improvement in folding. Watch the inner thighs during side bends,
 where the hind legs can still cross. Check foot contact separately in
 motion, since even soles in the rest pose do not guarantee planted feet.
+
+## Try a fixed-shape adjustment
+
+Keep the shared recipe editable at the construction stage. For a local
+variant, run the following after the setup above.
+
+```sh
+"$gb" rig inspect "$recipe" --joints fore_upper_L,fore_lower_L,hind_upper_L,fore_paw_L --out "$out/inspection"
+"$gb" rig optimize "$recipe" --joints fore_upper_L --preserve-shape --rounds 1 --out "$out/shoulders"
+"$gb" build "$recipe" --no-anim --out "$out/rest-export"
+```
+
+One round moved the paired shoulder pivots and reduced worst shoulder
+volume loss to 29.4% and folded share to 6.0% on the dense mesh. The
+backward bend still creased at the chest. Compare the six-pose strips
+before choosing a version. Build `"$out/shoulders/candidate.json"` in a
+different directory to test that variant. Its absolute pivots are specific
+to this sculpt.
+
+Use the [manual pose example](rig-pose.md) with each exported GLB. The
+7-degree side rotation deliberately spreads the forelegs. Inspect the
+front view with and without that rotation to distinguish the pose from
+the resting stance. Repeat on LODs 0, 1 and 2, then run the animated check
+on the chosen recipe.
