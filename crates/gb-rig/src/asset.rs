@@ -197,6 +197,8 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         }
         indices.extend(m.indices.iter().map(|i| i + vo));
     }
+    // Painted weights: the recipe's `skin.paint` strokes, in order.
+    let painted = crate::paint::paint(recipe.get("skin"), &lay.bones, &bone_index, &positions, &indices, &mut skin_index, &mut skin_weight)?;
     let colors: Vec<f32> = tones.iter().flat_map(|&t| { let c = srgb_to_linear(t) as f32; [c, c, c] }).collect();
 
     let mut min_y = f32::INFINITY;
@@ -252,6 +254,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let report = json!({
         "name": recipe.name(),
         "voxel": voxel,
+        "paint": painted,
         "thinFeatures": thin_features(&lay.primitives, voxel),
         "pivots": pivots,
         "partFits": lay.fits,

@@ -11,7 +11,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
 
   new --out RECIPE.json [--name NAME] [--template quadruped|blank]
   search TERM [--category C] [--host H] [--limit N]
-  describe --part ID | --generators | --motion RECIPE.json | RECIPE.json
+  describe --part ID | --generators | --skin | --motion RECIPE.json | RECIPE.json
   animations list RECIPE.json [--type BODY_PLAN]     library studies that fit this rig, with status
   animations bake RECIPE.json --entry ID [--entry ID...] --out DIR
   surface RECIPE.json X Y Z
@@ -182,6 +182,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
         }
         "describe" => {
             if a.flag("generators") { return Ok(ops::generator_list()); }
+            if a.flag("skin") { return Ok(ops::describe_skin()); }
             if let Some(p) = a.get("part") { return ops::describe_part(p); }
             if let Some(r) = a.get("motion") {
                 // The animator's view: body plan, gait numbers and the clips this rig can play.

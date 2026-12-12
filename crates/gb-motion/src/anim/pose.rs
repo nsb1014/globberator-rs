@@ -377,8 +377,8 @@ impl Animator {
             let mut rotations: Vec<Option<M3>> = vec![];
             let mut root_shift = None;
             if swim && l.role == "tail" && axial {
-                let progress = self.spine_progress.get(&l.parent_bone).copied().unwrap_or(0.0);
-                let mut previous = angles.get(&l.parent_bone).copied().unwrap_or(0.0);
+                let progress = self.spine_progress.get(&l.spine_bone).copied().unwrap_or(0.0);
+                let mut previous = angles.get(&l.spine_bone).copied().unwrap_or(0.0);
                 for k in 0..nb {
                     let lens = &self.st[si].lengths;
                     let distance: f64 = lens[..k.min(lens.len())].iter().sum::<f64>() + 0.5 * lens[k.min(nb.saturating_sub(2)).min(lens.len() - 1)];

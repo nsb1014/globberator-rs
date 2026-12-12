@@ -349,7 +349,28 @@ impl Animator {
     }
 
     /// Solve rigid spans, individual hinges or multi-bend chains toward `target`.
+    /// Turn a limb's girdle about its top by its share of the limb's swing:
+    /// the fore-and-aft turn that takes the rest line from the root joint to
+    /// the limb's end onto the line to `target`. The limb is then solved from
+    /// the moved joint.
+    pub fn follow_girdle(&mut self, si: usize, target: V3) {
+        let Some((gb, follow)) = self.limb(si).girdle else { return };
+        let carried = self.carry(gb, None);
+        let rj = &self.st[si].rest_j;
+        let root = carried.apply(sub(rj[0], self.rest[gb]));
+        let rest_line = sub(carried.apply(sub(*rj.last().unwrap(), self.rest[gb])), root);
+        let line = sub(target, root);
+        // A girdle swings fore and aft: only the turn about the body's own
+        // side axis, so a foot placed toward the midline does not turn it in.
+        let side = unit(carried.b.mv([1.0, 0.0, 0.0]));
+        let flat = |v: V3| sub(v, scale(side, dot(v, side)));
+        let (a, b) = (flat(rest_line), flat(line));
+        let turn = if len2(a) > 1e-14 && len2(b) > 1e-14 { rot(side, follow * dot(cross(a, b), side).atan2(dot(a, b))) } else { I3 };
+        self.set(gb, X::new(turn.mul(&carried.b), carried.o));
+    }
+
     pub fn solve(&mut self, si: usize, target: V3, is_leg: bool, clear_flank: bool) {
+        self.follow_girdle(si, target);
         let pb = self.limb(si).parent_bone;
         let gp = self.g[pb];
         let rj = self.st[si].rest_j.clone();

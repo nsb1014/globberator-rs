@@ -67,6 +67,8 @@ pub struct LimbEntry {
     pub joints: Vec<V3>,
     pub bones: Vec<String>,
     pub parent_bone: String,
+    /// The spine bone the limb hangs from (its girdle's parent, if it has one).
+    pub spine_bone: String,
     pub contacts: Vec<(String, V3)>,
     pub tip_contacts: TipContacts,
     pub tip_bone: Option<String>,
@@ -131,8 +133,11 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let uid = json::s(limb, "uid").unwrap();
         for (side, suffix) in sides(limb) {
             let point = spine.mount_point(limb.get("mount").unwrap_or(&Value::Null), side)?.point;
-            let parent_bone = trunk.bone_at(spine.project(point)).to_string();
-            let lo = parts::limb::chain(limb, side, suffix, point, &parent_bone);
+            let spine_bone = trunk.bone_at(spine.project(point)).to_string();
+            let lo = parts::limb::chain(limb, side, suffix, point, &spine_bone);
+            // The limb hangs from its girdle when it has one.
+            let parent_bone = lo.girdle.clone().unwrap_or_else(|| spine_bone.clone());
+            let limb_bones: Vec<String> = lo.out.bones.iter().map(|b| b.name.clone()).filter(|n| Some(n) != lo.girdle.as_ref()).collect();
             bones.extend(lo.out.bones.iter().cloned());
             let limb_prims_start = primitives.len();
             // `shapes`: the limb's clay authored along its chain (a flipper blade, a
@@ -140,17 +145,19 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
             // mount), weighted along its own bones; replaces the round tubes.
             if let Some(shapes) = limb.get("shapes").filter(|v| v.is_array()) {
                 let joints_local: Vec<Value> = lo.joints.iter().map(|jt| { let d = sub(*jt, point); serde_json::json!([d[0] * side, d[1], d[2]]) }).collect();
-                let mut params = serde_json::json!({"shapes": shapes, "chain": joints_local, "_bones": lo.out.bones.iter().map(|b| b.name.clone()).collect::<Vec<_>>(),
+                let mut params = serde_json::json!({"shapes": shapes, "chain": joints_local, "_bones": limb_bones,
                     "blend": json::f(limb, "shapeBlend", 0.02)});
                 if let Some(t) = limb.get("tone") { params["tone"] = t.clone(); }
                 let out = parts::prims::prims(&format!("{uid}{suffix}"), side, suffix, point, &parent_bone, &params)?;
                 primitives.extend(out.primitives);
+                // The girdle's own clay (its first primitive) stays.
+                if lo.girdle.is_some() { primitives.push(lo.out.primitives[0].clone()); }
             } else {
                 primitives.extend(lo.out.primitives.iter().cloned());
             }
             let mut entry = LimbEntry {
                 uid: uid.into(), role: json::s(limb, "role").unwrap_or("").into(), side, suffix: suffix.into(),
-                joints: lo.joints.clone(), bones: lo.out.bones.iter().map(|b| b.name.clone()).collect(), parent_bone,
+                joints: lo.joints.clone(), bones: limb_bones, parent_bone, spine_bone,
                 contacts: vec![], tip_contacts: TipContacts::TerminalMesh, tip_bone: None, tip_anim: None,
             };
             let tip = limb.get("tip").unwrap_or(&Value::Null);
@@ -488,9 +495,9 @@ fn clay_groups(recipe: &Recipe, bones: &[BoneSpec], prims: &mut [Prim]) -> Vec<(
         owners.push((uid.to_string(), json::f(p, "rootReach", ROOT_REACH)));
     }
     // A bone belongs to the longest owner uid that names it (`uid`, `uid_...`).
-    let owner_of = |name: &str| owners.iter().enumerate()
+    let owner_of = |name: &str| if parts::limb::is_girdle(name) { None } else { owners.iter().enumerate()
         .filter(|(_, (u, _))| name == u || name.strip_prefix(u.as_str()).is_some_and(|r| r.starts_with('_')))
-        .max_by_key(|(_, (u, _))| u.len()).map(|(i, _)| i);
+        .max_by_key(|(_, (u, _))| u.len()).map(|(i, _)| i) };
     let owner: Vec<Option<usize>> = bones.iter().map(|b| owner_of(&b.name)).collect();
     let is_root = |b: usize| owner[b].is_some() && parent[b].map_or(true, |p| owner[p] != owner[b]);
     // A bone's group is the appendage root nearest the trunk above it.

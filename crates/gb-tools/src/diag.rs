@@ -365,6 +365,8 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     // (the longest uid that names the bone, or that it starts with).
     let prefix = |b: usize| {
         let n = &asset.bones[b].name;
+        // A limb's girdle is body: it lies inside the trunk by design.
+        if gb_parts::limb::is_girdle(n) { return None; }
         appendages.iter().filter(|u| n == *u || n.starts_with(&format!("{u}_"))).max_by_key(|u| u.len()).cloned()
     };
     let own_root = |b: usize| -> Option<usize> {

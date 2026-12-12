@@ -7,6 +7,7 @@
 //! 5. Drop the asset so its lowest point rests on y = 0.
 pub mod layout;
 pub mod skin;
+pub mod paint;
 pub mod asset;
 
 pub use layout::{layout, Layout, LimbEntry, PartEntry, TipContacts};

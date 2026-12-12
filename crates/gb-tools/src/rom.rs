@@ -49,6 +49,9 @@ pub struct Joint {
     pub bones: Vec<bool>,
     /// Whether the clay the joint moves is the smaller side.
     pub moves_less: bool,
+    /// A limb root on a girdle: the girdle bone and the share of each turn
+    /// it takes (the rig never turns the root alone).
+    pub girdle: Option<(usize, f64)>,
 }
 
 /// Whether `p` is inside the closed surface: the nearest hit along each of
@@ -205,7 +208,8 @@ pub fn joints(asset: &Asset, recipe: &gb_core::Recipe, appendages: &[String]) ->
         let part = moving.min(inner.verts.len() as f64 * inner.cell - moving);
         if part <= inner.cell || wv.iter().all(|&w| w <= 0.0 || w >= 1.0) { return None; }
         let moves_less = 2.0 * moving <= inner.verts.len() as f64 * inner.cell;
-        Some(Joint { bone: b, parent: p, poses, range, blend, pivot_offset, zone_radius, part, moved: wv, bones: moved, moves_less })
+        let girdle = rig.as_ref().and_then(|r| r.limbs.iter().find(|l| l.bones.first() == Some(&b)).and_then(|l| l.girdle));
+        Some(Joint { bone: b, parent: p, poses, range, blend, pivot_offset, zone_radius, part, moved: wv, bones: moved, moves_less, girdle })
     }).collect()
 }
 
@@ -216,14 +220,20 @@ pub fn pose_time(k: usize, i: usize) -> f64 { (1 + 6 * k + i) as f64 }
 pub fn clip(asset: &Asset, joints: &[Joint]) -> Clip {
     let keys = 1 + 6 * joints.len();
     let times: Vec<f32> = (0..keys).map(|i| i as f32).collect();
-    let tracks = joints.iter().enumerate().map(|(k, j)| {
-        let mut v = vec![[0f32, 0.0, 0.0, 1.0]; keys];
+    // Per bone, its rotation keys: each joint's poses, and a girdle's share
+    // of its limb root's poses (the root takes the rest of the turn).
+    let mut keyed: std::collections::BTreeMap<usize, Vec<[f32; 4]>> = Default::default();
+    for (k, j) in joints.iter().enumerate() {
+        let share = j.girdle.map_or(0.0, |g| g.1);
         for (i, &(axis, angle)) in j.poses.iter().enumerate() {
-            let q = quat_axis_angle(axis, angle);
-            v[pose_time(k, i) as usize] = q.map(|x| x as f32);
+            let t = pose_time(k, i) as usize;
+            keyed.entry(j.bone).or_insert_with(|| vec![[0f32, 0.0, 0.0, 1.0]; keys])[t] = quat_axis_angle(axis, angle * (1.0 - share)).map(|x| x as f32);
+            if let Some((g, _)) = j.girdle {
+                keyed.entry(g).or_insert_with(|| vec![[0f32, 0.0, 0.0, 1.0]; keys])[t] = quat_axis_angle(axis, angle * share).map(|x| x as f32);
+            }
         }
-        Track { bone: j.bone, channel: Channel::Rotation(v) }
-    }).collect();
+    }
+    let tracks = keyed.into_iter().map(|(bone, v)| Track { bone, channel: Channel::Rotation(v) }).collect();
     let _ = asset;
     Clip { name: "rom".into(), duration: (keys - 1) as f64, times, tracks, report: json!({"loop": false, "grounded": false}) }
 }
