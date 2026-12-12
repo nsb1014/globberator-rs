@@ -26,7 +26,7 @@ pub fn init_project(dir: &Path, recipe: &Path, brief: Option<&str>, references: 
     if state_path(dir).exists() { bail!("{} already holds a run", dir.display()); }
     let standard = crate::project::selected(project, standard)?;
     std::fs::create_dir_all(dir.join("candidates"))?;
-    Recipe::load(recipe)?;
+    let initial = Recipe::load(recipe)?;
     let mut refs = vec![];
     for (i, r) in references.iter().enumerate() {
         let src = Path::new(r);
@@ -36,7 +36,7 @@ pub fn init_project(dir: &Path, recipe: &Path, brief: Option<&str>, references: 
         refs.push(dst.display().to_string());
     }
     let ratios: Value = match ratios { Some(p) => serde_json::from_str(&std::fs::read_to_string(p).with_context(|| p.display().to_string())?)?, None => Value::Null };
-    let state = json!({"format": "globberator.run", "project": project, "standard": standard, "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
+    let state = json!({"anatomy":initial.get("anatomy"),"format": "globberator.run", "project": project, "standard": standard, "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
     save(dir, &state)?;
     Ok(json!({"project":project,"standard":standard,"run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
 }
@@ -76,8 +76,13 @@ pub fn candidate_with_motion(dir: &Path, recipe_path: &Path, with_motion: bool, 
     let cdir = dir.join("candidates").join(&id);
     std::fs::create_dir_all(&cdir)?;
     let recipe = Recipe::load(recipe_path)?;
+    require_reference(&state, &recipe)?;
     std::fs::write(cdir.join("recipe.json"), crate::jsfmt::pretty(&recipe.0) + "\n")?;
     let src = Source::from_recipe(&recipe, None, with_motion)?;
+    let anatomy = match &src {
+        Source::Asset { asset, .. } => crate::anatomy::validate(&recipe, asset)?,
+        _ => unreachable!("candidate source comes from a recipe"),
+    };
     let rdir = cdir.join("renders");
     let ra = RenderArgs { views: a.views.clone(), width: 900, height: 600, ..Default::default() };
     let views = render_views(&src, &rdir, &ra, "")?;
@@ -117,9 +122,9 @@ pub fn candidate_with_motion(dir: &Path, recipe_path: &Path, with_motion: bool, 
         }
         _ => (Value::Null, Value::Null, Value::Null, Value::Null, Value::Null),
     };
-    let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
+    let report = json!({"anatomy":anatomy,"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
-    let entry = json!({"rigOnly":!with_motion,"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
+    let entry = json!({"anatomy":anatomy,"rigOnly":!with_motion,"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
         "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
@@ -135,9 +140,17 @@ fn pick<'a>(state: &'a mut Value, id: Option<&str>) -> Result<&'a mut Value> {
     }
 }
 
+fn require_reference(state: &Value, recipe: &Recipe) -> Result<()> {
+    if !state["anatomy"].is_null() && crate::jsfmt::normalize(recipe.get("anatomy").clone()) != state["anatomy"] {
+        bail!("run anatomy changed or missing. Start a new run to change the reference");
+    }
+    Ok(())
+}
+
 pub fn accept(dir: &Path, id: Option<&str>, note: Option<&str>) -> Result<Value> {
     let mut state = load(dir)?;
     let c = pick(&mut state, id)?;
+    if c["anatomy"]["pass"] == false { bail!("correct required anatomy checks before accepting"); }
     c["status"] = json!("accepted");
     if let Some(n) = note { c["review"] = json!(n); }
     let (cid, recipe) = (c["id"].clone(), c["recipe"].clone());
@@ -169,12 +182,14 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let acc = state["accepted"].as_str().ok_or_else(|| anyhow!("no accepted candidate"))?;
     let rp = state["candidates"].as_array().unwrap().iter().find(|x| x["id"] == acc).and_then(|x| x["recipe"].as_str()).unwrap().to_string();
     let recipe = Recipe::load(Path::new(&rp))?;
+    require_reference(&state, &recipe)?;
     let fdir = dir.join("final");
     std::fs::create_dir_all(&fdir)?;
     // Invalidate any stale approval before rewriting a previous export.
     let manifest = fdir.join("summary.json");
     if manifest.try_exists()? { std::fs::remove_file(&manifest)?; }
     let out = crate::cmd::write_build(&recipe, opts, &fdir, None, true, false)?;
+    if out["anatomy"]["pass"] == false { bail!("required anatomy checks failed on final build"); }
     let glb_path = PathBuf::from(out["glb"].as_str().unwrap());
     let src = Source::from_glb(&glb_path, 0)?;
     let clips = src.clip_names();

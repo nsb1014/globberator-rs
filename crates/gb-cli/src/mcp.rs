@@ -24,7 +24,8 @@ pub fn tools() -> Vec<Value> {
             "delta":s("x,y,z in recipe units for edit"), "mirror":b("edit a paired limb symmetrically"),
             "spec":s("pose JSON path"), "rounds":n("optimization rounds, 1 to 4"), "preserve_shape":b("always enabled for rig optimization")
         }), &["action","recipe","out"]),
-        tool("reference", "List project standards, promote a finished passing run as a named standard, or use a saved standard.", json!({"action":s("list | promote | use"),"name":s("standard name, or none for use"),"dir":s("finished run to promote"),"project":s("project directory")}), &["action"]),
+        tool("anatomy", "Validate pinned proportions, landmark positions and silhouette profiles.", json!({"action":s("validate"),"recipe":s("recipe path"),"views":s("optional comma-separated profiles")}), &["action","recipe"]),
+        tool("reference", "Measure PNG landmarks and silhouettes, list project standards, promote a finished passing run as a named standard, or use a saved standard.", json!({"action":s("list | promote | use | measure"),"spec":s("measurement JSON for a reference PNG"),"name":s("standard name, or none for use"),"dir":s("finished run to promote"),"project":s("project directory")}), &["action"]),
         tool("preset", "Derive an editable local preset or apply one to a new recipe.", json!({"action":s("list | derive | apply"),"kind":s("part | motion | local-part | limb | clip"),"id":s("library ID or local UID"),"recipe":s("source recipe"),"preset":s("preset path for apply"),"uid":s("destination name or target limb"),"project":s("project directory"),"out":s("new file path")}), &["action"]),
         tool("inspect", "Render selected clipping frames with affected regions highlighted.", json!({"recipe":s("recipe path"),"out":s("directory"),"clips":s("clip names separated by commas"),"top":n("maximum events")}), &["recipe","out"]),
         tool("optimize", "Search bounded recipe variables against quality objectives. Review candidate.json and optimization.json.", json!({"recipe":s("recipe path"),"spec":s("optimization specification file"),"out":s("directory")}), &["recipe","spec","out"]),
@@ -78,7 +79,7 @@ pub fn to_argv(name: &str, args: &Value) -> Vec<String> {
         "surface" => { argv.push(g("recipe").unwrap_or_default()); for k in ["x", "y", "z"] { argv.push(args.get(k).map(|v| v.to_string()).unwrap_or_default()); } used.extend(["recipe", "x", "y", "z"]); }
         "attach" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("shape").unwrap_or_default()); used.extend(["recipe", "shape"]); }
         "apply" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("ops").unwrap_or_default()); used.extend(["recipe", "ops"]); }
-        "rig" | "animations" => { argv.push(g("action").unwrap_or_default()); argv.push(g("recipe").unwrap_or_default()); used.extend(["action", "recipe"]); }
+        "rig" | "animations" | "anatomy" => { argv.push(g("action").unwrap_or_default()); argv.push(g("recipe").unwrap_or_default()); used.extend(["action", "recipe"]); }
         "run" => {
             let step = g("step").unwrap_or_default();
             argv.push(step.clone());
@@ -179,6 +180,8 @@ mod tests {
     }
     #[test]
     fn argv_mapping() {
+        assert_eq!(to_argv("anatomy",&json!({"action":"validate","recipe":"r","views":"top"})),["anatomy","validate","r","--views","top"]);
+        assert_eq!(to_argv("reference",&json!({"action":"measure","spec":"m"})),["reference","measure","--spec","m"]);
         assert_eq!(to_argv("rig",&json!({"action":"edit","recipe":"r","mode":"pivot","mirror":true,"delta":"0,0,1"})),["rig","edit","r","--mode","pivot","--mirror","--delta","0,0,1"]);
         assert_eq!(to_argv("rig",&json!({"action":"optimize","recipe":"r","preserve_shape":true})),["rig","optimize","r","--preserve-shape"]);
         assert_eq!(to_argv("preset",&json!({"action":"derive","kind":"clip","id":"spin","recipe":"r"})),["preset","derive","clip","spin","--recipe","r"]);

@@ -30,6 +30,12 @@ Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
 
 See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.
 
+## Reference anatomy
+
+[Measure the reference and pin anatomy constraints](docs/anatomy.md)
+before fitting. Run `globberator anatomy validate examples/moth/recipe.json`
+to inspect proportions, limb counts, joint placement and silhouette errors.
+
 ## Rig before animation
 
 Start with `globberator rig inspect RECIPE --out review` to see rest clay,

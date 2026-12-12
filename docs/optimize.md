@@ -1,5 +1,8 @@
 # Optimize a recipe against project measurements
 
+[Anatomy checks](anatomy.md) constrain both optimizers. Start with a
+passing recipe and inspect rejected trials before changing the design.
+
 Use this when you can name both a visible problem and a few continuous controls
 that could fix it. Measure ratios on an approved local project reference using
 the same landmarks as `diagnostics.proportions`. Keep any controls that define

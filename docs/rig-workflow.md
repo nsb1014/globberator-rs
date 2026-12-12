@@ -1,5 +1,8 @@
 # Build and review a rig before motion
 
+[Anatomy checks](anatomy.md) constrain both optimizers. Start with a
+passing recipe and inspect rejected trials before changing the design.
+
 Start with a rest shape you can pose. Use the reference to place spine
 stations, limb mounts and joint centers. Generate volumes around the chains,
 then fit the tips and details. Keep an appendage clear of its neighbors

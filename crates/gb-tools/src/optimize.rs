@@ -37,6 +37,7 @@ enum Metric {
     Collision,
     Ground,
     RestFusion,
+    Anatomy,
 }
 
 #[derive(Deserialize)]
@@ -68,6 +69,10 @@ impl Spec {
         let mut seen = BTreeSet::new();
         for v in &spec.variables {
             let path = v.path.as_str();
+            ensure!(
+                path != "/anatomy" && !path.starts_with("/anatomy/"),
+                "anatomy references are fixed during optimization: {path}"
+            );
             ensure!(seen.insert(path), "duplicate variable {path}");
             ensure!(
                 !matches!(
@@ -87,8 +92,12 @@ impl Spec {
         }
         for (i, o) in spec.objectives.iter().enumerate() {
             ensure!(
-                o.name.is_empty() == (o.metric == Metric::RestFusion),
-                "objective {i}: provide a name except for rest_fusion"
+                o.metric != Metric::Anatomy || !recipe.get("anatomy").is_null(),
+                "objective {i}: anatomy needs embedded recipe.anatomy checks"
+            );
+            ensure!(
+                o.name.is_empty() == matches!(o.metric, Metric::RestFusion | Metric::Anatomy),
+                "objective {i}: provide a name except for rest_fusion or anatomy"
             );
             ensure!(
                 if o.metric == Metric::Ratio {
@@ -125,6 +134,17 @@ impl Score {
     }
 }
 
+/// Both optimizers reject changes to required anatomy before scoring any other objective.
+pub(crate) fn check_anatomy(recipe: &Recipe, asset: &gb_rig::Asset) -> Result<Value> {
+    let report = crate::anatomy::validate(recipe, asset)?;
+    ensure!(
+        report["pass"] == true,
+        "required anatomy check failed: {}",
+        report["checks"]
+    );
+    Ok(report)
+}
+
 fn measure(recipe: &Recipe, objectives: &[Objective]) -> Result<Score> {
     use Metric::*;
     let asset = gb_rig::assemble(recipe, &Default::default())?;
@@ -132,6 +152,7 @@ fn measure(recipe: &Recipe, objectives: &[Objective]) -> Result<Score> {
         asset.vertex_count() > 0 && !asset.indices.is_empty(),
         "empty geometry"
     );
+    let anatomy = check_anatomy(recipe, &asset)?;
     let needed = |m| objectives.iter().any(|o| o.metric == m);
     let ratios = needed(Ratio)
         .then(|| diag::proportions(&asset))
@@ -174,6 +195,7 @@ fn measure(recipe: &Recipe, objectives: &[Objective]) -> Result<Score> {
     for o in objectives {
         let name = o.name.as_str();
         let measured = match o.metric {
+            Anatomy => anatomy["cost"].as_f64(),
             Ratio => ratios["ratios"][name]["ratio"].as_f64(),
             VolumeLoss | SurfaceFold => {
                 let joint = joints["joints"]
@@ -290,6 +312,10 @@ pub fn optimize(recipe: &Recipe, spec: &Value, out: &Path) -> Result<Value> {
         "choose a fresh optimization output directory"
     );
     let (best, mut result) = search(recipe, &parsed)?;
+    if !recipe.get("anatomy").is_null() {
+        let rebuilt = gb_rig::assemble(&best, &Default::default())?;
+        result["anatomy"] = check_anatomy(&best, &rebuilt)?;
+    }
     result["spec"] = spec.clone();
     fs::create_dir_all(out)?;
     save(&candidate, &best.0)?;
@@ -372,6 +398,29 @@ mod tests {
         let mut spec = fit();
         spec["objectives"][0]["name"] = json!("missing");
         assert!(search(&recipe, &Spec::parse(&recipe, &spec).unwrap()).is_err());
+    }
+
+    #[test]
+    fn keeps_anatomy_fixed_and_rejects_a_wider_mesh_even_without_anatomy_objective() -> Result<()> {
+        let mut recipe = blank();
+        let (lo, hi) = gb_rig::assemble(&recipe, &Default::default())?.bounds();
+        let target = (hi[0] - lo[0]) / (hi[2] - lo[2]);
+        let mut spec = fit();
+        spec["variables"][0]["path"] = json!("/spine/0/w");
+        recipe.0["anatomy"] = json!({"checks":[{"name":"aspect","metric":"aspect","axes":"xz",
+            "target":target,"tolerance":0.001,"source":"test","confidence":"estimated"}]});
+        let (_, report) = search(&recipe, &Spec::parse(&recipe, &spec)?)?;
+        assert!(report["trials"][1]["rejected"]
+            .as_str()
+            .unwrap_or("")
+            .contains("anatomy"));
+        spec["objectives"][0] = json!({"metric":"anatomy"});
+        let score = measure(&recipe, &Spec::parse(&recipe, &spec)?.objectives)?;
+        assert!(score.measurements[0].is_finite());
+        spec["variables"][0]["path"] = json!("/anatomy/checks/0/target");
+        spec["variables"][0]["max"] = json!(1.0);
+        assert!(Spec::parse(&recipe, &spec).is_err());
+        Ok(())
     }
 
     #[test]

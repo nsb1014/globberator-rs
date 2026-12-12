@@ -171,6 +171,7 @@ pub fn edit(
     let rebuilt = gb_rig::assemble(&next, &Default::default())?;
     let unchanged = original.positions == rebuilt.positions && original.indices == rebuilt.indices;
     let after = rest(&rebuilt, bone)?;
+    let anatomy = crate::anatomy::validate(&next, &rebuilt)?;
     if mode == "pivot" {
         ensure!(unchanged, "pivot changed rest geometry");
         ensure!(
@@ -184,7 +185,7 @@ pub fn edit(
     let mut file = fs::File::create_new(out).context("choose a fresh output recipe")?;
     writeln!(file, "{}", crate::jsfmt::pretty(&next.0))?;
     Ok(
-        json!({"recipe":out,"mode":mode,"bone":bone,"before":before,"after":after,"shapePreserved":unchanged}),
+        json!({"anatomy":anatomy,"recipe":out,"mode":mode,"bone":bone,"before":before,"after":after,"shapePreserved":unchanged}),
     )
 }
 

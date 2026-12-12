@@ -3,6 +3,7 @@
 //! the winning recipe again with its own joint frames and bend limits.
 use crate::{
     diag,
+    optimize::check_anatomy,
     render::joint_camera,
     rom::{self, Joint},
 };
@@ -243,6 +244,7 @@ pub fn optimize(recipe: &Recipe, out: &Path, joints: Option<Vec<String>>, rounds
         );
     }
     let original = gb_rig::assemble(recipe, &Default::default())?;
+    check_anatomy(recipe, &original).context("initial rig")?;
     let apps = diag::appendages(recipe, &original);
     let js = rom::joints(&original, recipe, &apps);
     let clip = rom::clip(&original, &js);
@@ -274,6 +276,10 @@ pub fn optimize(recipe: &Recipe, out: &Path, joints: Option<Vec<String>>, rounds
             }
         };
         ensure!(same_mesh(&original, &a), "diffusion changed rest geometry");
+        if let Err(e) = check_anatomy(&trial, &a) {
+            trials.push(json!({"diffusion":strength,"rejected":format!("{e:#}")}));
+            continue;
+        }
         let s = measure(&a, &js, &clip, &guard);
         let accepted = improves(&s, &best, &before, &names);
         trials.push(json!({"diffusion":strength,"accepted":accepted,"score":cost(&s,&names)}));
@@ -304,6 +310,17 @@ pub fn optimize(recipe: &Recipe, out: &Path, joints: Option<Vec<String>>, rounds
                     for (&i, &start) in group.iter().zip(&starts) {
                         asset.bones[js[i].bone].rest = add(start, delta);
                         delta[0] = -delta[0];
+                    }
+                    if !recipe.get("anatomy").is_null() {
+                        let mut trial = winner.clone();
+                        for &i in group {
+                            let p = asset.bones[js[i].bone].rest;
+                            trial.0["rig"]["pivots"][named(i)] = json!(sub(p, [0., asset.ground, 0.]));
+                        }
+                        if let Err(e) = check_anatomy(&trial, &asset) {
+                            trials.push(json!({"joint":named(k),"delta":scale(axis,step*sign),"rejected":format!("{e:#}")}));
+                            continue;
+                        }
                     }
                     let s = measure(&asset, &js, &clip, group);
                     let accepted = improves(&s, &best, &before, &group_names);
@@ -342,6 +359,7 @@ pub fn optimize(recipe: &Recipe, out: &Path, joints: Option<Vec<String>>, rounds
         rebuilt = gb_rig::assemble(recipe, &Default::default())?;
         after = before.clone();
     }
+    let anatomy = check_anatomy(&winner, &rebuilt).context("reassembled rig")?;
     fs::create_dir_all(out)?;
     let (strips, sheet) = comparison(&original, &rebuilt, &js, &clip, &selected, out)?;
     let path = out.join("candidate.json");
@@ -349,6 +367,9 @@ pub fn optimize(recipe: &Recipe, out: &Path, joints: Option<Vec<String>>, rounds
     let mut result = json!({"recipe":path,"report":report,"contactSheet":sheet,"strips":strips,"joints":names,"shapePreserved":true,"changed":changed,
         "before":before,"after":after,"beforeCost":cost(&before,&names),"afterCost":cost(&after,&names),
         "look":"Compare the six poses per joint in strips. Check the selected clips and full gates separately."});
+    if !recipe.get("anatomy").is_null() {
+        result["anatomy"] = anatomy;
+    }
     writeln!(
         fs::File::create_new(&path)?,
         "{}",
@@ -392,7 +413,13 @@ mod tests {
         let mut recipe = crate::ops::new_recipe("test", "quadruped")?;
         recipe["clay"]["voxel"] = json!(0.025);
         recipe["motion"]["include"] = json!([]);
-        let recipe = Recipe::from_value(recipe)?;
+        let mut recipe = Recipe::from_value(recipe)?;
+        let initial = gb_rig::assemble(&recipe, &Default::default())?;
+        let width = (initial.bone("fore_upper_L").unwrap().rest[0]
+            - initial.bone("fore_upper_R").unwrap().rest[0])
+            .abs();
+        recipe.0["anatomy"] = json!({"checks":[{"name":"width","metric":"distance","bones":["fore_upper_L","fore_upper_R"],
+            "axis":"x","target":width,"tolerance":0.0001,"source":"test","confidence":"estimated"}]});
         let out = std::env::temp_dir().join(format!("gb-rig-optimize-{}", std::process::id()));
         let r = optimize(&recipe, &out, Some(vec!["fore_upper_L".into()]), 1)?;
         assert_eq!(r["joints"].as_array().unwrap().len(), 2);
@@ -402,10 +429,20 @@ mod tests {
             .iter()
             .any(|v| v == "fore_upper_R"));
         assert_eq!(r["shapePreserved"], true);
+        assert_eq!(r["anatomy"]["pass"], true);
+        let report: Value = serde_json::from_slice(&fs::read(out.join("rig-optimization.json"))?)?;
+        assert!(report["trials"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["delta"].is_array() && t["rejected"].as_str().unwrap_or("").contains("anatomy")));
         assert!(r["afterCost"].as_f64() <= r["beforeCost"].as_f64());
         let winner = Recipe::load(&out.join("candidate.json"))?;
-        let build = |r| gb_rig::assemble(r, &Default::default());
-        assert!(same_mesh(&build(&winner)?, &build(&recipe)?));
+        assert_eq!(winner.get("anatomy"), recipe.get("anatomy"));
+        assert!(same_mesh(
+            &gb_rig::assemble(&winner, &Default::default())?,
+            &initial
+        ));
         assert!(out.join("comparison.png").is_file());
         assert!(optimize(&recipe, &out, None, 1).is_err());
         fs::remove_dir_all(out)?;

@@ -98,6 +98,7 @@ pub fn promote(root: &Path, run: &Path, id: &str) -> Result<Value> {
     let src = run.join("final");
     let summary = read(&src.join("summary.json"))?;
     let build = &summary["build"];
+    ensure!(build["anatomy"]["pass"] != false, "anatomy checks failed");
     ensure!(
         build["gates"]["pass"] == true,
         "finish a passing run before promotion"

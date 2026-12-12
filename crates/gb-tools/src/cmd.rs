@@ -13,6 +13,8 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   rig edit RECIPE --mode construct|pivot --bone NAME --delta x,y,z [--mirror] --out NEXT.json
   rig pose RECIPE --spec POSES.json --out DIR
   rig optimize RECIPE --preserve-shape --out DIR [--joints a,b] [--rounds 1]
+  anatomy validate RECIPE [--views side,front,top]
+  reference measure --spec MEASURE.json
   reference list|use NAME|promote NAME --dir RUN [--project DIR]
   preset list [--project DIR]
   preset derive KIND ID [--recipe FILE] [--out FILE] [--project DIR]
@@ -129,6 +131,7 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         "missingClips": res.report["exportChecks"]["missingClips"],
         "seconds": res.report["timings"]["build"].as_f64().unwrap_or(0.0) / 1000.0,
     });
+    if let Some(v) = report.get("anatomy") { summary["anatomy"] = v.clone(); }
     if check {
         let again = crate::build_asset(recipe, opts)?;
         let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
@@ -139,6 +142,7 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
         diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
         // Flags: quality findings to review, warnings first.
+        if let Some(v) = report.get("anatomy") { diag["anatomy"] = v.clone(); }
         diag["rom"] = res.report["rom"].clone();
         let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
         flags.extend(crate::gates::rom_flags(&diag["rom"]));
@@ -307,6 +311,17 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                 }
                 _ => bail!("preset derive or apply"),
             }
+        }
+        "anatomy" => {
+            need(a.pos.len() == 2 && a.pos[0] == "validate", "anatomy validate RECIPE")?;
+            crate::anatomy::inspect(&Recipe::load(Path::new(&a.pos[1]))?, a.list("views").unwrap_or_default())
+        }
+        "reference" if a.pos.first().is_some_and(|x| x == "measure") => {
+            let path = a.get("spec").context("reference measure needs --spec MEASURE.json")?;
+            let mut spec = read_json(path)?;
+            let image = spec["image"].as_str().context("expected image path")?;
+            spec["image"] = json!(Path::new(path).parent().unwrap_or(Path::new(".")).join(image));
+            crate::silhouette::measure(&spec)
         }
         "reference" => {
             let project = if a.pos.first().is_some_and(|act| act == "promote")

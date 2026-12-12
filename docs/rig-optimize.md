@@ -1,5 +1,8 @@
 # Optimize a rig while preserving the rest mesh
 
+[Anatomy checks](anatomy.md) constrain both optimizers. Start with a
+passing recipe and inspect rejected trials before changing the design.
+
 Use this when the silhouette already matches the project standard but skin
 folds, stretches, or loses volume around a joint. Work in a new output
 directory. The command needs no animation clips.

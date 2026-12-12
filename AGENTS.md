@@ -49,7 +49,10 @@ the target can be measured. Review the result as a new candidate.
    defines the creature: proportions, head shape, ears, feet, tail, how it
    stands. Flag anything you must infer. Measure a few spans as ratios to body
    length (the names match `proportions` in a candidate report) and save them
-   as `ratios.json`.
+   as `ratios.json`. Follow [anatomy validation](docs/anatomy.md) to pin
+   sourced checks in the recipe before starting the run. Preserve those
+   targets between candidates. Inspect the anatomy report alongside the
+   five export gates and review the original reference again after fitting.
 2. **Start.** `new --out work/recipe.json --name NAME`, then
    `run init RUN --recipe work/recipe.json --brief "..." --reference ref.png --ratios ratios.json`.
 3. **Change one thing at a time** (`search`, `describe`, `surface`, `apply`,

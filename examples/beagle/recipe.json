@@ -873,5 +873,133 @@
         "strength": 0.6
       }
     ]
+  },
+  "anatomy": {
+    "checks": [
+      {
+        "name": "tail rise / withers",
+        "metric": "landmark_ratio",
+        "axis": "y",
+        "bones": [
+          "tail_0",
+          "tail_tip"
+        ],
+        "baseline": "withers",
+        "target": 0.649,
+        "tolerance": 0.06,
+        "source": "BlueIllusions side photo, (268 - 58) / 323.71",
+        "confidence": "estimated"
+      },
+      {
+        "name": "trunk depth / length",
+        "metric": "ratio",
+        "key": "body_depth",
+        "target": 0.45,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "forepaw spacing",
+        "metric": "distance",
+        "bones": [
+          "fore_paw_L",
+          "fore_paw_R"
+        ],
+        "axis": "x",
+        "target": 0.244,
+        "tolerance": 0.022,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "shoulder / ribs L",
+        "metric": "width_ratio",
+        "side": "L",
+        "band": [
+          0.11,
+          0.32
+        ],
+        "reference": [
+          -0.05,
+          0.05
+        ],
+        "height": [
+          0.5,
+          0.82
+        ],
+        "target": 1.04,
+        "tolerance": 0.09,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "elbow behind shoulder L",
+        "metric": "offset",
+        "axis": "z",
+        "bones": [
+          "fore_upper_L",
+          "fore_lower_L"
+        ],
+        "target": -0.072,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "shoulder / ribs R",
+        "metric": "width_ratio",
+        "side": "R",
+        "band": [
+          0.11,
+          0.32
+        ],
+        "reference": [
+          -0.05,
+          0.05
+        ],
+        "height": [
+          0.5,
+          0.82
+        ],
+        "target": 1.04,
+        "tolerance": 0.09,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "elbow behind shoulder R",
+        "metric": "offset",
+        "axis": "z",
+        "bones": [
+          "fore_upper_R",
+          "fore_lower_R"
+        ],
+        "target": -0.072,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "side outline",
+        "metric": "silhouette",
+        "view": "side",
+        "profile": [0.1526, 0.2441, 0.1543, 0.2584, 0.142, 0.4015, 0.1257, 0.4148, 0.1183, 0.4147, 0.118, 0.4503, 0.1191, 0.9295, 0.1271, 0.9293, 0.1481, 0.9287, 0.1907, 0.9096, 0.2554, 0.7899, 0.3048, 0.6806, 0.3292, 0.6625, 0.3421, 0.6603, 0.3518, 0.6587, 0.3593, 0.6568, 0.3644, 0.6539, 0.3676, 0.6461, 0.3701, 0.6346, 0.3717, 0.6248, 0.3726, 0.6186, 0.3732, 0.6135, 0.3713, 0.6178, 0.3695, 0.6646, 0.3695, 0.6929, 0.3587, 0.7086, 0, 0.7243, 0.0118, 0.7401, 0.0667, 0.9276, 0.4842, 0.9293, 0.681, 0.9288, 0.7126, 0.9235],
+        "target": 0,
+        "tolerance": 0.025,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "front outline",
+        "metric": "silhouette",
+        "view": "front",
+        "profile": [1.5946, 2.4113, 1.5413, 2.5133, 0.9519, 2.6157, 0.8493, 3.3107, 0.7905, 3.3307, 0.7506, 3.3306, 0.6886, 3.3307, 0.5896, 3.33, 0.5375, 3.3307, 0.5017, 3.3296, 0.4751, 3.3307, 0.4555, 3.3246, 0.4412, 2.5707, 0.2299, 2.4523, 0.0153, 2.4083, 0, 2.4095, 0.0, 2.4095, 0.0152, 2.4083, 0.2302, 2.4521, 0.4413, 2.5708, 0.4555, 3.3246, 0.4751, 3.3306, 0.5017, 3.329, 0.5375, 3.3307, 0.5896, 3.33, 0.6886, 3.3307, 0.7505, 3.3308, 0.7905, 3.3309, 0.8493, 3.313, 0.9519, 2.6154, 1.5413, 2.5126, 1.5947, 2.4113],
+        "target": 0,
+        "tolerance": 0.025,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      }
+    ]
   }
 }

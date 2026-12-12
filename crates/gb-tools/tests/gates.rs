@@ -21,6 +21,10 @@ fn showcases_pass_hard_gates() {
         let sidecar: serde_json::Value = serde_json::from_slice(
             &std::fs::read(out.join(format!("{name}.asset.json"))).unwrap()).unwrap();
         assert_eq!(sidecar["material"]["textureSize"], opts.texture);
+        let anatomy = &report["anatomy"];
+        assert_eq!(anatomy["pass"], true, "{name}: {anatomy}");
+        let checks = anatomy["checks"].as_array().unwrap();
+        assert!(checks.len() >= 7 && checks.iter().all(|c| c["pass"] == true), "{name}: {checks:?}");
         let gates = report["gates"]["gates"].as_array().expect("gates");
         assert_eq!(gates.len(), 5, "{name}: expected all five hard gates");
         for gate in gates {
@@ -121,4 +125,40 @@ fn painted_weights_reach_both_sides_and_give_a_girdle_its_skin() {
     value["skin"] = serde_json::json!({"paint": [{"op": "set", "bone": "fore_upper", "value": 0.5, "region": {"radius": 2}}]});
     let err = gb_tools::build_asset(&gb_core::Recipe::from_value(value).unwrap(), &opts).err().expect("unknown region key");
     assert!(err.to_string().contains("unknown key radius"), "{err}");
+}
+
+#[test]
+fn reference_checks_detect_the_previous_showcase_defects() {
+    for (name, missing) in [
+        ("beagle", &["shoulder / ribs L", "shoulder / ribs R", "front outline"][..]),
+        ("moth", &["thoracic legs", "spoon spacing / span"][..]),
+        ("ray", &["paired eye", "paired lobe", "pectoral roots meet the disc"][..]),
+    ] {
+        let mut recipe = showcase(name);
+        match name {
+            "beagle" => {
+                recipe.0["limbs"][0]["rootOffset"] = serde_json::json!([0,0,0]);
+                recipe.0["limbs"][0]["radii"][0] = serde_json::json!(0.076);
+            }
+            "moth" => {
+                recipe.0["limbs"].as_array_mut().unwrap().truncate(3);
+                recipe.0["limbs"][1]["segments"][1][0] = serde_json::json!(-0.05);
+            }
+            "ray" => {
+                for p in recipe.0["parts"].as_array_mut().unwrap() {
+                    p["mirror"] = serde_json::json!(false);
+                }
+                recipe.0["limbs"][0]["shapes"][0]["rings"].as_array_mut().unwrap().remove(0);
+                recipe.0["limbs"][0].as_object_mut().unwrap().remove("rootReach");
+                recipe.0["limbs"][0]["rootBlend"] = serde_json::json!(0.08);
+            }
+            _ => unreachable!(),
+        }
+        let asset = gb_rig::assemble(&recipe, &Default::default()).unwrap();
+        let report = gb_tools::anatomy::validate(&recipe, &asset).unwrap();
+        assert_eq!(report["pass"], false, "{name}");
+        for &key in missing {
+            assert!(report["checks"].as_array().unwrap().iter().any(|c| c["name"] == key && c["pass"] == false), "{name} missed {key}");
+        }
+    }
 }
