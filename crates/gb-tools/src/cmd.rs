@@ -147,6 +147,9 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
         flags.extend(crate::gates::rom_flags(&diag["rom"]));
         flags.extend(crate::gates::clipping_flags(&diag["clipping"]));
+        let strain: Vec<_> = crate::strain::find(&res.asset, &res.clips).into_iter().map(|f| f.flag).collect();
+        diag["deformation"]["events"] = json!(strain);
+        flags.extend(strain);
         flags.sort_by_key(|f| f["severity"] != "warning");
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);

@@ -24,3 +24,4 @@ pub mod optimize;
 pub use pipeline::{build_asset, BuildOptions, BuildResult};
 pub mod anatomy;
 pub mod silhouette;
+mod strain;

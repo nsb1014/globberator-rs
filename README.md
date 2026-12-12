@@ -55,5 +55,5 @@ its GLB. Start with `globberator reference list`.
 - [Derive and reuse parts, limbs and motion studies](docs/presets.md)
 - [Animate bones and propagate a curve along a chain](docs/motion-controls.md)
 - [Control surface connectivity and skin weights](docs/rig-controls.md)
-- [Inspect clipping at the measured frame](docs/inspect.md)
+- [Inspect compression, stretching and clipping at the measured frame](docs/inspect.md)
 - [Optimize selected recipe parameters](docs/optimize.md)

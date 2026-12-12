@@ -21,12 +21,27 @@ with the rib cage on that side. Its proportions are specific to this dog.
 The upper end of the shoulder volume sits above and forward of the point
 where the upper leg rotates. Paired `rig.pivots` place that rotation center
 inside the chest. A local transfer stroke keeps the top of the shoulder
-with the chest as the leg reaches forward. Smoothing spreads the transition
+with the moving shoulder blade as the leg reaches forward. Smoothing spreads the transition
 toward the elbow. See [rig controls](rig-controls.md) for the coordinates.
 
 To change proportions with `rig edit --mode construct`, remove `rig.pivots`
 from a working copy first. Refit the pivots after reshaping. Absolute
 coordinates from this example will not follow a different chest.
+
+## Check the whole stride
+
+Each front leg hangs from its own girdle bone. The gallop uses
+[shoulder travel and limb folding](motion-controls.md#shoulder-travel-and-limb-folding)
+before solving the paw target. The blade path, wrist timing and flexion
+range are choices for this model. The 0.4 s period and contact phases
+match the previous gallop. Inspect the left elbow as the wrist comes up
+at 0.033 s. Previously the upper arm and forearm overlapped almost exactly,
+then the elbow snapped back under the chest while the paw continued ahead.
+
+Run `globberator inspect examples/beagle/recipe.json --clips gallop --top 4 --out stride`.
+Compare the marked patches with neighboring frames, especially the crease
+between the legs during extension. Use a front view as well as the side.
+The mesh flags can locate compressed skin without knowing what a dog is.
 
 ## Check the result
 
@@ -44,7 +59,7 @@ out=.globberator/beagle-review
 ```
 
 Compare front and three-quarter views before interpreting the joint sweep.
-The worst values across both sides on the dense mesh were as follows.
+These historical dense mesh measurements predate the moving shoulder blades.
 
 | Beagle revision | Shoulder volume loss | Folded share |
 | --- | ---: | ---: |

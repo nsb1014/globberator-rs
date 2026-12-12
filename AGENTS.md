@@ -39,7 +39,7 @@ the three existing showcases as the only examples in this repository.
 Use [editable presets](docs/presets.md) for reusable solutions,
 [bone tracks](docs/motion-controls.md) for local offsets and delayed chains,
 and [surface and skin controls](docs/rig-controls.md) for articulation.
-[Inspect](docs/inspect.md) the worst qualifying clipping frames before
+[Inspect](docs/inspect.md) clipping, compression and stretching at the reported frames before
 editing. [Optimize](docs/optimize.md) a bounded set of recipe values when
 the target can be measured. Review the result as a new candidate.
 
@@ -88,7 +88,7 @@ the target can be measured. Review the result as a new candidate.
 
 They describe a working file, not a likeness. Never game them.
 
-**Flags** (`warning` or `info`: clipping, rest-pose fusion, range of motion)
+**Flags** (`warning` or `info`: clipping, compression, stretching, rest-pose fusion, range of motion)
 are quality findings, never failures: each says where to look and its likely
 cause. Render it, fix what shows, and state what you leave. **Diagnostics**
 have no thresholds: use them to locate what a render shows, never tune a

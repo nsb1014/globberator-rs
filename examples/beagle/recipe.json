@@ -321,6 +321,9 @@
           0
         ]
       },
+      "girdle": [-0.04, 0.15, -0.17],
+      "girdleWidth": 0.4,
+      "girdleFollow": 0,
       "rootReach": 1.0,
       "rootOffset": [
         -0.05,
@@ -832,6 +835,7 @@
     ],
     "clips": {
       "gallop": {
+        "drop": 0.063,
         "stride": 0.535,
         "duty": 0.208333333,
         "period": 0.4,
@@ -856,7 +860,19 @@
         },
         "legs": {
           "foreleg": {
-            "pastern": 6,
+            "girdleCycle": [
+              [-0.005, 0.061, -10],
+              [-0.008, -0.019, 4],
+              [-0.037, -0.085, 14],
+              [-0.016, -0.045, 8],
+              [0.042, 0.016, -3],
+              [0.045, 0.011, -2],
+              [-0.005, 0.003, 0],
+              [-0.027, 0.048, -8]
+            ],
+            "bendLimits": [10, 130],
+            "pastern": 63,
+            "pasternEnd": 0.72,
             "curl": 66,
             "lift": 0.2,
             "center": 0.03,
@@ -878,9 +894,15 @@
   "skin": {
     "paint": [
       {
+        "op": "smooth",
+        "region": {"bone": "neck1", "within": 1.2, "edge": 0.35},
+        "iterations": 48,
+        "strength": 0.6
+      },
+      {
         "op": "transfer",
         "bone": "fore_upper",
-        "to": "chest",
+        "to": "fore_girdle",
         "value": 0.5,
         "region": {
           "along": [
@@ -898,7 +920,7 @@
             -0.6,
             1.1
           ],
-          "within": 1.0,
+          "within": 1.35,
           "edge": 0.25
         },
         "iterations": 68,
@@ -912,10 +934,10 @@
             -0.25,
             1.3
           ],
-          "within": 0.8,
+          "within": 1.45,
           "edge": 0.24
         },
-        "iterations": 8,
+        "iterations": 64,
         "strength": 0.6
       }
     ]

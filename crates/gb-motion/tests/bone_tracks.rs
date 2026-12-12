@@ -179,3 +179,42 @@ fn named_gallop_gathers_and_extends_independently_of_run() {
     let legacy = gb_motion::quadruped::clip_specs(&recipe);
     assert_eq!(legacy["gallop"]["period"], json!(0.6));
 }
+
+#[test]
+fn gait_bakes_moving_carriers_before_ik_and_respects_authored_flexion() {
+    let (mut recipe, asset) = showcase("beagle");
+    let gallop = ["gallop".into()];
+    let clip = build_clips(&asset, &recipe, Some(&gallop))
+        .unwrap()
+        .remove(0);
+    let params = &recipe.0["motion"]["clips"]["gallop"]["legs"]["foreleg"];
+    let limits = &params["bendLimits"];
+    for side in ["L", "R"] {
+        let bone = |name| asset.bone_index[&format!("fore_{name}_{side}")];
+        let shift = translation(&clip, bone("girdle"));
+        assert_eq!(shift.first(), shift.last());
+        assert!(shift.iter().any(|t| t != &shift[0]));
+        for &time in &clip.times {
+            let (_, p) = gb_motion::pose_at(&asset, Some(&clip), time.into());
+            let (a, b, c) = (p[bone("upper")], p[bone("lower")], p[bone("pastern")]);
+            let flex = dot(norm(sub(b, a)), norm(sub(c, b)))
+                .clamp(-1., 1.)
+                .acos()
+                .to_degrees();
+            assert!(
+                flex >= limits[0].as_f64().unwrap() - 0.001
+                    && flex <= limits[1].as_f64().unwrap() + 0.001,
+                "{side} at {time}: {flex}"
+            );
+        }
+        assert!(
+            clip.report["legs"][format!("fore_{side}")]["stanceError"]
+                .as_f64()
+                .unwrap()
+                < 1e-5
+        );
+    }
+    recipe.0["motion"]["clips"]["gallop"]["legs"]["foreleg"]["girdleCycle"] = json!([[0, 0, 0]]);
+    let err = build_clips(&asset, &recipe, Some(&gallop)).unwrap_err();
+    assert!(err.to_string().contains("girdleCycle"));
+}

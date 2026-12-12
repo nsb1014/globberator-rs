@@ -86,6 +86,25 @@ Both use fractions of swing. `reachPastern` is the peak angle in degrees
 subtracted from the pastern during reach, returning to zero at touchdown.
 Check slide and sink using the reported forward speed for in-place motion.
 
+### Shoulder travel and limb folding
+
+A gait can use a limb's existing `girdle` bone to carry its root. In
+`legs.foreleg` or `legs.hindleg`, set `girdleCycle` to at least three
+evenly spaced `[rise, advance, pitch]` samples starting at that leg's
+touchdown. Omit the duplicate end key. The periodic cubic interpolator
+moves the shoulder along its parent's Y and Z axes in recipe units and
+rotates the blade about X in degrees. The pivot translation compensates for
+rotation, so editing pitch preserves the shoulder path. This is applied
+before the paw solve. The resulting translation and rotation are baked
+into the GLB. The general animator's `girdleFollow` is a separate control.
+
+Optional gait `bendLimits` are minimum and maximum flexion of the first
+inner joint in degrees from straight. They use the rest hinge plane to
+stabilize the bend direction. Reaching a limit can move a paw off its target.
+Review stance errors and the exported contact report. `pasternEnd` sets the
+fraction of swing at which the lower segment finishes folding, default 0.85.
+These parameters are authored per gait. No species limits are imposed.
+
 ### Paired fin stroke
 
 The ray ports the [original swimming study](https://github.com/nsb1014/globberator/blob/HEAD/examples/swim/swim.py).

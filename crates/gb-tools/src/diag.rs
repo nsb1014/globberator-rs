@@ -417,7 +417,8 @@ pub fn rest_fusion_scaled(asset: &Asset, appendages: &[String], units_per_recipe
         "bone": asset.bones[a].name, "with": asset.bones[b].name, "vertices": vs.len(),
         "reach": r(off), "reachOfHeight": r(off / height), "at": [r(at[0]), r(at[1]), r(at[2])],
     })).collect();
-    out.sort_by(|x, y| y["reach"].as_f64().unwrap().total_cmp(&x["reach"].as_f64().unwrap()));
+    // Rounding absolute distances before sorting created scale-dependent ties.
+    out.sort_by(|x, y| y["reachOfHeight"].as_f64().unwrap().total_cmp(&x["reachOfHeight"].as_f64().unwrap()));
     json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, ear, horn, antenna or other boned part) sharing skin with the body or another appendage beyond its root, at rest; `at` is the farthest point of the seam from the appendage root. Where the animal's limb stands free there, pose it clear (spread from the body and from its neighbours) or slim the shapes that meet. Where the animal's upper limb really lies inside the body that far (a quadruped's upper arm or thigh, a bird's thigh, a flipper to the wrist), declare it: rootReach on the limb, out to where the limb comes free (describe --part chain)."})
 }
 
