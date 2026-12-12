@@ -352,8 +352,10 @@ pub fn appendages(recipe: &gb_core::Recipe, asset: &Asset) -> Vec<String> {
 /// hip, a fin along its base, a tail where it leaves the rump). Skin shared
 /// further out (an arm along the flank, an elbow on the chest, wings lying on
 /// each other) is fusion: the clay merged them at rest and skinning will drag
-/// one with the other. The fix is a neutral rest pose with every appendage
-/// spread clear of the body and of its neighbours. Reported per bone pair with
+/// one with the other. Where the animal's limb stands free, the fix is a rest
+/// pose with it spread clear; where its upper limb lies inside the body, the
+/// limb's `rootReach` declares how far (the root then reaches that far along
+/// the first bone, for clay, skin and this check alike). Reported per bone pair with
 /// the seam's vertex count, its reach from the appendage root and where it is.
 pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     let owner = dominant_bone(asset);
@@ -379,9 +381,14 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
     // of the outermost appendage it hangs from.
     let root: Vec<Option<usize>> = (0..nb).map(|b| sk.chains[b].iter().filter_map(|&a| own_root(a)).last()).collect();
     let tails = bone_tails(asset, &owner, &sk);
+    // The root reaches as far along the first bone as the clay joins it to
+    // the body (`rootReach`, a third by default): the same rule as clay and skin.
+    let reach: std::collections::HashMap<&str, f64> = asset.layout.join_bones.iter().zip(&asset.layout.joins).map(|(n, j)| (n.as_str(), j.reach)).collect();
     let near_root = |rt: usize, p: V3| {
         let axis = sub(tails[rt], sk.heads[rt]);
-        dot(sub(p, sk.heads[rt]), axis) / dot(axis, axis).max(1e-18) <= 1.0 / 3.0
+        let length = len(axis).max(1e-9);
+        let t = dot(sub(p, sk.heads[rt]), axis) / length;
+        t <= reach.get(asset.bones[rt].name.as_str()).copied().unwrap_or(length / 3.0)
     };
     let mut seams: BTreeMap<(usize, usize), (std::collections::BTreeSet<usize>, f64, V3)> = BTreeMap::new();
     for (a, b) in edges(&asset.indices) {
@@ -401,7 +408,7 @@ pub fn rest_fusion(asset: &Asset, appendages: &[String]) -> Value {
         "reach": r(off), "reachOfHeight": r(off / height), "at": [r(at[0]), r(at[1]), r(at[2])],
     })).collect();
     out.sort_by(|x, y| y["reach"].as_f64().unwrap().total_cmp(&x["reach"].as_f64().unwrap()));
-    json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, ear, horn, antenna or other boned part) sharing skin with the body or another appendage beyond its root, at rest. Pose it clear (spread from the body and from its neighbours) or slim the shapes that meet; `at` is the farthest point of the seam from the appendage root."})
+    json!({"fused": out, "note": "An appendage (limb, wing, fin, tail, ear, horn, antenna or other boned part) sharing skin with the body or another appendage beyond its root, at rest; `at` is the farthest point of the seam from the appendage root. Where the animal's limb stands free there, pose it clear (spread from the body and from its neighbours) or slim the shapes that meet. Where the animal's upper limb really lies inside the body that far (a quadruped's upper arm or thigh, a bird's thigh, a flipper to the wrist), declare it: rootReach on the limb, out to where the limb comes free (describe --part chain)."})
 }
 
 /// Stricter inside test and depth for clipping. A vertex is inside only if the
@@ -542,5 +549,5 @@ pub fn clipping(asset: &Asset, clips: &[Clip], rate: f64, min_frames: usize, vox
         entry.insert("frames".into(), json!(frames));
         out.insert(c.name.clone(), Value::Object(entry));
     }
-    json!({"clips": out, "note": "joint: folding into a part near the joint they share (expected at a bend). fused: folding into a farther part it shares skin with at rest (the rest pose fuses them; give clearance). collision: entering a part it did not touch at rest (fix the motion). ground: a non-contact part below the rest floor. Events need 3+ vertices in one frame and a depth of at least one clay voxel; render the peak time to judge."})
+    json!({"clips": out, "note": "joint: folding into a part near the joint they share (expected at a bend). fused: folding into a farther part it shares skin with at rest (the rest pose fuses them: give clearance, or, for an upper limb enclosed in the body, rig its skin: describe --part chain). collision: entering a part it did not touch at rest (fix the motion). ground: a non-contact part below the rest floor. Events need 3+ vertices in one frame and a depth of at least one clay voxel; render the peak time to judge."})
 }

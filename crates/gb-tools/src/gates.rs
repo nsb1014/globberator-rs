@@ -252,7 +252,7 @@ pub fn rom_flags(rom: &Value) -> Vec<Value> {
         let one_sided = (f("bend+") - f("bend-")).abs().max((f("side+") - f("side-")).abs()) / 2.0 >= 0.5 * vol.abs();
         let pivot = j["pivotOffset"].as_f64().unwrap_or(0.0);
         let cause = if vol.abs() < ROM_INFO_VOLUME || !one_sided { None }
-            else if pivot > 1.0 { Some("one side swells as the other collapses, and no pivot near the joint would keep the volume: the skin it bends is lopsided (a limb buried in or lying along the body); re-pose or reshape it") }
+            else if pivot > 1.0 { Some("one side swells as the other collapses, and no pivot near the joint would keep the volume: the skin it bends is lopsided, the limb lying in or along the body. If the animal's limb stands free there, re-pose or reshape it. If its upper limb is enclosed in the body (a quadruped's upper arm or thigh), rig for that instead: rootReach out to where it comes free, a girdle to carry the root, and skin.paint to share the skin over it (describe --part chain, describe --skin); the default sweep can swing a root past the animal's range, so judge the strip at the angles the animal reaches") }
             else if pivot > 0.25 { Some("one side swells as the other collapses: the pivot sits off the centre of the skin it bends (pivotOffset); move the joint into that centre") }
             else { None };
         let mut what = vec![];
@@ -307,6 +307,7 @@ pub fn rest_flags(fusion: &Value) -> Vec<Value> {
         f["severity"] = json!(if far { "warning" } else { "info" });
         f["source"] = json!("restFusion");
         f["look"] = json!(format!("rest pose: {} fused with {} near {}", f["bone"].as_str().unwrap_or(""), f["with"].as_str().unwrap_or(""), f["at"]));
+        f["cause"] = json!("skin shared past the appendage's root: pose it clear if the animal's limb stands free there; if its upper limb lies inside the body that far, set rootReach on the limb out to where it comes free (describe --part chain)");
         f
     }).collect()
 }
