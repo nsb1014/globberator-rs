@@ -2,6 +2,7 @@
 //! planning for any number of legs, slither, swim, flight, wings, parts and
 //! role-based actions, recorded into looping clips.
 pub mod animator;
+mod bone_tracks;
 pub mod m3;
 pub mod pose;
 pub mod record;

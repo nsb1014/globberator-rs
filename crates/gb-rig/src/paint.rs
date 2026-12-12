@@ -11,11 +11,14 @@
 //! - `scale`: multiply `bone`'s weight by `value`.
 //! - `transfer`: move `bone`'s weight to `to` (all of it, or `value` of it).
 //! - `limit`: `bone` keeps weight only inside the region.
+//! - `exclude`: remove `bone`, redistributing to existing weights or to the
+//!   required fallback `to` where this is the only influence.
 //! - `smooth`: average every weight with its neighbours on the surface,
 //!   `iterations` times (default 4) at `strength` (default 0.5).
 //! Each takes `region` (default: everywhere) and the other weights are scaled
 //! so every vertex still sums to 1. Region keys:
 //! - `bone`: the bone whose frame measures the region (default: the op's bone).
+//! - `dominant`: restrict the stroke to skin currently led by this bone.
 //! - `along`: [from, to] along the bone, 0 at its head and 1 at its tail
 //!   (default [-inf, inf]).
 //! - `within`: distance from the bone's segment, in bone lengths (default inf).
@@ -29,9 +32,9 @@ use anyhow::{anyhow, bail, Result};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-const OPS: [&str; 6] = ["set", "add", "scale", "transfer", "limit", "smooth"];
+const OPS: [&str; 7] = ["exclude", "set", "add", "scale", "transfer", "limit", "smooth"];
 const OP_KEYS: [&str; 7] = ["op", "bone", "to", "value", "region", "iterations", "strength"];
-const REGION_KEYS: [&str; 5] = ["bone", "along", "within", "side", "edge"];
+const REGION_KEYS: [&str; 6] = ["dominant", "bone", "along", "within", "side", "edge"];
 const SIDES: [&str; 6] = ["in", "out", "front", "back", "up", "down"];
 
 struct Frame { head: V3, axis: V3, length: f64 }
@@ -96,7 +99,11 @@ fn check(op: &Value, i: usize) -> Result<()> {
     let name = op.get("op").and_then(Value::as_str).ok_or_else(|| anyhow!("skin.paint[{i}]: op is required ({OPS:?})"))?;
     if !OPS.contains(&name) { bail!("skin.paint[{i}]: unknown op {name} ({OPS:?})"); }
     if name != "smooth" && op.get("bone").and_then(Value::as_str).is_none() { bail!("skin.paint[{i}]: {name} needs a bone"); }
-    if name == "transfer" && op.get("to").and_then(Value::as_str).is_none() { bail!("skin.paint[{i}]: transfer needs to"); }
+    if matches!(name, "transfer" | "exclude") && op.get("to").and_then(Value::as_str).is_none() { bail!("skin.paint[{i}]: {name} needs to"); }
+    if name == "smooth" {
+        if op.get("iterations").is_some_and(|x| x.as_u64().is_none()) { bail!("skin.paint[{i}].iterations must be a nonnegative integer"); }
+        if op.get("strength").is_some_and(|x| !x.as_f64().is_some_and(|f| (0.0..=1.0).contains(&f))) { bail!("skin.paint[{i}].strength must be in 0..1"); }
+    }
     if matches!(name, "set" | "add" | "scale") && op.get("value").and_then(Value::as_f64).is_none() { bail!("skin.paint[{i}]: {name} needs a numeric value"); }
     if let Some(r) = op.get("region") {
         let r = r.as_object().ok_or_else(|| anyhow!("skin.paint[{i}].region must be an object"))?;
@@ -104,7 +111,10 @@ fn check(op: &Value, i: usize) -> Result<()> {
         if let Some(s) = r.get("side") { if !s.as_str().is_some_and(|s| SIDES.contains(&s)) { bail!("skin.paint[{i}].region.side must be one of {SIDES:?}"); } }
         if let Some(a) = r.get("along") { if a.as_array().map_or(true, |a| a.len() != 2 || a.iter().any(|x| !x.is_number())) { bail!("skin.paint[{i}].region.along must be [from, to]"); } }
         for k in ["within", "edge"] { if r.get(k).is_some_and(|x| !x.is_number()) { bail!("skin.paint[{i}].region.{k} must be a number"); } }
-        if r.get("bone").is_some_and(|x| !x.is_string()) { bail!("skin.paint[{i}].region.bone must be a bone name"); }
+        for k in ["bone", "dominant"] { if r.get(k).is_some_and(|x| !x.is_string()) { bail!("skin.paint[{i}].region.{k} must be a bone name"); } }
+        if name == "smooth" && op.get("bone").is_none() && r.get("bone").is_none() && r.keys().any(|k| k != "dominant") {
+            bail!("skin.paint[{i}]: smoothing a spatial region needs region.bone");
+        }
     }
     Ok(())
 }
@@ -112,7 +122,7 @@ fn check(op: &Value, i: usize) -> Result<()> {
 /// The strokes an op expands to: one per side for an unsuffixed bone that
 /// exists as `_L` and `_R`, each with every bone name resolved for its side.
 fn sides(op: &Value, index: &HashMap<String, usize>, i: usize) -> Result<Vec<(f64, HashMap<String, String>)>> {
-    let names: Vec<String> = [op.get("bone"), op.get("to"), op.get("region").and_then(|r| r.get("bone"))]
+    let names: Vec<String> = [op.get("bone"), op.get("to"), op.get("region").and_then(|r| r.get("bone")), op.get("region").and_then(|r| r.get("dominant"))]
         .into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
     let paired = names.iter().any(|n| !index.contains_key(n) && index.contains_key(&format!("{n}_L")) && index.contains_key(&format!("{n}_R")));
     let mut out = vec![];
@@ -175,17 +185,39 @@ pub fn paint(recipe_skin: &Value, bones: &[BoneSpec], bone_index: &HashMap<Strin
             let bone = op.get("bone").and_then(Value::as_str).map(|b| map[b].clone());
             let frame_bone = region.get("bone").and_then(Value::as_str).map(|b| map[b].clone()).or(bone.clone());
             let frame = frame_bone.as_ref().map(|b| &fr[b]);
-            let m: Vec<f64> = (0..n).map(|v| match (frame, region.as_object().is_some_and(|r| !r.is_empty())) {
-                (Some(f), true) => mask(region, f, pos(v), sign),
-                _ => 1.0,
+            let owner = region.get("dominant").and_then(Value::as_str).map(|b| bone_index[&map[b]]);
+            // Freeze membership at the start of each stroke, even over multiple
+            // smoothing passes. A limit acts on the complement of its mask.
+            let m: Vec<f64> = (0..n).map(|v| {
+                if let Some(owner) = owner {
+                    let dominant = w[v].iter().max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)));
+                    if dominant.map(|e| e.0) != Some(owner) { return if name == "limit" { 1.0 } else { 0.0 }; }
+                }
+                match (frame, region.as_object().is_some_and(|r| !r.is_empty())) {
+                    (Some(f), true) => mask(region, f, pos(v), sign),
+                    _ => 1.0,
+                }
             }).collect();
-            touched += m.iter().filter(|&&x| x > 1e-3).count();
+            touched += m.iter().filter(|&&x| if name == "limit" { x < 0.999 } else { x > 1e-3 }).count();
             let b = bone.as_ref().map(|b| bone_index[b]);
             match name {
                 "set" => for v in 0..n { if m[v] > 0.0 { let cur = w[v].iter().find(|e| Some(e.0) == b).map_or(0.0, |e| e.1); set_weight(&mut w[v], b.unwrap(), cur + (value.unwrap() - cur) * m[v]); } },
                 "add" => for v in 0..n { if m[v] > 0.0 { let cur = w[v].iter().find(|e| Some(e.0) == b).map_or(0.0, |e| e.1); set_weight(&mut w[v], b.unwrap(), cur + value.unwrap() * m[v]); } },
                 "scale" => for v in 0..n { if m[v] > 0.0 { let cur = w[v].iter().find(|e| Some(e.0) == b).map_or(0.0, |e| e.1); set_weight(&mut w[v], b.unwrap(), cur * (1.0 + (value.unwrap() - 1.0) * m[v])); } },
                 "limit" => for v in 0..n { if m[v] < 1.0 { let cur = w[v].iter().find(|e| Some(e.0) == b).map_or(0.0, |e| e.1); if cur > 0.0 { set_weight(&mut w[v], b.unwrap(), cur * m[v]); } } },
+                "exclude" => {
+                    let from = b.unwrap();
+                    let to = bone_index[&map[op["to"].as_str().unwrap()]];
+                    if from == to { bail!("skin.paint[{i}]: exclude needs a distinct fallback bone"); }
+                    for v in 0..n {
+                        if m[v] <= 0.0 { continue; }
+                        let Some((_, current)) = w[v].iter().find(|e| e.0 == from).copied() else { continue };
+                        if w[v].len() == 1 {
+                            w[v].push((to, m[v]));
+                        }
+                        set_weight(&mut w[v], from, current * (1.0 - m[v]));
+                    }
+                }
                 "transfer" => {
                     let to = bone_index[&map[op["to"].as_str().unwrap()]];
                     let share = value.unwrap_or(1.0).clamp(0.0, 1.0);

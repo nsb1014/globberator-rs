@@ -21,11 +21,18 @@ fn showcases_pass_hard_gates() {
         let sidecar: serde_json::Value = serde_json::from_slice(
             &std::fs::read(out.join(format!("{name}.asset.json"))).unwrap()).unwrap();
         assert_eq!(sidecar["material"]["textureSize"], opts.texture);
-        for gate in report["gates"]["gates"].as_array().unwrap() {
+        let gates = report["gates"]["gates"].as_array().expect("gates");
+        assert_eq!(gates.len(), 5, "{name}: expected all five hard gates");
+        for gate in gates {
             assert_eq!(gate["pass"], true, "{name}: {}", serde_json::to_string_pretty(gate).unwrap());
         }
-        for f in report["flags"].as_array().expect("flags") {
+        // These three fixtures have known visible defects. Losing the warnings
+        // is a regression even if the exported asset still passes every gate.
+        let flags = report["flags"].as_array().expect("flags");
+        assert!(flags.iter().any(|f| f["severity"] == "warning"), "{name}: missing warning, got {flags:?}");
+        for f in flags {
             assert!(f["severity"] == "warning" || f["severity"] == "info", "{name}: {f}");
+            assert!(f["look"].as_str().is_some_and(|s| !s.trim().is_empty()), "{name}: {f}");
         }
     }
     let _ = std::fs::remove_dir_all(scratch);

@@ -12,5 +12,9 @@ pub mod cmd;
 pub mod diag;
 pub mod animations;
 pub mod rom;
+pub mod project;
+pub mod presets;
+pub mod inspect;
+pub mod optimize;
 
 pub use pipeline::{build_asset, BuildOptions, BuildResult};

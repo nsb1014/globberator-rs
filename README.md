@@ -29,3 +29,16 @@ voxel-limited details; judge the textured GLB, not just the dense clay.
 Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
 
 See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.
+
+## Project workflow
+
+Keep approved outputs and editable presets in the game project's ignored
+`.globberator/` directory. [Project standards](docs/project-standards.md)
+explains how to promote a finished run and compare future candidates with
+its GLB. Start with `globberator reference list`.
+
+- [Derive and reuse parts, limbs and motion studies](docs/presets.md)
+- [Animate bones and propagate a curve along a chain](docs/motion-controls.md)
+- [Control surface connectivity and skin weights](docs/rig-controls.md)
+- [Inspect clipping at the measured frame](docs/inspect.md)
+- [Optimize selected recipe parameters](docs/optimize.md)

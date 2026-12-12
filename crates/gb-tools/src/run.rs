@@ -19,7 +19,12 @@ fn save(dir: &Path, v: &Value) -> Result<()> { std::fs::write(state_path(dir), c
 /// `ratios`: optional JSON file {name: ratio} of spans measured on the reference
 /// (same names as `proportions` in a candidate report).
 pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String], ratios: Option<&Path>) -> Result<Value> {
+    init_project(dir,recipe,brief,references,ratios,&crate::project::folder(None)?,None)
+}
+
+pub fn init_project(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String], ratios: Option<&Path>, project: &Path, standard: Option<&str>) -> Result<Value> {
     if state_path(dir).exists() { bail!("{} already holds a run", dir.display()); }
+    let standard = crate::project::selected(project, standard)?;
     std::fs::create_dir_all(dir.join("candidates"))?;
     Recipe::load(recipe)?;
     let mut refs = vec![];
@@ -31,9 +36,9 @@ pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String
         refs.push(dst.display().to_string());
     }
     let ratios: Value = match ratios { Some(p) => serde_json::from_str(&std::fs::read_to_string(p).with_context(|| p.display().to_string())?)?, None => Value::Null };
-    let state = json!({"format": "globberator.run", "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
+    let state = json!({"format": "globberator.run", "project": project, "standard": standard, "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
     save(dir, &state)?;
-    Ok(json!({"run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
+    Ok(json!({"project":project,"standard":standard,"run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
 }
 
 /// Reference image beside the matching render (PNG references only).
@@ -84,6 +89,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
             Err(e) => compare = json!(format!("no comparison: {e}")),
         }
     }
+    let comparison = crate::project::compare(&state, &src, &rdir, &a.clips)?;
     let describe = crate::ops::describe_recipe(&recipe)?;
     let clip_report: Vec<Value> = match &src { Source::Asset { clips, .. } => clips.iter().map(|c| c.report.clone()).collect(), _ => vec![] };
     let (proportions, vs_reference, rest_pose, rom, rom_strips) = match src {
@@ -108,7 +114,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     };
     let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
-    let entry = json!({"id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
+    let entry = json!({"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
         "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
@@ -160,6 +166,9 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let recipe = Recipe::load(Path::new(&rp))?;
     let fdir = dir.join("final");
     std::fs::create_dir_all(&fdir)?;
+    // Invalidate any stale approval before rewriting a previous export.
+    let manifest = fdir.join("summary.json");
+    if manifest.try_exists()? { std::fs::remove_file(&manifest)?; }
     let out = crate::cmd::write_build(&recipe, opts, &fdir, None, true, false)?;
     let glb_path = PathBuf::from(out["glb"].as_str().unwrap());
     let src = Source::from_glb(&glb_path, 0)?;
@@ -179,7 +188,10 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let sheet = contact_sheet(&tiles, 3, Some(&format!("{} - final review", recipe.name())));
     let sheet_path = fdir.join("contact_sheet.png");
     sheet.save(&sheet_path)?;
+    let comparison = crate::project::compare(&state, &src, &fdir, &clips)?;
+    std::fs::copy(&rp, fdir.join("recipe.json"))?;
     let summary = json!({
+        "standardComparison": comparison,
         "recipe": rp, "build": out, "video": video, "contactSheet": sheet_path.display().to_string(),
         "brief": state["brief"], "references": state["references"],
         "humanGate": "All five gates must pass. Show the user review.mp4, contact_sheet.png and the GLB with the brief and references, stating every unresolved finding and warning flag plainly; they approve or send it back.",

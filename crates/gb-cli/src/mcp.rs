@@ -17,6 +17,10 @@ fn tool(name: &str, desc: &str, props: Value, required: &[&str]) -> Value {
 
 pub fn tools() -> Vec<Value> {
     vec![
+        tool("reference", "List project standards, promote a finished passing run as a named standard, or use a saved standard.", json!({"action":s("list | promote | use"),"name":s("standard name, or none for use"),"dir":s("finished run to promote"),"project":s("project directory")}), &["action"]),
+        tool("preset", "Derive an editable local preset or apply one to a new recipe.", json!({"action":s("list | derive | apply"),"kind":s("part | motion | local-part | limb | clip"),"id":s("library ID or local UID"),"recipe":s("source recipe"),"preset":s("preset path for apply"),"uid":s("destination name or target limb"),"project":s("project directory"),"out":s("new file path")}), &["action"]),
+        tool("inspect", "Render selected clipping frames with affected regions highlighted.", json!({"recipe":s("recipe path"),"out":s("directory"),"clips":s("clip names separated by commas"),"top":n("maximum events")}), &["recipe","out"]),
+        tool("optimize", "Search bounded recipe variables against quality objectives. Review candidate.json and optimization.json.", json!({"recipe":s("recipe path"),"spec":s("optimization specification file"),"out":s("directory")}), &["recipe","spec","out"]),
         tool("new", "Start a recipe from a template (quadruped builds and animates as is).", json!({"out": s("recipe path to write"), "name": s("creature name"), "template": s("quadruped | blank")}), &["out"]),
         tool("search", "Rank library parts for a term.", json!({"term": s("shape, function or host"), "category": s("filter"), "host": s("filter"), "limit": n("max results")}), &["term"]),
         tool("describe", "Describe a recipe (uids, mounts, bones), a library part or generator (limbs: chain), the implemented generators, the weight-painting format (skin), or (motion) the animator's view of a recipe: clips it can play, gait numbers, limb roles and stances, dynamics chains.", json!({"recipe": s("recipe path"), "part": s("part id"), "generators": b("list generators"), "skin": b("the skin.paint weight-painting format"), "motion": s("recipe path for the motion view")}), &[]),
@@ -29,7 +33,7 @@ pub fn tools() -> Vec<Value> {
         tool("rom", "Range-of-motion sweep: every joint bent, side-bent and twisted alone on the skin as built, within its limits (bendLimits or a library family) or default ranges. Reports volume change and folded surface per pose, flags, and shows a strip per named (or worst) joint.", json!({"recipe": s("recipe path"), "out": s("output dir"), "joints": s("bone names, comma-separated"), "top": n("strips for the N worst joints (default 8)"), "voxel": n("clay voxel size")}), &["recipe", "out"]),
         tool("render", "Render review views (or clip frames) of a recipe or GLB; returns files and shows the contact sheet.", json!({"recipe": s("recipe path"), "glb": s("GLB path instead of recipe"), "lod": n("LOD index"), "out": s("output dir"), "views": s("side,front,three_quarter,top,rear,head,paw,paw_side,low_side"), "clip": s("clip name"), "frames": n("frames"), "bone": s("weight heat map of a bone"), "wire": b("wireframe overlay"), "size": s("WxH")}), &["out"]),
         tool("video", "Record clips to MP4 (needs ffmpeg).", json!({"recipe": s("recipe path"), "glb": s("GLB path"), "out": s("mp4 path"), "clips": s("a,b"), "view": s("view"), "seconds": n("seconds per clip"), "fps": n("fps"), "size": s("WxH")}), &["out"]),
-        tool("run", "Iteration workflow: init | candidate | accept | reject | status | finish.", json!({"step": s("init|candidate|accept|reject|status|finish"), "dir": s("run dir"), "recipe": s("recipe path (init, candidate)"), "note": s("what changed and why / review note"), "brief": s("brief (init)"), "reference": arr("reference PNGs (init)"), "ratios": s("JSON file {name: ratio} measured on the reference (init)"), "views": s("views (candidate)"), "clips": s("clip strips (candidate)"), "ref_view": s("view to compare with the reference (candidate)"), "id": s("candidate id"), "texture": n("texture size (finish)"), "seconds": n("seconds per clip (finish)")}), &["step", "dir"]),
+        tool("run", "Iteration workflow: init | candidate | accept | reject | status | finish.", json!({"project":s("project directory for init"),"standard":s("standard name or none for init"),"step": s("init|candidate|accept|reject|status|finish"), "dir": s("run dir"), "recipe": s("recipe path (init, candidate)"), "note": s("what changed and why / review note"), "brief": s("brief (init)"), "reference": arr("reference PNGs (init)"), "ratios": s("JSON file {name: ratio} measured on the reference (init)"), "views": s("views (candidate)"), "clips": s("clip strips (candidate)"), "ref_view": s("view to compare with the reference (candidate)"), "id": s("candidate id"), "texture": n("texture size (finish)"), "seconds": n("seconds per clip (finish)")}), &["step", "dir"]),
     ]
 }
 
@@ -50,8 +54,20 @@ pub fn to_argv(name: &str, args: &Value) -> Vec<String> {
     let mut argv = vec![name.to_string()];
     let mut used: Vec<&str> = vec![];
     match name {
+        "reference" => {
+            argv.push(g("action").unwrap_or_default());
+            if let Some(n) = g("name") { argv.push(n); }
+            used.extend(["action","name"]);
+        }
+        "preset" => {
+            let action=g("action").unwrap_or_default();
+            let fields=if action=="derive" { ["kind","id"] } else { ["recipe","preset"] };
+            argv.push(action);
+            if argv[1]!="list" { for field in fields { argv.push(g(field).unwrap_or_default()); used.push(field); } }
+            used.push("action");
+        }
         "search" => { argv.push(g("term").unwrap_or_default()); used.push("term"); }
-        "describe" | "build" | "check" | "render" | "video" | "rom" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
+        "describe" | "build" | "check" | "render" | "video" | "rom" | "inspect" | "optimize" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
         "surface" => { argv.push(g("recipe").unwrap_or_default()); for k in ["x", "y", "z"] { argv.push(args.get(k).map(|v| v.to_string()).unwrap_or_default()); } used.extend(["recipe", "x", "y", "z"]); }
         "attach" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("shape").unwrap_or_default()); used.extend(["recipe", "shape"]); }
         "apply" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("ops").unwrap_or_default()); used.extend(["recipe", "ops"]); }
@@ -91,7 +107,10 @@ fn call(name: &str, args: &Value) -> Value {
             let mut content = vec![json!({"type": "text", "text": gb_tools::jsfmt::pretty(&v)})];
             // Show the contact sheet (render, run candidate/finish) so the agent looks at it.
             let sheet = v.get("contactSheet").or_else(|| v.get("candidate").and_then(|c| c.get("contactSheet"))).and_then(Value::as_str);
-            if let Some(p) = sheet { if let Ok(bytes) = std::fs::read(p) { content.push(json!({"type": "image", "data": b64(&bytes), "mimeType": "image/png"})); } }
+            let comparison = v.get("candidate").unwrap_or(&v)["standardComparison"]["contactSheet"].as_str();
+            for p in [sheet, comparison].into_iter().flatten() {
+                if let Ok(bytes) = std::fs::read(p) { content.push(json!({"type": "image", "data": b64(&bytes), "mimeType": "image/png"})); }
+            }
             // Range-of-motion strips (rom): the first four, worst first.
             for p in v.get("strips").and_then(Value::as_array).into_iter().flatten().take(4).filter_map(Value::as_str) {
                 if let Ok(bytes) = std::fs::read(p) { content.push(json!({"type": "image", "data": b64(&bytes), "mimeType": "image/png"})); }
@@ -152,6 +171,11 @@ mod tests {
     }
     #[test]
     fn argv_mapping() {
+        assert_eq!(to_argv("preset",&json!({"action":"derive","kind":"clip","id":"spin","recipe":"r"})),["preset","derive","clip","spin","--recipe","r"]);
+        assert_eq!(to_argv("preset",&json!({"action":"apply","preset":"p","recipe":"r","out":"o"})),["preset","apply","r","p","--out","o"]);
+        assert_eq!(to_argv("reference",&json!({"action":"promote","name":"v1","dir":"run"})),["reference","promote","v1","--dir","run"]);
+        assert_eq!(to_argv("inspect",&json!({"recipe":"r","out":"o"})),["inspect","r","--out","o"]);
+        assert_eq!(to_argv("optimize",&json!({"recipe":"r","spec":"s","out":"o"})),["optimize","r","--spec","s","--out","o"]);
         assert_eq!(to_argv("surface", &json!({"recipe": "r.json", "x": 0, "y": 1.5, "z": -0.2})), ["surface", "r.json", "0", "1.5", "-0.2"]);
         assert_eq!(to_argv("run", &json!({"step": "candidate", "dir": "d", "recipe": "r.json", "note": "n", "ref_view": "side"})),
                    ["run", "candidate", "d", "r.json", "--note", "n", "--ref-view", "side"]);

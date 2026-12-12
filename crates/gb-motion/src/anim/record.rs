@@ -2,8 +2,10 @@
 //! loops run three cycles to reach their steady state, then one cycle is
 //! captured and closed; actions start from a settled idle.
 use super::animator::*;
+use super::bone_tracks::BoneTrack;
 use super::m3::*;
 use super::rig::AnimRig;
+use anyhow::Context;
 use gb_core::json as j;
 use crate::clip::{Channel, Clip, Track};
 use crate::dynamics::{simulate_frames, Chain};
@@ -23,6 +25,7 @@ fn parse_keys(v: &Value) -> Vec<(f64, f64)> { j::rows(v).iter().filter(|r| r.len
 fn parse_tracks(v: &Value) -> std::collections::HashMap<String, Vec<(f64, f64)>> {
     let mut out = std::collections::HashMap::new();
     for (k, x) in v.as_object().into_iter().flatten() {
+        if k.starts_with("bone:") { continue; }
         // `LIMB.hand` keys are [t, x, y, z]: split into hand.x, hand.y, hand.z.
         if k.ends_with(".hand") {
             let rows: Vec<Vec<f64>> = j::rows(x).into_iter().filter(|r| r.len() >= 4).collect();
@@ -40,41 +43,79 @@ pub const BODY_TRACKS: &[&str] = &["body_pitch", "body_roll", "body_lift", "spin
 pub const LIMB_CHANNELS: &[&str] = &["hand", "weight", "swivel", "hand_pitch", "hand_yaw", "hand_roll"];
 
 /// Reject a track name the animator would ignore, naming what is allowed.
-fn check_tracks(rig: &AnimRig, clip: &str, spec: &Value) -> anyhow::Result<()> {
-    let limbs: Vec<String> = rig.limbs.iter().flat_map(|l| [l.key.clone(), l.uid.clone()]).collect();
+fn check_tracks(rig: &AnimRig, parents: &[Option<usize>], clip: &str, spec: &Value) -> anyhow::Result<Vec<BoneTrack>> {
+    let base = j::s(spec, "base");
+    if base.is_some() && spec.get("tracks").is_some() {
+        anyhow::bail!("motion.clips.{clip}: use overlay with base, or omit base to author tracks in seconds");
+    }
+    let procedural = base.unwrap_or(clip);
+    let free_pose = (base.is_some() && is_free(procedural)) || procedural == "regrip";
+    let mut bones = vec![];
     for field in ["tracks", "overlay"] {
-        for (k, v) in spec.get(field).and_then(Value::as_object).into_iter().flatten() {
+        let Some(obj) = spec.get(field) else { continue };
+        let tracks = obj.as_object().with_context(|| format!("motion.clips.{clip}.{field}: expected an object"))?;
+        for (k, v) in tracks {
             if BODY_TRACKS.contains(&k.as_str()) { continue; }
-            match k.split_once('.') {
+            let path = format!("motion.clips.{clip}.{field}.{k}");
+            if let Some(name) = k.strip_prefix("bone:") {
+                bones.push(BoneTrack::parse(name, v, &rig.names, parents, field == "overlay").context(path)?);
+                continue;
+            }
+            match k.rsplit_once('.') {
                 Some((limb, ch)) if LIMB_CHANNELS.contains(&ch) => {
-                    if !limbs.contains(&limb.to_string()) {
+                    let mut matches = rig.limbs.iter().filter(|l| l.key == limb || l.uid == limb).peekable();
+                    if matches.peek().is_none() {
                         let mut ks: Vec<&str> = rig.limbs.iter().map(|l| l.key.as_str()).collect(); ks.sort(); ks.dedup();
-                        anyhow::bail!("motion.clips.{clip}.{field}.{k}: no limb {limb:?}; limbs: {}", ks.join(", "));
+                        anyhow::bail!("{path}: no limb {limb:?}; limbs: {}", ks.join(", "));
                     }
-                    if ch == "hand" && j::rows(v).iter().any(|r| r.len() != 4) { anyhow::bail!("motion.clips.{clip}.{field}.{k}: keys are [t, x, y, z]"); }
+                    for l in matches {
+                        let unsupported = free_pose || matches!(l.role.as_str(), "tail" | "wing")
+                            || (l.role == "leg" && ch != "swivel") || (ch == "swivel" && l.joints.len() < 3);
+                        if unsupported {
+                            anyhow::bail!("{path}: {} does not support {ch} in this pose; use bone:NAME.rotation or bone:NAME.translation", l.key);
+                        }
+                        if ch == "weight" && !["tracks", "overlay"].iter().any(|f| {
+                            [&l.key, &l.uid].iter().any(|name| spec[*f].get(format!("{name}.hand")).is_some())
+                        }) {
+                            anyhow::bail!("{path}: weight requires a hand target for {}", l.key);
+                        }
+                    }
+                    let width = if ch == "hand" { 4 } else { 2 };
+                    let rows: Vec<Vec<f64>> = serde_json::from_value(v.clone()).with_context(|| format!("{path}: expected numeric keys"))?;
+                    if rows.is_empty() || rows.iter().any(|r| r.len() != width) {
+                        anyhow::bail!("{path}: expected nonempty keys of the form {}", if ch == "hand" { "[t, x, y, z]" } else { "[t, value]" });
+                    }
                 }
-                Some((_, ch)) => anyhow::bail!("motion.clips.{clip}.{field}.{k}: unknown limb channel {ch:?}; channels: {}", LIMB_CHANNELS.join(", ")),
-                None => anyhow::bail!("motion.clips.{clip}.{field}.{k}: unknown track; tracks: {}, or LIMB.channel ({})", BODY_TRACKS.join(", "), LIMB_CHANNELS.join(", ")),
+                Some((_, ch)) => anyhow::bail!("{path}: unknown limb channel {ch:?}; channels: {}", LIMB_CHANNELS.join(", ")),
+                None => anyhow::bail!("{path}: unknown track; tracks: {}, LIMB.channel ({}), bone:NAME.rotation or bone:NAME.translation", BODY_TRACKS.join(", "), LIMB_CHANNELS.join(", ")),
             }
         }
     }
-    Ok(())
+    Ok(bones)
 }
 
 /// Bake one clip. `parents` is the asset hierarchy the tracks are written against.
 /// `custom` is the clip's recipe spec when it is authored (motion.clips.NAME).
 pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], poser: &Poser, chains: &[Chain], custom: Option<&Value>) -> anyhow::Result<Recorded> {
+    anyhow::ensure!(fps.is_finite() && fps > 0., "motion.fps: expected a positive sampling rate");
     let mut rig2 = rig.clone();
     let mut base = name.to_string();
     let mut authored: Option<(Action, bool, String)> = None;
+    let mut bone_tracks = Vec::new();
     if let Some(spec) = custom {
-        check_tracks(rig, name, spec)?;
+        bone_tracks = check_tracks(rig, parents, name, spec)?;
         rig2.style = rig2.style.clone().with(spec.get("style").unwrap_or(&Value::Null));
         if let Some(b) = j::s(spec, "base") { base = b.to_string(); }
         else if spec.get("tracks").is_some() {
             let tracks = parse_tracks(&spec["tracks"]);
             let last = tracks.values().flat_map(|k| k.iter().map(|x| x.0)).fold(0.0, f64::max);
+            let last = bone_tracks.iter().filter(|b| !b.phase).map(BoneTrack::end_time).fold(last, f64::max);
             let length = j::f(spec, "length", last.max(0.1));
+            anyhow::ensure!(length.is_finite() && length > 0., "motion.clips.{name}.length: expected positive duration");
+            // Each frame retains full local TRS for every bone until baking.
+            // A mistyped time or chain delay must not request an unbounded recording.
+            anyhow::ensure!(length * fps * rig.names.len() as f64 <= 8_000_000.,
+                "motion.clips.{name}: more than 8 million bone samples; check key times, chain delay, length and fps");
             authored = Some((Action { length, tracks }, spec["loop"].as_bool() == Some(true), j::s(spec, "from").unwrap_or("idle").to_string()));
         } else { anyhow::bail!("motion.clips.{name}: give \"base\" (a clip to restyle) or \"tracks\" (a new action)"); }
     }
@@ -158,7 +199,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         ty = "action";
     }
     // A turn in place runs until it settles (capped), like the Python bake_turn.
-    let turning = matches!(an.ground_variant(bname), Some(Variant::Turn(_)));
+    let turning = action_spec.is_none() && matches!(an.ground_variant(bname), Some(Variant::Turn(_)));
     if frames == 0 && !turning {
         frames = ((length * fps).round() as usize).max(2);
         dt = length / frames as f64;
@@ -193,13 +234,14 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         f += 1;
     }
     let frames = quats.len() - 1;
+    let duration = if turning { frames as f64 / fps } else { length };
+    for track in &bone_tracks { track.apply(duration, looped, &mut quats, &mut trans); }
     if looped {
         quats[frames] = quats[0].clone();
         trans[frames] = trans[0].clone();
         scales[frames] = scales[0].clone();
         stance[frames] = stance[0].clone();
     }
-    let duration = if turning { frames as f64 / fps } else { length };
     let speed = if ty == "locomotion" || is_free(bname) { an.speed } else { 0.0 };
     // Secondary follow-through on looping clips (frames wrap).
     let mut secondary = vec![];
@@ -212,7 +254,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     let mut tracks = vec![];
     for b in 1..n {
         let mut vals: Vec<[f32; 4]> = Vec::with_capacity(frames + 1);
-        let mut moving = false;
+        let mut moving = bone_tracks.iter().any(|track| track.rotates(b));
         for fq in &quats {
             let mut q = fq[b];
             if let Some(pv) = vals.last() {
@@ -226,7 +268,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     }
     for b in 1..n {
         let rest_local = poser.rest_local[b];
-        if trans.iter().any(|t| len(sub(t[b], rest_local)) > 1e-6) {
+        if bone_tracks.iter().any(|track| track.translates(b)) || trans.iter().any(|t| len(sub(t[b], rest_local)) > 1e-6) {
             tracks.push(Track { bone: b, channel: Channel::Translation(trans.iter().map(|t| t[b].map(|x| x as f32)).collect()) });
         }
     }

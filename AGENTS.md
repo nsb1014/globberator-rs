@@ -26,6 +26,23 @@ help` lists every command and option. `globberator mcp` serves the same
 commands as MCP tools over stdio. `describe --generators`, `describe --part
 ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
+## Project standards
+
+Run `reference list` and `preset list` in the game project. Set
+`GLOBBERATOR_PROJECT` if the CLI or MCP server runs elsewhere. Use the
+[project standard](docs/project-standards.md) as the local quality reference.
+Compare the pinned standard sheet and motion strips at candidate and final
+review. Promote a passing finished run only after explicit human approval.
+Keep project outputs and reusable solutions local in `.globberator/`. Keep
+the three existing showcases as the only examples in this repository.
+
+Use [editable presets](docs/presets.md) for reusable solutions,
+[bone tracks](docs/motion-controls.md) for local offsets and delayed chains,
+and [surface and skin controls](docs/rig-controls.md) for articulation.
+[Inspect](docs/inspect.md) the worst qualifying clipping frames before
+editing. [Optimize](docs/optimize.md) a bounded set of recipe values when
+the target can be measured. Review the result as a new candidate.
+
 ## The loop
 
 1. **Read the brief and the reference.** Name the reference view and list what

@@ -166,20 +166,44 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
 
     let lay = layout(recipe)?;
     let bone_index: HashMap<String, usize> = lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect();
-    let mut grid = Grid::new(primitive_bounds(&lay.primitives, voxel), voxel)?;
-    // Past an appendage's root its seam keeps a fillet of two voxels.
+    // Separate fields guarantee independent vertices and influences even
+    // where the surfaces overlap. Preserve primitive order within each field.
     let joins: Vec<gb_clay::Join> = lay.joins.iter().map(|j| gb_clay::Join { floor: 2.0 * voxel, ..j.clone() }).collect();
-    grid.sample(&lay.primitives, &joins)?;
-    let t1 = t0.elapsed();
-    let clay_mesh = mesh_field(&grid, smoothing);
-    let t2 = t0.elapsed();
-    let skin = skin_clay(&clay_mesh.positions, &lay.primitives, &joins, &bone_index, falloff, voxel, voxel * 0.2)?;
-
-    let mut positions = clay_mesh.positions;
-    let mut indices = clay_mesh.indices;
-    let mut skin_index = skin.index;
-    let mut skin_weight = skin.weight;
-    let mut tones = skin.tones;
+    let mut fields = vec![vec![]; lay.independent.len() + 1];
+    for (&id, prim) in lay.shells.iter().zip(&lay.primitives) {
+        fields[id].push(prim.clone());
+    }
+    let (mut positions, mut indices) = (vec![], vec![]);
+    let (mut skin_index, mut skin_weight, mut tones) = (vec![], vec![], vec![]);
+    let mut field_time = t0.elapsed();
+    let mut mesh_time = std::time::Duration::ZERO;
+    let mut dims = [0; 3];
+    let mut shells = vec![];
+    for (id, field) in fields.iter().enumerate() {
+        let prims = if lay.independent.is_empty() { &lay.primitives } else { field };
+        if id == 0 && prims.is_empty() && !lay.independent.is_empty() { continue; }
+        let start = std::time::Instant::now();
+        let mut grid = Grid::new(primitive_bounds(prims, voxel), voxel)?;
+        grid.sample(prims, &joins)?;
+        field_time += start.elapsed();
+        let start = std::time::Instant::now();
+        let mesh = mesh_field(&grid, smoothing);
+        mesh_time += start.elapsed();
+        if id == 0 {
+            dims = grid.dims;
+        } else {
+            let name = &lay.independent[id - 1];
+            if mesh.indices.is_empty() { anyhow::bail!("independent surface {name} has no triangles, check its shapes or decrease the voxel size"); }
+            shells.push(json!({"name": name, "grid": grid.dims, "vertices": mesh.positions.len()/3, "triangles": mesh.indices.len()/3}));
+        }
+        let skin = skin_clay(&mesh.positions, prims, &joins, &bone_index, falloff, voxel, voxel * 0.2)?;
+        let offset = (positions.len() / 3) as u32;
+        positions.extend(mesh.positions);
+        indices.extend(mesh.indices.into_iter().map(|i| i + offset));
+        skin_index.extend(skin.index);
+        skin_weight.extend(skin.weight);
+        tones.extend(skin.tones);
+    }
     for m in &lay.meshes {
         let vo = (positions.len() / 3) as u32;
         let n = m.positions.len() / 3;
@@ -258,14 +282,15 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         "thinFeatures": thin_features(&lay.primitives, voxel),
         "pivots": pivots,
         "partFits": lay.fits,
-        "grid": grid.dims,
+        "grid": dims,
+        "independentSurfaces": shells,
         "vertices": positions.len() / 3,
         "triangles": indices.len() / 3,
         "primitives": lay.primitives.len(),
         "bones": bones.len(),
         "groundShift": ground,
         "bounds": {"min": lo, "max": hi},
-        "timings": {"field": t1.as_millis() as u64, "mesh": (t2 - t1).as_millis() as u64, "total": t0.elapsed().as_millis() as u64},
+        "timings": {"field": field_time.as_millis() as u64, "mesh": mesh_time.as_millis() as u64, "total": t0.elapsed().as_millis() as u64},
     });
     Ok(Asset {
         name: recipe.name().to_string(), positions, normals, colors, indices, skin_index, skin_weight,
