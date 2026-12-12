@@ -52,3 +52,53 @@ matching hand target. Ground legs accept swivel only. Swivel requires an
 intermediate joint. Wings, tails, free-motion poses (flight and swimming)
 and regrip use their own posing logic. Use direct bone controls for those
 poses. Unsupported limb channels return an error naming the affected track.
+
+## Showcase motion
+
+Review the actual named clip in each exported GLB. The beagle also exports
+the general-purpose `run`. Select `gallop` for the dedicated canine gait.
+
+```sh
+gb=./target/release/globberator
+"$gb" check examples/beagle/recipe.json --out out/dog
+"$gb" render --glb out/dog/beagle.glb --clip gallop --frames 12 --views side,front --out out/stride
+"$gb" check examples/ray/recipe.json --out out/ray
+"$gb" render --glb out/ray/vesper_ray.glb --clip pelagic_cruise --frames 12 --views front,three_quarter,top --out out/stroke
+```
+
+### Canine gallop
+
+The [original observations](https://github.com/nsb1014/globberator/blob/HEAD/examples/land/revision-references.md)
+use a [slow-motion greyhound](https://commons.wikimedia.org/wiki/File:Slow_motion_of_running_greyhound.webm)
+at 4.6–8.0 display seconds and [Muybridge's mastiff](https://commons.wikimedia.org/wiki/File:Dog_Dread_galloping_(rbm-QP301M8-1887-707).jpg).
+Use these proxies for the order of poses. The beagle's 0.4 s period and
+excursions are authored choices. Look for hind drive, suspended extension,
+staggered forepaw loading and a second suspension with paws gathered.
+Check chest continuity at full reach and wrist angle before landing.
+
+Set `motion.clips.gallop` to a gait specification without a base or tracks.
+The engine merges top-level fields over the quadruped defaults. Older recipes
+without a named gallop retain the settings under `motion.clips.run`.
+The offsets advance each leg by a fraction of a cycle. Duty is the fraction
+spent planted. Under `legs.foreleg` or `legs.hindleg`, `foldEnd` ends paw
+curl, and `reachStart` starts lower-leg extension (defaults to `foldEnd`).
+Both use fractions of swing. `reachPastern` is the peak angle in degrees
+subtracted from the pastern during reach, returning to zero at touchdown.
+Check slide and sink using the reported forward speed for in-place motion.
+
+### Paired fin stroke
+
+The ray ports the [original swimming study](https://github.com/nsb1014/globberator/blob/HEAD/examples/swim/swim.py).
+Both fins lift together. Each successive section trails its parent. In front
+view the tips should finish the previous stroke as the roots reverse. In top
+view the disc should narrow as the fins rise without sweeping back like oars.
+
+Use the [ray recipe](../examples/ray/recipe.json) as a template. A `swim`
+base on a paddling rig can opt into `finWave`. Its `limb` names a paired fin.
+Supply one angle per segment from root to tip, excluding the terminal bone.
+`bend` sets lift, `harmonic` shapes the stroke at twice the frequency and
+`feather` twists the local section. `lag` and `harmonicLag` delay each successive
+joint. Angles and phase lags are degrees. Body `pitch` uses degrees and
+`heave` uses recipe units. Optionally supply a `tail` UID with `tailPitch`
+and `tailYaw` per segment. The showcase uses 124 intervals at 30 fps.
+Keep at least 24 samples per stroke. Plain swim clips retain the paddle motion.

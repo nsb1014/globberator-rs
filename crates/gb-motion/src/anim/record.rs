@@ -120,6 +120,13 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
         } else { anyhow::bail!("motion.clips.{name}: give \"base\" (a clip to restyle) or \"tracks\" (a new action)"); }
     }
     let mut an = Animator::new(rig2);
+    if let Some(wave) = custom.and_then(|v| v.get("finWave")) {
+        let wave: super::fin_wave::FinWave = serde_json::from_value(wave.clone()).context("invalid finWave")?;
+        wave.validate(rig, &base)?;
+        anyhow::ensure!(authored.is_none() && an.rig.style.frequency > 0.0,
+            "finWave needs a supported swim cycle and positive frequency");
+        an.fin_wave = Some(wave);
+    }
     if let Some(o) = custom.and_then(|c| c.get("overlay")) { an.overlay = Some(parse_tracks(o)); }
     let bname: &str = &base;
     let mut action_spec: Option<(bool, String)> = None;
@@ -175,6 +182,11 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     } else if is_free(bname) {
         an.play(bname);
         length = an.cycle_length();
+        if an.fin_wave.is_some() {
+            anyhow::ensure!(length * fps >= MIN_CYCLE_KEYS as f64 &&
+                length * fps * rig.names.len() as f64 <= 8_000_000.,
+                "finWave needs at least {MIN_CYCLE_KEYS} samples within the recording budget");
+        }
         looped = FREE_LOOPS.contains(&bname);
         ty = if looped { "locomotion" } else { "action" };
     } else if bname == "walk_halt" {

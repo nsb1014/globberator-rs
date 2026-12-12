@@ -103,3 +103,79 @@ fn actions_infer_duration_with_chain_delay_and_rotate_locally() {
         assert!(err.to_string().contains(k), "{err:#}");
     }
 }
+
+#[test]
+fn cruise_mirrors_fin_lift_and_delays_the_tips_without_paddling() {
+    let (mut recipe, asset) = showcase("ray");
+    let rig = AnimRig::from_asset(&asset, &recipe).unwrap();
+    let fins: Vec<_> = rig.limbs.iter().filter(|l| l.uid == "pectoral").collect();
+    let clips = build_clips(&asset, &recipe, None).unwrap();
+    let c = &clips[0];
+    assert_eq!(c.name, "pelagic_cruise");
+    assert_eq!(c.times.len(), 125);
+    let mut peaks = Vec::new();
+    for joint in 0..5 {
+        let rotations = |bone| {
+            c.tracks
+                .iter()
+                .find_map(|t| match &t.channel {
+                    Channel::Rotation(v) if t.bone == bone => Some(v),
+                    _ => None,
+                })
+                .unwrap()
+        };
+        let left = rotations(fins[0].bones[joint]);
+        let right = rotations(fins[1].bones[joint]);
+        assert_eq!(left.first(), left.last());
+        for (a, b) in left.iter().zip(right) {
+            assert!((a[2] + b[2]).abs() < 1e-5);
+            assert!((a[0] - b[0]).abs() < 1e-5);
+            assert!(a[1].abs() < 0.01 && b[1].abs() < 0.01);
+        }
+        // Compare the upstroke only. A delayed tip can still be finishing
+        // the previous downstroke at frame zero.
+        let sign = left[31][2].signum();
+        let (frame, q) = left
+            .iter()
+            .take(62)
+            .enumerate()
+            .max_by(|a, b| (sign * a.1[2]).total_cmp(&(sign * b.1[2])))
+            .unwrap();
+        assert!(q[2].abs() > 0.04);
+        peaks.push(frame);
+    }
+    assert!(peaks.windows(2).all(|f| f[0] < f[1]), "{peaks:?}");
+    recipe.0["motion"]["clips"]["pelagic_cruise"]["finWave"]["bend"] = json!([20]);
+    let err = build_clips(&asset, &recipe, None).unwrap_err();
+    assert!(err.to_string().contains("paired fin"));
+}
+
+#[test]
+fn named_gallop_gathers_and_extends_independently_of_run() {
+    let (mut recipe, asset) = showcase("beagle");
+    let clips = build_clips(&asset, &recipe, None).unwrap();
+    assert!(clips.iter().any(|c| c.name == "run"));
+    let c = clips.iter().find(|c| c.name == "gallop").unwrap();
+    assert_eq!(c.report["engine"], "quadruped");
+    assert_eq!(c.times.len(), 25);
+    let rig = AnimRig::from_asset(&asset, &recipe).unwrap();
+    let paw = |uid| rig.limbs.iter().find(|l| l.uid == uid).unwrap().bones[3];
+    let (fore, hind) = (paw("fore"), paw("hind"));
+    let mut spans = vec![];
+    for &t in &c.times {
+        let (_, pos) = gb_motion::pose_at(&asset, Some(c), t.into());
+        spans.push(pos[fore][2] - pos[hind][2]);
+    }
+    assert!(spans.iter().any(|&s| s > 1.65), "{spans:?}");
+    assert!(spans.iter().any(|&s| s.abs() < 0.25), "{spans:?}");
+    let specs = &mut recipe.0["motion"]["clips"];
+    specs["run"] = json!({"period": 0.6});
+    let named = gb_motion::quadruped::clip_specs(&recipe);
+    assert_eq!(named["gallop"]["period"], json!(0.4));
+    recipe.0["motion"]["clips"]
+        .as_object_mut()
+        .unwrap()
+        .remove("gallop");
+    let legacy = gb_motion::quadruped::clip_specs(&recipe);
+    assert_eq!(legacy["gallop"]["period"], json!(0.6));
+}

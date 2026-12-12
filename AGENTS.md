@@ -107,7 +107,7 @@ Three showcases, one per locomotion family:
 
 | Recipe | Body plan | Expected clips |
 | --- | --- | --- |
-| `examples/beagle` | Quadruped on land | idle, walk, trot, run, sniff |
+| `examples/beagle` | Quadruped on land | idle, walk, trot, run, gallop, sniff |
 | `examples/moth` | Winged flyer | `wingbeat` (authored on `fly`) |
 | `examples/ray` | Finned swimmer | `pelagic_cruise` (authored on `swim`) |
 

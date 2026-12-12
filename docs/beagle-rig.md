@@ -40,7 +40,7 @@ out=.globberator/beagle-review
 "$gb" render "$recipe" --out "$out/rest" --views front,three_quarter,side
 "$gb" build "$recipe" --no-anim --out "$out/rest-export"
 "$gb" check "$recipe" --out "$out/build"
-"$gb" render --glb "$out/build/beagle.glb" --out "$out/run" --views front,three_quarter,side --clip run --frames 9
+"$gb" render --glb "$out/build/beagle.glb" --out "$out/gallop" --views front,three_quarter,side --clip gallop --frames 12
 ```
 
 Compare front and three-quarter views before interpreting the joint sweep.
@@ -55,6 +55,6 @@ The worst values across both sides on the dense mesh were as follows.
 Use the [manual pose example](rig-pose.md) on each exported detail level.
 Watch the crease below the neck when the forelegs reach forward. In the
 side view, check that the elbow remains distinct from the ribs. Look for
-foot sliding during the run. The gait settings and five clips are unchanged.
+foot sliding during the [gallop](motion-controls.md#showcase-motion).
 Check [optimizer](rig-optimize.md) candidates against these views before
 adopting them. A lower fold score alone missed the wide stance.

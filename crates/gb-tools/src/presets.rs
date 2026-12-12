@@ -176,6 +176,11 @@ fn remap(target: &mut Value, names: &Value) {
 }
 
 fn remap_clip(clip: &mut Value, names: &Value) -> Result<()> {
+    for path in ["/finWave/limb", "/finWave/tail"] {
+        if let Some(uid) = clip.pointer_mut(path) {
+            remap(uid, names);
+        }
+    }
     for path in ["/tracks", "/overlay", "/style/offsets"] {
         let Some(map) = clip.pointer_mut(path) else {
             continue;

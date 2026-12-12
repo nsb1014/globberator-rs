@@ -35,6 +35,7 @@ See the [locked part settings audit](docs/catalog-audit.md) for native coverage 
 [Measure the reference and pin anatomy constraints](docs/anatomy.md)
 before fitting. Run `globberator anatomy validate examples/moth/recipe.json`
 to inspect proportions, limb counts, joint placement and silhouette errors.
+After rig review, [compare the gallop and fin stroke](docs/motion-controls.md#showcase-motion) against their movement references.
 
 ## Rig before animation
 

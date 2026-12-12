@@ -279,6 +279,13 @@ fn gait_pose(rig: &mut Rig, spec: &Value, drop: f64, u: f64) -> (Vec<LegState>, 
                 let r = (s - fold_end) / (1.0 - fold_end);
                 curl -= j::f(&params, "reach", 8.0) * (PI * r).sin();
             }
+            // Unfold the lower limb in flight independently of paw curl.
+            // Return to neutral before the planted solve takes over.
+            let reach_start = j::f(&params, "reachStart", fold_end);
+            if s > reach_start {
+                let r = (s - reach_start) / (1.0 - reach_start);
+                pastern -= j::f(&params, "reachPastern", 0.0) * (PI * r).sin();
+            }
             for c in &contacts {
                 let o = quat_rotate(quat_axis_angle(X, curl * D2R), sub(*c, rest));
                 dy = dy.max(c[1] - rest[1] - o[1] + 0.004 * (PI * s).sin());
@@ -532,6 +539,10 @@ fn bake(rig: &mut Rig, name: &str, duration: f64, fps: f64, bones: &[String], mu
 /// Merge recipe.motion.clips over the defaults (shallow, per clip).
 pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
     let mut specs = default_specs();
+    // Legacy recipes supplied the quadruped gallop under "run". Give a
+    // named gallop its own defaults, independent of any animator run clip.
+    let named = recipe.get("motion").pointer("/clips/gallop").is_some();
+    if named { specs.insert("gallop".into(), specs["run"].clone()); }
     if let Some(m) = recipe.get("motion").get("clips").and_then(Value::as_object) {
         for (k, v) in m {
             let mut base = specs.get(k).and_then(Value::as_object).cloned().unwrap_or_default();
@@ -539,6 +550,7 @@ pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
             specs.insert(k.clone(), Value::Object(base));
         }
     }
+    if !named { specs.insert("gallop".into(), specs["run"].clone()); }
     specs
 }
 
@@ -577,10 +589,7 @@ pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[Strin
             c.name = name.clone();
             clips.push(c);
         } else if quadruped && matches!(name.as_str(), "trot" | "gallop" | "sniff") {
-            let legacy = if name == "gallop" { "run".to_string() } else { name.clone() };
-            let mut c = build_quadruped_clips(asset, recipe, Some(&[legacy]))?.remove(0);
-            c.name = name.clone();
-            c.report["name"] = json!(name);
+            let mut c = build_quadruped_clips(asset, recipe, Some(std::slice::from_ref(name)))?.remove(0);
             c.report["engine"] = json!("quadruped");
             clips.push(c);
         } else {

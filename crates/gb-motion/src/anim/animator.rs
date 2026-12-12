@@ -185,6 +185,7 @@ pub struct St {
 
 pub struct Animator {
     pub rig: AnimRig,
+    pub(super) fin_wave: Option<super::fin_wave::FinWave>,
     pub rest: Vec<V3>,
     pub parents: Vec<isize>,
     pub clips: Vec<String>,
@@ -298,7 +299,7 @@ impl Animator {
             bob_vel: 0.0, prev_bob: 0.0, air_height: None, humanoid: false, walk_speed: 0.0, run_speed: 0.0, step_boost: 1.0,
             walk_settle: 0.0, run_settle: 0.0, move_dir: BACKV, turn_goal: None, turned: 0.0, variant: String::new(), path: None,
             path_index: 0, path_speed: 0.0, path_done: false, motion_time: 0.0, motion_basis: I3, reach_target: None, reach_arm: None,
-            grip_pose: vec![], ground_pitch: 0.0, ground_roll: 0.0, setup_done: false, custom: HashMap::new(), overlay: None,
+            grip_pose: vec![], ground_pitch: 0.0, ground_roll: 0.0, setup_done: false, custom: HashMap::new(), overlay: None, fin_wave: None,
             rest, parents, clips, rig,
         };
         a.spine_progress = a.compute_spine_progress();

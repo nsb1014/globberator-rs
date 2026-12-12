@@ -3,6 +3,7 @@
 //! role-based actions, recorded into looping clips.
 pub mod animator;
 mod bone_tracks;
+mod fin_wave;
 pub mod m3;
 pub mod pose;
 pub mod record;

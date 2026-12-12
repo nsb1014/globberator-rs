@@ -810,6 +810,7 @@
       "walk",
       "trot",
       "run",
+      "gallop",
       "sniff"
     ],
     "views": [
@@ -826,8 +827,53 @@
       "walk",
       "trot",
       "run",
+      "gallop",
       "sniff"
-    ]
+    ],
+    "clips": {
+      "gallop": {
+        "stride": 0.535,
+        "duty": 0.208333333,
+        "period": 0.4,
+        "offsets": {
+          "hind_L": 0,
+          "hind_R": 0.083333333,
+          "fore_L": 0.5,
+          "fore_R": 0.625
+        },
+        "bob": {
+          "amp": 0.026,
+          "harmonic": 1,
+          "phase": 0.12
+        },
+        "pitch": {
+          "amp": 1.6,
+          "phase": 0.24
+        },
+        "flex": {
+          "amp": 33,
+          "phase": 0.815
+        },
+        "legs": {
+          "foreleg": {
+            "pastern": 6,
+            "curl": 66,
+            "lift": 0.2,
+            "center": 0.03,
+            "reachPastern": 48,
+            "reachStart": 0.56,
+            "foldEnd": 0.57,
+            "reach": 14
+          },
+          "hindleg": {
+            "pastern": 54,
+            "curl": 40,
+            "lift": 0.2,
+            "center": 0.24
+          }
+        }
+      }
+    }
   },
   "skin": {
     "paint": [
