@@ -24,11 +24,12 @@ pub fn default_specs() -> Map<String, Value> {
                  "bob": {"amp": 0.007, "harmonic": 2, "phase": 0.1}, "roll": 1.2, "yaw": 2.5,
                  "headNod": {"amp": 2, "harmonic": 2, "phase": 0.2}, "tail": {"wag": 7, "harmonic": 1},
                  "legs": {"foreleg": {"pastern": 85, "curl": 100, "lift": 0.1, "center": 0.05}, "hindleg": {"pastern": 30, "curl": 30, "center": 0.15}}},
-        "trot": {"type": "gait", "period": 0.4, "duty": 0.45, "stride": 0.6, "lift": 0.08,
+        "trot": {"type": "gait", "period": 0.4, "duty": 0.45, "stride": 0.36, "lift": 0.08,
                  "offsets": {"hind_L": 0, "fore_R": 0, "hind_R": 0.5, "fore_L": 0.5},
                  "bob": {"amp": 0.012, "harmonic": 2, "phase": 0.05}, "roll": 0.6, "yaw": 1.5,
                  "headNod": {"amp": 1.5, "harmonic": 2, "phase": 0.1}, "tail": {"wag": 6, "harmonic": 1},
-                 "legs": {"foreleg": {"pastern": 95, "curl": 110, "lift": 0.12, "center": 0.03}, "hindleg": {"pastern": 40, "curl": 35, "center": 0.15}}},
+                 "legs": {"foreleg": {"pasternFollow": 1, "pasternBias": 12, "pastern": 22, "curl": 68, "lift": 0.082, "center": -0.045},
+                          "hindleg": {"pasternFollow": 1.45, "pasternBias": -27, "curl": 30, "lift": 0.085, "center": 0.09}}},
         "run": {"type": "gait", "period": 0.3, "duty": 0.28, "stride": 0.46, "lift": 0.1,
                 "offsets": {"hind_L": 0, "hind_R": 0.1, "fore_L": 0.5, "fore_R": 0.6},
                 "bob": {"amp": 0.02, "harmonic": 1, "phase": 0.25}, "pitch": {"amp": 4, "phase": 0.3},
@@ -193,6 +194,8 @@ struct Articulation {
     bend_limits: Option<[f64; 2]>,
     pastern_end: Option<f64>,
     pastern_cycle: Vec<f64>,
+    pastern_follow: f64,
+    pastern_bias: f64,
 }
 
 impl Articulation {
@@ -391,11 +394,19 @@ fn gait_pose(rig: &mut Rig, controls: &[Articulation], spec: &Value, drop: f64, 
                 dy = dy.max(c[1] - rest[1] - o[1] - pivot_shift[1] + 0.004 * (PI * s).sin());
             }
         }
-        let angles = &controls[li].pastern_cycle;
+        let target = add([rest[0], rest[1] + dy, rest[2] + dz + j::f_or(&params, "center", 0.0)], pivot_shift);
+        let control = &controls[li];
+        let angles = &control.pastern_cycle;
+        pastern += control.pastern_bias;
         if !angles.is_empty() {
             pastern = Articulation::sample(angles.len(), p, |k| angles[k]);
+        } else if rig.legs[li].pastern.is_some() && control.pastern_follow != 0.0 {
+            // Track the paw through stance as well as swing. Measure from
+            // vertical in the gait plane (+Z forward), after moving the girdle.
+            let delta = sub(target, rig.poser.world_pos(rig.legs[li].upper));
+            let pitch = (-delta[2]).atan2(-delta[1]).to_degrees();
+            pastern += control.pastern_follow * pitch;
         }
-        let target = add([rest[0], rest[1] + dy, rest[2] + dz + j::f_or(&params, "center", 0.0)], pivot_shift);
         let ik = solve_leg(rig, li, target, pastern, curl, controls[li].bend_limits);
         states.push(LegState { leg: li, stance, target, ik });
     }

@@ -110,7 +110,17 @@ inner joint in degrees from straight. They use the rest hinge plane to
 stabilize the bend direction. Reaching a limit can move a paw off its target.
 Review stance errors and the exported contact report. `pasternEnd` sets the
 fraction of swing at which the lower segment finishes folding, default 0.85.
-For a separate pastern, `pasternCycle` replaces the swing-only pastern
+
+For legs with a separate pastern, the default trot follows the paw through
+stance and swing. It adds `pasternBias + pasternFollow * pitch` to the swing
+angle before solving for the knee or elbow. Pitch measures the line from the
+moving hip or shoulder to the paw target in the YZ plane, in degrees from
+down toward the rear. Both controls default to zero when omitted. Tune bias
+for the resting segment and follow for the amount of rotation over a stride.
+The default trot travels 0.36 recipe units during stance at 2 units per second.
+Use the speed reported by the clip to move the character in game.
+
+An authored `pasternCycle` replaces both the follow and swing
 controls with at least three evenly spaced angles in degrees, starting at
 touchdown. Positive angles rotate the resting segment about the lateral
 axis toward the rear for a vertical segment. The paw target stays fixed

@@ -249,3 +249,56 @@ fn gait_bakes_moving_carriers_before_ik_and_respects_authored_flexion() {
     let err = build_clips(&asset, &recipe, Some(&gallop)).unwrap_err();
     assert!(err.to_string().contains("girdleCycle"));
 }
+
+#[test]
+fn default_trot_keeps_the_hock_behind_the_shank_on_shortened_legs() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../gb-tools/templates/quadruped.json");
+    let mut recipe = Recipe::load(&path).unwrap();
+    for fitted in [false, true] {
+        if fitted {
+            // Rounded side-view fit from the landmark transfer demo.
+            recipe.0["limbs"][0]["rootOffset"] = json!([0., 0.003, -0.123]);
+            recipe.0["limbs"][0]["segments"] = json!([
+                [0.009, -0.194, -0.018],
+                [0., -0.320, 0.075],
+                [0.003, -0.048, 0.015]
+            ]);
+            recipe.0["limbs"][1]["segments"] = json!([
+                [0.032, -0.228, -0.016],
+                [-0.004, -0.182, -0.257],
+                [-0.006, -0.203, 0.006]
+            ]);
+        }
+        let asset = assemble(
+            &recipe,
+            &AssembleOptions {
+                voxel: Some(0.02),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let clip = build_clips(&asset, &recipe, Some(&["trot".into()]))
+            .unwrap()
+            .remove(0);
+        for side in ["L", "R"] {
+            assert!(
+                clip.report["legs"][format!("hind_{side}")]["stanceError"]
+                    .as_f64()
+                    .unwrap()
+                    < 1e-5
+            );
+            for i in 0..96 {
+                let time = clip.duration * i as f64 / 96.;
+                let (_, p) = gb_motion::pose_at(&asset, Some(&clip), time);
+                let joint = |name| p[asset.bone_index[&format!("hind_{name}_{side}")]];
+                let thigh = sub(joint("lower"), joint("upper"));
+                let shank = sub(joint("pastern"), joint("lower"));
+                let foot = sub(joint("paw"), joint("pastern"));
+                assert!(
+                    thigh[1] < 0. && cross(shank, foot)[0] < 0.,
+                    "hind_{side} at {time}, fitted={fitted}"
+                );
+            }
+        }
+    }
+}
