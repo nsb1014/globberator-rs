@@ -38,6 +38,7 @@ enum Metric {
     Ground,
     RestFusion,
     Anatomy,
+    Study,
 }
 
 #[derive(Deserialize)]
@@ -51,6 +52,9 @@ struct Objective {
     #[serde(default = "one")]
     weight: f64,
     max_error: Option<f64>,
+    // Read once per search so every candidate sees the same observations.
+    #[serde(skip)]
+    study: Option<Value>,
 }
 
 fn one() -> f64 {
@@ -58,6 +62,24 @@ fn one() -> f64 {
 }
 
 impl Spec {
+    fn load_studies(&mut self, spec_dir: Option<&Path>) -> Result<()> {
+        for o in self.objectives.iter_mut().filter(|o| o.metric == Metric::Study) {
+            let base = spec_dir.context("study objectives need the directory of the search spec")?;
+            let relative = Path::new(&o.name);
+            ensure!(
+                relative.is_relative(),
+                "expected a study path relative to the search spec: {}",
+                o.name
+            );
+            let path = base.join(relative);
+            let data = fs::read(&path).with_context(|| format!("reading study {}", path.display()))?;
+            o.study = Some(
+                serde_json::from_slice(&data).with_context(|| format!("parsing study {}", path.display()))?,
+            );
+        }
+        Ok(())
+    }
+
     fn parse(recipe: &Recipe, input: &Value) -> Result<Self> {
         let spec: Spec = serde_json::from_value(input.clone()).context("optimization spec")?;
         ensure!((1..=12).contains(&spec.rounds), "rounds must be 1..12");
@@ -91,6 +113,10 @@ impl Spec {
             );
         }
         for (i, o) in spec.objectives.iter().enumerate() {
+            ensure!(
+                o.metric != Metric::Study || o.max_error.is_none(),
+                "objective {i}: study is advisory and cannot have max_error"
+            );
             ensure!(
                 o.metric != Metric::Anatomy || !recipe.get("anatomy").is_null(),
                 "objective {i}: anatomy needs embedded recipe.anatomy checks"
@@ -196,6 +222,16 @@ fn measure(recipe: &Recipe, objectives: &[Objective]) -> Result<Score> {
         let name = o.name.as_str();
         let measured = match o.metric {
             Anatomy => anatomy["cost"].as_f64(),
+            Study => {
+                let spec = o.study.as_ref().context("unresolved study objective")?;
+                let cost =
+                    crate::study::cost(recipe, &asset, spec).with_context(|| format!("study {name}"))?;
+                ensure!(
+                    cost.is_finite() && cost >= 0.0,
+                    "invalid distance for study {name}"
+                );
+                Some(cost)
+            }
             Ratio => ratios["ratios"][name]["ratio"].as_f64(),
             VolumeLoss | SurfaceFold => {
                 let joint = joints["joints"]
@@ -304,7 +340,17 @@ fn save(path: &Path, value: &Value) -> Result<()> {
 
 /// Produce a review candidate without editing the source or overwriting previous runs.
 pub fn optimize(recipe: &Recipe, spec: &Value, out: &Path) -> Result<Value> {
-    let parsed = Spec::parse(recipe, spec)?;
+    run(recipe, spec, out, None)
+}
+
+/// Resolve relative study references beside the file containing the search spec.
+pub fn optimize_from(recipe: &Recipe, spec: &Value, out: &Path, spec_dir: &Path) -> Result<Value> {
+    run(recipe, spec, out, Some(spec_dir))
+}
+
+fn run(recipe: &Recipe, spec: &Value, out: &Path, spec_dir: Option<&Path>) -> Result<Value> {
+    let mut parsed = Spec::parse(recipe, spec)?;
+    parsed.load_studies(spec_dir)?;
     let candidate = out.join("candidate.json");
     let report = out.join("optimization.json");
     ensure!(
@@ -420,6 +466,40 @@ mod tests {
         spec["variables"][0]["path"] = json!("/anatomy/checks/0/target");
         spec["variables"][0]["max"] = json!(1.0);
         assert!(Spec::parse(&recipe, &spec).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn study_objectives_use_fixed_spec_relative_references_and_cannot_gate() -> Result<()> {
+        let mut template = crate::ops::new_recipe("test", "quadruped")?;
+        template["clay"]["voxel"] = json!(0.025);
+        let recipe = Recipe::from_value(template)?;
+        let mut input = fit();
+        input["objectives"][0] = json!({"metric":"study","name":"references/study.json","weight":2});
+        let mut spec = Spec::parse(&recipe, &input)?;
+        assert!(spec.load_studies(None).is_err());
+        let dir = std::env::temp_dir().join(format!("gb-study-fit-{}", std::process::id()));
+        fs::create_dir_all(dir.join("references"))?;
+        let file = dir.join("references/study.json");
+        assert!(spec.load_studies(Some(&dir)).is_err());
+        let reference = json!({
+            "clip":"idle", "view":"side", "origin":"pelvis","scale":["pelvis","head"],
+            "segments":[{"name":"body","from":"pelvis","to":"head"}],
+            "references":[{"phase":0.25,"source":"synthetic test","points":{"head":[1,0]}}]
+        });
+        save(&file, &reference)?;
+        spec.load_studies(Some(&dir))?;
+        fs::write(&file, b"{}")?;
+        let score = measure(&recipe, &spec.objectives)?;
+        assert!(score.measurements[0] > 0.0);
+        assert_eq!(score.loss, 2.0 * score.measurements[0]);
+        assert_eq!(score.violation, 0.0);
+        input["objectives"][0]["name"] = json!(file);
+        assert!(Spec::parse(&recipe, &input)?.load_studies(Some(&dir)).is_err());
+        input["objectives"][0]["name"] = json!("references/study.json");
+        input["objectives"][0]["max_error"] = json!(0.01);
+        assert!(Spec::parse(&recipe, &input).is_err());
+        fs::remove_dir_all(dir)?;
         Ok(())
     }
 

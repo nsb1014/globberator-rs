@@ -1,0 +1,68 @@
+{
+  "clip": "gallop",
+  "view": "side",
+  "origin": "pelvis",
+  "scale": ["pelvis", "chest"],
+  "segments": [
+    {"name": "lumbar", "from": "pelvis", "to": "spine1"},
+    {"name": "back", "from": "spine1", "to": "spine2"},
+    {"name": "thorax", "from": "spine2", "to": "chest"},
+    {"name": "left blade", "from": "fore_girdle_L", "to": "fore_upper_L"},
+    {"name": "left upper arm", "from": "fore_upper_L", "to": "fore_lower_L"},
+    {"name": "left forearm", "from": "fore_lower_L", "to": "fore_paw_L"},
+    {"name": "right upper arm", "from": "fore_upper_R", "to": "fore_lower_R"},
+    {"name": "right forearm", "from": "fore_lower_R", "to": "fore_paw_R"},
+    {"name": "left thigh", "from": "hind_upper_L", "to": "hind_lower_L"},
+    {"name": "left shank", "from": "hind_lower_L", "to": "hind_pastern_L"},
+    {"name": "left pastern", "from": "hind_pastern_L", "to": "hind_paw_L"},
+    {"name": "right thigh", "from": "hind_upper_R", "to": "hind_lower_R"},
+    {"name": "right shank", "from": "hind_lower_R", "to": "hind_pastern_R"},
+    {"name": "right pastern", "from": "hind_pastern_R", "to": "hind_paw_R"}
+  ],
+  "references": [
+    {
+      "phase": 0.167,
+      "source": "Gallop drawing · middle",
+      "origin": [467, 633],
+      "scale": 188,
+      "points": {"chest": [286, 641], "hind_pastern_L": [557, 738]},
+      "note": "One forepaw reaches well beyond its mate. Assume the last part of hind drive."
+    },
+    {
+      "phase": 0.458,
+      "source": "Gallop drawing · upper",
+      "origin": [458, 215],
+      "scale": 188,
+      "points": {"chest": [270, 216], "hind_pastern_L": [580, 309]},
+      "note": "Trailing hind leg and reaching forepaw. Assume fore support before the second forepaw lands."
+    },
+    {
+      "phase": 0.79,
+      "source": "Gallop drawing · lower",
+      "origin": [443, 1030],
+      "scale": 188,
+      "points": {"chest": [279, 1065], "hind_pastern_L": [525, 1078]},
+      "note": "Chest below hip with the hock recovering. Assume the gathered suspension."
+    }
+  ],
+  "research": {
+    "question": "During the transfer from hind drive to fore support, does the chest lower while the trailing hock folds forward?",
+    "sources": [
+      {
+        "source": "Three-pose gallop drawing, 719 × 1280, project reference",
+        "evidence": "Approximate hip and chest circle centers and the visible bend above the rear paw were read by hand from the animation poses. Red annotations were excluded.",
+        "use": "Reflect the right-facing drawing into the side view with x = 719 - original x. Keep image y downward. Use the upper pose's horizontal chest-to-hip separation (449 - 261 = 188 pixels) as a single estimate of rest scale across the sheet."
+      },
+      {
+        "source": "https://github.com/nsb1014/globberator/blob/HEAD/examples/land/revision-references.md",
+        "evidence": "The greyhound slow-motion sequence and Muybridge mastiff study inform the order of hind drive, extended suspension, staggered fore contacts and gathered suspension. See docs/motion-controls.md.",
+        "use": "Locate events in a complete stride. The recipe starts with left hind touchdown. Read the middle, upper and lower panels as successive events. Other phases may fit the poses better."
+      }
+    ],
+    "application": [
+      "Compare the trunk slope and hock path first. Review pitch and flex for trunk attitude, then hindleg.pasternCycle for the hock relative to the knee.",
+      "Use the two forearm paths to check the stagger. Review foreleg.girdleCycle for shoulder travel and curl and foldEnd for paw recovery. Verify actual paw contact and shoulder blending in side and front renders."
+    ],
+    "uncertainty": "The stylized dog has no timestamps or calibrated rest pose. Circle centers approximate internal pivots. Left is a working label for the trailing leg, whose side is ambiguous. Toe outlines do not locate paw pivots, so toe positions are excluded. Use residuals to direct review and preserve the beagle's own proportions."
+  }
+}

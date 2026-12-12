@@ -30,7 +30,19 @@ pub struct Asset {
 impl Asset {
     pub fn bone(&self, name: &str) -> Option<&Bone> { self.bone_index.get(name).map(|&i| &self.bones[i]) }
     pub fn vertex_count(&self) -> usize { self.positions.len() / 3 }
-    pub fn bounds(&self) -> (V3, V3) { bounds_of(&self.positions) }
+    /// A draft has only joints and contact landmarks to frame.
+    pub fn bounds(&self) -> (V3, V3) {
+        if self.positions.is_empty() && self.report["draft"] == true {
+            let mut lo = [f64::INFINITY; 3];
+            let mut hi = [f64::NEG_INFINITY; 3];
+            for p in self.bones.iter().filter(|b| b.parent.is_some()).map(|b| b.rest)
+                .chain(self.contacts.iter().map(|(_, p)| *p)) {
+                for k in 0..3 { lo[k] = lo[k].min(p[k]); hi[k] = hi[k].max(p[k]); }
+            }
+            return (lo, hi);
+        }
+        bounds_of(&self.positions)
+    }
 }
 
 pub fn bounds_of(p: &[f32]) -> (V3, V3) {
@@ -157,6 +169,70 @@ fn centre_pivots(recipe: &Recipe, lay: &Layout, bones: &mut [Bone], positions: &
     out
 }
 
+fn index_bones(lay: &Layout) -> HashMap<String, usize> {
+    lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect()
+}
+
+/// Both paths use the same hierarchy, ground translation and override order.
+/// Only assembled clay provides a surface for automatic pivot centering.
+fn skeleton(
+    recipe: &Recipe, lay: &Layout, bone_index: &HashMap<String, usize>, ground: f64,
+    auto_pivots: impl FnOnce(&mut [Bone]) -> Vec<Value>,
+) -> Result<(Vec<Bone>, Vec<Value>, Vec<(String, V3)>)> {
+    let lift = |p: V3| [p[0], p[1] + ground, p[2]];
+
+    let mut bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
+        name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]),
+        // The root is the ground origin.
+        rest: if b.parent.is_none() { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
+    }).collect();
+    let mut pivots = auto_pivots(&mut bones);
+    // Bone heads are absolute rest coordinates. Changing a head preserves
+    // all child positions and the mesh. Export derives fresh local transforms
+    // and inverse binds from the adjusted bones.
+    if let Some(overrides) = recipe.get("rig").get("pivots") {
+        for (name, target) in overrides.as_object().context("rig.pivots must map exact bone names to [x,y,z]")? {
+            let &b = bone_index.get(name).with_context(|| format!("rig.pivots: no bone {name}"))?;
+            ensure!(bones[b].parent.is_some(), "rig.pivots: {name} is the ground origin");
+            let p: V3 = serde_json::from_value(target.clone()).with_context(|| format!("rig.pivots.{name} requires [x,y,z]"))?;
+            let to = lift(p);
+            ensure!(to.iter().all(|x| (*x as f32).is_finite()), "rig.pivots.{name} exceeds the export range");
+            let from = bones[b].rest;
+            bones[b].rest = to;
+            pivots.retain(|row| row["bone"] != name.as_str());
+            pivots.push(json!({"bone": name, "source":"rig.pivots", "from":from, "to":to, "shift":len(sub(to,from))}));
+        }
+    }
+    let contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
+    Ok((bones, pivots, contacts))
+}
+
+/// Skeleton-only preview for motion studies. Layout still resolves generator
+/// mounts and authored contacts. No field is sampled or skinned, so automatic
+/// pivots and mesh-derived heel, toe and sole contacts require a full build.
+/// Use this asset for joint sampling only, never export or mesh diagnostics.
+pub fn draft(recipe: &Recipe) -> Result<Asset> {
+    let lay = layout(recipe)?;
+    let bone_index = index_bones(&lay);
+    let (floor, source) = match lay.contacts.iter().map(|(_, p)| p[1]).reduce(f64::min) {
+        Some(y) => (y, "contacts"),
+        None => (lay.bones.iter().filter(|b| b.parent.is_some())
+            .map(|b| b.position[1]).reduce(f64::min).unwrap_or(0.0), "bones"),
+    };
+    let ground = -floor;
+    let (bones, pivots, contacts) = skeleton(recipe, &lay, &bone_index, ground, |_| vec![])?;
+    let report = json!({
+        "draft": true, "name": recipe.name(), "bones": bones.len(), "pivots": pivots,
+        "vertices": 0, "triangles": 0, "groundShift": ground, "groundSource": source,
+        "note": "Skeleton preview. Ground uses the lowest authored contact or the lowest layout joint. Automatic pivot centering and mesh-derived foot contacts require a full build."
+    });
+    Ok(Asset {
+        name: recipe.name().to_string(), positions: vec![], normals: vec![], colors: vec![],
+        indices: vec![], skin_index: vec![], skin_weight: vec![], bones, bone_index, contacts,
+        layout: lay, report, ground,
+    })
+}
+
 pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let t0 = std::time::Instant::now();
     let clay = recipe.get("clay");
@@ -165,7 +241,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     let falloff = opts.falloff.unwrap_or_else(|| json::f(clay, "weightFalloff", 0.012));
 
     let lay = layout(recipe)?;
-    let bone_index: HashMap<String, usize> = lay.bones.iter().enumerate().map(|(i, b)| (b.name.clone(), i)).collect();
+    let bone_index = index_bones(&lay);
     // Separate fields guarantee independent vertices and influences even
     // where the surfaces overlap. Preserve primitive order within each field.
     let joins: Vec<gb_clay::Join> = lay.joins.iter().map(|j| gb_clay::Join { floor: 2.0 * voxel, ..j.clone() }).collect();
@@ -234,31 +310,9 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     for v in positions.chunks_exact(3) { min_y = min_y.min(v[1]); }
     let ground = -(min_y as f64);
     for v in positions.chunks_exact_mut(3) { v[1] = (v[1] as f64 + ground) as f32; }
-    let lift = |p: V3| [p[0], p[1] + ground, p[2]];
-
-    let mut bones: Vec<Bone> = lay.bones.iter().map(|b| Bone {
-        name: b.name.clone(), parent: b.parent.as_ref().map(|p| bone_index[p]),
-        // The root is the ground origin.
-        rest: if b.parent.is_none() { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
-    }).collect();
-    let mut pivots = centre_pivots(recipe, &lay, &mut bones, &positions, &indices, &skin_index, &skin_weight);
-    // Bone heads are absolute rest coordinates. Changing a head preserves
-    // all child positions and the mesh. Export derives fresh local transforms
-    // and inverse binds from the adjusted bones.
-    if let Some(overrides) = recipe.get("rig").get("pivots") {
-        for (name, target) in overrides.as_object().context("rig.pivots must map exact bone names to [x,y,z]")? {
-            let &b = bone_index.get(name).with_context(|| format!("rig.pivots: no bone {name}"))?;
-            ensure!(bones[b].parent.is_some(), "rig.pivots: {name} is the ground origin");
-            let p: V3 = serde_json::from_value(target.clone()).with_context(|| format!("rig.pivots.{name} requires [x,y,z]"))?;
-            let to = lift(p);
-            ensure!(to.iter().all(|x| (*x as f32).is_finite()), "rig.pivots.{name} exceeds the export range");
-            let from = bones[b].rest;
-            bones[b].rest = to;
-            pivots.retain(|row| row["bone"] != name.as_str());
-            pivots.push(json!({"bone": name, "source":"rig.pivots", "from":from, "to":to, "shift":len(sub(to,from))}));
-        }
-    }
-    let mut contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
+    let (bones, pivots, mut contacts) = skeleton(recipe, &lay, &bone_index, ground, |bones| {
+        centre_pivots(recipe, &lay, bones, &positions, &indices, &skin_index, &skin_weight)
+    })?;
     {
         // Feet as built: heel, sole and toe from the vertices the foot bone carries
         // (the Python underside_contacts), so the motion plants the real sole.
@@ -340,4 +394,36 @@ pub fn thin_features(prims: &[gb_clay::Prim], voxel: f64) -> Value {
         "tag": tag, "thickness": (2.0 * r * 1e4).round() / 1e4, "voxel": voxel,
         "fix": format!("if a reference-matched GLB close-up shows it stair-stepped or broken: thicken to >= {:.4} where the reference allows, or compare a finer export (--voxel {:.4}); --texture 2048 keeps baked detail", 2.5 * voxel, 0.8 * r)
     })).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn draft_uses_layout_contacts_and_explicit_pivots_without_a_field() {
+        let mut recipe = Recipe(json!({
+            "format": "globberator3js.recipe",
+            "spine": [{"id":"a","z":-1,"y":2},{"id":"b","z":0,"y":2},{"id":"c","z":1,"y":2}],
+            "rig": {"pivots":{"chest":[0.0,2.25,0.1]}},
+            "limbs": [{"uid":"leg","role":"leg","mirror":false,"mount":{"bind":["a","b",1]},
+                "segments":[[0,-1,0]], "radii":[0.1,0.1], "tip":{"part":"hoof"}}],
+            "clay": {"voxel": 0}
+        }));
+        let a = draft(&recipe).unwrap();
+        assert_eq!(a.vertex_count(), 0);
+        assert!(a.indices.is_empty() && a.skin_weight.is_empty());
+        assert_eq!(a.report["groundSource"], "contacts");
+        assert_eq!(a.contacts.iter().map(|(_, p)| p[1]).reduce(f64::min), Some(0.0));
+        assert_eq!(a.bone("root").unwrap().rest, [0.0; 3]);
+        assert_eq!(a.bone("chest").unwrap().rest, [0.0, 2.25 + a.ground, 0.1]);
+        assert_eq!(a.bone("leg_end").unwrap().parent, Some(a.bone_index["leg_0"]));
+        assert_eq!(a.bounds().0[1], 0.0);
+        recipe.0["limbs"][0]["tip"] = Value::Null;
+        let b = draft(&recipe).unwrap();
+        assert_eq!(b.report["groundSource"], "bones");
+        assert_eq!(b.ground, -1.0);
+        recipe.0["rig"]["pivots"]["root"] = json!([0,0,0]);
+        assert!(draft(&recipe).is_err());
+    }
 }

@@ -30,6 +30,19 @@ Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
 
 See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.
 
+## Study the movement
+
+[Record sources, landmarks and key poses](docs/research.md) before sculpting.
+Preview a layout without building the skin, then compare the same motion with
+the assembled rig. Open each output directory’s `motion-study.svg` to see
+joint paths, angles and any reference observations.
+
+```sh
+dir=examples/beagle
+globberator study "$dir/recipe.json" --spec "$dir/study.json" --draft --out out/layout
+globberator study "$dir/recipe.json" --spec "$dir/study.json" --out out/assembled
+```
+
 ## Reference anatomy
 
 [Measure the reference and pin anatomy constraints](docs/anatomy.md)

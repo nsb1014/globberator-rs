@@ -25,3 +25,6 @@ pub use pipeline::{build_asset, BuildOptions, BuildResult};
 pub mod anatomy;
 pub mod silhouette;
 mod strain;
+
+pub mod study;
+mod study_plot;

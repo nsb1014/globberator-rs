@@ -28,6 +28,7 @@ pub fn tools() -> Vec<Value> {
         tool("reference", "Measure PNG landmarks and silhouettes, list project standards, promote a finished passing run as a named standard, or use a saved standard.", json!({"action":s("list | promote | use | measure"),"spec":s("measurement JSON for a reference PNG"),"name":s("standard name, or none for use"),"dir":s("finished run to promote"),"project":s("project directory")}), &["action"]),
         tool("preset", "Derive an editable local preset or apply one to a new recipe.", json!({"action":s("list | derive | apply"),"kind":s("part | motion | local-part | limb | clip"),"id":s("library ID or local UID"),"recipe":s("source recipe"),"preset":s("preset path for apply"),"uid":s("destination name or target limb"),"project":s("project directory"),"out":s("new file path")}), &["action"]),
         tool("inspect", "Render selected clipping frames with affected regions highlighted.", json!({"recipe":s("recipe path"),"out":s("directory"),"clips":s("clip names separated by commas"),"top":n("maximum events")}), &["recipe","out"]),
+        tool("study", "Preview skeleton motion, trajectories and projected angles against optional observations.", json!({"recipe":s("recipe path"),"spec":s("study JSON path"),"out":s("directory"),"draft":b("use layout without meshing, with approximate grounding and pivots")}), &["recipe","spec","out"]),
         tool("optimize", "Search bounded recipe variables against quality objectives. Review candidate.json and optimization.json.", json!({"recipe":s("recipe path"),"spec":s("optimization specification file"),"out":s("directory")}), &["recipe","spec","out"]),
         tool("new", "Start a recipe from a template (quadruped builds and animates as is).", json!({"out": s("recipe path to write"), "name": s("creature name"), "template": s("quadruped | blank")}), &["out"]),
         tool("search", "Rank library parts for a term.", json!({"term": s("shape, function or host"), "category": s("filter"), "host": s("filter"), "limit": n("max results")}), &["term"]),
@@ -75,7 +76,7 @@ pub fn to_argv(name: &str, args: &Value) -> Vec<String> {
             used.push("action");
         }
         "search" => { argv.push(g("term").unwrap_or_default()); used.push("term"); }
-        "describe" | "build" | "check" | "render" | "video" | "rom" | "inspect" | "optimize" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
+        "describe" | "build" | "check" | "render" | "video" | "rom" | "inspect" | "study" | "optimize" => { if let Some(r) = g("recipe") { argv.push(r); } used.push("recipe"); }
         "surface" => { argv.push(g("recipe").unwrap_or_default()); for k in ["x", "y", "z"] { argv.push(args.get(k).map(|v| v.to_string()).unwrap_or_default()); } used.extend(["recipe", "x", "y", "z"]); }
         "attach" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("shape").unwrap_or_default()); used.extend(["recipe", "shape"]); }
         "apply" => { argv.push(g("recipe").unwrap_or_default()); argv.push(g("ops").unwrap_or_default()); used.extend(["recipe", "ops"]); }
@@ -188,6 +189,7 @@ mod tests {
         assert_eq!(to_argv("preset",&json!({"action":"apply","preset":"p","recipe":"r","out":"o"})),["preset","apply","r","p","--out","o"]);
         assert_eq!(to_argv("reference",&json!({"action":"promote","name":"v1","dir":"run"})),["reference","promote","v1","--dir","run"]);
         assert_eq!(to_argv("inspect",&json!({"recipe":"r","out":"o"})),["inspect","r","--out","o"]);
+        assert_eq!(to_argv("study",&json!({"recipe":"r","spec":"s","out":"o","draft":true})),["study","r","--spec","s","--out","o","--draft"]);
         assert_eq!(to_argv("optimize",&json!({"recipe":"r","spec":"s","out":"o"})),["optimize","r","--spec","s","--out","o"]);
         assert_eq!(to_argv("surface", &json!({"recipe": "r.json", "x": 0, "y": 1.5, "z": -0.2})), ["surface", "r.json", "0", "1.5", "-0.2"]);
         assert_eq!(to_argv("run", &json!({"step": "candidate", "dir": "d", "recipe": "r.json", "note": "n", "ref_view": "side"})),

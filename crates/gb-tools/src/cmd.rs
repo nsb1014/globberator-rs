@@ -20,6 +20,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   preset derive KIND ID [--recipe FILE] [--out FILE] [--project DIR]
   preset apply RECIPE PRESET --out FILE [--uid UID]
   inspect RECIPE --out DIR [--clips a,b] [--top 4]
+  study RECIPE --spec STUDY.json --out DIR [--draft]
   optimize RECIPE --spec SPEC.json --out DIR
   new --out RECIPE.json [--name NAME] [--template quadruped|blank]
   search TERM [--category C] [--host H] [--limit N]
@@ -355,15 +356,17 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                 _ => bail!("reference list | use NAME | promote NAME --dir RUN"),
             }
         }
-        "optimize" => {
-            need(a.pos.len() == 1, "optimize needs RECIPE")?;
+        "study" | "optimize" => {
+            need(a.pos.len() == 1, &format!("{cmd} needs RECIPE"))?;
             let recipe = Recipe::load(Path::new(&a.pos[0]))?;
-            let spec = read_json(a.get("spec").context("optimize needs --spec SPEC.json")?)?;
-            crate::optimize::optimize(
-                &recipe,
-                &spec,
-                Path::new(a.get("out").context("optimize needs --out DIR")?),
-            )
+            let file = a.get("spec").with_context(|| format!("{cmd} needs --spec FILE.json"))?;
+            let spec = read_json(file)?;
+            let out = Path::new(a.get("out").with_context(|| format!("{cmd} needs --out DIR"))?);
+            if cmd == "study" {
+                crate::study::run(&recipe, &spec, out, a.flag("draft"))
+            } else {
+                crate::optimize::optimize_from(&recipe, &spec, out, Path::new(file).parent().unwrap_or(Path::new(".")))
+            }
         }
 
         "new" => {

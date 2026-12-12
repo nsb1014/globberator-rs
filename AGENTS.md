@@ -26,6 +26,16 @@ help` lists every command and option. `globberator mcp` serves the same
 commands as MCP tools over stdio. `describe --generators`, `describe --part
 ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
+## Research first
+
+Before sculpting or keying, [study the subject](docs/research.md). Record
+sources, views, visible landmarks, action phases and uncertain inferences in
+the project. Connect each observation to a rig or motion decision. Preview
+`globberator study RECIPE --spec FILE --draft --out DIR` before detailing.
+Repeat without `--draft` in a separate directory to review assembled pivots.
+Isolate one cause per trial and keep observations fixed across revisions.
+Compare the same poses on the exported mesh and check a second view.
+
 ## Project standards
 
 Run `reference list` and `preset list` in the game project. Set

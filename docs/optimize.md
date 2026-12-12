@@ -43,11 +43,21 @@ runs the requested measurements. ROM and clip measurements can be expensive.
 | `collision` | Clip | Deepest qualifying median collision depth divided by body height |
 | `ground` | Grounded clip | Deepest qualifying median ground penetration divided by body height |
 | `rest_fusion` | Omit | Longest reported rest seam reach divided by body height |
+| `anatomy` | Omit | Cost of the recipe's embedded anatomy checks |
+| `study` | Relative study JSON path | Mean normalized distance between posed landmarks and observations at the reference phases |
 
 Each objective contributes `weight × abs(measurement − target)`. Weight
 defaults to one. All metrics except ratios target zero. A `max_error` is
 a hard upper bound on absolute error in these units. Set weight to zero for
 a constraint alone. An absent joint, clip or ratio makes a trial invalid.
+
+For motion fitting, add an objective such as
+`{"metric":"study","name":"references/walk.json","weight":2}`.
+With `--spec work/search.json` this reads `work/references/walk.json` once
+before the search. Keep observations in the game project. A study influences
+the weighted error only and cannot have `max_error`. Only observed points
+contribute to the distance. Choose a few relevant controls such as stride
+or lift and check intermediate frames for motion the reference leaves open.
 
 The search visits 1–16 variables in order, trying both bounds in the first
 round, then steps of 1/2, 1/4 and so on of each range. It runs 1–12 rounds
