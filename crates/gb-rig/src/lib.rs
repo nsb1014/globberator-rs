@@ -2,9 +2,11 @@
 //!
 //! 1. Lay out the skeleton from the spine and every limb/part mount.
 //! 2. Ask each part generator for primitives (and direct meshes).
-//! 3. Smooth-union the primitives into one field and mesh its zero set.
+//! 3. Smooth-union the primitives per shell and mesh each zero set.
 //! 4. Skin each clay vertex by the primitives closest to it.
 //! 5. Drop the asset so its lowest point rests on y = 0.
+mod surface;
+mod diffusion;
 pub mod layout;
 pub mod skin;
 pub mod paint;

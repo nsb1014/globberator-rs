@@ -26,13 +26,48 @@ help` lists every command and option. `globberator mcp` serves the same
 commands as MCP tools over stdio. `describe --generators`, `describe --part
 ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
+## Research first
+
+Before sculpting or keying, [study the subject](docs/research.md). Record
+sources, views, visible landmarks, action phases and uncertain inferences in
+the project. Connect each observation to a rig or motion decision. Choose
+the joint hierarchy before fitting. Use [rig fit](docs/rig-fit.md) with
+measured rest landmarks to construct a seed. Inspect per-view errors and
+unobserved depth. Preview
+`globberator study RECIPE --spec FILE --draft --out DIR` before detailing.
+When timed observations support it, use a draft study search and reserve
+other phases for comparison. Repeat without draft mode in a separate
+directory to review assembled pivots and check pinned anatomy.
+Isolate one cause per trial and keep observations fixed across revisions.
+Compare the same poses on the exported mesh and check a second view.
+
+## Project standards
+
+Run `reference list` and `preset list` in the game project. Set
+`GLOBBERATOR_PROJECT` if the CLI or MCP server runs elsewhere. Use the
+[project standard](docs/project-standards.md) as the local quality reference.
+Compare the pinned standard sheet and motion strips at candidate and final
+review. Promote a passing finished run only after explicit human approval.
+Keep project outputs and reusable solutions local in `.globberator/`. Keep
+the three existing showcases as the only examples in this repository.
+
+Use [editable presets](docs/presets.md) for reusable solutions,
+[bone tracks](docs/motion-controls.md) for local offsets and delayed chains,
+and [surface and skin controls](docs/rig-controls.md) for articulation.
+[Inspect](docs/inspect.md) clipping, compression and stretching at the reported frames before
+editing. [Optimize](docs/optimize.md) a bounded set of recipe values when
+the target can be measured. Review the result as a new candidate.
+
 ## The loop
 
 1. **Read the brief and the reference.** Name the reference view and list what
    defines the creature: proportions, head shape, ears, feet, tail, how it
    stands. Flag anything you must infer. Measure a few spans as ratios to body
    length (the names match `proportions` in a candidate report) and save them
-   as `ratios.json`.
+   as `ratios.json`. Follow [anatomy validation](docs/anatomy.md) to pin
+   sourced checks in the recipe before starting the run. Preserve those
+   targets between candidates. Inspect the anatomy report alongside the
+   five export gates and review the original reference again after fitting.
 2. **Start.** `new --out work/recipe.json --name NAME`, then
    `run init RUN --recipe work/recipe.json --brief "..." --reference ref.png --ratios ratios.json`.
 3. **Change one thing at a time** (`search`, `describe`, `surface`, `apply`,
@@ -40,16 +75,21 @@ ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
    fins spread, tails extended, ears and horns clear of the head, each
    appendage meeting the body only at its root, unless the animal's anatomy
    encloses it. Motion folds parts together; the rest pose shouldn't.
-4. **Look.** `run candidate RUN NEXT.json --note "what changed and why"`, and
+4. **Rig before motion.** Follow the [rig workflow](docs/rig-workflow.md).
+   Inspect clay, numbered skeleton, weights and articulation. Use
+   `run candidate RUN NEXT.json --rig-only --note TEXT` to evaluate the
+   sculpt and poses independently of the clip library. Verify combined
+   poses on the exported GLB before judging movement.
+5. **Look.** `run candidate RUN NEXT.json --note "what changed and why"`, and
    follow its `look`. Fix the skin before judging motion.
-5. **Decide.** `run accept` if it is better, `run reject` to roll back. Repeat
+6. **Decide.** `run accept` if it is better, `run reject` to roll back. Repeat
    from step 3.
-6. **Independent review** before finishing: give a vision subagent with no
+7. **Independent review** before finishing: give a vision subagent with no
    access to your notes only the brief, the reference and the current renders
    and strips, never check results or criteria. Ask: "What looks wrong
    compared with the reference? Name the view or frame for each point." Fix
    significant findings and rerender.
-7. **Finish.** `run finish RUN` builds the GLB, runs the gates and
+8. **Finish.** `run finish RUN` builds the GLB, runs the gates and
    diagnostics, and writes the MP4, contact sheet and summary. Hand them over
    as its `humanGate` says.
 
@@ -63,7 +103,7 @@ ID`, `describe --skin` and `describe --motion RECIPE` give the formats.
 
 They describe a working file, not a likeness. Never game them.
 
-**Flags** (`warning` or `info`: clipping, rest-pose fusion, range of motion)
+**Flags** (`warning` or `info`: clipping, compression, stretching, rest-pose fusion, range of motion)
 are quality findings, never failures: each says where to look and its likely
 cause. Render it, fix what shows, and state what you leave. **Diagnostics**
 have no thresholds: use them to locate what a render shows, never tune a
@@ -82,7 +122,7 @@ Three showcases, one per locomotion family:
 
 | Recipe | Body plan | Expected clips |
 | --- | --- | --- |
-| `examples/beagle` | Quadruped on land | idle, walk, trot, run, sniff |
+| `examples/beagle` | Quadruped on land | idle, walk, trot, run, gallop, sniff |
 | `examples/moth` | Winged flyer | `wingbeat` (authored on `fly`) |
 | `examples/ray` | Finned swimmer | `pelagic_cruise` (authored on `swim`) |
 

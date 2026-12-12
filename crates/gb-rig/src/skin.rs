@@ -85,3 +85,16 @@ pub fn skin_clay(positions: &[f32], prims: &[Prim], joins: &[Join], bone_index: 
     }
     Ok(skin)
 }
+
+/// One-ring adjacency in stable triangle order, without welding close vertices.
+pub(crate) fn neighbours(n: usize, indices: &[u32]) -> Vec<Vec<usize>> {
+    let mut nbr: Vec<Vec<usize>> = vec![vec![]; n];
+    for t in indices.chunks_exact(3) {
+        for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+            let (a, b) = (a as usize, b as usize);
+            if !nbr[a].contains(&b) { nbr[a].push(b); }
+            if !nbr[b].contains(&a) { nbr[b].push(a); }
+        }
+    }
+    nbr
+}

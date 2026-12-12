@@ -9,6 +9,20 @@ use std::path::{Path, PathBuf};
 
 pub const USAGE: &str = "usage: globberator <command> [args]
 
+  rig inspect RECIPE --out DIR [--joints a,b] [--top 4]
+  rig fit RECIPE --spec FIT.json --out DIR
+  rig edit RECIPE --mode construct|pivot --bone NAME --delta x,y,z [--mirror] --out NEXT.json
+  rig pose RECIPE --spec POSES.json --out DIR
+  rig optimize RECIPE --preserve-shape --out DIR [--joints a,b] [--rounds 1]
+  anatomy validate RECIPE [--views side,front,top]
+  reference measure --spec MEASURE.json
+  reference list|use NAME|promote NAME --dir RUN [--project DIR]
+  preset list [--project DIR]
+  preset derive KIND ID [--recipe FILE] [--out FILE] [--project DIR]
+  preset apply RECIPE PRESET --out FILE [--uid UID]
+  inspect RECIPE --out DIR [--clips a,b] [--top 4]
+  study RECIPE --spec STUDY.json --out DIR [--draft]
+  optimize RECIPE --spec SPEC.json --out DIR
   new --out RECIPE.json [--name NAME] [--template quadruped|blank]
   search TERM [--category C] [--host H] [--limit N]
   describe --part ID | --generators | --skin | --motion RECIPE.json | RECIPE.json
@@ -28,8 +42,8 @@ pub const USAGE: &str = "usage: globberator <command> [args]
   rom RECIPE.json --out DIR [--joints BONE,...] [--top 8] [--voxel V]
                                        every joint bent, side-bent and twisted alone: volume kept, strips
   video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
-  run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json]
-  run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
+  run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json] [--project DIR] [--standard NAME|none]
+  run candidate DIR RECIPE.json --note TEXT [--rig-only] [--views a,b] [--clips walk,run] [--ref-view side]
   run accept DIR [--id N] [--note TEXT]  |  run reject DIR [--id N] [--note TEXT]
   run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
   mcp                                  MCP server over stdio
@@ -119,20 +133,25 @@ pub fn write_build(recipe: &Recipe, opts: &BuildOptions, out: &Path, name: Optio
         "missingClips": res.report["exportChecks"]["missingClips"],
         "seconds": res.report["timings"]["build"].as_f64().unwrap_or(0.0) / 1000.0,
     });
+    if let Some(v) = report.get("anatomy") { summary["anatomy"] = v.clone(); }
     if check {
         let again = crate::build_asset(recipe, opts)?;
         let gates = crate::gates::check(&res.glb, recipe, &res.report["validation"], Some(&again.glb))?;
         let mut diag = crate::gates::diagnostics(&res.report);
         let t = std::time::Instant::now();
-        diag["restFusion"] = crate::diag::rest_fusion(&res.asset, &crate::diag::appendages(recipe, &res.asset));
+        diag["restFusion"] = crate::diag::rest_fusion_scaled(&res.asset, &crate::diag::appendages(recipe, &res.asset), res.report["metersPerUnit"].as_f64().unwrap_or(1.0));
         diag["deformation"] = crate::diag::deformation(&res.asset, &res.clips, 6);
         let voxel = res.asset.report["voxel"].as_f64().unwrap_or(0.0) * res.sidecar["metersPerUnit"].as_f64().unwrap_or(1.0);
         diag["clipping"] = crate::diag::clipping(&res.asset, &res.clips, 15.0, 6, voxel);
         // Flags: quality findings to review, warnings first.
+        if let Some(v) = report.get("anatomy") { diag["anatomy"] = v.clone(); }
         diag["rom"] = res.report["rom"].clone();
         let mut flags = crate::gates::rest_flags(&diag["restFusion"]);
         flags.extend(crate::gates::rom_flags(&diag["rom"]));
         flags.extend(crate::gates::clipping_flags(&diag["clipping"]));
+        let strain: Vec<_> = crate::strain::find(&res.asset, &res.clips).into_iter().map(|f| f.flag).collect();
+        diag["deformation"]["events"] = json!(strain);
+        flags.extend(strain);
         flags.sort_by_key(|f| f["severity"] != "warning");
         diag["lodSilhouettes"] = crate::diag::lod_silhouettes(&res.lods);
         diag["proportions"] = crate::diag::proportions(&res.asset);
@@ -169,6 +188,191 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
     let (cmd, rest) = argv.split_first().ok_or_else(|| anyhow!("{USAGE}"))?;
     let a = Args::parse(rest);
     match cmd.as_str() {
+        "rig" => {
+            need(
+                a.pos.len() == 2,
+                "rig inspect|fit|edit|pose|optimize RECIPE --out PATH",
+            )?;
+            let recipe = Recipe::load(Path::new(&a.pos[1]))?;
+            let out = Path::new(a.get("out").context("rig needs --out PATH")?);
+            match a.pos[0].as_str() {
+                "inspect" => crate::rig_inspect::inspect(
+                    &recipe,
+                    out,
+                    a.list("joints"),
+                    a.get("top")
+                        .unwrap_or("4")
+                        .parse()
+                        .context("expected integer --top")?,
+                ),
+                "fit" => crate::rig_fit::fit(
+                    &recipe, Path::new(a.get("spec").context("rig fit needs --spec FIT.json")?), out,
+                ),
+                "pose" => crate::rig_pose::pose(
+                    &recipe,
+                    &read_json(a.get("spec").context("rig pose needs --spec POSES.json")?)?,
+                    out,
+                ),
+                "edit" => {
+                    let delta = a
+                        .get("delta")
+                        .context("rig edit needs --delta x,y,z")?
+                        .split(',')
+                        .map(|x| x.trim().parse::<f64>())
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let delta = delta
+                        .try_into()
+                        .map_err(|_| anyhow!("expected --delta x,y,z"))?;
+                    crate::rig_edit::edit(
+                        &recipe,
+                        a.get("mode")
+                            .context("expected --mode construct or pivot")?,
+                        a.get("bone").context("expected --bone NAME")?,
+                        delta,
+                        a.flag("mirror"),
+                        out,
+                    )
+                }
+                "optimize" => {
+                    need(
+                        a.get("preserve-shape").is_none(),
+                        "--preserve-shape takes no value. Shape preservation is always on",
+                    )?;
+                    crate::rig_optimize::optimize(
+                        &recipe,
+                        out,
+                        a.list("joints"),
+                        a.get("rounds")
+                            .unwrap_or("1")
+                            .parse()
+                            .context("expected integer --rounds")?,
+                    )
+                }
+                _ => bail!("unknown rig operation, use inspect, fit, edit, pose or optimize"),
+            }
+        }
+
+        "inspect" => {
+            need(a.pos.len() == 1, "inspect needs RECIPE")?;
+            let recipe = Recipe::load(Path::new(&a.pos[0]))?;
+            let top = a
+                .get("top")
+                .unwrap_or("4")
+                .parse::<usize>()
+                .context("--top needs an integer")?;
+            crate::inspect::inspect(
+                &recipe,
+                Path::new(a.get("out").context("inspect needs --out DIR")?),
+                a.list("clips"),
+                top,
+            )
+        }
+        "preset" => {
+            if a.pos == ["list"] {
+                let dir = crate::project::folder(a.get("project"))?.join("presets");
+                let mut files = vec![];
+                for entry in std::fs::read_dir(&dir)? {
+                    let path = entry?.path();
+                    if path.is_file() && path.extension().is_some_and(|e| e == "json") {
+                        files.push(path);
+                    }
+                }
+                files.sort();
+                return Ok(json!({"folder":dir,"presets":files}));
+            }
+            need(
+                a.pos.len() == 3,
+                "preset derive KIND ID or preset apply RECIPE PRESET --out FILE",
+            )?;
+            match a.pos[0].as_str() {
+                "derive" => {
+                    let (kind, id) = (&a.pos[1], &a.pos[2]);
+                    let recipe = a
+                        .get("recipe")
+                        .map(|p| Recipe::load(Path::new(p)))
+                        .transpose()?;
+                    let out = match a.get("out") {
+                        Some(path) => PathBuf::from(path),
+                        None => {
+                            crate::project::check_name(kind)?;
+                            crate::project::check_name(id)?;
+                            crate::project::folder(a.get("project"))?
+                                .join("presets")
+                                .join(format!("{kind}-{id}.json"))
+                        }
+                    };
+                    crate::presets::derive(kind, id, recipe.as_ref(), &out)
+                }
+                "apply" => {
+                    let recipe = Recipe::load(Path::new(&a.pos[1]))?;
+                    let value =
+                        crate::presets::apply(&recipe, &read_json(&a.pos[2])?, a.get("uid"))?;
+                    let out = a.get("out").context("preset apply needs --out FILE")?;
+                    if let Some(parent) = Path::new(out).parent() {
+                        std::fs::create_dir_all(parent)?;
+                    }
+                    let mut file = std::fs::File::create_new(out)
+                        .context("choose a fresh output recipe path")?;
+                    use std::io::Write;
+                    writeln!(file, "{}", crate::jsfmt::pretty(&value))?;
+                    Ok(json!({"recipe":out}))
+                }
+                _ => bail!("preset derive or apply"),
+            }
+        }
+        "anatomy" => {
+            need(a.pos.len() == 2 && a.pos[0] == "validate", "anatomy validate RECIPE")?;
+            crate::anatomy::inspect(&Recipe::load(Path::new(&a.pos[1]))?, a.list("views").unwrap_or_default())
+        }
+        "reference" if a.pos.first().is_some_and(|x| x == "measure") => {
+            let path = a.get("spec").context("reference measure needs --spec MEASURE.json")?;
+            let mut spec = read_json(path)?;
+            let image = spec["image"].as_str().context("expected image path")?;
+            spec["image"] = json!(Path::new(path).parent().unwrap_or(Path::new(".")).join(image));
+            crate::silhouette::measure(&spec)
+        }
+        "reference" => {
+            let project = if a.pos.first().is_some_and(|act| act == "promote")
+                && a.get("project").is_none()
+            {
+                let dir = a
+                    .get("dir")
+                    .context("reference promote NAME needs --dir RUN")?;
+                let state = run::status(Path::new(dir))?;
+                state["project"]
+                    .as_str()
+                    .and_then(|p| Path::new(p).parent())
+                    .map(Path::to_path_buf)
+            } else {
+                None
+            };
+            let root =
+                crate::project::folder(a.get("project").or_else(|| project.as_ref()?.to_str()))?;
+            match a.pos.first().map(String::as_str) {
+                Some("list") => crate::project::list(&root),
+                Some("use") if a.pos.len() == 2 => crate::project::select(&root, &a.pos[1]),
+                Some("promote") if a.pos.len() == 2 => {
+                    let dir = a
+                        .get("dir")
+                        .context("reference promote NAME needs --dir RUN")?;
+                    crate::project::promote(&root, Path::new(dir), &a.pos[1])
+                }
+                _ => bail!("reference list | use NAME | promote NAME --dir RUN"),
+            }
+        }
+        "study" | "optimize" => {
+            need(a.pos.len() == 1, &format!("{cmd} needs RECIPE"))?;
+            let recipe = Recipe::load(Path::new(&a.pos[0]))?;
+            let file = a.get("spec").with_context(|| format!("{cmd} needs --spec FILE.json"))?;
+            let spec = read_json(file)?;
+            let out = Path::new(a.get("out").with_context(|| format!("{cmd} needs --out DIR"))?);
+            if cmd == "study" {
+                crate::study::run(&recipe, &spec, out, a.flag("draft"))
+            } else {
+                crate::optimize::optimize_from(&recipe, &spec, out, Path::new(file).parent().unwrap_or(Path::new(".")))
+            }
+        }
+
         "new" => {
             let out = a.get("out").ok_or_else(|| anyhow!("new needs --out RECIPE.json"))?;
             let t = a.get("template").unwrap_or("quadruped");
@@ -290,11 +494,11 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
             need(a.pos.len() >= 2, "run needs init|candidate|accept|reject|status|finish DIR")?;
             let dir = Path::new(&a.pos[1]);
             match a.pos[0].as_str() {
-                "init" => run::init(dir, Path::new(a.get("recipe").ok_or_else(|| anyhow!("run init needs --recipe RECIPE.json"))?), a.get("brief"), &a.all("reference"), a.get("ratios").map(Path::new)),
+                "init" => run::init_project(dir, Path::new(a.get("recipe").ok_or_else(|| anyhow!("run init needs --recipe RECIPE.json"))?), a.get("brief"), &a.all("reference"), a.get("ratios").map(Path::new), &crate::project::folder(a.get("project"))?, a.get("standard")),
                 "candidate" => {
                     need(a.pos.len() == 3, "run candidate needs DIR RECIPE.json --note TEXT")?;
                     let note = a.get("note").ok_or_else(|| anyhow!("run candidate needs --note \"what changed and why\""))?;
-                    run::candidate(dir, Path::new(&a.pos[2]), &run::CandidateArgs {
+                    run::candidate_with_motion(dir, Path::new(&a.pos[2]), !a.flag("rig-only"), &run::CandidateArgs {
                         note, views: a.list("views").unwrap_or_else(|| ["side", "front", "three_quarter", "head", "paw"].map(String::from).to_vec()),
                         clips: a.list("clips").unwrap_or_default(), ref_view: a.get("ref-view").map(String::from),
                     })
@@ -320,7 +524,8 @@ fn motion_authoring() -> Value {
         "restyle": "motion.clips.NAME = {base: walk, style: {...}, overlay: {TRACK: [[phase, value], ...]}}: a restyled loop, overlay tracks over each stride (phase 0..1).",
         "action": "motion.clips.NAME = {tracks: {TRACK: [[seconds, value], ...]}, length: 1.6, loop: false, from: idle}: a new action; from a gait plays it over that gait.",
         "tracks": "body_pitch, body_roll (degrees), body_lift (leg lengths), spine_arch (a hump), spine_bend (a C curve), spine_twist (about the spine; the head turns back), tail_lift (degrees), and crouch, jump, head_pitch, head_yaw, head_tilt, mouth, arms_up, flap, wave, reach, shake, coil. arms_up and reach move every arm. An unknown track is an error.",
-        "limb channels": "KEY.channel drives one side (arm_R), UID.channel both, mirrored. KEY.hand [t, x, y, z]: the hand from the limb root in limb lengths, body frame (x outward, y up, z forward), reached by IK. KEY.weight 0..1 blends it with the stock pose. KEY.swivel turns the elbow or knee about the root-to-hand line (degrees, positive outward). KEY.hand_pitch, hand_yaw, hand_roll turn the end bone. The IK turns the shortest way between keys: add a key where the hand must travel around the body or head.",
+        "bone channels": "bone:NAME.rotation (degrees) or bone:NAME.translation (recipe units), [t,x,y,z] rows or {keys,chain,delay}. See docs/motion-controls.md.",
+        "limb channels": "Ground legs accept swivel only. Use direct bone controls on wings, tails, flight, swimming and regrip. KEY.channel drives one side (arm_R), UID.channel both, mirrored. KEY.hand [t, x, y, z]: the hand from the limb root in limb lengths, body frame (x outward, y up, z forward), reached by IK. KEY.weight 0..1 blends it with the stock pose. KEY.swivel turns the elbow or knee about the root-to-hand line (degrees, positive outward). KEY.hand_pitch, hand_yaw, hand_roll turn the end bone. The IK turns the shortest way between keys: add a key where the hand must travel around the body or head.",
         "check": "Authored clips are baked, gated and flagged like native ones. Planted feet that slide in an authored clip usually mean the overlay lifts or tilts the body further than the legs reach. diagnostics.motionFit flags stock gaits that don't suit the body (paddle-tipped legs, a long body on short legs, a biped gait on forelimbs) with the fix: author the clip rather than ship the stock one. Look at the strips of every clip you change.",
     })
 }

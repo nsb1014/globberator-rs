@@ -2,7 +2,7 @@
   "format": "globberator3js.recipe",
   "version": 1,
   "name": "Beagle",
-  "notes": "Standing Beagle converted from the Python Globberator example (examples/land): spine, limb mounts, and the trunk, head and ear tables traced from BlueIllusions' side photograph. Transverse breadths, joint centres and limb root depths are estimates; limb root radii and mounts were retuned so all four soles rest on the ground. The head offset places its trace origin (photo px 220,155) where the trunk trace puts it.",
+  "notes": "Standing Beagle converted from the Python Globberator example. Spine, limb mounts and profiles follow BlueIllusions' side photograph. Transverse breadths and joint centres are estimates. The upper forelegs blend into the rib cage. The rotation centers sit lower and slightly farther back than the tops of the shoulder volumes. See docs/beagle-rig.md for shoulder weighting and sole placement. The head trace shares its origin (photo px 220,155) with the trunk trace.",
   "clay": {
     "voxel": 0.008,
     "smoothing": 3,
@@ -128,7 +128,21 @@
         "name": "head",
         "station": "r11"
       }
-    ]
+    ],
+    "pivots": {
+      "fore_paw_L": [0.1226, 0.0855, 0.215],
+      "fore_paw_R": [-0.1226, 0.0855, 0.215],
+      "fore_upper_L": [
+        0.126,
+        0.622,
+        0.206
+      ],
+      "fore_upper_R": [
+        -0.126,
+        0.622,
+        0.206
+      ]
+    }
   },
   "body": {
     "part": "profile_body",
@@ -260,39 +274,32 @@
           "r8",
           0.4441571
         ],
-        "theta": -42,
-        "depth": 0.8
+        "theta": -30.0,
+        "depth": 1.07
       },
       "joints": [
         "upper",
-        "lower",
-        "pastern"
+        "lower"
       ],
       "terminal": "paw",
       "segments": [
         [
-          0.0092,
-          -0.2424,
-          -0.1163
+          0.009,
+          -0.244,
+          -0.116
         ],
         [
-          0.0,
-          -0.25014,
-          0.053
-        ],
-        [
-          0.003,
-          -0.17146,
-          0.0335
+          -0.01,
+          -0.424,
+          0.087
         ]
       ],
       "radii": [
-        0.09,
-        0.065,
-        0.0478,
+        0.095,
+        0.063,
         0.036
       ],
-      "rootBlend": 0.07,
+      "rootBlend": 0.085,
       "tip": {
         "part": "paw_digitigrade",
         "params": {
@@ -308,7 +315,16 @@
           1,
           0
         ]
-      }
+      },
+      "girdle": [-0.04, 0.15, -0.17],
+      "girdleWidth": 0.4,
+      "girdleFollow": 0,
+      "rootReach": 1.0,
+      "rootOffset": [
+        -0.05,
+        0,
+        0
+      ]
     },
     {
       "uid": "hind",
@@ -792,6 +808,7 @@
       "walk",
       "trot",
       "run",
+      "gallop",
       "sniff"
     ],
     "views": [
@@ -808,7 +825,247 @@
       "walk",
       "trot",
       "run",
+      "gallop",
       "sniff"
+    ],
+    "clips": {
+      "gallop": {
+        "drop": 0.063,
+        "stride": 0.535,
+        "duty": 0.208333333,
+        "period": 0.4,
+        "offsets": {
+          "hind_L": 0,
+          "hind_R": 0.083333333,
+          "fore_L": 0.5,
+          "fore_R": 0.625
+        },
+        "bob": {
+          "amp": 0.026,
+          "harmonic": 1,
+          "phase": 0.12
+        },
+        "pitch": {
+          "amp": 1.6,
+          "phase": 0.24
+        },
+        "flex": {
+          "amp": 33,
+          "phase": 0.815
+        },
+        "legs": {
+          "foreleg": {
+            "girdleCycle": [
+              [-0.012, 0.081, -12],
+              [-0.008, -0.037, 5],
+              [-0.045, -0.128, 19],
+              [0.007, -0.075, 10],
+              [0.110, -0.016, 1],
+              [0.131, -0.006, 0],
+              [0.038, 0.028, -4],
+              [-0.026, 0.082, -11]
+            ],
+            "bendLimits": [10, 130],
+            "curl": 99,
+            "lift": 0.2,
+            "center": 0.03,
+            "foldEnd": 0.76,
+            "reach": 12
+          },
+          "hindleg": {
+            "pasternCycle": [-62, -40, -10, 21, 34, 26, 6, -20, -46, -66, -72, -71],
+            "curl": 40,
+            "lift": 0.11,
+            "center": 0.181
+          }
+        }
+      }
+    }
+  },
+  "skin": {
+    "paint": [
+      {
+        "op": "transfer",
+        "bone": "fore_lower",
+        "to": "fore_paw",
+        "value": 1.0,
+        "region": {"along": [0.94, 1.5], "edge": 0.11}
+      },
+      {
+        "op": "smooth",
+        "region": {"bone": "neck1", "within": 1.2, "edge": 0.35},
+        "iterations": 48,
+        "strength": 0.6
+      },
+      {
+        "op": "transfer",
+        "bone": "fore_upper",
+        "to": "fore_girdle",
+        "value": 0.5,
+        "region": {
+          "along": [
+            -0.8,
+            0.26
+          ],
+          "edge": 0.7
+        }
+      },
+      {
+        "op": "smooth",
+        "region": {
+          "bone": "fore_upper",
+          "along": [
+            -0.6,
+            1.1
+          ],
+          "within": 1.35,
+          "edge": 0.25
+        },
+        "iterations": 68,
+        "strength": 0.65
+      },
+      {
+        "op": "smooth",
+        "region": {
+          "bone": "hind_upper",
+          "along": [
+            -0.25,
+            1.3
+          ],
+          "within": 1.45,
+          "edge": 0.24
+        },
+        "iterations": 64,
+        "strength": 0.6
+      }
+    ]
+  },
+  "anatomy": {
+    "checks": [
+      {
+        "name": "tail rise / withers",
+        "metric": "landmark_ratio",
+        "axis": "y",
+        "bones": [
+          "tail_0",
+          "tail_tip"
+        ],
+        "baseline": "withers",
+        "target": 0.649,
+        "tolerance": 0.06,
+        "source": "BlueIllusions side photo, (268 - 58) / 323.71",
+        "confidence": "estimated"
+      },
+      {
+        "name": "trunk depth / length",
+        "metric": "ratio",
+        "key": "body_depth",
+        "target": 0.45,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "forepaw spacing",
+        "metric": "distance",
+        "bones": [
+          "fore_paw_L",
+          "fore_paw_R"
+        ],
+        "axis": "x",
+        "target": 0.244,
+        "tolerance": 0.022,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "shoulder / ribs L",
+        "metric": "width_ratio",
+        "side": "L",
+        "band": [
+          0.11,
+          0.32
+        ],
+        "reference": [
+          -0.05,
+          0.05
+        ],
+        "height": [
+          0.5,
+          0.82
+        ],
+        "target": 1.04,
+        "tolerance": 0.09,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "elbow behind shoulder L",
+        "metric": "offset",
+        "axis": "z",
+        "bones": [
+          "fore_upper_L",
+          "fore_lower_L"
+        ],
+        "target": -0.072,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "shoulder / ribs R",
+        "metric": "width_ratio",
+        "side": "R",
+        "band": [
+          0.11,
+          0.32
+        ],
+        "reference": [
+          -0.05,
+          0.05
+        ],
+        "height": [
+          0.5,
+          0.82
+        ],
+        "target": 1.04,
+        "tolerance": 0.09,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "elbow behind shoulder R",
+        "metric": "offset",
+        "axis": "z",
+        "bones": [
+          "fore_upper_R",
+          "fore_lower_R"
+        ],
+        "target": -0.072,
+        "tolerance": 0.035,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "side outline",
+        "metric": "silhouette",
+        "view": "side",
+        "profile": [0.1526, 0.2441, 0.1543, 0.2584, 0.142, 0.4015, 0.1257, 0.4148, 0.1183, 0.4147, 0.118, 0.4503, 0.1191, 0.9295, 0.1271, 0.9293, 0.1481, 0.9287, 0.1907, 0.9096, 0.2554, 0.7899, 0.3048, 0.6806, 0.3292, 0.6625, 0.3421, 0.6603, 0.3518, 0.6587, 0.3593, 0.6568, 0.3644, 0.6539, 0.3676, 0.6461, 0.3701, 0.6346, 0.3717, 0.6248, 0.3726, 0.6186, 0.3732, 0.6135, 0.3713, 0.6178, 0.3695, 0.6646, 0.3695, 0.6929, 0.3587, 0.7086, 0, 0.7243, 0.0118, 0.7401, 0.0667, 0.9276, 0.4842, 0.9293, 0.681, 0.9288, 0.7126, 0.9235],
+        "target": 0,
+        "tolerance": 0.025,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      },
+      {
+        "name": "front outline",
+        "metric": "silhouette",
+        "view": "front",
+        "profile": [1.5946, 2.4113, 1.5413, 2.5133, 0.9519, 2.6157, 0.8493, 3.3107, 0.7905, 3.3307, 0.7506, 3.3306, 0.6886, 3.3307, 0.5896, 3.33, 0.5375, 3.3307, 0.5017, 3.3296, 0.4751, 3.3307, 0.4555, 3.3246, 0.4412, 2.5707, 0.2299, 2.4523, 0.0153, 2.4083, 0, 2.4095, 0.0, 2.4095, 0.0152, 2.4083, 0.2302, 2.4521, 0.4413, 2.5708, 0.4555, 3.3246, 0.4751, 3.3306, 0.5017, 3.329, 0.5375, 3.3307, 0.5896, 3.33, 0.6886, 3.3307, 0.7505, 3.3308, 0.7905, 3.3309, 0.8493, 3.313, 0.9519, 2.6154, 1.5413, 2.5126, 1.5947, 2.4113],
+        "target": 0,
+        "tolerance": 0.025,
+        "source": "7f7f3d8 rest model",
+        "confidence": "design"
+      }
     ]
   }
 }

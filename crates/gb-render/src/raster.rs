@@ -225,19 +225,31 @@ thread_local! {
 }
 
 pub fn render(meshes: &[RenderMesh], cam: &Camera, opts: &Options) -> Image {
+    render_projection(meshes, cam, opts, None)
+}
+
+/// Parallel rays over a vertical extent in scene units. The ground grid is
+/// perspective-only. From directly above, screen up is -Z and right is +X.
+pub fn render_orthographic(meshes: &[RenderMesh], cam: &Camera, opts: &Options, height: f64) -> Image {
+    render_projection(meshes, cam, &Options { ground: false, ..opts.clone() }, Some(height))
+}
+
+fn render_projection(meshes: &[RenderMesh], cam: &Camera, opts: &Options, ortho: Option<f64>) -> Image {
     let ss = opts.supersample.max(1);
     let (w, h) = (opts.width * ss, opts.height * ss);
     let aspect = opts.width as f64 / opts.height as f64;
     let fwd = norm(sub(cam.target, cam.eye));
-    let right = norm(cross(fwd, [0.0, 1.0, 0.0]));
+    let vertical = if ortho.is_some() && fwd[1].abs() > 1.0 - 1e-12 { [0., 0., -1.] } else { [0., 1., 0.] };
+    let right = norm(cross(fwd, vertical));
     let up = cross(right, fwd);
-    let f = 1.0 / (cam.fov_deg.to_radians() / 2.0).tan();
+    let f = ortho.map_or_else(|| 1.0 / (cam.fov_deg.to_radians() / 2.0).tan(), |height| 2.0 / height);
     // Screen coords + clip w per vertex.
     let screen: Vec<Vec<[f64; 3]>> = meshes.iter().map(|m| m.positions.chunks_exact(3).map(|p| {
         let d = sub([p[0] as f64, p[1] as f64, p[2] as f64], cam.eye);
         let z = dot(d, fwd);
-        let x = dot(d, right) * f / aspect / z;
-        let y = dot(d, up) * f / z;
+        let divisor = if ortho.is_some() { 1.0 } else { z };
+        let x = dot(d, right) * f / aspect / divisor;
+        let y = dot(d, up) * f / divisor;
         [(x * 0.5 + 0.5) * w as f64, (0.5 - y * 0.5) * h as f64, z]
     }).collect()).collect();
     let band = 16 * ss;
@@ -290,7 +302,7 @@ pub fn render(meshes: &[RenderMesh], cam: &Camera, opts: &Options) -> Image {
             }
             if let Some(hv) = &m.heat { albedo = heat_ramp((bw[0] * hv[t[0] as usize] as f64 + bw[1] * hv[t[1] as usize] as f64 + bw[2] * hv[t[2] as usize] as f64) as f32).map(|c| c as f64); }
             // Face the camera (closed meshes; guards interpolated normals at silhouettes).
-            let view = norm(sub(cam.eye, pos));
+            let view = if ortho.is_some() { scale(fwd, -1.) } else { norm(sub(cam.eye, pos)) };
             if dot(n, view) < 0.0 { n = norm(add(n, scale(view, -1.2 * dot(n, view)))); }
             let hemi = lerp3(GROUND_LIGHT, SKY, 0.5 * n[1] + 0.5);
             let lit = shadow.as_ref().map_or(1.0, |s| s.lit(add(pos, scale(n, bias)), bias));
@@ -329,13 +341,17 @@ pub fn render(meshes: &[RenderMesh], cam: &Camera, opts: &Options) -> Image {
                 let t = &m.indices[3 * ti as usize..3 * ti as usize + 3];
                 let (a, b, c) = (sc[t[0] as usize], sc[t[1] as usize], sc[t[2] as usize]);
                 raster_tri(a, b, c, w, h, y0, y1, |x, y, s| {
-                    // Perspective-correct barycentrics.
-                    let (p0, p1, p2) = (s[0] / a[2], s[1] / b[2], s[2] / c[2]);
-                    let sum = p0 + p1 + p2;
-                    let z = 1.0 / sum;
+                    let (z, weights) = if ortho.is_some() {
+                        (s[0]*a[2] + s[1]*b[2] + s[2]*c[2], [s[0], s[1]])
+                    } else {
+                        // Perspective-correct barycentrics.
+                        let (p0, p1, p2) = (s[0] / a[2], s[1] / b[2], s[2] / c[2]);
+                        let sum = p0 + p1 + p2;
+                        (1.0 / sum, [p0 / sum, p1 / sum])
+                    };
                     let px = &mut g[(y - y0) * w + x];
                     if (z as f32) < px.depth {
-                        *px = GPix { depth: z as f32, mesh: mi as u16, tri: ti, b: [(p0 / sum) as f32, (p1 / sum) as f32] };
+                        *px = GPix { depth: z as f32, mesh: mi as u16, tri: ti, b: weights.map(|v| v as f32) };
                     }
                 });
             }
