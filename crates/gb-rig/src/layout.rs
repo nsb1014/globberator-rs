@@ -140,6 +140,12 @@ pub fn layout(recipe: &Recipe) -> Result<Layout> {
         let uid = json::s(limb, "uid").unwrap();
         for (side, suffix) in sides(limb) {
             let point = spine.mount_point(limb.get("mount").unwrap_or(&Value::Null), side)?.point;
+            // Construction offsets move the chain and everything mounted on it.
+            let point = if let Some(v) = limb.get("rootOffset") {
+                let [x, y, z]: V3 = serde_json::from_value(v.clone())
+                    .map_err(|_| anyhow!("{uid}.rootOffset must be [x,y,z] in recipe units"))?;
+                add(point, [side * x, y, z])
+            } else { point };
             let spine_bone = trunk.bone_at(spine.project(point)).to_string();
             let lo = parts::limb::chain(limb, side, suffix, point, &spine_bone);
             // The limb hangs from its girdle when it has one.

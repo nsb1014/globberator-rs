@@ -6,6 +6,7 @@
 //! 4. Skin each clay vertex by the primitives closest to it.
 //! 5. Drop the asset so its lowest point rests on y = 0.
 mod surface;
+mod diffusion;
 pub mod layout;
 pub mod skin;
 pub mod paint;

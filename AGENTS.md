@@ -57,16 +57,21 @@ the target can be measured. Review the result as a new candidate.
    fins spread, tails extended, ears and horns clear of the head, each
    appendage meeting the body only at its root, unless the animal's anatomy
    encloses it. Motion folds parts together; the rest pose shouldn't.
-4. **Look.** `run candidate RUN NEXT.json --note "what changed and why"`, and
+4. **Rig before motion.** Follow the [rig workflow](docs/rig-workflow.md).
+   Inspect clay, numbered skeleton, weights and articulation. Use
+   `run candidate RUN NEXT.json --rig-only --note TEXT` to evaluate the
+   sculpt and poses independently of the clip library. Verify combined
+   poses on the exported GLB before judging movement.
+5. **Look.** `run candidate RUN NEXT.json --note "what changed and why"`, and
    follow its `look`. Fix the skin before judging motion.
-5. **Decide.** `run accept` if it is better, `run reject` to roll back. Repeat
+6. **Decide.** `run accept` if it is better, `run reject` to roll back. Repeat
    from step 3.
-6. **Independent review** before finishing: give a vision subagent with no
+7. **Independent review** before finishing: give a vision subagent with no
    access to your notes only the brief, the reference and the current renders
    and strips, never check results or criteria. Ask: "What looks wrong
    compared with the reference? Name the view or frame for each point." Fix
    significant findings and rerender.
-7. **Finish.** `run finish RUN` builds the GLB, runs the gates and
+8. **Finish.** `run finish RUN` builds the GLB, runs the gates and
    diagnostics, and writes the MP4, contact sheet and summary. Hand them over
    as its `humanGate` says.
 

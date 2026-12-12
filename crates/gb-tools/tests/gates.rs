@@ -1,4 +1,4 @@
-//! The unchanged showcase recipes pass all hard gates through the same build
+//! The showcase recipes pass all hard gates through the same build
 //! entry point the CLI uses, and report their quality flags.
 use gb_core::Recipe;
 use std::path::PathBuf;
@@ -52,7 +52,7 @@ fn renders_the_creature() {
 /// The range-of-motion sweep runs on every build: the surface is closed (its
 /// volume is exact), every joint that moves skin is swept, rest keeps its
 /// volume, and a clean joint (the beagle's elbow) stays below the flag while
-/// the fused shoulder above it is flagged.
+/// both shoulders stay below the warning thresholds.
 #[test]
 fn range_of_motion_runs_on_every_build() {
     let recipe = showcase("beagle");
@@ -67,7 +67,11 @@ fn range_of_motion_runs_on_every_build() {
     assert!(elbow["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_INFO_VOLUME, "{elbow}");
     assert!(elbow["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_INFO_FOLD, "{elbow}");
     let flags = gb_tools::gates::rom_flags(rom);
-    assert!(flags.iter().any(|f| f["bone"] == "fore_upper_L" && f["severity"] == "warning"), "{flags:?}");
+    for name in ["fore_upper_L", "fore_upper_R"] {
+        let shoulder = row(name);
+        assert!(shoulder["worst"]["loss"].as_f64().unwrap().abs() < gb_tools::gates::ROM_WARN_VOLUME, "{shoulder}");
+        assert!(shoulder["worstFold"]["share"].as_f64().unwrap() < gb_tools::gates::ROM_WARN_FOLD, "{shoulder}");
+    }
     // Side-bending a hind leg under the body runs it into the other hind leg:
     // a collision with a neighbour, told apart from the joint's own crease.
     let hip = row("hind_upper_R");

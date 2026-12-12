@@ -9,6 +9,10 @@ use std::path::{Path, PathBuf};
 
 pub const USAGE: &str = "usage: globberator <command> [args]
 
+  rig inspect RECIPE --out DIR [--joints a,b] [--top 4]
+  rig edit RECIPE --mode construct|pivot --bone NAME --delta x,y,z [--mirror] --out NEXT.json
+  rig pose RECIPE --spec POSES.json --out DIR
+  rig optimize RECIPE --preserve-shape --out DIR [--joints a,b] [--rounds 1]
   reference list|use NAME|promote NAME --dir RUN [--project DIR]
   preset list [--project DIR]
   preset derive KIND ID [--recipe FILE] [--out FILE] [--project DIR]
@@ -35,7 +39,7 @@ pub const USAGE: &str = "usage: globberator <command> [args]
                                        every joint bent, side-bent and twisted alone: volume kept, strips
   video RECIPE.json|--glb FILE.glb --out FILE.mp4 [--clips a,b] [--view side] [--seconds 3] [--fps 30] [--size 960x540] [--no-label]
   run init DIR --recipe RECIPE.json [--brief TEXT] [--reference IMG.png]... [--ratios REF_RATIOS.json] [--project DIR] [--standard NAME|none]
-  run candidate DIR RECIPE.json --note TEXT [--views a,b] [--clips walk,run] [--ref-view side]
+  run candidate DIR RECIPE.json --note TEXT [--rig-only] [--views a,b] [--clips walk,run] [--ref-view side]
   run accept DIR [--id N] [--note TEXT]  |  run reject DIR [--id N] [--note TEXT]
   run status DIR  |  run finish DIR [--texture 1024] [--seconds 3]
   mcp                                  MCP server over stdio
@@ -175,6 +179,67 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
     let (cmd, rest) = argv.split_first().ok_or_else(|| anyhow!("{USAGE}"))?;
     let a = Args::parse(rest);
     match cmd.as_str() {
+        "rig" => {
+            need(
+                a.pos.len() == 2,
+                "rig inspect|edit|pose|optimize RECIPE --out PATH",
+            )?;
+            let recipe = Recipe::load(Path::new(&a.pos[1]))?;
+            let out = Path::new(a.get("out").context("rig needs --out PATH")?);
+            match a.pos[0].as_str() {
+                "inspect" => crate::rig_inspect::inspect(
+                    &recipe,
+                    out,
+                    a.list("joints"),
+                    a.get("top")
+                        .unwrap_or("4")
+                        .parse()
+                        .context("expected integer --top")?,
+                ),
+                "pose" => crate::rig_pose::pose(
+                    &recipe,
+                    &read_json(a.get("spec").context("rig pose needs --spec POSES.json")?)?,
+                    out,
+                ),
+                "edit" => {
+                    let delta = a
+                        .get("delta")
+                        .context("rig edit needs --delta x,y,z")?
+                        .split(',')
+                        .map(|x| x.trim().parse::<f64>())
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let delta = delta
+                        .try_into()
+                        .map_err(|_| anyhow!("expected --delta x,y,z"))?;
+                    crate::rig_edit::edit(
+                        &recipe,
+                        a.get("mode")
+                            .context("expected --mode construct or pivot")?,
+                        a.get("bone").context("expected --bone NAME")?,
+                        delta,
+                        a.flag("mirror"),
+                        out,
+                    )
+                }
+                "optimize" => {
+                    need(
+                        a.get("preserve-shape").is_none(),
+                        "--preserve-shape takes no value. Shape preservation is always on",
+                    )?;
+                    crate::rig_optimize::optimize(
+                        &recipe,
+                        out,
+                        a.list("joints"),
+                        a.get("rounds")
+                            .unwrap_or("1")
+                            .parse()
+                            .context("expected integer --rounds")?,
+                    )
+                }
+                _ => bail!("unknown rig operation, use inspect, edit, pose or optimize"),
+            }
+        }
+
         "inspect" => {
             need(a.pos.len() == 1, "inspect needs RECIPE")?;
             let recipe = Recipe::load(Path::new(&a.pos[0]))?;
@@ -408,7 +473,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                 "candidate" => {
                     need(a.pos.len() == 3, "run candidate needs DIR RECIPE.json --note TEXT")?;
                     let note = a.get("note").ok_or_else(|| anyhow!("run candidate needs --note \"what changed and why\""))?;
-                    run::candidate(dir, Path::new(&a.pos[2]), &run::CandidateArgs {
+                    run::candidate_with_motion(dir, Path::new(&a.pos[2]), !a.flag("rig-only"), &run::CandidateArgs {
                         note, views: a.list("views").unwrap_or_else(|| ["side", "front", "three_quarter", "head", "paw"].map(String::from).to_vec()),
                         clips: a.list("clips").unwrap_or_default(), ref_view: a.get("ref-view").map(String::from),
                     })

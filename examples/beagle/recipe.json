@@ -2,7 +2,7 @@
   "format": "globberator3js.recipe",
   "version": 1,
   "name": "Beagle",
-  "notes": "Standing Beagle converted from the Python Globberator example (examples/land): spine, limb mounts, and the trunk, head and ear tables traced from BlueIllusions' side photograph. Transverse breadths, joint centres and limb root depths are estimates; limb root radii and mounts were retuned so all four soles rest on the ground. The head offset places its trace origin (photo px 220,155) where the trunk trace puts it.",
+  "notes": "Standing Beagle converted from the Python Globberator example. Spine, limb mounts and profiles follow BlueIllusions' side photograph. Transverse breadths and joint centres are estimates. The foreleg roots sit outboard of the chest, with a slight inward taper toward the paws. See docs/beagle-rig.md for shoulder weighting and sole placement. The head trace shares its origin (photo px 220,155) with the trunk trace.",
   "clay": {
     "voxel": 0.008,
     "smoothing": 3,
@@ -260,8 +260,8 @@
           "r8",
           0.4441571
         ],
-        "theta": -42,
-        "depth": 0.8
+        "theta": -30.0,
+        "depth": 1.07
       },
       "joints": [
         "upper",
@@ -271,28 +271,28 @@
       "terminal": "paw",
       "segments": [
         [
-          0.0092,
-          -0.2424,
-          -0.1163
+          0.009,
+          -0.244,
+          -0.116
         ],
         [
-          0.0,
-          -0.25014,
-          0.053
+          -0.016,
+          -0.251,
+          0.054
         ],
         [
-          0.003,
-          -0.17146,
-          0.0335
+          -0.007,
+          -0.173,
+          0.033
         ]
       ],
       "radii": [
-        0.09,
-        0.065,
-        0.0478,
+        0.076,
+        0.062,
+        0.046,
         0.036
       ],
-      "rootBlend": 0.07,
+      "rootBlend": 0.061,
       "tip": {
         "part": "paw_digitigrade",
         "params": {
@@ -308,7 +308,8 @@
           1,
           0
         ]
-      }
+      },
+      "rootReach": 0.8
     },
     {
       "uid": "hind",
@@ -809,6 +810,51 @@
       "trot",
       "run",
       "sniff"
+    ]
+  },
+  "skin": {
+    "paint": [
+      {
+        "op": "transfer",
+        "bone": "fore_upper",
+        "to": "chest",
+        "value": 0.36,
+        "region": {
+          "along": [
+            -0.5,
+            0.34
+          ],
+          "edge": 0.51
+        }
+      },
+      {
+        "op": "smooth",
+        "region": {
+          "bone": "fore_upper",
+          "along": [
+            -0.25,
+            1.1
+          ],
+          "within": 0.68,
+          "edge": 0.25
+        },
+        "iterations": 24,
+        "strength": 0.65
+      },
+      {
+        "op": "smooth",
+        "region": {
+          "bone": "hind_upper",
+          "along": [
+            -0.25,
+            1.3
+          ],
+          "within": 0.8,
+          "edge": 0.24
+        },
+        "iterations": 8,
+        "strength": 0.6
+      }
     ]
   }
 }

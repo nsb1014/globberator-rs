@@ -128,6 +128,7 @@ fn generator_card(id: &str) -> Option<Value> {
             "params": {
                 "uid, role": "the limb's id and what it does (foreleg, hindleg, arm, wing, fin, tail ...)",
                 "mount": "{bind: [station, station, t], theta, depth} on the spine",
+                "rootOffset": "Optional [x,y,z] in recipe units from the mount, X outward. Moves the whole limb, tip and attachments.",
                 "segments": "[[x, y, z], ...] joint-to-joint offsets in the limb frame", "joints": "segment names", "terminal": "end bone name",
                 "radii": "radius at each joint", "scale": "uniform scale", "blend": "blend between segments (default 0)",
                 "rootBlend": "blend radius where the limb meets the body (units, default 0.05)",
@@ -151,6 +152,8 @@ fn generator_card(id: &str) -> Option<Value> {
 /// The weight-painting format (`skin.paint` in a recipe).
 pub fn describe_skin() -> Value {
     json!({
+        "rig.pivots": "Exact bone names mapped to absolute [x,y,z] in ungrounded recipe units. Use rig edit --mode pivot to move a joint without reshaping the clay.",
+        "skin.diffusion": "Optional mesh-edge diffusion from primitive ownership. iterations 1..256, strength and anchor 0..1. Use regions with exact bone names for local overrides. See docs/rig-controls.md.",
         "summary": "skin.paint: brush strokes applied in order to the automatic skin weights, the way a rigger paints weights. Each stroke acts in a region measured in a bone's own frame, so it stays on the same anatomy when the model changes. A stroke naming a bone without its side suffix (fore_upper) paints both sides, mirrored.",
         "surface": "On a limb or part beside uid, joined (default) uses the root blend, continuous makes a boned appendage blend into its host throughout, independent builds a separate shell per side with no automatic weight sharing. Children inherit the shell. Seat independent surfaces at the host so they stay attached. See docs/rig-controls.md.",
         "example": {"skin": {"paint": [

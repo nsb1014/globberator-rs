@@ -1,7 +1,7 @@
 use crate::layout::{layout, Layout};
 use crate::skin::{skin_clay, write_influences};
 use crate::{TipContacts, CLAY_TONE};
-use anyhow::Result;
+use anyhow::{ensure, Context, Result};
 use gb_clay::{mesh_field, primitive_bounds, Grid};
 use gb_core::{json, math::*, Recipe};
 use serde_json::{json, Value};
@@ -169,6 +169,8 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     // Separate fields guarantee independent vertices and influences even
     // where the surfaces overlap. Preserve primitive order within each field.
     let joins: Vec<gb_clay::Join> = lay.joins.iter().map(|j| gb_clay::Join { floor: 2.0 * voxel, ..j.clone() }).collect();
+    let diffusion = recipe.get("skin").get("diffusion")
+        .map(|v| crate::diffusion::Diffusion::parse(v, &bone_index)).transpose()?;
     let mut fields = vec![vec![]; lay.independent.len() + 1];
     for (&id, prim) in lay.shells.iter().zip(&lay.primitives) {
         fields[id].push(prim.clone());
@@ -196,7 +198,10 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
             if mesh.indices.is_empty() { anyhow::bail!("independent surface {name} has no triangles, check its shapes or decrease the voxel size"); }
             shells.push(json!({"name": name, "grid": grid.dims, "vertices": mesh.positions.len()/3, "triangles": mesh.indices.len()/3}));
         }
-        let skin = skin_clay(&mesh.positions, prims, &joins, &bone_index, falloff, voxel, voxel * 0.2)?;
+        let mut skin = skin_clay(&mesh.positions, prims, &joins, &bone_index, falloff, voxel, voxel * 0.2)?;
+        if let Some(d) = &diffusion {
+            d.apply(&mesh.positions, &mesh.indices, prims, &bone_index, &mut skin)?;
+        }
         let offset = (positions.len() / 3) as u32;
         positions.extend(mesh.positions);
         indices.extend(mesh.indices.into_iter().map(|i| i + offset));
@@ -236,7 +241,23 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         // The root is the ground origin.
         rest: if b.parent.is_none() { [0.0; 3] } else { lift(b.position) }, leaf: b.leaf,
     }).collect();
-    let pivots = centre_pivots(recipe, &lay, &mut bones, &positions, &indices, &skin_index, &skin_weight);
+    let mut pivots = centre_pivots(recipe, &lay, &mut bones, &positions, &indices, &skin_index, &skin_weight);
+    // Bone heads are absolute rest coordinates. Changing a head preserves
+    // all child positions and the mesh. Export derives fresh local transforms
+    // and inverse binds from the adjusted bones.
+    if let Some(overrides) = recipe.get("rig").get("pivots") {
+        for (name, target) in overrides.as_object().context("rig.pivots must map exact bone names to [x,y,z]")? {
+            let &b = bone_index.get(name).with_context(|| format!("rig.pivots: no bone {name}"))?;
+            ensure!(bones[b].parent.is_some(), "rig.pivots: {name} is the ground origin");
+            let p: V3 = serde_json::from_value(target.clone()).with_context(|| format!("rig.pivots.{name} requires [x,y,z]"))?;
+            let to = lift(p);
+            ensure!(to.iter().all(|x| (*x as f32).is_finite()), "rig.pivots.{name} exceeds the export range");
+            let from = bones[b].rest;
+            bones[b].rest = to;
+            pivots.retain(|row| row["bone"] != name.as_str());
+            pivots.push(json!({"bone": name, "source":"rig.pivots", "from":from, "to":to, "shift":len(sub(to,from))}));
+        }
+    }
     let mut contacts: Vec<(String, V3)> = lay.contacts.iter().map(|(k, p)| (k.clone(), lift(*p))).collect();
     {
         // Feet as built: heel, sole and toe from the vertices the foot bone carries
@@ -275,7 +296,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
     }
     let normals = vertex_normals(&positions, &indices);
     let (lo, hi) = bounds_of(&positions);
-    let report = json!({
+    let mut report = json!({
         "name": recipe.name(),
         "voxel": voxel,
         "paint": painted,
@@ -292,6 +313,7 @@ pub fn assemble(recipe: &Recipe, opts: &AssembleOptions) -> Result<Asset> {
         "bounds": {"min": lo, "max": hi},
         "timings": {"field": field_time.as_millis() as u64, "mesh": mesh_time.as_millis() as u64, "total": t0.elapsed().as_millis() as u64},
     });
+    if diffusion.is_some() { report["diffusion"] = recipe.get("skin")["diffusion"].clone(); }
     Ok(Asset {
         name: recipe.name().to_string(), positions, normals, colors, indices, skin_index, skin_weight,
         bones, bone_index, contacts, layout: lay, report, ground,

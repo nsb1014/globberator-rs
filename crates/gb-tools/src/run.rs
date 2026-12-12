@@ -65,6 +65,11 @@ fn side_by_side(reference: &Path, render: &Image) -> Result<Image> {
 pub struct CandidateArgs<'a> { pub note: &'a str, pub views: Vec<String>, pub clips: Vec<String>, pub ref_view: Option<String> }
 
 pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Value> {
+    candidate_with_motion(dir, recipe_path, true, a)
+}
+
+pub fn candidate_with_motion(dir: &Path, recipe_path: &Path, with_motion: bool, a: &CandidateArgs) -> Result<Value> {
+    if !with_motion && !a.clips.is_empty() { bail!("--rig-only cannot be combined with --clips"); }
     let mut state = load(dir)?;
     let n = state["candidates"].as_array().unwrap().len();
     let id = format!("{n:03}");
@@ -72,7 +77,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     std::fs::create_dir_all(&cdir)?;
     let recipe = Recipe::load(recipe_path)?;
     std::fs::write(cdir.join("recipe.json"), crate::jsfmt::pretty(&recipe.0) + "\n")?;
-    let src = Source::from_recipe(&recipe, None, true)?;
+    let src = Source::from_recipe(&recipe, None, with_motion)?;
     let rdir = cdir.join("renders");
     let ra = RenderArgs { views: a.views.clone(), width: 900, height: 600, ..Default::default() };
     let views = render_views(&src, &rdir, &ra, "")?;
@@ -114,7 +119,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
     };
     let report = json!({"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
-    let entry = json!({"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
+    let entry = json!({"rigOnly":!with_motion,"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
         "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());

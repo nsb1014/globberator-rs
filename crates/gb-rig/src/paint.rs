@@ -165,14 +165,7 @@ pub fn paint(recipe_skin: &Value, bones: &[BoneSpec], bone_index: &HashMap<Strin
     let n = positions.len() / 3;
     let mut w: Vec<Vec<(usize, f64)>> = (0..n).map(|v| (0..4).filter(|&k| skin_weight[4 * v + k] > 0.0)
         .map(|k| (skin_index[4 * v + k] as usize, skin_weight[4 * v + k] as f64)).collect()).collect();
-    let mut nbr: Vec<Vec<usize>> = vec![vec![]; n];
-    for t in indices.chunks_exact(3) {
-        for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
-            let (a, b) = (a as usize, b as usize);
-            if !nbr[a].contains(&b) { nbr[a].push(b); }
-            if !nbr[b].contains(&a) { nbr[b].push(a); }
-        }
-    }
+    let nbr = crate::skin::neighbours(n, indices);
     let pos = |v: usize| [positions[3 * v] as f64, positions[3 * v + 1] as f64, positions[3 * v + 2] as f64];
     let mut report = vec![];
     for (i, op) in ops.iter().enumerate() {

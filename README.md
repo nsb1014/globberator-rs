@@ -30,6 +30,14 @@ Baked maps stay embedded in the GLB (`--textures` also saves the PNGs).
 
 See the [locked part settings audit](docs/catalog-audit.md) for native coverage of all 328 families, known placement limitations, and how to generate the per-family ledger.
 
+## Rig before animation
+
+Start with `globberator rig inspect RECIPE --out review` to see rest clay,
+numbered joints, weight maps and articulation. [Rig workflow](docs/rig-workflow.md)
+covers construction and pivot edits, surface diffusion, automatic refinement
+and manual stress poses on dense clay and exported GLB levels of detail.
+Use `run candidate --rig-only` during sculpt and rig review.
+
 ## Project workflow
 
 Keep approved outputs and editable presets in the game project's ignored
