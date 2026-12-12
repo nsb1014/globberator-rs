@@ -37,6 +37,13 @@ forearm. Its pivot sits at the top of the paw, with a short blend of skin
 weights there. The hind legs retain their separate pasterns. Reimport the
 skin and skeleton together when replacing an older export.
 
+For the 0.5 s trot, watch the near foreleg leave the ground around the
+loop seam. The blade slides back during stance and forward during recovery.
+The paw folds gently as the elbow bends, then opens before contact near
+0.24 s. Compare the opposite leg half a cycle later. A short diagonal
+offset lets the forepaw land just ahead of its partner. These are animation
+choices for this dog. The gallop drawing does not establish trot timing.
+
 In the 0.4 s gallop, follow the recovering foreleg through the loop boundary
 and into the reach at 0.10–0.15 s. Look for a continuous forearm from the
 elbow at the chest to the paw. Check that the toes unfold before landing

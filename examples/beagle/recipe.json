@@ -829,6 +829,37 @@
       "sniff"
     ],
     "clips": {
+      "trot": {
+        "period": 0.5,
+        "stride": 0.43,
+        "duty": 0.48,
+        "bob": {"amp": 0.009, "harmonic": 2, "phase": 0.11},
+        "roll": 1.2,
+        "yaw": 3,
+        "headNod": {"amp": 3.2, "harmonic": 2, "phase": 0.15, "bias": 11},
+        "legs": {
+          "foreleg": {
+            "girdleCycle": [
+              [-0.011, 0.046, -7],
+              [-0.001, 0.024, -3],
+              [0, -0.009, 1],
+              [-0.003, -0.041, 6],
+              [-0.009, -0.058, 8],
+              [0.001, -0.044, 6],
+              [0.011, -0.001, 0],
+              [0.007, 0.042, -6]
+            ],
+            "center": -0.036,
+            "lift": 0.067,
+            "curl": 42,
+            "foldEnd": 0.9,
+            "reach": 0
+          },
+          "hindleg": {"pasternFollow": 1.45, "pasternBias": -27, "curl": 25, "lift": 0.078, "center": 0.105}
+        },
+        "tail": {"lift": -36, "wag": 11, "harmonic": 1},
+        "offsets": {"hind_L": 0, "fore_R": 0.015, "hind_R": 0.5, "fore_L": 0.515}
+      },
       "gallop": {
         "drop": 0.063,
         "stride": 0.535,

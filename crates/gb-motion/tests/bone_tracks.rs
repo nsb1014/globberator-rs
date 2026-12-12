@@ -302,3 +302,26 @@ fn default_trot_keeps_the_hock_behind_the_shank_on_shortened_legs() {
         }
     }
 }
+
+#[test]
+fn trot_head_carriage_does_not_change_the_foot_solve() {
+    let (mut recipe, asset) = showcase("beagle");
+    let trot = ["trot".into()];
+    let bake = |r: &Recipe| build_clips(&asset, r, Some(&trot)).unwrap().remove(0);
+    let relaxed = bake(&recipe);
+    recipe.0["motion"]["clips"]["trot"]["headNod"]
+        .as_object_mut()
+        .unwrap()
+        .remove("bias");
+    let neutral = bake(&recipe);
+    let head = asset.bone_index["head"];
+    for &time in &relaxed.times {
+        let (_, a) = gb_motion::pose_at(&asset, Some(&relaxed), time.into());
+        let (_, b) = gb_motion::pose_at(&asset, Some(&neutral), time.into());
+        assert!(a[head][1] < b[head][1]);
+        for name in ["fore_paw_L", "fore_paw_R", "hind_paw_L", "hind_paw_R"] {
+            let i = asset.bone_index[name];
+            assert_eq!(a[i], b[i]);
+        }
+    }
+}

@@ -105,6 +105,12 @@ rotation, so editing pitch preserves the shoulder path. This is applied
 before the paw solve. The resulting translation and rotation are baked
 into the GLB. The general animator's `girdleFollow` is a separate control.
 
+For quadruped gaits, `headNod.bias` sets the steady pitch in degrees
+under the cyclic nod. Positive values lower the muzzle. The neck shares
+half the rotation and the head takes the rest. It defaults to zero.
+The beagle trot uses this to lower the gaze without pitching the chest
+or changing the paw targets.
+
 Optional gait `bendLimits` are minimum and maximum flexion of the first
 inner joint in degrees from straight. They use the rest hinge plane to
 stabilize the bend direction. Reaching a limit can move a paw off its target.

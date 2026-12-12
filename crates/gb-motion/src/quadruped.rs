@@ -341,7 +341,7 @@ fn gait_pose(rig: &mut Rig, controls: &[Articulation], spec: &Value, drop: f64, 
     set_pelvis(rig, [0.0, bob - drop, 0.0], pitch - flex / 2.0, yaw * 0.5, roll);
     let trunk = rig.trunk.clone();
     spread(rig, &trunk, flex, -yaw, -roll * 0.6);
-    let nod = wave("headNod", true, true);
+    let nod = sub_f(spec, "headNod", "bias", 0.0) + wave("headNod", true, true);
     let neck = rig.neck.clone();
     spread(rig, &neck, -(pitch + flex / 2.0) * 0.8 + nod * 0.5, 0.0, 0.0);
     let head = rig.head;
