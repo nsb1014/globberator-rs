@@ -10,8 +10,13 @@ part of the chest contour and the lower legs should emerge beneath it.
 ## Fit the surface first
 
 The mirrored `rootOffset` moves each foreleg inward by 0.05 recipe units.
-A larger root radius and a smooth blend along the upper arm fill out the
-chest. The front sole landmarks are about 92 mm apart at 370 mm withers
+A narrow upper-arm root lets the rib cage define the shoulder contour.
+The chest profile rises slightly between the forelegs, and the root blend
+ends before the elbow. Check the three-quarter view for a shallow hollow
+between the breastbone and the moving leg. The shoulder should still read
+as part of the chest from the side.
+
+The front sole landmarks are about 92 mm apart at 370 mm withers
 height, close to the original 93 mm stance. The intermediate wide version
 measured 120 mm. The rest-surface regression test compares each shoulder
 with the rib cage on that side. Its proportions are specific to this dog.
@@ -21,8 +26,10 @@ with the rib cage on that side. Its proportions are specific to this dog.
 The upper end of the shoulder volume sits above and forward of the point
 where the upper leg rotates. Paired `rig.pivots` place that rotation center
 inside the chest. A local transfer stroke keeps the top of the shoulder
-with the moving shoulder blade as the leg reaches forward. Smoothing spreads the transition
-toward the elbow. See [rig controls](rig-controls.md) for the coordinates.
+with the moving shoulder blade as the leg reaches forward. A second stroke
+returns part of the inner upper arm's influence to the chest so the leg
+doesn't pull the sternum across during stance. Smoothing spreads the
+transition toward the elbow. See [rig controls](rig-controls.md) for the coordinates.
 
 To change proportions with `rig edit --mode construct`, remove `rig.pivots`
 from a working copy first. Refit the pivots after reshaping. Absolute
