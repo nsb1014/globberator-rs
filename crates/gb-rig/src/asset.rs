@@ -291,6 +291,6 @@ pub fn thin_features(prims: &[gb_clay::Prim], voxel: f64) -> Value {
     }
     Value::Array(worst.into_iter().filter(|(_, r)| 2.0 * r < 2.5 * voxel).map(|(tag, r)| json!({
         "tag": tag, "thickness": (2.0 * r * 1e4).round() / 1e4, "voxel": voxel,
-        "fix": format!("thicken to >= {:.4} or build with voxel <= {:.4}", 2.5 * voxel, 0.8 * r)
+        "fix": format!("if a reference-matched GLB close-up shows it stair-stepped or broken: thicken to >= {:.4} where the reference allows, or compare a finer export (--voxel {:.4}); --texture 2048 keeps baked detail", 2.5 * voxel, 0.8 * r)
     })).collect())
 }

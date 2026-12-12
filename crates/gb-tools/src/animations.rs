@@ -175,7 +175,8 @@ pub fn list(recipe: &Recipe, archetype: Option<&str>) -> Result<Value> {
                "sheet": format!("library/animations/sheets/{}/{}.png", a["archetype"].as_str().unwrap_or(""), a["action"].as_str().unwrap_or(""))})
     }).collect();
     let ready = entries.iter().filter(|e| e["status"] == "ready").count();
-    let mut out = json!({"archetypes": archetypes, "native_clips": an.clips, "ready": ready, "entries": entries});
+    let mut out = json!({"archetypes": archetypes, "native_clips": an.clips, "ready": ready, "entries": entries,
+        "note": "ready: a clip binds to the study and this rig plays it (binding native from the decks, rust from the Rust engines); reference_only: a pose sheet to author a clip from (describe --motion RECIPE, authoring); incompatible: see reason. Look at a study's sheet before you use it, and at the baked strips after. animations bake RECIPE --entry ID --out DIR bakes the selected ready clips and gate-checks the GLB."});
     if shown.is_empty() { out["message"] = json!("No body plan matched this rig's anatomy. Use --type TYPE to inspect a deck and see compatibility reasons."); }
     Ok(out)
 }

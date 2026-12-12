@@ -98,6 +98,7 @@ fn generator_card(id: &str) -> Option<Value> {
                 "dynamics": "spring chain on the bones: freq, damping, inertia, drag, stiffen, maxDeg, gravity",
                 "contacts": "{name: [x, y, z]}: ground contact points",
                 "cap": "motion capability: look, flop, flap, sway, paddle",
+                "rootReach, pivot (on the part, beside params)": "as on a limb (describe --part chain): how far along its first bone the part blends into its host, and \"mount\" to keep its root joint where authored",
                 "size": "uniform scale (or `span` on the part: greatest span as a multiple of the host's thickness)",
             },
             "shapes": {
@@ -134,8 +135,12 @@ fn generator_card(id: &str) -> Option<Value> {
                 "girdle": "[x, y, z]: adds a bone inside the body (a shoulder blade) from this offset of the mount down to the limb's root joint. It carries the root joint and the skin over it, and swings fore and aft with the limb. Give it skin with skin.paint (describe --skin)",
                 "girdleFollow": "share of the limb's fore-and-aft swing the girdle takes (default 0.3)",
                 "pivot": "\"mount\" keeps the authored root joint; otherwise it is moved across the bone to the point that keeps the bent skin's volume (report.pivots)",
-                "tip": "{part, params, fit, contactMode}: foot, hand, hoof or other end", "shapes": "the prims shape list in the limb frame instead of cones (describe --part prims)",
-                "stance, bendLimits, family, dynamics, motion": "foot roll, joint limits, library joint family, spring chain, motion role"},
+                "tip": "the end: a library foot, hand or hoof id, paw_digitigrade, prims (your own shapes and contacts), or a preset sized from the limb's end radius: cap, hoof, foot, pad, claw, bird_foot ({part: hoof, params: {size: 1.2}}). By default a library tip's socket matches the limb end as built; tip.fit {length, width} (fractions of the limb's length and its end's width) states the anatomy and the scale is solved, and diagnostics.partFits says how far the socket then differs. tip.contactMode tipMesh samples the tip's rest clay for ground contacts, anatomical uses the card's heel, sole and toe (docs/native-tip-rig.md)",
+                "shapes": "the prims shape list in the limb frame instead of round cones (describe --part prims). Shapes without bone are weighted along the chain; bone N binds one rigidly to the Nth bone, the last being the terminal that plants flat. A flipper is a short chain buried in the body wall with a broad blade on the terminal bone, not a leg with a paddle on the end",
+                "stance": "foot roll: plantigrade, digitigrade, unguligrade or point (the tip sets it by default)",
+                "bendLimits, family": "per inner joint limits, or a library joint family; the rom sweep bends a limited joint between its limits",
+                "dynamics": "spring chain (freq, damping, inertia, drag, stiffen, maxDeg, gravity). Tails follow through by default; false turns it off. Clip reports list each chain's peak deflection under secondary",
+                "motion": "motion role overrides"},
             "check": "rom RECIPE --joints BONE shows each joint bent, side-bent and twisted; render RECIPE --bone BONE shows the skin a bone owns",
             "source": "crates/gb-parts/src/limb.rs"}),
         _ => return None,
@@ -184,6 +189,12 @@ pub fn describe_part(id: &str) -> Result<Value> {
         }
     }
     let card = g("spec_card");
+    let placement = json!({
+        "surface parts": "seated on the clay surface along the mount normal, sunk by the family's root depth. Mount on the spine (mount), on a part (on + offset, whose direction is the normal) or on a limb (onLimb + at 0..1 along the chain + theta)",
+        "size": "params.size, or span on the part: its greatest span as a multiple of the host's thickness there (span 0.9 = 0.9 of the head's depth)",
+        "tips": "tip: {part: ID} seats on the chain end (describe --part chain, tip)",
+        "adapt": "the library is locked: adapt a part with its controls, scale, tip.fit or a prims shape, never by editing library files",
+        "check": "render RECIPE --views part:UID frames it; diagnostics.partFits gives its size, span, root, seat shift and shape ratios against the design ranges, with the fix for an extreme ratio. The close-up and the reference decide: a part right in every number can still be the wrong part"});
     Ok(json!({
         "id": id,
         "generator": catalog_generator(s),
@@ -193,6 +204,7 @@ pub fn describe_part(id: &str) -> Result<Value> {
         "fit": g("fit"), "closest": g("closest"), "differs": g("differs"), "limits": g("limits"),
         "rest_pose": card.get("rest_pose").cloned().unwrap_or(Value::Null),
         "proportions": card.get("default_proportions").cloned().unwrap_or(json!([])),
+        "placement": placement,
     }))
 }
 

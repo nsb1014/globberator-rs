@@ -113,7 +113,7 @@ pub fn candidate(dir: &Path, recipe_path: &Path, a: &CandidateArgs) -> Result<Va
         "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
     save(dir, &state)?;
-    Ok(json!({"candidate": entry, "look": "Open the contact sheet, comparison, clip strips and range-of-motion strips (romStrips). Name each finding by view, frame or joint pose, then accept or reject."}))
+    Ok(json!({"candidate": entry, "look": "Compare the reference-matched view with the reference, then check the complementary view, the head and paw close-ups, the strips of any clip you changed and the range-of-motion strips (romStrips). Look for anatomy, not checkboxes: feet standing on their pads, joints folding the way the animal's do, ears, horns and fins standing clear of the head and body, a smooth neck-to-chest taper, a tail that continues the spine. Name each finding by view, frame or joint pose (side: muzzle too short; walk 0.30 s, rear: web between hind legs), fix the skin before judging motion, then accept or reject."}))
 }
 
 fn pick<'a>(state: &'a mut Value, id: Option<&str>) -> Result<&'a mut Value> {
@@ -182,7 +182,7 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let summary = json!({
         "recipe": rp, "build": out, "video": video, "contactSheet": sheet_path.display().to_string(),
         "brief": state["brief"], "references": state["references"],
-        "humanGate": "Show the user review.mp4 and contact_sheet.png with the brief and references; they approve or send it back.",
+        "humanGate": "All five gates must pass. Show the user review.mp4, contact_sheet.png and the GLB with the brief and references, stating every unresolved finding and warning flag plainly; they approve or send it back.",
     });
     std::fs::write(fdir.join("summary.json"), crate::jsfmt::pretty(&summary) + "\n")?;
     let _ = j::s(&summary, "recipe");
