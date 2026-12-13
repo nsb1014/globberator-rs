@@ -590,7 +590,10 @@ impl Animator {
         // neck / head
         let ns = spine.len();
         let front = ns - 1 - hub;
-        let mut look_yaw = (22.0 * self.osc(1.0, 0.0) + 9.0 * self.osc(3.0, 1.0)).to_radians() * idle_w;
+        // A recipe clip that keys head_yaw directs the gaze itself: drop the
+        // procedural look-around so authored holds and quick turns stay clean.
+        let sweep = if self.recipe_authors("head_yaw") { 0.0 } else { idle_w };
+        let mut look_yaw = (22.0 * self.osc(1.0, 0.0) + 9.0 * self.osc(3.0, 1.0)).to_radians() * sweep;
         if let Some(lp) = self.look_point {
             let d = sub(inv.apply(lp), self.rest[spine[ns - 1]]);
             look_yaw = clamp(d[0].atan2(d[2]), -0.9, 0.9);

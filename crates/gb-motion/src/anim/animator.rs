@@ -1230,6 +1230,13 @@ impl Animator {
             || (!self.action.is_empty() && self.action_def(&self.action).tracks.contains_key(name))
     }
 
+    /// True when a recipe-authored clip (`motion.clips`: a loop overlay or a
+    /// custom action) keys this track. Built-in actions don't count.
+    pub fn recipe_authors(&self, name: &str) -> bool {
+        self.overlay.as_ref().is_some_and(|o| o.contains_key(name))
+            || (!self.action.is_empty() && self.custom.get(&self.action).is_some_and(|a| a.tracks.contains_key(name)))
+    }
+
     /// A per-limb authored channel (`KEY.channel` for one limb, `UID.channel`
     /// for every limb of that uid), or None when the clip doesn't author it.
     pub fn limb_track(&self, si: usize, channel: &str) -> Option<f64> {
