@@ -173,7 +173,7 @@ impl Animator {
             out.iter().zip(&along).map(|(o, a)| add(add(surface, scale(normal, *o)), scale(axis, *a))).collect()
         };
         let crouch = actions().values().flat_map(|a| a.tracks.get("crouch").cloned().unwrap_or_else(|| vec![(0.0, 0.0)])).map(|k| k.1).fold(f64::NEG_INFINITY, f64::max);
-        let lowest = crouch * self.leg_len.max(self.rig.body_h) + self.walk_settle.max(self.run_settle).max(0.0);
+        let lowest = crouch * self.leg_len.max(self.rig.body_h) + self.stand_settle.max(self.walk_settle).max(self.run_settle).max(0.0);
         let thirty = 30f64.to_radians();
         let mut points = zigzag(-1.0, add(scale(up, thirty.cos()), scale(BACKV, thirty.sin())));
         let length = self.st[si].length;
@@ -574,10 +574,12 @@ impl Animator {
         if !legs.is_empty() {
             let grounded = clamp(1.0 - jump / (0.1 * self.leg_len).max(1e-6), 0.0, 1.0);
             let w = self.run_weight();
-            let walk = self.walk_settle * clamp(self.speed.abs() / self.walk_speed.max(1e-6), 0.0, 1.0);
+            let pace = clamp(self.speed.abs() / self.walk_speed.max(1e-6), 0.0, 1.0);
+            let walk = self.walk_settle * pace;
             let run = self.run_settle * clamp(self.speed.abs() / self.run_speed.max(1e-6), 0.0, 1.0);
             let gait = (1.0 - w) * walk + w * run;
-            off[1] -= (if self.humanoid { 0.0 } else { self.walk_settle }).max(gait) * grounded;
+            let floor = lerp(self.stand_settle, if self.humanoid { 0.0 } else { self.walk_settle }, pace);
+            off[1] -= floor.max(gait) * grounded;
         }
         if let Some(c) = &curve {
             let (heading, point) = c[&hub_bone];
@@ -590,7 +592,10 @@ impl Animator {
         // neck / head
         let ns = spine.len();
         let front = ns - 1 - hub;
-        let mut look_yaw = (22.0 * self.osc(1.0, 0.0) + 9.0 * self.osc(3.0, 1.0)).to_radians() * idle_w;
+        // A recipe clip that keys head_yaw directs the gaze itself: drop the
+        // procedural look-around so authored holds and quick turns stay clean.
+        let sweep = if self.recipe_authors("head_yaw") { 0.0 } else { idle_w * self.rig.style.head_sweep };
+        let mut look_yaw = (22.0 * self.osc(1.0, 0.0) + 9.0 * self.osc(3.0, 1.0)).to_radians() * sweep;
         if let Some(lp) = self.look_point {
             let d = sub(inv.apply(lp), self.rest[spine[ns - 1]]);
             look_yaw = clamp(d[0].atan2(d[2]), -0.9, 0.9);
@@ -658,8 +663,9 @@ impl Animator {
                 let lift = self.track("tail_lift").to_radians() / bones.len().max(1) as f64;
                 for (k, &bone) in bones.iter().enumerate() {
                     let phase = TAU * self.tail_clock - k as f64 * 0.65;
-                    let wag = phase.sin() * (0.11 + 0.09 * moving);
-                    let x = self.carry(bone, Some(rot(RIGHTV, lift).mul(&euler(0.035 * phase.cos(), wag, 0.0))));
+                    let scale = self.rig.style.tail_wag;
+                    let wag = phase.sin() * (0.11 + 0.09 * moving) * scale;
+                    let x = self.carry(bone, Some(rot(RIGHTV, lift).mul(&euler(0.035 * phase.cos() * scale, wag, 0.0))));
                     self.set(bone, x);
                 }
                 continue;

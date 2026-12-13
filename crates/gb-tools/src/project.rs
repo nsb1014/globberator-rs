@@ -216,6 +216,17 @@ mod tests {
         assert!(root.join("presets").is_dir());
         assert_eq!(fs::read_to_string(root.join(".gitignore"))?, "*\n");
         assert!(selected(&root, None)?.is_none());
+        let seed = dir.join("seed.json");
+        fs::write(&seed, serde_json::to_vec(&crate::ops::new_recipe("test", "quadruped")?)?)?;
+        let init = |name: &str, reference: Option<&str>| {
+            crate::run::init_project(&dir.join(name), &seed, None, &[], None, &root, reference)
+        };
+        let fresh = init("fresh", None)?;
+        assert_eq!(fresh["standardStatus"], "missing");
+        assert!(fresh["standardNote"].as_str().unwrap().contains("reference promote"));
+        let disabled = init("disabled", Some("none"))?;
+        assert_eq!(disabled["standardStatus"], "disabled");
+        assert!(disabled["standardNote"].is_null());
         let src = dir.join("final");
         fs::create_dir(&src)?;
         let recipe = crate::ops::new_recipe("test", "quadruped")?;
@@ -238,6 +249,10 @@ mod tests {
         assert!(promote(&root, &dir, "../bad").is_err());
         promote(&root, &dir, "v1")?;
         let pinned = selected(&root, None)?.unwrap();
+        let ready = init("ready", None)?;
+        assert_eq!(ready["standardStatus"], "pinned");
+        assert_eq!(ready["standard"], json!(pinned));
+        assert!(ready["standardNote"].is_null());
         fs::write(src.join("test.glb"), "new")?;
         assert!(promote(&root, &dir, "v1").is_err());
         assert_eq!(fs::read_to_string(pinned.join("asset.glb"))?, "snapshot");

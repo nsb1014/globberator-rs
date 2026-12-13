@@ -683,9 +683,10 @@ pub fn clip_specs(recipe: &gb_core::Recipe) -> Map<String, Value> {
     specs
 }
 
-/// Build clips for an assembled creature (quadrupeds; others get none).
 /// Minimum keys per locomotion cycle.
 pub const MIN_CYCLE_KEYS: f64 = 24.0;
+/// Built-in names backed by the quadruped engine, also usable as clip bases.
+pub const QUADRUPED_BASES: &[&str] = &["trot", "gallop", "sniff"];
 
 /// Build clips for an assembled creature with the procedural animator (any
 /// body plan). Names the animator can't play (trot, gallop,
@@ -713,84 +714,90 @@ pub fn build_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[Strin
     let quadruped = roles.contains(&"foreleg") && roles.contains(&"hindleg");
     let mut clips = vec![];
     for name in &names {
-        if authored.contains_key(name) || probe.can_play(name) {
-            let mut c = crate::anim::record::record(&rig, name, fps, &parents, &poser, &chains, authored.get(name))?.clip;
-            c.name = name.clone();
+        let spec = authored.get(name);
+        let gait_base = spec.and_then(|v| j::s(v, "base")).filter(|b| QUADRUPED_BASES.contains(b));
+        if let Some(base) = gait_base {
+            anyhow::ensure!(quadruped, "motion.clips.{name}: base {base:?} needs forelegs and hindlegs");
+            let overrides = spec.unwrap();
+            for key in ["tracks", "overlay", "style", "finWave"] {
+                anyhow::ensure!(overrides.get(key).is_none(),
+                    "motion.clips.{name}: {key} is not supported with quadruped base {base:?}; set gait controls directly on the clip");
+            }
+            let mut gait = clip_specs(recipe).remove(base).unwrap();
+            gait.as_object_mut().unwrap().extend(overrides.as_object().unwrap().iter()
+                .filter(|(k, _)| !matches!(k.as_str(), "base" | "type")).map(|(k, v)| (k.clone(), v.clone())));
+            let mut c = bake_quadruped_clip(asset, recipe, name, &gait)?;
+            c.report["base"] = json!(base);
+            c.report["authored"] = json!(true);
             clips.push(c);
-        } else if quadruped && matches!(name.as_str(), "trot" | "gallop" | "sniff") {
-            let mut c = build_quadruped_clips(asset, recipe, Some(std::slice::from_ref(name)))?.remove(0);
-            c.report["engine"] = json!("quadruped");
-            clips.push(c);
+        } else if spec.is_some() || probe.can_play(name) {
+            clips.push(crate::anim::record::record(&rig, name, fps, &parents, &poser, &chains, spec)?.clip);
+        } else if quadruped && QUADRUPED_BASES.contains(&name.as_str()) {
+            let gait = clip_specs(recipe).remove(name).unwrap();
+            clips.push(bake_quadruped_clip(asset, recipe, name, &gait)?);
         } else {
-            bail!("no clip {name:?} for this rig; available: {}", probe.clips.join(", "));
+            let extra = if quadruped { QUADRUPED_BASES } else { &[] };
+            bail!("no clip {name:?} for this rig; available: {}", probe.clips.iter().map(String::as_str).chain(extra.iter().copied()).chain(authored.keys().map(String::as_str)).collect::<Vec<_>>().join(", "));
         }
     }
     Ok(clips)
 }
 
-fn build_quadruped_clips(asset: &Asset, recipe: &gb_core::Recipe, only: Option<&[String]>) -> Result<Vec<Clip>> {
-    let roles: Vec<&str> = recipe.limbs().iter().filter_map(|l| j::s(l, "role")).collect();
-    if !(roles.contains(&"foreleg") && roles.contains(&"hindleg")) { return Ok(vec![]); }
+fn bake_quadruped_clip(asset: &Asset, recipe: &gb_core::Recipe, name: &str, spec: &Value) -> Result<Clip> {
     let mut rig = describe_rig(asset, recipe)?;
-    let motion = recipe.get("motion");
-    let fps = j::f_or(motion, "fps", 30.0);
-    let specs = clip_specs(recipe);
-    let names: Vec<String> = match only {
-        Some(o) => o.to_vec(),
-        None => match motion.get("include").and_then(Value::as_array) {
-            Some(a) => a.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
-            None => specs.keys().cloned().collect(),
-        },
-    };
+    let fps = j::f_or(recipe.get("motion"), "fps", 30.0);
     let bones: Vec<String> = asset.bones.iter().map(|b| b.name.clone()).collect();
-    let mut clips = vec![];
-    for name in &names {
-        let spec = specs.get(name).ok_or_else(|| anyhow!("no motion spec for clip {name}"))?.clone();
-        let ty = j::s(&spec, "type").unwrap_or("");
-        let mut clip = match ty {
-            "gait" => {
-                let controls = rig.legs.iter().map(|leg| Articulation::read(&rig, leg, &spec, &bones))
-                    .collect::<Result<Vec<_>>>()?;
-                let drop = match j::fo(&spec, "drop") { Some(d) => d, None => auto_drop(&mut rig, &controls, &spec, fps, 0.985) };
-                // Short cycles get an integer multiple of the recipe fps (every
-                // original key stays a key) so linear playback between keys
-                // doesn't dip or skate the planted paws: at least 24 keys a cycle.
-                let period = j::f(&spec, "period", 0.6);
-                let mult = (MIN_CYCLE_KEYS / (period * fps)).ceil().max(1.0);
-                let mut c = bake(&mut rig, name, period, fps * mult, &bones, |r, u| gait_pose(r, &controls, &spec, drop, u));
-                let rep = c.report.as_object_mut().unwrap();
-                rep.insert("drop".into(), json!(drop));
-                rep.insert("type".into(), json!("locomotion"));
-                rep.insert("gait".into(), json!({"period": spec["period"], "duty": spec["duty"], "offsets": spec["offsets"], "stride": spec["stride"]}));
-                rep.insert("events".into(), json!(gait_events(&spec, c.duration)));
-                c
-            }
-            "idle" => {
-                let mut c = bake(&mut rig, name, j::f(&spec, "duration", 4.0), fps, &bones, |r, u| (idle_pose(r, &spec, u), 0.0));
-                let rep = c.report.as_object_mut().unwrap();
-                rep.insert("type".into(), json!("idle"));
-                rep.insert("events".into(), json!([]));
-                c
-            }
-            "sniff" => {
-                let reach = solve_sniff_reach(&mut rig, &spec);
-                let dur = j::f(&spec, "duration", 3.6);
-                let mut c = bake(&mut rig, name, dur, fps, &bones, |r, u| (sniff_pose(r, &spec, u, reach), 0.0));
-                let (a, b) = dips(&spec)[0];
-                sniff_pose(&mut rig, &spec, (a + b) / 2.0, reach);
-                let nose_h = rig.nose.map(|n| rig.poser.carried(rig.head, n)[1]);
-                let rep = c.report.as_object_mut().unwrap();
-                rep.insert("neckReach".into(), json!(reach));
-                rep.insert("type".into(), json!("action"));
-                rep.insert("events".into(), json!(dips(&spec).iter().map(|(a, b)| json!({"time": (a + b) / 2.0 * dur, "phase": (a + b) / 2.0, "type": "sniff"})).collect::<Vec<_>>()));
-                rep.insert("noseHeight".into(), json!(nose_h));
-                c
-            }
-            other => bail!("unknown clip type {other}"),
-        };
-        clip.name = name.clone();
-        clips.push(clip);
-    }
-    rig.poser.reset();
-    Ok(clips)
+    let ty = j::s(spec, "type").unwrap_or("");
+    let mut clip = match ty {
+        "gait" => {
+            let controls = rig.legs.iter().map(|leg| Articulation::read(&rig, leg, spec, &bones))
+                .collect::<Result<Vec<_>>>()?;
+            // Short cycles get an integer multiple of the recipe fps (every
+            // original key stays a key) so linear playback between keys
+            // doesn't dip or skate the planted paws: at least 24 keys a cycle.
+            let period = j::f(spec, "period", 0.6);
+            anyhow::ensure!(period.is_finite() && period > 0. && fps.is_finite() && fps > 0.,
+                "motion.clips.{name}: expected positive period and FPS");
+            let mult = (MIN_CYCLE_KEYS / (period * fps)).ceil().max(1.0);
+            anyhow::ensure!(period * (fps * mult) * bones.len() as f64 <= 8_000_000.,
+                "motion.clips.{name}: more than 8 million bone samples; check period and FPS");
+            let drop = match j::fo(spec, "drop") { Some(d) => d, None => auto_drop(&mut rig, &controls, spec, fps, 0.985) };
+            let mut c = bake(&mut rig, name, period, fps * mult, &bones, |r, u| gait_pose(r, &controls, spec, drop, u));
+            let rep = c.report.as_object_mut().unwrap();
+            rep.insert("drop".into(), json!(drop));
+            rep.insert("type".into(), json!("locomotion"));
+            rep.insert("gait".into(), json!({"period": spec["period"], "duty": spec["duty"], "offsets": spec["offsets"], "stride": spec["stride"]}));
+            rep.insert("events".into(), json!(gait_events(spec, c.duration)));
+            c
+        }
+        "idle" => {
+            let mut c = bake(&mut rig, name, j::f(spec, "duration", 4.0), fps, &bones, |r, u| (idle_pose(r, spec, u), 0.0));
+            let rep = c.report.as_object_mut().unwrap();
+            rep.insert("type".into(), json!("idle"));
+            rep.insert("events".into(), json!([]));
+            c
+        }
+        "sniff" => {
+            let dur = j::f(spec, "duration", 3.6);
+            anyhow::ensure!(dur.is_finite() && dur > 0. && fps.is_finite() && fps > 0. && dur * fps * bones.len() as f64 <= 8_000_000.,
+                "motion.clips.{name}: expected positive duration and FPS within the 8 million bone sample limit");
+            let rows: Vec<Vec<f64>> = serde_json::from_value(spec["dips"].clone())?;
+            anyhow::ensure!(!rows.is_empty() && rows.iter().all(|r| r.len() == 2 && r[0] >= 0. && r[1] <= 1. && r[0] < r[1]),
+                "motion.clips.{name}.dips: expected nonempty [start, end] pairs in phase 0..1");
+            let reach = solve_sniff_reach(&mut rig, spec);
+            let mut c = bake(&mut rig, name, dur, fps, &bones, |r, u| (sniff_pose(r, spec, u, reach), 0.0));
+            let (a, b) = dips(spec)[0];
+            sniff_pose(&mut rig, spec, (a + b) / 2.0, reach);
+            let nose_h = rig.nose.map(|n| rig.poser.carried(rig.head, n)[1]);
+            let rep = c.report.as_object_mut().unwrap();
+            rep.insert("neckReach".into(), json!(reach));
+            rep.insert("type".into(), json!("action"));
+            rep.insert("events".into(), json!(dips(spec).iter().map(|(a, b)| json!({"time": (a + b) / 2.0 * dur, "phase": (a + b) / 2.0, "type": "sniff"})).collect::<Vec<_>>()));
+            rep.insert("noseHeight".into(), json!(nose_h));
+            c
+        }
+        other => bail!("unknown clip type {other}"),
+    };
+    clip.report["engine"] = json!("quadruped");
+    Ok(clip)
 }

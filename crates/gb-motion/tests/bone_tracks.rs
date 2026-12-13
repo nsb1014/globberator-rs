@@ -325,3 +325,81 @@ fn trot_head_carriage_does_not_change_the_foot_solve() {
         }
     }
 }
+
+#[test]
+fn recipes_can_hold_gaze_and_turn_off_procedural_tail_motion() {
+    let (mut recipe, asset) = showcase("beagle");
+    // Isolate procedural motion from the separate spring follow-through.
+    for limb in recipe.0["limbs"].as_array_mut().unwrap() {
+        if limb["role"] == "tail" {
+            limb["dynamics"] = json!(false);
+        }
+    }
+    recipe.0["motion"]["clips"]["quiet"] =
+        json!({"base":"idle","style":{"headSweep":0,"tailWag":0}});
+    recipe.0["motion"]["clips"]["hold"] = json!({"base":"idle","overlay":{"head_yaw":[[0,0],[1,0]]}});
+    recipe.0["motion"]["clips"]["quiet_walk"] = json!({"base":"walk","style":{"tailWag":0}});
+    recipe.0["motion"]["clips"]["raised"] =
+        json!({"base":"idle","style":{"tailWag":0},"overlay":{"tail_lift":[[0,20],[1,20]]}});
+    let names = ["idle","quiet","hold","walk","quiet_walk","raised"].map(String::from);
+    let clips = build_clips(&asset, &recipe, Some(&names)).unwrap();
+    let head = asset.bone_index["head"];
+    let tail = asset.bone_index["tail_0"];
+    let rotates = |c: &Clip, b| c.tracks.iter().any(|t| t.bone == b && matches!(t.channel, Channel::Rotation(_)));
+    assert!(rotates(&clips[0], head));
+    assert!(!rotates(&clips[1], head));
+    assert!(!rotates(&clips[2], head));
+    for (original, quiet) in [(0,1), (3,4)] {
+        assert!(rotates(&clips[original], tail));
+        assert!(!rotates(&clips[quiet], tail));
+    }
+    assert!(rotates(&clips[5], tail), "tail_lift must still be applied");
+}
+
+#[test]
+fn moving_settle_does_not_lower_standing_poses() {
+    let (mut recipe, asset) = showcase("beagle");
+    let hub = {
+        let rig = AnimRig::from_asset(&asset, &recipe).unwrap();
+        rig.spine[rig.hub]
+    };
+    let names = ["idle","walk","stand"].map(String::from);
+    recipe.0["motion"]["clips"]["stand"] = json!({"tracks":{},"length":1});
+    let original = build_clips(&asset, &recipe, Some(&names)).unwrap();
+    recipe.0["motion"]["style"]["settle"] = json!(0.08);
+    let moving = build_clips(&asset, &recipe, Some(&names)).unwrap();
+    let hub_y = |clip: &Clip, phase: f64| gb_motion::pose_at(&asset, Some(clip), clip.duration * phase).1[hub][1];
+    for phase in [0.0, 0.25, 0.5, 0.75] {
+        assert_eq!(hub_y(&original[0], phase), hub_y(&moving[0], phase));
+        assert_eq!(hub_y(&original[2], phase), hub_y(&moving[2], phase));
+    }
+    assert!(hub_y(&original[1], 0.0) - hub_y(&moving[1], 0.0) > 0.015);
+    recipe.0["motion"]["clips"]["stand"]["style"] = json!({"standSettle":0.12});
+    let lowered = build_clips(&asset, &recipe, Some(&names)).unwrap();
+    assert!(hub_y(&moving[2], 0.0) - hub_y(&lowered[2], 0.0) > 0.015);
+    assert_eq!(hub_y(&moving[1], 0.0), hub_y(&lowered[1], 0.0));
+}
+
+#[test]
+fn quadruped_bases_bake_under_authored_names() {
+    let (mut recipe, asset) = showcase("beagle");
+    for (base, name) in [("gallop", "bound"), ("trot", "jog"), ("sniff", "scent") ] {
+        recipe.0["motion"]["clips"][name] = json!({"base":base});
+        let clips = build_clips(&asset, &recipe, Some(&[name.into(), base.into()])).unwrap();
+        assert_eq!(clips[0].name, name);
+        assert_eq!(clips[0].report["engine"], "quadruped");
+        assert_eq!(clips[0].report["base"], base);
+        assert_eq!(clips[0].times, clips[1].times);
+        assert_eq!(clips[0].report["events"], clips[1].report["events"]);
+        for &t in &clips[0].times {
+            assert_eq!(gb_motion::pose_at(&asset, Some(&clips[0]), t.into()),
+                gb_motion::pose_at(&asset, Some(&clips[1]), t.into()));
+        }
+    }
+    recipe.0["motion"]["clips"]["bound"]["period"] = json!(0.5);
+    let clip = build_clips(&asset, &recipe, Some(&["bound".into()])).unwrap().remove(0);
+    assert!((clip.duration - 0.5).abs() < 1e-8);
+    recipe.0["motion"]["clips"]["bound"]["overlay"] = json!({"body_pitch":[[0,5]]});
+    let err = build_clips(&asset, &recipe, Some(&["bound".into()])).unwrap_err();
+    assert!(err.to_string().contains("motion.clips.bound: overlay is not supported"), "{err:#}");
+}

@@ -6,7 +6,12 @@ An explicit `--project DIR` takes precedence. Each project keeps its own
 `.globberator/references/` and `.globberator/presets/`. The first
 `run init`, `reference list` or `preset list` creates the folders and
 a local Git ignore file. The repository keeps just the beagle, moth and ray
-showcases. Project standards start empty.
+showcases. Project standards start empty. `run init` reports `standardStatus`:
+`missing` for a new project, `disabled` when you opt out, or `pinned` when
+the run has selected an approved snapshot. When missing, the candidate and
+final outputs repeat the promotion instructions. Review the first asset
+against the brief and measured references; do not treat that draft as its own
+baseline.
 
 ## Establish a standard
 

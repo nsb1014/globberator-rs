@@ -53,6 +53,46 @@ intermediate joint. Wings, tails, free-motion poses (flight and swimming)
 and regrip use their own posing logic. Use direct bone controls for those
 poses. Unsupported limb channels return an error naming the affected track.
 
+## Standing, gaze and tail
+
+Use `motion.style` for recipe-wide settings, or `style` inside a named
+general-animator clip. For example, put this in `motion`:
+
+```json
+{
+  "include": ["idle", "walk", "bound"],
+  "style": {"tailWag": 0},
+  "clips": {
+    "idle": {"base": "idle", "style": {"headSweep": 0, "standSettle": 0}},
+    "walk": {"base": "walk", "style": {"settle": 0.06}},
+    "bound": {"base": "gallop", "period": 0.5}
+  }
+}
+```
+
+- `headSweep`: scales the automatic ground-pose look-around. The default
+  is 1; 0 shuts it off. A recipe-authored `head_yaw` track takes over the
+  gaze without having to counter the automatic sweep.
+- `tailWag`: scales automatic sideways wag and vertical oscillation in
+  ground poses. The default is 1; 0 shuts both off. Authored `tail_lift`,
+  direct bone tracks, passive springs and swimming propulsion are separate.
+- `settle`: extra walking/running drop in leg lengths. It does not change
+  the stationary pose. `standSettle` independently overrides standing
+  drop in leg lengths; omit it for automatic reach clearance at the rest
+  footprint, or set it to 0 to request no standing drop. Authored crouch
+  and lift tracks still apply. Review foot contact if overriding the drop.
+
+## Name a quadruped clip
+
+On rigs with forelegs and hindlegs, `motion.clips.NAME.base` can use
+`trot`, `gallop` or `sniff` while the exported animation is named
+`NAME`. For example, the clip above exports as `bound`, with gallop's
+footfalls and a 0.5-second period. Overrides go directly on the clip and
+replace whole top-level values, just like edits to the built-in gait.
+For example, use `tail: {"wag": 0}` for the quadruped solver. These bases
+do not use the general animator's `style`, `overlay` or `tracks`.
+Existing clips named `trot`, `gallop` and `sniff` still work.
+
 ## Showcase motion
 
 Review the actual named clip in each exported GLB. The beagle also exports
@@ -76,7 +116,7 @@ excursions are authored choices. Look for hind drive, suspended extension,
 staggered forepaw loading and a second suspension with paws gathered.
 Check chest continuity at full reach and paw orientation before landing.
 
-Set `motion.clips.gallop` to a gait specification without a base or tracks.
+For the built-in name, set `motion.clips.gallop` to a gait specification without a base or tracks.
 The engine merges top-level fields over the quadruped defaults. Older recipes
 without a named gallop retain the settings under `motion.clips.run`.
 The offsets advance each leg by a fraction of a cycle. Duty is the fraction
