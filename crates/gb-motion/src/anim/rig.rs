@@ -79,11 +79,12 @@ pub struct PartInfo {
 pub struct Style {
     pub stride: f64, pub lift: f64, pub frequency: f64, pub bob: f64, pub settle: f64,
     pub duty_walk: Option<f64>, pub duty_run: Option<f64>,
+    pub head_sweep: f64, pub tail_wag: f64, pub stand_settle: Option<f64>,
     /// Phase offsets by limb key (fore_L) or uid (both sides): (walk, run).
     pub offsets: HashMap<String, (Option<f64>, Option<f64>)>,
 }
 impl Default for Style {
-    fn default() -> Self { Style { stride: 1.0, lift: 1.0, frequency: 1.0, bob: 1.0, settle: 0.0, duty_walk: None, duty_run: None, offsets: HashMap::new() } }
+    fn default() -> Self { Style { stride: 1.0, lift: 1.0, frequency: 1.0, bob: 1.0, settle: 0.0, head_sweep: 1.0, tail_wag: 1.0, stand_settle: None, duty_walk: None, duty_run: None, offsets: HashMap::new() } }
 }
 impl Style {
     /// Overlay a JSON style ({stride, lift, frequency, bob, settle, duty: {walk, run}, offsets: {limb: phase | {walk, run}}}).
@@ -94,6 +95,9 @@ impl Style {
         self.frequency = j::f(v, "frequency", self.frequency);
         self.bob = j::f(v, "bob", self.bob);
         self.settle = j::f(v, "settle", self.settle);
+        self.head_sweep = j::f(v, "headSweep", self.head_sweep).max(0.0);
+        self.tail_wag = j::f(v, "tailWag", self.tail_wag).max(0.0);
+        if let Some(s) = j::fo(v, "standSettle") { self.stand_settle = Some(s.max(0.0)); }
         if let Some(d) = v.get("duty") {
             if let Some(x) = d.as_f64() { self.duty_walk = Some(x); self.duty_run = Some(x); }
             if let Some(x) = j::fo(d, "walk") { self.duty_walk = Some(x); }

@@ -406,6 +406,7 @@ pub fn dispatch(argv: &[String]) -> Result<Value> {
                     "clips": an.clips, "variants": ["walk_back", "walk_left", "walk_right", "walk_turn_left", "turn_left_90", "..."],
                     "legs": an.legs.len(), "arms": an.arms.len(), "humanoid": an.humanoid, "locomotion": rig.locomotion,
                     "hub": rig.names[rig.spine[rig.hub]], "legLength": round_dp(an.leg_len, 4), "bodyLength": round_dp(rig.body_len, 4),
+                    "standing": {"settle": round_dp(an.stand_settle, 4)},
                     "walk": {"speed": round_dp(an.walk_speed, 4), "frequency": round_dp(an.freq("walk"), 4), "duty": an.duty_of("walk"), "settle": round_dp(an.walk_settle, 4)},
                     "run": {"speed": round_dp(an.run_speed, 4), "frequency": round_dp(an.freq("run"), 4), "duty": an.duty_of("run"), "settle": round_dp(an.run_settle, 4)},
                     "limbs": limbs, "dynamics": gb_motion::dynamic_chains(&asset, &recipe, &gb_motion::Poser::new(&asset))?.iter().map(|c| json!({"chain": c.name, "params": c.params.to_json()})).collect::<Vec<_>>(),
@@ -520,8 +521,9 @@ fn motion_authoring() -> Value {
     json!({
         "rig": "Clips come from the rig: limbs whose role contains leg plan footprints and swing between them; arms counter-swing; motion.locomotion crawl slithers a legless body; axial_lateral, axial_vertical and paddling swim; flight flaps wing limbs or prims parts with cap flap; pulse pulses a bell. Parts animate by params.cap (look, flop, flap, sway, paddle). Actions (roar, wave, hop, reach, landing, startle, scan, walk_halt, takeoff, coil ...) appear in clips only when the anatomy supports them. trot, gallop and sniff come from the quadruped engine on fore+hind bodies.",
         "include": "motion.include picks clips (default every clip above). Directional and turning variants are requested by name (walk_left, run_back_right, walk_turn_left, turn_left_90). Declare the clips the asset needs in expectations.clips; any the rig can't play are listed in diagnostics.motionFit.missing.",
-        "style": "motion.style, or per clip: stride, lift, frequency, bob (multipliers), settle (extra crouch, leg lengths), duty {walk, run}, offsets per limb uid or key ({fore: 0} puts both fore limbs in phase).",
+        "style": "motion.style, or per clip: stride, lift, frequency, bob (multipliers), settle (extra crouch while moving), standSettle (standing drop override; both in leg lengths), headSweep and tailWag (multipliers; 0 disables), duty {walk, run}, offsets per limb uid or key ({fore: 0} puts both fore limbs in phase).",
         "restyle": "motion.clips.NAME = {base: walk, style: {...}, overlay: {TRACK: [[phase, value], ...]}}: a restyled loop, overlay tracks over each stride (phase 0..1).",
+        "quadruped": "motion.clips.bound = {base: gallop, period: 0.5}: name a trot, gallop or sniff variant; put quadruped controls directly on the clip.",
         "action": "motion.clips.NAME = {tracks: {TRACK: [[seconds, value], ...]}, length: 1.6, loop: false, from: idle}: a new action; from a gait plays it over that gait.",
         "tracks": "body_pitch, body_roll (degrees), body_lift (leg lengths), spine_arch (a hump), spine_bend (a C curve), spine_twist (about the spine; the head turns back), tail_lift (degrees), and crouch, jump, head_pitch, head_yaw, head_tilt, mouth, arms_up, flap, wave, reach, shake, coil. arms_up and reach move every arm. An unknown track is an error.",
         "bone channels": "bone:NAME.rotation (degrees) or bone:NAME.translation (recipe units), [t,x,y,z] rows or {keys,chain,delay}. See docs/motion-controls.md.",

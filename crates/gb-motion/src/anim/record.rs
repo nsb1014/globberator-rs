@@ -309,7 +309,7 @@ pub fn record(rig: &AnimRig, name: &str, fps: f64, parents: &[Option<usize>], po
     events.sort_by(|a, b| a["time"].as_f64().partial_cmp(&b["time"].as_f64()).unwrap().then_with(|| a["foot"].as_str().cmp(&b["foot"].as_str())));
     let report = json!({
         "name": name, "duration": duration, "frames": frames + 1, "loop": looped, "speed": speed, "type": ty,
-        "engine": "animator", "events": events, "grounded": !is_free(bname), "base": bname, "authored": custom.is_some(), "drop": an.walk_settle, "clamped": 0, "maxReach": Value::Null,
+        "engine": "animator", "events": events, "grounded": !is_free(bname), "base": bname, "authored": custom.is_some(), "drop": match bname { "idle" => an.stand_settle, "run" => an.run_settle, _ => an.walk_settle }, "clamped": 0, "maxReach": Value::Null,
         "travel": if looped && ty == "locomotion" && !variant { Value::Null } else { json!(travel.iter().map(|t| t.map(|x| round_dp(x, 6))).collect::<Vec<_>>()) },
         "gait": {"walkSpeed": an.walk_speed, "runSpeed": an.run_speed, "duty": an.duty, "legs": an.legs.len(), "humanoid": an.humanoid},
         "secondary": secondary.iter().map(|(c, d)| json!({"chain": c, "peakDeg": (d * 100.0).round() / 100.0})).collect::<Vec<_>>(),

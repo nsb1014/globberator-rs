@@ -24,7 +24,11 @@ pub fn init(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String
 
 pub fn init_project(dir: &Path, recipe: &Path, brief: Option<&str>, references: &[String], ratios: Option<&Path>, project: &Path, standard: Option<&str>) -> Result<Value> {
     if state_path(dir).exists() { bail!("{} already holds a run", dir.display()); }
-    let standard = crate::project::selected(project, standard)?;
+    let selected = crate::project::selected(project, standard)?;
+    let disabled = standard == Some("none") || (standard.is_none() && std::fs::read_to_string(project.join("active"))
+        .is_ok_and(|s| s.trim() == "none"));
+    let standard_status = if selected.is_some() { "pinned" } else if disabled { "disabled" } else { "missing" };
+    let standard = selected;
     std::fs::create_dir_all(dir.join("candidates"))?;
     let initial = Recipe::load(recipe)?;
     let mut refs = vec![];
@@ -36,9 +40,17 @@ pub fn init_project(dir: &Path, recipe: &Path, brief: Option<&str>, references: 
         refs.push(dst.display().to_string());
     }
     let ratios: Value = match ratios { Some(p) => serde_json::from_str(&std::fs::read_to_string(p).with_context(|| p.display().to_string())?)?, None => Value::Null };
-    let state = json!({"anatomy":initial.get("anatomy"),"format": "globberator.run", "project": project, "standard": standard, "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
+    let state = json!({"anatomy":initial.get("anatomy"),"format": "globberator.run", "project": project, "standard": standard, "standardStatus": standard_status, "version": 1, "brief": brief, "references": refs, "referenceRatios": ratios, "start": recipe.display().to_string(), "candidates": [], "accepted": null});
     save(dir, &state)?;
-    Ok(json!({"project":project,"standard":standard,"run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
+    Ok(json!({"project":project,"standard":standard,"standardStatus":standard_status,"standardNote":standard_note(&state), "run": dir.display().to_string(), "references": refs, "next": "globberator run candidate DIR RECIPE.json --note \"what changed and why\""}))
+}
+
+fn standard_note(state: &Value) -> Value {
+    match state["standardStatus"].as_str() {
+        Some("pinned" | "disabled") => Value::Null,
+        _ if state["standard"].is_string() => Value::Null, // a run started before standardStatus
+        _ => json!("No project standard is pinned. Review against the brief and reference; after approving a finished export, run `globberator reference promote NAME --dir RUN` to compare future runs."),
+    }
 }
 
 /// Reference image beside the matching render (PNG references only).
@@ -124,7 +136,7 @@ pub fn candidate_with_motion(dir: &Path, recipe_path: &Path, with_motion: bool, 
     };
     let report = json!({"anatomy":anatomy,"describe": describe, "clips": clip_report, "proportions": proportions, "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips});
     std::fs::write(cdir.join("report.json"), crate::jsfmt::pretty(&report) + "\n")?;
-    let entry = json!({"anatomy":anatomy,"rigOnly":!with_motion,"standardComparison": comparison, "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
+    let entry = json!({"anatomy":anatomy,"rigOnly":!with_motion,"standardComparison": comparison,"standardNote":standard_note(&state), "id": id, "note": a.note, "status": "pending", "recipe": cdir.join("recipe.json").display().to_string(),
         "contactSheet": views["contactSheet"], "compare": compare, "strips": strips, "renders": views["files"],
         "proportionsVsReference": vs_reference, "restPose": rest_pose, "rom": rom, "romStrips": rom_strips, "report": cdir.join("report.json").display().to_string()});
     state["candidates"].as_array_mut().unwrap().push(entry.clone());
@@ -211,7 +223,7 @@ pub fn finish(dir: &Path, opts: &crate::BuildOptions, video_seconds: f64) -> Res
     let comparison = crate::project::compare(&state, &src, &fdir, &clips)?;
     std::fs::copy(&rp, fdir.join("recipe.json"))?;
     let summary = json!({
-        "standardComparison": comparison,
+        "standardComparison": comparison, "standardNote": standard_note(&state),
         "recipe": rp, "build": out, "video": video, "contactSheet": sheet_path.display().to_string(),
         "brief": state["brief"], "references": state["references"],
         "humanGate": "All five gates must pass. Show the user review.mp4, contact_sheet.png and the GLB with the brief and references, stating every unresolved finding and warning flag plainly; they approve or send it back.",

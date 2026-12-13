@@ -199,7 +199,7 @@ impl Animator {
         }
         let (_, out) = Self::trunk_gap(&trunk, rj[0]);
         let out = out.unwrap_or(if st.side != 0.0 { [st.side, 0.0, 0.0] } else { UPV });
-        let stand = rj.last().unwrap()[1] - if self.humanoid { 0.0 } else { self.walk_settle };
+        let stand = rj.last().unwrap()[1] - self.stand_settle;
         let info = ArmInfo {
             hand: (hand + 0.15 * len_).min(rest_gap).max(0.0),
             span_clearance: clearance,

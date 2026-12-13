@@ -224,6 +224,7 @@ pub struct Animator {
     pub walk_speed: f64,
     pub run_speed: f64,
     pub step_boost: f64,
+    pub stand_settle: f64,
     pub walk_settle: f64,
     pub run_settle: f64,
     pub move_dir: V3,
@@ -297,7 +298,7 @@ impl Animator {
             st: vec![], legs: vec![], arms: vec![], apps: vec![], leg_len: rig.leg_len.max(0.05),
             gait_clock: 0.0, gait_freq: 1.0, duty: 0.6, profile: "walk".into(), run_progress: 0.0, slither_phase: 0.0,
             bob_vel: 0.0, prev_bob: 0.0, air_height: None, humanoid: false, walk_speed: 0.0, run_speed: 0.0, step_boost: 1.0,
-            walk_settle: 0.0, run_settle: 0.0, move_dir: BACKV, turn_goal: None, turned: 0.0, variant: String::new(), path: None,
+            stand_settle: 0.0, walk_settle: 0.0, run_settle: 0.0, move_dir: BACKV, turn_goal: None, turned: 0.0, variant: String::new(), path: None,
             path_index: 0, path_speed: 0.0, path_done: false, motion_time: 0.0, motion_basis: I3, reach_target: None, reach_arm: None,
             grip_pose: vec![], ground_pitch: 0.0, ground_roll: 0.0, setup_done: false, custom: HashMap::new(), overlay: None, fin_wave: None,
             rest, parents, clips, rig,
@@ -351,6 +352,8 @@ impl Animator {
                 k(x).partial_cmp(&k(y)).unwrap()
             });
         }
+        a.stand_settle = a.rig.style.stand_settle.map(|s| s * a.leg_len)
+            .unwrap_or_else(|| if a.humanoid { 0.0 } else { a.standing_clearance("idle") });
         let extra = a.rig.style.settle * a.leg_len;
         a.walk_settle = a.standing_clearance("walk") + extra;
         a.run_settle = a.standing_clearance("run") + extra;
@@ -629,15 +632,16 @@ impl Animator {
     fn standing_clearance(&self, profile: &str) -> f64 {
         let mut drop = 0f64;
         let speed = if profile == "run" { self.run_speed } else { self.walk_speed };
-        let half_stride = speed * self.duty_of(profile) / self.freq(profile) * 0.5;
+        let half_stride = if profile == "idle" { 0.0 } else { speed * self.duty_of(profile) / self.freq(profile) * 0.5 };
         for &si in &self.legs {
             let st = &self.st[si];
             let (hip, sole) = (st.rest_j[0], *st.rest_j.last().unwrap());
-            let horizontal = hypot2(sole[0] - hip[0], half_stride);
+            let forward = if profile == "idle" { sole[2] - hip[2] } else { half_stride };
+            let horizontal = hypot2(sole[0] - hip[0], forward);
             let reach = (if self.humanoid { 0.985 } else { 0.94 }) * st.reach;
             let vertical = (reach * reach - horizontal * horizontal).max(0.0).sqrt();
             drop = drop.max(hip[1] + st.sole_local[1] - vertical);
-            if let Some(ankles) = st.stance_ankles.as_ref().and_then(|a| a.get(if profile == "run" { "run" } else { "walk" })) {
+            if let Some(ankles) = st.stance_ankles.as_ref().and_then(|a| a.get(profile)) {
                 for (fraction, ankle) in ankles {
                     let fore_aft = ankle[2] + fraction * half_stride;
                     let vertical = (reach * reach - ankle[0] * ankle[0] - fore_aft * fore_aft).max(0.0).sqrt();
@@ -1199,7 +1203,8 @@ impl Animator {
         let weight = if speed != 0.0 { clamp(self.speed.abs() / speed.max(1e-6), 0.0, 1.0) } else { 0.0 };
         let mut centered = rj.last().unwrap()[2] - rj[0][2];
         if st.knuckle_level.is_some() && st.lengths.len() == 2 {
-            let settle = if self.profile == "run" { self.run_settle } else { self.walk_settle };
+            let gait = if self.profile == "run" { self.run_settle } else { self.walk_settle };
+            let settle = lerp(self.stand_settle, gait, weight);
             let hub = self.rest[self.rig.spine[self.rig.hub]];
             let pitch = 0.05 * clamp(self.speed / speed.max(0.01), -1.0, 2.0) * self.move_dir[2];
             let shoulder_y = rj[0][1] - settle - pitch * (rj[0][2] - hub[2]);
@@ -1228,6 +1233,13 @@ impl Animator {
     pub fn has_track(&self, name: &str) -> bool {
         self.overlay.as_ref().is_some_and(|o| o.contains_key(name))
             || (!self.action.is_empty() && self.action_def(&self.action).tracks.contains_key(name))
+    }
+
+    /// True when a recipe-authored clip (`motion.clips`: a loop overlay or a
+    /// custom action) keys this track. Built-in actions don't count.
+    pub fn recipe_authors(&self, name: &str) -> bool {
+        self.overlay.as_ref().is_some_and(|o| o.contains_key(name))
+            || (!self.action.is_empty() && self.custom.get(&self.action).is_some_and(|a| a.tracks.contains_key(name)))
     }
 
     /// A per-limb authored channel (`KEY.channel` for one limb, `UID.channel`

@@ -47,7 +47,8 @@ Run `reference list` and `preset list` in the game project. Set
 `GLOBBERATOR_PROJECT` if the CLI or MCP server runs elsewhere. Use the
 [project standard](docs/project-standards.md) as the local quality reference.
 Compare the pinned standard sheet and motion strips at candidate and final
-review. Promote a passing finished run only after explicit human approval.
+review. If no standard is pinned, review against the brief and reference;
+promote a passing finished run only after explicit human approval.
 Keep project outputs and reusable solutions local in `.globberator/`. Keep
 the three existing showcases as the only examples in this repository.
 
